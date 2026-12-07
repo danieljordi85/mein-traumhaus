@@ -29,9 +29,9 @@ setInterval(() => {
   const inBed = G.use && G.use.dataset.fx === 'sleep';
   if (!inBed) { nBed = 0; return; }
   nBed++;
-  if (nBed === 3 && !NIGHT) setNight(true);
+  if (nBed === 3) { if (!NIGHT) setNight(true); lampSet(false); tvSet(true); }
   if (nBed === 20) {
-    setNight(false); const bx = +G.use.dataset.x; setTimeout(() => { if (G.use && G.use.dataset.fx === 'sleep') { walkTo(bx - 290, 700); D.hop = 1; bark(); } }, 1800); qToast.textContent = 'Guten Morgen! Gut geschlafen?'; qToast.classList.add('on'); setTimeout(() => qToast.classList.remove('on'), 3000);
+    setNight(false); lampSet(true); tvSet(false); const bx = +G.use.dataset.x; setTimeout(() => { if (G.use && G.use.dataset.fx === 'sleep') { walkTo(bx - 290, 700); D.hop = 1; bark(); } }, 1800); qToast.textContent = 'Guten Morgen! Gut geschlafen?'; qToast.classList.add('on'); setTimeout(() => qToast.classList.remove('on'), 3000);
   }
 }, 500);
 window.__x8 = { set: setNight, is: () => NIGHT };

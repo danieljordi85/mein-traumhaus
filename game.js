@@ -2,9 +2,9 @@
 // Outfit: '1' = Grundlook, sonst Bilder mit Endung _o2, _o5, _o6
 const OUT = (() => { try { return localStorage.getItem('th_outfit') || '1'; } catch (_) { return '1'; } })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 4;
-const maxX = (f) => (f === 0 ? WW + GW : f === 3 ? PW * 2 : WW);
-const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus'];
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 6;
+const maxX = (f) => (f === 0 ? WW + GW : f === 3 || f === 4 ? PW * 2 : f === 5 ? PW : WW); // 4 = Schulzimmer, 5 = Pausenplatz
+const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz'];
 const stage = document.getElementById('stage'), world = document.getElementById('world'), fore = document.getElementById('fore');
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 function fit() { const s = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -28,8 +28,10 @@ const LAY = [
   ['p_wall hb', 'p_window hb', 'p_lift0 hb', 'p_bath', 'p_bath'],
   ['p_play', 'p_play', 'p_lift0 hb', 'p_play', 'p_play'],
   ['p_tree', 'p_tree flip'],
+  ['p_class', 'p_class2'],
+  ['g_yard'],
 ];
-const WALLS = [[3456, 5760], [3456], [2304, 3456], []];
+const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], []];
 LAY.forEach((row, f) => {
   const fl = $('div', 'floor f' + f, world); fl.style.top = -f * PH + 'px'; fl.style.width = maxX(f) + 'px'; floors.push(fl);
   WALLS[f].forEach((x) => { const w = $('div', 'divwall' + (x === WW ? ' outer' : ''), fl); w.style.left = x + 'px'; });
@@ -99,7 +101,7 @@ sp(0, 'garland', 4950, 190, 90, { cls: 'hang', z: 600 }).style.top = '70px';
 sp(0, 'chair', 4700, WALL + 26, 0, { k: 0.31, act: 'use', use: 'u_chair', fx: 'cake' });
 sp(0, 'dining_table', 4960, WALL + 34, 270, P('🍰'));
 sp(0, 'chair', 5220, WALL + 26, 0, { k: 0.31, flip: true, ...P('💗') });
-sp(0, 'plant', 5580, WALL + 6, 240, { cls: 'sway' });
+// (hier steht jetzt die Haustüre, siehe extra19.js)
 stars(0, 3700, 120, 900, 200, 5);
 // Garten
 const dhEl = sp(0, 'doghouse', 5990, WALL + 40, 230, P('🦴'));

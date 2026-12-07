@@ -53,27 +53,27 @@ setInterval(() => {
 }, 700);
 
 // 3 Nach dem Tischdecken kommt die Familie essen
-const tblEl = SPR.dining_table[0], TBLX = 4960; let meal = 0, mealWant = false;
+const tblEl = SPR.dining_table[0], TBLX = 4960; let meal = 0, mealWant = false, mealSit = false;
 const famIm = $('img', 'lgov fam', tblEl); famIm.src = 'img/table_fam.webp';
 function mealEnd() {
-  tblEl.classList.remove('famon'); tblEl.dataset.act = 'table'; meal = 0; SPR.chair.forEach((c) => { c.style.opacity = 1; c.style.pointerEvents = c.dataset.act ? '' : 'none'; });
+  tblEl.classList.remove('famon'); tblEl.dataset.act = 'table'; meal = 0; SPR.chair[1].style.opacity = 1; if (G.use === SPR.chair[0]) walkTo(4540, 706);
   const back = (k, x) => { const n = NPC[k]; npcShow(n, true); npcPut(n, x); n.task = 'back'; return n; };
-  back('mom', TBLX - 190); npcGo('mom', NPC.mom.home, 120, () => { NPC.mom.task = null; });
-  back('dad', TBLX + 190); npcGo('dad', NPC.dad.home, 150, () => { NPC.dad.task = null; });
-  back('boy', TBLX); npcGo('boy', LIFTX, 150, () => { const n = NPC.boy; npcFloor(n, 2); npcPut(n, LIFTX); npcGo('boy', n.home, 120, () => { n.task = null; }); });
+  back('mom', TBLX - 60); npcGo('mom', NPC.mom.home, 120, () => { NPC.mom.task = null; });
+  back('dad', TBLX + 300); npcGo('dad', NPC.dad.home, 150, () => { NPC.dad.task = null; });
+  back('boy', TBLX + 120); npcGo('boy', LIFTX, 150, () => { const n = NPC.boy; npcFloor(n, 2); npcPut(n, LIFTX); npcGo('boy', n.home, 120, () => { n.task = null; }); });
 }
 function mealStart() {
   if (meal || NIGHT || ['mom', 'dad', 'boy'].some((k) => NPC[k].task)) return;
   meal = 1; let here = 0; lgToast('Essen ist fertig! Die Familie kommt.');
   const arrive = () => {
     if (++here < 3) return; meal = 2;
-    ['mom', 'dad', 'boy'].forEach((k) => npcShow(NPC[k], false)); tblEl.classList.add('famon'); tblEl.dataset.act = 'fam'; SPR.chair.forEach((c) => { c.style.opacity = 0; c.style.pointerEvents = 'none'; });
+    ['mom', 'dad', 'boy'].forEach((k) => npcShow(NPC[k], false)); tblEl.classList.add('famon'); tblEl.dataset.act = 'fam'; SPR.chair[1].style.opacity = 0; mealSit = true; ACT.use(+SPR.chair[0].dataset.x, SPR.chair[0]); mealSit = false;
     setTimeout(() => { lgToast('Danke fürs Tischdecken! Guten Appetit!', 4200); fx('💗', TBLX, WALL - 330, 0, 3); }, 600);
     setTimeout(mealEnd, 16000);
   };
   NPC.mom.task = NPC.dad.task = NPC.boy.task = 'meal';
-  npcGo('mom', TBLX - 190, 240, arrive); npcGo('dad', TBLX + 190, 240, arrive);
-  const b = NPC.boy; npcFloor(b, 0); npcPut(b, LIFTX); npcGo('boy', TBLX, 240, arrive);
+  npcGo('mom', TBLX - 60, 240, arrive); npcGo('dad', TBLX + 300, 240, arrive);
+  const b = NPC.boy; npcFloor(b, 0); npcPut(b, LIFTX); npcGo('boy', TBLX + 120, 240, arrive);
 }
 ACT.fam = (x) => walkTo(x - 330, 710, () => { G.face = 1; lgToast('Mmh, das schmeckt! Danke!'); fx('💗', x, WALL - 330, 0, 2); });
 setInterval(() => { if (typeof TB !== 'undefined' && TB && TB.lock && XO === 'table') mealWant = true; if (mealWant && !XO) { mealWant = false; setTimeout(mealStart, 900); } }, 400);
@@ -111,7 +111,7 @@ let washNeed = false, lgUse = null; const sinkEl = SPR.sink_bath[0];
 let cakeN = +(localStorage.getItem('th_cake') || 0), lgStars0 = starCount;
 const cakeSave = () => { try { localStorage.setItem('th_cake', cakeN); } catch (_) {} };
 { const u0 = ACT.use; ACT.use = (x, el) => {
-  if (el.dataset.fx === 'cake' && G.use !== el) {
+  if (el.dataset.fx === 'cake' && G.use !== el && !mealSit) {
     if (cakeN <= 0) return walkTo(x - 150, 700, () => { G.face = 1; lgToast('Es ist kein Kuchen mehr da. Back zuerst einen am Herd!', 4200); tone(330, 0.2, 'triangle', 0.07); });
     cakeN--; cakeSave();
   }

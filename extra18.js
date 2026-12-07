@@ -1,0 +1,31 @@
+'use strict';
+// ---------- Jahreszeit: Sommer oder Winter. Knopf neben Tag und Nacht; ohne Wahl gilt der Kalender (Dezember bis Februar = Winter). ----------
+// WINTER steht schon in extra17.js fest. Hier wird der Garten und alles Sommerliche passend umgestellt.
+const seBtn = $('div', '', stage); seBtn.id = 'seasonbtn'; seBtn.textContent = WINTER ? '🌻' : '❄️'; seBtn.dataset.act = 'season'; seBtn.dataset.x = 0;
+ACT.season = () => {
+  if (G.use || G.sit || G.busy) return; try { localStorage.setItem('th_season', WINTER ? 's' : 'w'); } catch (_) {}
+  tone(880, 0.12, 'sine', 0.09); tone(1320, 0.2, 'sine', 0.08, 0.1); lgToast(WINTER ? 'Der Sommer kommt!' : 'Der Winter kommt!', 1500);
+  const f = $('div', 'sefade', stage); f.textContent = WINTER ? '🌻' : '❄️'; requestAnimationFrame(() => f.classList.add('on')); setTimeout(() => location.reload(), 900);
+};
+if (WINTER) {
+  stage.classList.add('winter');
+  // Hintergründe: verschneiter Garten, Winterblick aus den Fenstern
+  document.querySelectorAll('.panel img').forEach((im) => { const s = im.getAttribute('src'); ['g_lawn', 'p_window', 'p_tree'].forEach((n) => { if (s === 'img/' + n + '.jpg') im.src = 'img/' + n + '_w.jpg'; }); });
+  // Gartensachen: verschneites Bild über dem Sommerbild, beim Benutzen eine Schnee-Schicht über dem Benutz-Bild
+  const lay = (d, m, name, cls) => { const w = MAN[name], k = d.base.h / (m.box[3] - m.box[1]), im = $('img', cls, d); im.src = 'img/' + name + '.webp'; im.style.cssText = `position:absolute;max-width:none;pointer-events:none;left:${(w.box[0] - m.box[0]) * k}px;top:${(w.box[1] - m.box[1]) * k}px;width:${(w.box[2] - w.box[0]) * k}px;height:${(w.box[3] - w.box[1]) * k}px`; return im; };
+  ['tree', 'pool', 'doghouse', 'lounger', 'bbq', 'slide', 'swing', 'treehouse', 'flowerbed'].forEach((n) => {
+    const d = (SPR[n] || [])[0], m = MAN[n]; if (!d || !MAN[n + '_w']) return;
+    const wi = lay(d, m, n + '_w', 'winl'); d.insertBefore(wi, d.im.nextSibling); d.im.style.visibility = 'hidden';
+    if (MAN[n + '_ws']) lay(d, m, n + '_ws', 'snowl');
+  });
+  // Was im Winter Pause hat: sagt es freundlich, statt Sommer zu spielen
+  const pause = (n, msg, ic) => { const d = (SPR[n] || [])[0]; if (!d) return; d.dataset.act = 'wint'; d.dataset.msg = msg; d.dataset.ic = ic; };
+  pause('pool', 'Der Pool ist gefroren. Im Sommer kannst du wieder baden.', '🧊'); pause('lounger', 'Brr! Auf der Liege liegt Schnee.', '❄️');
+  pause('bbq', 'Der Grill macht Winterpause.', '❄️'); pause('flowerbed', 'Die Blumen schlafen unter dem Schnee.', '🌱');
+  ACT.wint = (x, el) => walkTo(x - 150, 700, () => { G.face = 1; lgToast(el.dataset.msg, 3600); fx(el.dataset.ic, x, WALL - 160, 0, 3); tone(1320, 0.2, 'sine', 0.07); tone(990, 0.3, 'sine', 0.06, 0.15); });
+  if (SPR.picnic) SPR.picnic.forEach((d) => { d.style.display = 'none'; });            // kein Picknick im Schnee
+  document.querySelectorAll('.nfly').forEach((e) => { e.style.display = 'none'; });     // keine Glühwürmchen
+  // Papa steht im Winter nicht am Grill, sondern in der Küche (er trägt ja die Schürze); nachts bleibt er dort
+  if (typeof NPC !== 'undefined' && NPC.dad) { const n = NPC.dad; npcPut(n, 3900); n.home = 3900; NWR.dad = [3780, 4230]; }
+  if (typeof nzSleep === 'function') { const z0 = nzSleep; nzSleep = (k) => { if (k !== 'dad') z0(k); }; }
+}

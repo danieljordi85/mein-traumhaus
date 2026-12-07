@@ -5,6 +5,7 @@ if (!XM) XM = {}; XM.orn = XM.orn || []; XM.lt = XM.lt || {}; XM.deco = XM.deco 
 const xmSave = () => { try { localStorage.setItem('th_xmas', JSON.stringify(XM)); } catch (_) {} };
 const XL = [null, ['#ffe7a0'], ['#ff4d5e', '#ffd84a', '#4fd66b', '#4aa8ff', '#ff7be0'], ['#ff8fc8', '#ffffff']];   // Lichterfarben: warm, bunt, rosa
 const XLN = ['aus', 'warm', 'bunt', 'rosa'];
+const WINTER = (() => { let v = null; try { v = localStorage.getItem('th_season'); } catch (_) {} if (v) return v === 'w'; const m = new Date().getMonth(); return m === 11 || m <= 1; })();
 const xNow = () => window.__xnow ? new Date(window.__xnow) : new Date();
 
 // ===== Der Baum (im Zimmer und gross in der Nahansicht, gleiche Zeichnung) =====
@@ -41,13 +42,14 @@ xdEl.reindeer = [xsp('x_reindeer', 8215, 750, 190, { ...P('✨'), z: 758 })];
 xdEl.canes = [xsp('x_canes', 6528, WALL + 44, 96, P('🍭'))];
 xdEl.sleigh = [xsp('x_sleigh', 9075, 752, 150, { ...P('🎁'), z: 760 })];
 // Schnee im Garten: Schneehaufen am Zaun und fallende Flocken
-xdEl.snow = []; for (let x = WW + 230; x < WW + GW; x += 452) xdEl.snow.push(xsp('x_snow', x, WALL + 2, 60, { z: 5 }));
+xdEl.snow = [];
 const xSnowF = $('div', 'xsnow', floors[0]); xSnowF.style.cssText = `left:${WW}px;width:${GW}px`; xdEl.snow.push(xSnowF);
 for (let i = 0; i < 46; i++) { const s = $('div', 'xflake', xSnowF), z = 5 + (i % 5) * 2; s.style.cssText = `left:${(i * 73.7) % GW}px;width:${z}px;height:${z}px;animation-duration:${7 + (i % 6) * 1.3}s;animation-delay:${-((i * 1.9) % 13)}s`; }
 const XD = [['garland', 'Girlande', 3, 0, 1728, 400], ['stockings', 'Strümpfe', 3, 0, 1728, 450], ['wreath', 'Kranz', 2, 0, 1340, 200], ['gifts', 'Geschenke', 4, 0, 318, 560], ['advent', 'Adventskranz', 2, 0, 1728, 320], ['nutcracker', 'Nussknacker', 3, 0, 1466, 500], ['starwin', 'Fensterstern', 2, 0, 576, 260],
-  ['snowman', 'Schneemann', 4, 1, 8690, 540], ['reindeer', 'Rentier', 5, 1, 8215, 640], ['canes', 'Zuckerstangen', 3, 1, 6528, 590], ['sleigh', 'Schlitten', 6, 1, 9050, 680], ['snow', 'Schnee', 4, 1, 7600, 400]];
+  ['snowman', 'Schneemann', 4, 1, 8690, 540], ['reindeer', 'Rentier', 5, 1, 8215, 640], ['canes', 'Zuckerstangen', 3, 1, 6528, 590], ['sleigh', 'Schlitten', 6, 1, 9050, 680], ['snow', 'Schneeflocken', 3, 1, 7600, 300]];
 const XD_IMG = { stockings: 'x_stockings' };
-function xdApply(k) { xdEl[k].forEach((e) => { e.style.display = XM.deco[k] ? '' : 'none'; }); }
+const xdTab = {}; XD.forEach((d) => { xdTab[d[0]] = d[3]; });
+function xdApply(k) { const on = XM.deco[k] && (WINTER || !xdTab[k]); xdEl[k].forEach((e) => { e.style.display = on ? '' : 'none'; }); }   // Schneemann und Co. nur im Winter
 // Adventskranz: so viele Kerzen brennen, wie Adventssonntage vorbei sind
 function xAdvN() { const d = xNow(), y = d.getFullYear(), m = d.getMonth(); if (m < 10) return m === 0 && d.getDate() <= 6 ? 4 : 0; const c = new Date(y, 11, 25), s4 = 25 - (c.getDay() || 7); let n = 0; for (let i = 0; i < 4; i++) if (d >= new Date(y, 11, s4 - 7 * (3 - i))) n++; return n; }
 function xAdvApply() { const n = xAdvN(); xFl.forEach((f, i) => { f.style.display = i < n ? '' : 'none'; }); }
@@ -96,6 +98,7 @@ function xmDraw() {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
     [0, 1, 2, 3].forEach((c) => xmOpt(row, 'x:l:' + a, c ? 3 : 0, xmDots(c), (XM.lt[a] || 0) === c, () => { XM.lt[a] = c; xmSave(); xlApply(a); shShow(f, a === 'g' ? x : (G.f === f ? G.x + 230 : x), 120, c ? 'Schau! Die Lichterkette leuchtet.' : 'Die Lichterkette ist aus.', null); }));
   });
+  else if (xmTab === 3 && !WINTER) $('div', 'xm-hint', list).innerHTML = '⛄ Schneemann, Rentier, Schlitten und Schneeflocken gibt es im Winter.<br>❄️ Tippe unten auf die Schneeflocke, dann wird es Winter.';
   else { const it = XD.filter((d) => d[3] === xmTab - 2), per = xmTab === 2 ? 4 : 3; let row;
     it.forEach(([k, name, need, , x, y], i) => { if (i % per === 0) row = $('div', 'sh-row xm-deco', list);
       xmOpt(row, 'x:d:' + k, need, `<img src="img/${XD_IMG[k] || 'x_' + k}.webp"><b class="xm-name">${name}</b>` + (XM.deco[k] ? '<em class="xm-on">✓</em>' : ''), !!XM.deco[k], () => { XM.deco[k] = XM.deco[k] ? 0 : 1; xmSave(); xdApply(k); shShow(0, x, y, XM.deco[k] ? 'Schau! Neu bei dir: ' + name + '.' : name + ': weggeräumt.', xdEl[k][0]); }); });

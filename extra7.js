@@ -27,7 +27,7 @@ tbv.querySelector('.tb-ok').addEventListener('pointerdown', (e) => {
 ACT.table = (x) => walkTo(x - 200, 700, () => xOpen('table', tbv, x, tbStart));
 
 // ---------- Sticker-Album: für jede geschaffte Sache ein Sticker ----------
-const STK = [['cook', '🍰', 'Backen'], ['aqua', '🐠', 'Fische'], ['fridge', '🧃', 'Kühlschrank'], ['table', '🍽️', 'Tisch decken'], ['books', '📖', 'Geschichte'], ['teeth', '🪥', 'Zähne'], ['wash', '👕', 'Wäsche'], ['drawer', '🧦', 'Kommode'], ['makeup', '💄', 'Schminken'], ['learn', '✏️', 'Schreibtisch'], ['piano', '🎹', 'Klavier'], ['toys', '🧸', 'Paare'], ['dolls', '🏠', 'Puppenhaus'], ['logic', '🧩', 'Rätsel']];
+const STK = [['cook', '🍰', 'Backen'], ['aqua', '🐠', 'Fische'], ['fridge', '🧃', 'Kühlschrank'], ['table', '🍽️', 'Tisch decken'], ['books', '📖', 'Geschichte'], ['teeth', '🪥', 'Zähne'], ['wash', '👕', 'Wäsche'], ['drawer', '🧦', 'Kommode'], ['makeup', '💄', 'Schminken'], ['learn', '✏️', 'Schreibtisch'], ['piano', '🎹', 'Klavier'], ['toys', '🧸', 'Paare'], ['dolls', '🏠', 'Puppenhaus'], ['logic', '🧩', 'Rätsel'], ['water', '🌷', 'Blumen']];
 let STG = {}; try { STG = JSON.parse(localStorage.getItem('th_stick') || '{}'); } catch (_) {}
 const skBtn = $('div', '', stage); skBtn.id = 'stickbtn'; skBtn.textContent = '📒'; skBtn.dataset.act = 'album'; skBtn.dataset.x = 0;
 const skv = xView('skv', '<div class="sh-title sk-title"></div><div class="sk-grid"></div>');

@@ -47,12 +47,14 @@ LAY.forEach((row, f) => {
   });
 });
 // Gegenstand: n=Bild, x=Mitte, y=Unterkante, h=Höhe
+const SPR = {};
 function sp(f, n, x, y, h, o = {}) {
   const m = MAN[n]; if (o.k) h = o.k * (m.box[3] - m.box[1]);
   const w = h * m.w / m.h, d = $('div', 'sp ' + (o.cls || ''), o.fore ? fore : floors[f]);
   d.style.cssText = `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px;z-index:${o.z || Math.round(y)}`;
   const im = $('img', '', d); im.src = 'img/' + n + '.webp'; im.style.cssText = 'width:100%;height:100%;display:block';
   if (o.flip) im.style.transform = 'scaleX(-1)';
+  (SPR[n] = SPR[n] || []).push(d); d.im = im; d.base = { l: x - w / 2, t: y - h, h };
   if (o.act) { d.dataset.act = o.act; d.dataset.x = x; if (o.poke) d.dataset.poke = o.poke; } else d.style.pointerEvents = 'none';
   if (o.use) {
     im.className = 'baseimg'; d.frames = [];

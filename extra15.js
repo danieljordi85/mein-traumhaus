@@ -2,7 +2,7 @@
 // ---------- Hüte, Brillen und Kette vom Schminktisch auch an der kleinen Figur ----------
 // Eigene saubere Bilder pro Teil (img/ac_<teil>.webp von vorne, _s von der Seite, _b von hinten).
 // Lage: HEADS (Gesicht pro Pose) + ACCP.item (Grösse und Anker pro Teil) + ACCP.pose (Versatz, Grösse, Neigung des Kopfes).
-const ACC_N = ['necklace', 'glasses', 'shades', 'tiara', 'bow', 'flowers', 'catears', 'cap', 'sunhat', 'beanie'];
+const ACC_N = ['necklace', 'glasses', 'shades', 'tiara', 'bow', 'flowers', 'catears', 'cap', 'sunhat', 'beanie', 'santa'];
 const ACC_HIDE = /u_vanity/;      // am Schminktisch (Spiegelbild) trägt sie nichts
 function accMake(host) { const d = $('div', 'acc', host); d.L = {}; ACC_N.forEach((n) => { const im = $('img', '', d); im.dataset.n = ''; d.L[n] = im; }); return d; }
 const accG = accMake(gin); let accU = null, accUel = null;
@@ -14,7 +14,7 @@ function accPut(d, l, t, w, h, hd, key) {
   ACC_N.forEach((n) => {
     const im = d.L[n], v = ACCP.item[n][view], eye = n === 'glasses' || n === 'shades';
     if (!(MKS.deco && MKS.deco['mk_' + n]) || !v || (eye && /lounger/.test(key))) { im.style.display = 'none'; return; }   // auf der Liege trägt sie schon eine Sonnenbrille
-    const hat = (n === 'cap' || n === 'sunhat' || n === 'beanie') && adj.length > 5, hs = hat ? adj[5] : 1, hx = hat ? adj[6] : 0, hy = hat ? adj[7] : 0;
+    const hat = (n === 'cap' || n === 'sunhat' || n === 'beanie' || n === 'santa') && adj.length > 5, hs = hat ? adj[5] : 1, hx = hat ? adj[6] : 0, hy = hat ? adj[7] : 0;
     const name = 'ac_' + n + (kind === 1 ? '_s' : kind === 2 && n === 'cap' ? '_b' : ''), m = ACCM[name];
     if (im.dataset.n !== name) { im.dataset.n = name; im.src = 'img/' + name + '.webp'; }
     const H = v[0] * fw * hs * m[1] / m[0], W = v[0] * fw * hs * (eye && kind === 0 && adj[4] ? adj[4] : 1);

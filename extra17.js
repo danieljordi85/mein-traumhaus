@@ -1,0 +1,189 @@
+'use strict';
+// ---------- Weihnachten: Baum wählen und schmücken, Lichterketten, Deko im Haus und im Garten, Adventskalender ----------
+let XM = null; try { XM = JSON.parse(localStorage.getItem('th_xmas') || 'null'); } catch (_) {}
+if (!XM) XM = {}; XM.orn = XM.orn || []; XM.lt = XM.lt || {}; XM.deco = XM.deco || {}; XM.cal = XM.cal || {};
+const xmSave = () => { try { localStorage.setItem('th_xmas', JSON.stringify(XM)); } catch (_) {} };
+const XL = [null, ['#ffe7a0'], ['#ff4d5e', '#ffd84a', '#4fd66b', '#4aa8ff', '#ff7be0'], ['#ff8fc8', '#ffffff']];   // Lichterfarben: warm, bunt, rosa
+const XLN = ['aus', 'warm', 'bunt', 'rosa'];
+const xNow = () => window.__xnow ? new Date(window.__xnow) : new Date();
+
+// ===== Der Baum (im Zimmer und gross in der Nahansicht, gleiche Zeichnung) =====
+const XT_TREES = [null, 'x_tree1', 'x_tree2', 'x_tree3'], XT_X = 170, XT_H = 470;
+const xtIn = (fx, fy) => fy > 0.08 && fy < 0.9 && Math.abs(fx - 0.5) < 0.04 + 0.43 * fy;
+const XT_BULBS = (() => { const a = []; [0.17, 0.29, 0.41, 0.53, 0.65, 0.77, 0.88].forEach((t, r) => { const hw = (0.04 + 0.42 * t) * 0.9, n = Math.max(3, Math.round(hw * 26)); for (let i = 0; i < n; i++) { const u = i / (n - 1); a.push([0.5 - hw + 2 * hw * u, t + 0.035 * Math.sin(Math.PI * u) + (r % 2 ? 0.03 : -0.03) * (u - 0.5)]); } }); return a; })();
+function xtDraw(ov, H, W) {
+  ov.innerHTML = '';
+  if (XM.tl) { const cols = XL[XM.tl], s = Math.max(6, H * 0.021); XT_BULBS.forEach(([x, y], i) => { const b = $('div', 'xt-b', ov), c = cols[i % cols.length]; b.style.cssText = `left:${x * W - s / 2}px;top:${y * H - s / 2}px;width:${s}px;height:${s}px;background:${c};color:${c};animation-delay:${-((i * 0.37) % 2.4)}s`; }); }
+  XM.orn.forEach(([id, x, y], i) => { const m = MAN['x_o' + id], s = H * 0.1 / Math.max(m.w, m.h), im = $('img', 'xt-o', ov); im.src = 'img/x_o' + id + '.webp'; im.style.cssText = `left:${x * W - m.w * s / 2}px;top:${y * H - m.h * s * 0.12}px;width:${m.w * s}px;height:${m.h * s}px`; im.dataset.i = i; });
+  if (XM.top) { const m = MAN['x_t' + XM.top], w = H * 0.2, h = w * m.h / m.w, im = $('img', 'xt-t', ov); im.src = 'img/x_t' + XM.top + '.webp'; im.style.cssText = `left:${W / 2 - w / 2}px;top:${H * 0.1 - h}px;width:${w}px;height:${h}px`; }
+}
+const xTree = sp(0, 'x_tree1', XT_X, WALL + 14, XT_H, { act: 'xtree' }), xTreeOv = $('div', 'xt-ov', xTree);
+const xGlow = nLight(0, XT_X, WALL - 200, 340, 'rgba(255,225,150,.75)');
+function xTreeApply() {
+  const on = !!XM.tree; xTree.style.display = on ? '' : 'none'; if (SPR.plant && SPR.plant[0]) SPR.plant[0].style.display = on ? 'none' : '';
+  if (on) { const n = XT_TREES[XM.tree], m = MAN[n], w = XT_H * m.w / m.h; xTree.im.src = 'img/' + n + '.webp'; xTree.style.width = w + 'px'; xTree.style.left = XT_X - w / 2 + 'px'; xtDraw(xTreeOv, XT_H, w); }
+  xGlow.style.display = on && XM.tl ? '' : 'none';
+}
+
+// ===== Deko-Stücke: stehen schon da, sichtbar erst, wenn sie gekauft und eingeschaltet sind =====
+const xdEl = {};
+const xsp = (n, x, y, h, o = {}) => sp(0, n, x, y, h, o);
+xdEl.garland = [xsp('x_garland', 1728, 462, 112, { z: 610 })];
+xdEl.stockings = [xsp('x_s1', 1543, 500, 96, { z: 611 }), xsp('x_s2', 1607, 500, 96, { z: 611 }), xsp('x_s3', 1850, 500, 96, { z: 611 }), xsp('x_s1', 1913, 500, 96, { z: 611, flip: true })];
+xdEl.wreath = [xsp('x_wreath', 1340, 286, 176, { z: 600 })];
+xdEl.gifts = [xsp('x_gifts', 318, WALL + 46, 128, P('🎁'))];
+const xAdv = xsp('x_advent', 1728, 356, 78, { act: 'xadv', z: 612 }); xdEl.advent = [xAdv];
+const xFl = [0.171, 0.39, 0.612, 0.831].map((x) => { const f = $('div', 'xflame', xAdv); f.style.left = x * 100 + '%'; return f; });
+xdEl.nutcracker = [xsp('x_nutcracker', 1466, WALL + 8, 178, P('🎶'))];
+const xStarW = xsp('x_starwin', 576, 300, 135, { cls: 'hang', z: 600 }); const xStarG = $('div', 'glow xstarg', floors[0]); xStarG.style.cssText = 'left:446px;top:105px;width:260px;height:260px;z-index:599'; xdEl.starwin = [xStarW, xStarG];
+xdEl.snowman = [xsp('x_snowman', 8712, WALL + 62, 235, P('⛄'))];
+xdEl.reindeer = [xsp('x_reindeer', 8215, 750, 190, { ...P('✨'), z: 758 })];
+xdEl.canes = [xsp('x_canes', 6528, WALL + 44, 96, P('🍭'))];
+xdEl.sleigh = [xsp('x_sleigh', 9075, 752, 150, { ...P('🎁'), z: 760 })];
+// Schnee im Garten: Schneehaufen am Zaun und fallende Flocken
+xdEl.snow = []; for (let x = WW + 230; x < WW + GW; x += 452) xdEl.snow.push(xsp('x_snow', x, WALL + 2, 60, { z: 5 }));
+const xSnowF = $('div', 'xsnow', floors[0]); xSnowF.style.cssText = `left:${WW}px;width:${GW}px`; xdEl.snow.push(xSnowF);
+for (let i = 0; i < 46; i++) { const s = $('div', 'xflake', xSnowF), z = 5 + (i % 5) * 2; s.style.cssText = `left:${(i * 73.7) % GW}px;width:${z}px;height:${z}px;animation-duration:${7 + (i % 6) * 1.3}s;animation-delay:${-((i * 1.9) % 13)}s`; }
+const XD = [['garland', 'Girlande', 3, 0, 1728, 400], ['stockings', 'Strümpfe', 3, 0, 1728, 450], ['wreath', 'Kranz', 2, 0, 1340, 200], ['gifts', 'Geschenke', 4, 0, 318, 560], ['advent', 'Adventskranz', 2, 0, 1728, 320], ['nutcracker', 'Nussknacker', 3, 0, 1466, 500], ['starwin', 'Fensterstern', 2, 0, 576, 260],
+  ['snowman', 'Schneemann', 4, 1, 8690, 540], ['reindeer', 'Rentier', 5, 1, 8215, 640], ['canes', 'Zuckerstangen', 3, 1, 6528, 590], ['sleigh', 'Schlitten', 6, 1, 9050, 680], ['snow', 'Schnee', 4, 1, 7600, 400]];
+const XD_IMG = { stockings: 'x_stockings' };
+function xdApply(k) { xdEl[k].forEach((e) => { e.style.display = XM.deco[k] ? '' : 'none'; }); }
+// Adventskranz: so viele Kerzen brennen, wie Adventssonntage vorbei sind
+function xAdvN() { const d = xNow(), y = d.getFullYear(), m = d.getMonth(); if (m < 10) return m === 0 && d.getDate() <= 6 ? 4 : 0; const c = new Date(y, 11, 25), s4 = 25 - (c.getDay() || 7); let n = 0; for (let i = 0; i < 4; i++) if (d >= new Date(y, 11, s4 - 7 * (3 - i))) n++; return n; }
+function xAdvApply() { const n = xAdvN(); xFl.forEach((f, i) => { f.style.display = i < n ? '' : 'none'; }); }
+ACT.xadv = (x) => walkTo(x - 150, 700, () => { const n = xAdvN(); lgToast(n ? (n === 1 ? 'Heute brennt eine Kerze. Es ist der 1. Advent.' : 'Heute brennen ' + n + ' Kerzen. Es ist der ' + n + '. Advent.') : 'Die Kerzen brennen im Advent.', 3600); fx('🕯️', x, 300, 0, 2); tone(880, 0.3, 'sine', 0.08); });
+
+// ===== Lichterketten: Bögen unter der Decke und am Gartenzaun, leuchten auch in der Nacht =====
+function xlMake(f, x0, x1, y, z) {
+  const NS = 'http://www.w3.org/2000/svg', W = x1 - x0, SW = 288, s = document.createElementNS(NS, 'svg'), mk = (t, at, p) => { const e = document.createElementNS(NS, t); Object.keys(at).forEach((k) => e.setAttribute(k, at[k])); p.appendChild(e); return e; };
+  s.setAttribute('class', 'xl'); s.setAttribute('viewBox', `0 0 ${W} 64`); s.style.cssText = `left:${x0}px;top:${y}px;width:${W}px;height:64px;display:none${z ? ';z-index:' + z : ''}`;
+  let d = 'M0 6'; for (let i = 0; i * SW < W; i++) d += ` Q${i * SW + SW / 2} 54 ${(i + 1) * SW} 6`;
+  mk('path', { d, fill: 'none', stroke: '#2f6b45', 'stroke-width': 2.2 }, s);
+  const gs = [0, 1, 2].map((i) => mk('g', { class: 'xl-g xl-g' + i }, s)), bulbs = [];
+  for (let x = 18, i = 0; x < W; x += 36, i++) { const u = (x % SW) / SW, yy = 6 + 2 * u * (1 - u) * 48 + 5; bulbs.push([mk('circle', { cx: x, cy: yy, r: 13, opacity: 0.38 }, gs[i % 3]), mk('circle', { cx: x, cy: yy, r: 6 }, gs[i % 3])]); }
+  floors[f].appendChild(s); return { s, bulbs };
+}
+const XLA = { 0: [xlMake(0, 0, WW, 56)], 1: [xlMake(1, 0, WW, 56)], 2: [xlMake(2, 0, WW, 56)], g: [xlMake(0, WW, WW + GW, 470, 590)] };
+const XLR = [[0, 'Stock 1', 0, 900], [1, 'Stock 2', 1, 900], [2, 'Stock 3', 2, 900], ['g', 'Garten', 0, WW + 700]];
+function xlApply(a) { const c = XM.lt[a] || 0; XLA[a].forEach((o) => { o.s.style.display = c ? '' : 'none'; if (c) o.bulbs.forEach(([h, k], i) => { const col = XL[c][i % XL[c].length]; h.setAttribute('fill', col); k.setAttribute('fill', col); }); }); }
+
+// ===== Weihnachts-Knopf: Baum, Lichter, Deko aussuchen und mit Sternen kaufen =====
+const xmBtn = $('div', '', stage); xmBtn.id = 'xmasbtn'; xmBtn.textContent = '🎄'; xmBtn.dataset.act = 'xmas'; xmBtn.dataset.x = 0;
+const xmv = xView('xmv', '<div class="sh-title">Schmücke dein Haus für Weihnachten!</div><div class="sh-tabs"></div><div class="sh-list"></div>');
+let xmTab = 0, xmAsk = null;
+function xmOpt(row, key, need, inner, sel, pick) {
+  const mine = ownHas(key, need), o = $('div', 'sh-opt' + (sel ? ' sel' : '') + (mine ? '' : ' buy'), row); o.innerHTML = inner + (mine ? '' : `<small>${need} ⭐</small>`);
+  o.addEventListener('pointerdown', (e) => {
+    e.stopPropagation(); const title = xmv.querySelector('.sh-title');
+    if (!ownHas(key, need)) {
+      if (starCount < need) { xmAsk = null; title.textContent = 'Das kostet ' + need + ' Sterne, du hast ' + starCount + '. Spiele im Haus, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
+      if (xmAsk !== key + inner) { xmAsk = key + inner; xmv.querySelectorAll('.sh-opt.ask').forEach((x) => x.classList.remove('ask')); o.classList.add('ask'); title.textContent = 'Kaufen für ' + need + ' Sterne? Tippe es nochmal an.'; tone(880, 0.08, 'sine', 0.07); return; }
+      xmAsk = null; ownBuy(key, need, xmv.querySelector('.xv-stars'));
+    }
+    pick();
+  });
+  return o;
+}
+const xmDots = (c) => c ? '<div class="xm-dots">' + [0, 1, 2, 3, 4].map((i) => `<i style="background:${XL[c][i % XL[c].length]};color:${XL[c][i % XL[c].length]}"></i>`).join('') + '</div>' : '<span class="xm-off">🚫</span>';
+function xmDraw() {
+  const tabs = xmv.querySelector('.sh-tabs'), list = xmv.querySelector('.sh-list'); tabs.innerHTML = ''; list.innerHTML = '';
+  ['Baum', 'Lichter', 'Im Haus', 'Garten'].forEach((t, i) => { const b = $('div', 'sh-tab' + (i === xmTab ? ' sel' : ''), tabs); b.textContent = t; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); xmTab = i; xmAsk = null; tone(700, 0.06, 'sine', 0.06); xmDraw(); }); });
+  if (xmTab === 0) {
+    const row = $('div', 'sh-row xm-big', list); $('div', 'sh-lab', row).textContent = 'Baum';
+    [0, 0, 6, 10].forEach((need, i) => xmOpt(row, 'x:t:' + i, need, i ? `<img src="img/${XT_TREES[i]}.webp">` : '<span class="xm-off">🚫</span>', (XM.tree || 0) === i, () => { XM.tree = i; xmSave(); xTreeApply(); shShow(0, XT_X, 380, i ? 'Dein Baum steht! Tippe ihn an und schmücke ihn.' : 'Der Baum ist weggeräumt.', i ? xTree : null); }));
+    $('div', 'xm-hint', list).innerHTML = '🎄 Tippe den Baum im Wohnzimmer an. Dann kannst du ihn schmücken.<br>🎅 Die Weihnachtsmütze findest du am Schminktisch.<br>📅 Der Adventskalender hängt im Wohnzimmer an der Wand.';
+  } else if (xmTab === 1) XLR.forEach(([a, name, f, x]) => {
+    const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
+    [0, 1, 2, 3].forEach((c) => xmOpt(row, 'x:l:' + a, c ? 3 : 0, xmDots(c), (XM.lt[a] || 0) === c, () => { XM.lt[a] = c; xmSave(); xlApply(a); shShow(f, a === 'g' ? x : (G.f === f ? G.x + 230 : x), 120, c ? 'Schau! Die Lichterkette leuchtet.' : 'Die Lichterkette ist aus.', null); }));
+  });
+  else { const it = XD.filter((d) => d[3] === xmTab - 2), per = xmTab === 2 ? 4 : 3; let row;
+    it.forEach(([k, name, need, , x, y], i) => { if (i % per === 0) row = $('div', 'sh-row xm-deco', list);
+      xmOpt(row, 'x:d:' + k, need, `<img src="img/${XD_IMG[k] || 'x_' + k}.webp"><b class="xm-name">${name}</b>` + (XM.deco[k] ? '<em class="xm-on">✓</em>' : ''), !!XM.deco[k], () => { XM.deco[k] = XM.deco[k] ? 0 : 1; xmSave(); xdApply(k); shShow(0, x, y, XM.deco[k] ? 'Schau! Neu bei dir: ' + name + '.' : name + ': weggeräumt.', xdEl[k][0]); }); });
+    while (row && row.children.length < per) $('div', 'sh-opt xm-empty', row);
+  }
+}
+ACT.xmas = () => { if (G.use || G.sit) return; XO = 'xmas'; xStars(xmv.querySelector('.xv-stars')); xmAsk = null; xmv.querySelector('.sh-title').textContent = 'Schmücke dein Haus für Weihnachten!'; xmDraw(); xmv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
+
+// ===== Nahansicht: den Baum schmücken (Schmuck an den Baum ziehen), mit Wünschen zum Zählen =====
+const xtv = xView('xtv', '<div class="sh-title xt-msg"></div><div class="xt-host"><img class="xt-img"><div class="xt-ov"></div></div><div class="xt-side"><div class="xt-lab">Spitze</div><div class="xt-row xt-tops"></div><div class="xt-lab">Lichter</div><div class="xt-row xt-lts"></div><div class="xt-lab">Schmuck: zieh ihn an den Baum</div><div class="xt-pal"></div><div class="xt-clr">🧹 Alles abräumen</div></div>');
+const XTH = 596, XTL = 44, XTT = 158; let xtW = 0, xtD = null, xtWi = null, xtClr = 0;
+const xtHost = xtv.querySelector('.xt-host'), xtOv = xtHost.querySelector('.xt-ov'), xtMsg = xtv.querySelector('.xt-msg');
+const XW = [[1, 'rote Kugeln'], [2, 'goldene Kugeln'], [3, 'rosa Kugeln'], [5, 'lila Kugeln'], [7, 'blaue Kugeln'], [8, 'grüne Kugeln'], [13, 'Zuckerstangen'], [15, 'Glocken'], [16, 'Schleifen'], [17, 'Schneeflocken'], [18, 'Engel'], [19, 'Herzen'], [20, 'Geschenke'], [21, 'Sterne'], [23, 'Rentiere'], [24, 'Tannzapfen']];
+const XNUM = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs'];
+const xtCnt = (id) => XM.orn.filter((o) => o[0] === id).length;
+function xtRe() { xtDraw(xtOv, XTH, xtW); xTreeApply(); }
+function xtWish() {
+  let w, n; do { w = XW[Math.floor(Math.random() * XW.length)]; n = 2 + Math.floor(Math.random() * 5); } while (xtCnt(w[0]) === n || (xtWi && xtWi.id === w[0]));
+  xtWi = { id: w[0], n }; xtMsg.innerHTML = `Wunsch: Hänge genau <b>${(XM.wn || 0) % 2 ? XNUM[n] : n}</b> <img src="img/x_o${w[0]}.webp"> <b>${w[1]}</b> an den Baum.`;
+}
+function xtCheck() {
+  if (!xtWi || xtWi.done || xtCnt(xtWi.id) !== xtWi.n) return; xtWi.done = 1; XM.wn = (XM.wn || 0) + 1; xmSave();
+  xtMsg.textContent = 'Genau richtig gezählt! ⭐'; addStars(1, xtv, xtv.querySelector('.xv-stars')); const me = xtWi; setTimeout(() => { if (XO === 'xtree' && xtWi === me) xtWish(); }, 2800);
+}
+function xtSide() {
+  const tops = xtv.querySelector('.xt-tops'), lts = xtv.querySelector('.xt-lts'); tops.innerHTML = ''; lts.innerHTML = '';
+  [0, 1, 2, 3].forEach((i) => { const o = $('div', 'xt-opt' + ((XM.top || 0) === i ? ' sel' : ''), tops); o.innerHTML = i ? `<img src="img/x_t${i}.webp">` : '<span>🚫</span>'; o.addEventListener('pointerdown', (e) => { e.stopPropagation(); XM.top = i; xmSave(); tone(1047, 0.1, 'sine', 0.08); xtSide(); xtRe(); }); });
+  [0, 1, 2, 3].forEach((c) => { const o = $('div', 'xt-opt' + ((XM.tl || 0) === c ? ' sel' : ''), lts); o.innerHTML = xmDots(c); o.addEventListener('pointerdown', (e) => { e.stopPropagation(); XM.tl = c; xmSave(); tone(1319, 0.1, 'sine', 0.08); xtSide(); xtRe(); }); });
+}
+const xtPal = xtv.querySelector('.xt-pal');
+for (let id = 1; id <= 24; id++) { const o = $('div', 'xt-pi', xtPal); o.innerHTML = `<img src="img/x_o${id}.webp">`; o.addEventListener('pointerdown', (e) => xtGrab(e, id, null)); }
+const xtPt = (e) => { const r = xtv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1024, (e.clientY - r.top) / r.height * 768]; };
+function xtMove(e) { const [x, y] = xtPt(e); xtD.hx = x; xtD.hy = y - xtD.h - 18 + xtD.h * 0.12; xtD.el.style.left = x - xtD.w / 2 + 'px'; xtD.el.style.top = y - xtD.h - 18 + 'px'; }
+function xtGrab(e, id, from) {
+  e.stopPropagation(); e.preventDefault(); if (xtD) return;
+  const m = MAN['x_o' + id], s = XTH * 0.1 / Math.max(m.w, m.h), el = $('img', 'xt-drag', xtv); el.src = 'img/x_o' + id + '.webp'; el.style.width = m.w * s + 'px'; el.style.height = m.h * s + 'px';
+  xtD = { id, el, w: m.w * s, h: m.h * s }; if (from !== null) { XM.orn.splice(from, 1); xtRe(); } xtMove(e); tone(900, 0.06, 'sine', 0.06);
+}
+xtOv.addEventListener('pointerdown', (e) => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) xtGrab(e, XM.orn[+i][0], +i); });
+xtv.addEventListener('pointermove', (e) => { if (xtD) xtMove(e); });
+function xtDrop() {
+  if (!xtD) return; const d = xtD; xtD = null; d.el.remove(); const fx2 = (d.hx - XTL) / xtW, fy = (d.hy - XTT) / XTH;
+  if (xtIn(fx2, fy) && XM.orn.length < 70) { XM.orn.push([d.id, Math.round(fx2 * 1000) / 1000, Math.round(fy * 1000) / 1000]); tone(1320, 0.25, 'sine', 0.1); tone(1760, 0.3, 'sine', 0.07, 0.08); }
+  else tone(500, 0.1, 'sine', 0.05);
+  xmSave(); xtRe(); xtCheck();
+}
+xtv.addEventListener('pointerup', xtDrop); xtv.addEventListener('pointercancel', xtDrop); xtv.addEventListener('pointerleave', xtDrop);
+xtv.querySelector('.xt-clr').addEventListener('pointerdown', (e) => {
+  e.stopPropagation(); const b = e.currentTarget; if (!XM.orn.length) return;
+  if (!xtClr) { xtClr = 1; b.textContent = 'Wirklich alles weg? Nochmal tippen.'; setTimeout(() => { xtClr = 0; b.textContent = '🧹 Alles abräumen'; }, 3000); return; }
+  xtClr = 0; b.textContent = '🧹 Alles abräumen'; XM.orn = []; xmSave(); xtRe(); tone(440, 0.15, 'sine', 0.07);
+});
+function xtStart() { const n = XT_TREES[XM.tree], m = MAN[n]; xtW = XTH * m.w / m.h; xtHost.style.cssText = `left:${XTL}px;top:${XTT}px;width:${xtW}px;height:${XTH}px`; xtHost.querySelector('.xt-img').src = 'img/' + n + '.webp'; xtSide(); xtRe(); xtWi = null; xtWish(); }
+ACT.xtree = (x) => walkTo(x + 190, 700, () => xOpen('xtree', xtv, x, xtStart));
+
+// ===== Adventskalender: jeden Tag ein Türchen mit einer kleinen Aufgabe =====
+const XC_ORD = [7, 19, 2, 14, 23, 10, 4, 16, 21, 1, 12, 18, 9, 24, 6, 15, 3, 20, 13, 5, 22, 11, 17, 8];
+const XC_GIFT = ['🧸', '🍪', '🍬', '⭐', '🎈', '🦄', '🍫', '🎀', '🐶', '🍭', '🔔', '🧁', '🐱', '🎨', '🍎', '🧦', '🎵', '🐰', '❄️', '🕯️', '🍊', '🛷', '👑', '🎁'];
+const XCW = [['Stern', '⭐'], ['Kerze', '🕯️'], ['Schlitten', '🛷'], ['Glocke', '🔔'], ['Geschenk', '🎁'], ['Schneemann', '⛄'], ['Tanne', '🎄'], ['Engel', '👼'], ['Keks', '🍪']];
+const XCE = [['star', '⭐'], ['snow', '❄️'], ['tree', '🎄'], ['gift', '🎁'], ['bell', '🔔'], ['candle', '🕯️'], ['snowman', '⛄'], ['cookie', '🍪']];
+const xcDay = () => { const d = xNow(), m = d.getMonth(); return m === 11 ? Math.min(24, d.getDate()) : (m === 0 && d.getDate() <= 6 ? 24 : 0); };
+const xCal = sp(0, 'x_calendar', 1128, 282, 176, { act: 'xcal', z: 600 }), xCalB = $('div', 'xc-badge', xCal); xCalB.textContent = '!';
+const xcOpen = () => { const t = xcDay(); let n = 0; for (let d = 1; d <= t; d++) if (!XM.cal[d]) n++; return n; };
+function xCalApply() { const t = xcDay(); xCal.style.display = t ? '' : 'none'; xCalB.style.display = xcOpen() ? '' : 'none'; }
+const xcv = xView('xcv', '<div class="sh-title xc-title"></div><div class="xc-grid"></div><div class="xc-task"><div class="xc-q"></div><div class="xc-ans"></div></div>');
+let xcCur = 0;
+function xcTitle() { const t = xcDay(), n = xcOpen(); xcv.querySelector('.xc-title').textContent = n ? (n === 1 ? 'Ein Türchen wartet auf dich! Tippe es an.' : n + ' Türchen warten auf dich! Tippe eines an.') : (t >= 24 ? 'Alle Türchen sind offen. Frohe Weihnachten!' : 'Für heute sind alle Türchen offen. Morgen kommt ein neues.'); }
+function xcDraw() {
+  const g = xcv.querySelector('.xc-grid'), t = xcDay(); g.innerHTML = '';
+  XC_ORD.forEach((d) => { const c = $('div', 'xc-door' + (XM.cal[d] ? ' got' : d <= t ? ' can' : ' lock'), g); c.innerHTML = XM.cal[d] ? `<span>${XC_GIFT[d - 1]}</span><small>${d}</small>` : `<b>${d}</b>`;
+    c.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (XM.cal[d]) { tone(1047, 0.1, 'sine', 0.07); c.classList.remove('boing'); void c.offsetWidth; c.classList.add('boing'); return; }
+      if (d > t) { xcv.querySelector('.xc-title').textContent = 'Türchen ' + d + ' geht erst am ' + d + '. Dezember auf.'; tone(220, 0.15, 'square', 0.05); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); return; }
+      xcAsk(d); }); });
+}
+function xcAsk(d) {
+  xcCur = d; const box = xcv.querySelector('.xc-task'), q = box.querySelector('.xc-q'), an = box.querySelector('.xc-ans'), r = (k, m) => (d * k + 3) % m; let opts, right;
+  if (d % 3 === 0) { const a = 4 + r(7, 9), b = 2 + r(5, 7); if (d % 2) { q.innerHTML = `Türchen ${d}: Rechne! <b>${a + b} − ${b} = ?</b>`; right = a; } else { q.innerHTML = `Türchen ${d}: Rechne! <b>${a} + ${b} = ?</b>`; right = a + b; } opts = [right, right + 1 + (d % 2), right - 1 - (d % 4 ? 0 : 1)]; }
+  else if (d % 3 === 1) { const i = r(1, XCW.length); q.innerHTML = `Türchen ${d}: Lies das Wort! <b>${XCW[i][0]}</b>`; right = XCW[i][1]; opts = [right, XCW[(i + 2) % XCW.length][1], XCW[(i + 5) % XCW.length][1]]; }
+  else { const i = r(1, XCE.length); q.innerHTML = `Türchen ${d}: Wie heisst das auf Englisch? <b class="xc-big">${XCE[i][1]}</b>`; right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
+  for (let k = 0; k < d % 3; k++) opts.push(opts.shift());
+  an.innerHTML = ''; opts.forEach((o) => { const b = $('div', 'xc-a', an); b.textContent = o; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d) return;
+    if (o !== right) { tone(220, 0.2, 'triangle', 0.08); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); q.innerHTML = q.innerHTML.replace(/^(Fast! Probier es nochmal\. )?/, 'Fast! Probier es nochmal. '); return; }
+    xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); addStars(2, xcv, xcv.querySelector('.xv-stars')); xcv.querySelector('.xc-title').textContent = 'Türchen ' + d + ' ist offen: ' + XC_GIFT[d - 1] + ' und 2 Sterne für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); }); });
+  box.classList.add('on'); tone(880, 0.1, 'sine', 0.08);
+}
+function xcStart() { xcCur = 0; xcv.querySelector('.xc-task').classList.remove('on'); xcTitle(); xcDraw(); }
+ACT.xcal = (x) => walkTo(x + 120, 700, () => xOpen('xcal', xcv, x, xcStart));
+
+// alles Gemerkte anwenden
+xTreeApply(); XD.forEach((d) => xdApply(d[0])); xAdvApply(); Object.keys(XLA).forEach(xlApply); xCalApply();
+window.__x17 = { XM, xtIn, xmSave, xTreeApply, xcDay };

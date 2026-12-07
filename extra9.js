@@ -4,7 +4,7 @@ const GW_WORD = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs'], GW_F
 sp(0, 'flowerbed', 7300, WALL + 34, 150, { act: 'water', z: 2 });
 const gwv = xView('gwv', '<div class="gw-msg"></div><div class="gw-row"></div><img class="gw-can" src="img/wcan.webp">');
 let GWS = null, gwLv = +(localStorage.getItem('th_gw') || 0);
-function gwSign(n, lv) { if (lv === 0) return '' + n; if (lv === 1) return GW_WORD[n]; if (n < 2) return GW_WORD[n]; const a = 1 + Math.floor(Math.random() * (n - 1)); return a + ' + ' + (n - a); }
+function gwSign(n, lv) { if (lv === 0) return '' + n; if (lv === 1) return GW_WORD[n]; if (Math.random() < 0.5) { const b = 4 + Math.floor(Math.random() * (17 - n)); return (n + b) + ' − ' + b; } if (n < 2) return GW_WORD[n]; const a = 1 + Math.floor(Math.random() * (n - 1)); return a + ' + ' + (n - a); }   // Minus-Aufgaben bis 20
 function gwStart() {
   const lv = Math.min(2, gwLv), max = lv === 2 ? 6 : 5, row = gwv.querySelector('.gw-row'); row.innerHTML = '';
   GWS = { pots: [], done: 0, lock: false };

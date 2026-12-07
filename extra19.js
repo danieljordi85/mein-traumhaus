@@ -100,8 +100,8 @@ const FQ_Y = [['Haus', ['Maus', 'Hund', 'Baum'], 0], ['Hose', ['Schuh', 'Rose', 
 function fqMake(i) {
   if (i === 0) { const r = FQ_R[rnd(FQ_R.length)]; return { head: 'Ich habe ein Rätsel für dich. Lies genau!', q: r[0] + ' Was bin ich?', o: r[1], ok: r[2], oc: 'pic' }; }
   if (i === 1) { const r = FQ_Y[rnd(FQ_Y.length)]; return { head: 'Wir reimen! Welches Wort klingt fast gleich?', q: 'Was reimt sich auf ' + r[0] + '?', o: r[1], ok: r[2], oc: 'word' }; }
-  const v = new Set(); while (v.size < 3) v.add(2 + rnd(9)); const vals = [...v], more = Math.random() < 0.5, want = more ? Math.max(...vals) : Math.min(...vals);
-  const o = vals.map((n) => { if (n > 3 && Math.random() < 0.5) { const a = 1 + rnd(n - 1); return a + ' + ' + (n - a); } return String(n); });
+  const v = new Set(); while (v.size < 3) v.add(4 + rnd(17));   // Zahlenraum bis 20 const vals = [...v], more = Math.random() < 0.5, want = more ? Math.max(...vals) : Math.min(...vals);
+  const o = vals.map((n) => { const z = Math.random(); if (z < 0.4) { const a = 1 + rnd(n - 1); return a + ' + ' + (n - a); } if (z < 0.65 && n < 20) { const b = 1 + rnd(20 - n); return (n + b) + ' − ' + b; } return String(n); });
   return { head: 'Ich wette, das schaffst du nicht! Rechne im Kopf.', q: more ? 'Was ist am meisten?' : 'Was ist am wenigsten?', o, ok: vals.indexOf(want), oc: 'num' };
 }
 const fqv = xView('fqv', '<img class="fr-big"><div class="fq-box"><small class="fq-name"></small><div class="fq-head"></div><div class="fq-q"></div></div><div class="fq-opts"></div>');
@@ -147,7 +147,8 @@ function hpNext() {
   let n; do { n = 1 + rnd(10); } while (n === HP.want); HP.want = n; HP.lock = false; const k = rnd(4); let t;
   if (k === 0) t = 'Hüpfe auf die ' + n + '.';
   else if (k === 1) t = 'Hüpfe auf ' + HP_W[n] + '.';
-  else if (k === 2 && n > 1) { const a = 1 + rnd(n - 1); t = 'Hüpfe auf ' + a + ' + ' + (n - a) + '.'; }
+  else if (k === 2 && n > 1 && Math.random() < 0.5) { const a = 1 + rnd(n - 1); t = 'Hüpfe auf ' + a + ' + ' + (n - a) + '.'; }
+  else if (k === 2) { const b = 1 + rnd(20 - n); t = 'Hüpfe auf ' + (n + b) + ' − ' + b + '.'; }   // Zahlenraum bis 20
   else t = n > 1 ? 'Hüpfe auf die Zahl nach ' + (n - 1) + '.' : 'Hüpfe auf die Zahl vor 2.';
   hpv.querySelector('.hp-title').textContent = t;
 }

@@ -1,6 +1,6 @@
 'use strict';
 // Outfit: '1' = Grundlook, sonst Bilder mit Endung _o2, _o5, _o6
-const OUT = (() => { try { return localStorage.getItem('th_outfit') || '1'; } catch (_) { return '1'; } })();
+let OUT = (() => { try { return localStorage.getItem('th_outfit') || '1'; } catch (_) { return '1'; } })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
 const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 6;
 const maxX = (f) => (f === 0 ? WW + GW : f === 3 || f === 4 ? PW * 2 : f === 5 ? PW : WW); // 4 = Schulzimmer, 5 = Pausenplatz

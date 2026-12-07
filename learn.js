@@ -8,8 +8,8 @@ function pick3(list, i) { const o = [list[i]]; while (o.length < 3) { const c = 
 const GAMES = {
   read: { ic: '📖', name: 'Lesen', hint: 'Lies das Wort. Welches Bild passt?', make: () => { const i = rnd(W_DE.length), o = pick3(W_DE, i); return { q: W_DE[i][0], qc: 'word', opts: o.map((w) => w[1]), oc: 'pic', ok: o.indexOf(W_DE[i]) }; } },
   math: { ic: '🔢', name: 'Rechnen', hint: 'Rechne. Welche Zahl stimmt?', make: () => {
-    let a, b, r, op; if (Math.random() < 0.6) { a = 1 + rnd(8); b = 1 + rnd(10 - a); r = a + b; op = '+'; } else { a = 2 + rnd(9); b = 1 + rnd(a - 1); r = a - b; op = '−'; }
-    const s = new Set([r]); while (s.size < 3) { const c = r + rnd(5) - 2; if (c >= 0 && c <= 12) s.add(c); }
+    let a, b, r, op; if (Math.random() < 0.55) { a = 2 + rnd(17); b = 1 + rnd(20 - a); r = a + b; op = '+'; } else { a = 5 + rnd(16); b = 1 + rnd(a - 1); r = a - b; op = '−'; }   // Zahlenraum bis 20
+    const s = new Set([r]); while (s.size < 3) { const c = r + rnd(7) - 3; if (c >= 0 && c <= 20) s.add(c); }
     const o = shuf([...s]); return { q: `${a} ${op} ${b} = ?`, qc: 'calc', dots: op === '+' ? [a, b] : null, opts: o.map(String), oc: 'num', ok: o.indexOf(r) };
   } },
   eng: { ic: '🇬🇧', name: 'Englisch', hint: 'Wie heisst das auf Englisch?', make: () => { const i = rnd(W_EN.length), o = pick3(W_EN, i); return { q: W_EN[i][1], qc: 'bigpic', opts: o.map((w) => w[0]), oc: 'word', ok: o.indexOf(W_EN[i]), say: W_EN[i][0] }; } },

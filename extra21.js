@@ -1,0 +1,169 @@
+'use strict';
+// ---------- Stadt, Teil 2: Laden (Stockwerk 6) ----------
+// Mama gibt einen Einkaufszettel mit (lesen, Zahlwörter). Am Regal die Sachen in den Korb legen, an der Kasse
+// zusammenzählen und passend in Franken bezahlen (bis 20). Zu Hause kommen die Einkäufe in den Kühlschrank.
+const SH = [ // [eins, Mehrzahl oder null, Preis, kurzer Name]
+  ['ein Apfel', 'Äpfel', 1, 'Apfel'], ['eine Banane', 'Bananen', 1, 'Banane'], ['eine Milch', null, 2, 'Milch'], ['ein Brot', null, 3, 'Brot'],
+  ['ein Käse', null, 3, 'Käse'], ['eine Schachtel Eier', null, 3, 'Eier'], ['ein Rüebli', 'Rüebli', 1, 'Rüebli'], ['eine Tomate', 'Tomaten', 1, 'Tomate'],
+  ['eine Butter', null, 2, 'Butter'], ['ein Joghurt', 'Joghurts', 1, 'Joghurt'], ['eine Schokolade', null, 2, 'Schokolade'], ['ein Orangensaft', null, 3, 'Saft'],
+  ['eine Packung Nudeln', null, 2, 'Nudeln'], ['ein Korb Erdbeeren', null, 3, 'Erdbeeren'], ['eine Gurke', 'Gurken', 1, 'Gurke'], ['ein Glas Honig', null, 3, 'Honig'],
+];
+const SH_W = ['', 'ein', 'zwei', 'drei', 'vier'];
+if (!TN.shop) TN.shop = { list: null, bk: {}, bag: null, n: 0 };
+const SS = TN.shop;
+const shLine = ([id, n]) => (n === 1 ? SH[id][0] : SH_W[n] + ' ' + SH[id][1]);
+const shSum = (l) => l.reduce((s, [id, n]) => s + SH[id][2] * n, 0);
+function shNew() {
+  const cnt = SS.n < 2 ? 3 : 4, maxN = SS.n < 3 ? 3 : 4;
+  for (let tries = 0; tries < 200; tries++) {
+    const ids = new Set(); while (ids.size < cnt) ids.add(rnd(16));
+    const l = [...ids].map((id) => [id, SH[id][1] ? 1 + rnd(maxN) : 1]);
+    const tot = shSum(l); if (tot > 20 || tot < 5 || !l.some((x) => x[1] > 1)) continue;
+    SS.list = l; SS.bk = {}; tnSave(); return;
+  }
+  SS.list = [[0, 2], [2, 1], [3, 1]]; SS.bk = {}; tnSave();
+}
+const shOk = () => SS.list && SS.list.every(([id, n]) => (SS.bk[id] || 0) === n) && Object.keys(SS.bk).every((id) => !SS.bk[id] || SS.list.some((x) => x[0] === +id));
+const shCount = () => Object.values(SS.bk).reduce((a, b) => a + b, 0);
+
+// ===== Raum =====
+tnHot(6, 30, 20, 1090, 525, 'shelf', 600);
+tnHot(6, 1182, 20, 1090, 525, 'shelf', 1400);
+const shSign = $('div', 'tnsign', floors[6]); shSign.style.cssText = `left:36px;top:${WALL - 128}px`; shSign.innerHTML = '<b>🗺️ Stadt</b><i></i>'; shSign.dataset.act = 'town2'; shSign.dataset.x = 150;
+const shBasket = sp(6, 'shop_basket', 420, WALL + 118, 150, { act: 'shelf' }); shBasket.dataset.x = 600;
+const shBadge = $('div', 'sh-badge', shBasket);
+const SHL = { f: 6, x: 1800, h: 400 };
+sp(6, 'shop_lady', 1800, WALL + 40, 400, { act: 'kasse', z: 600, cls: 'npc' }).dataset.x = 1500;
+sp(6, 'shop_desk', 1770, WALL + 128, 300, { act: 'kasse', z: 720 }).dataset.x = 1500;
+const shSay = (t) => npcSay(SHL, t, 'Frau Zucker');
+// Zettel-Knopf und Tasche
+const ldBtn = $('div', 'sh-listbtn', stage); ldBtn.innerHTML = '<span>📝</span><small>Zettel</small>';
+ldBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (XO || G.busy) return; shNote(G.x); });
+const shBag = $('div', 'sh-bag', stage); shBag.textContent = '🛍️';
+function shHud() {
+  ldBtn.style.display = G.f === 6 && SS.list && !SS.bag && !XO ? 'flex' : 'none';
+  shBadge.textContent = shCount() || ''; shBadge.style.display = shCount() && !SS.bag ? 'flex' : 'none';
+  const fr = SPR.fridge && SPR.fridge[0]; if (fr) fr.classList.toggle('sh-want', !!SS.bag && G.f === 0);
+}
+(function bagLoop() {
+  if (SS.bag && !XO && !G.use) { shBag.style.display = 'block'; shBag.style.left = G.x - camX + G.face * 46 - 24 + 'px'; shBag.style.top = G.y - camY + G.f * PH - 150 + 'px'; shBag.style.transform = G.face < 0 ? 'scaleX(-1)' : ''; }
+  else shBag.style.display = 'none';
+  requestAnimationFrame(bagLoop);
+})();
+setInterval(shHud, 300);
+
+TNPL.shop = () => {
+  const fresh = !SS.list && !SS.bag; if (fresh) shNew();
+  tnGo(6, 300, () => {
+    if (SS.bag) { lgToast('Du hast schon eingekauft. Bring die Tasche nach Hause in den Kühlschrank.', 3800); return; }
+    setTimeout(() => shNote(300, fresh), 350);
+  });
+};
+
+// ===== Einkaufszettel =====
+const snv = xView('snv', '<div class="sn-card"><div class="sn-head">🧾 Einkaufszettel</div><div class="sn-sub"></div><div class="sn-lines"></div><div class="sn-go">Los geht es! ➜</div></div><img class="sn-mom" src="img/n_mom.webp">');
+snv.querySelector('.sn-go').addEventListener('pointerdown', (e) => { e.stopPropagation(); closeX(); });
+const shLinesHtml = () => SS.list.map((x) => '<div>• ' + shLine(x) + '</div>').join('');
+function shNote(x, fresh) {
+  if (!SS.list) return;
+  xOpen('shnote', snv, x, () => {
+    snv.querySelector('.sn-sub').textContent = fresh ? 'Mama sagt: Bring bitte das mit.' : 'Das möchte Mama haben:';
+    snv.querySelector('.sn-lines').innerHTML = shLinesHtml(); tone(880, 0.1, 'sine', 0.06);
+  });
+}
+
+// ===== Regal =====
+const ldv = xView('ldv', '<div class="sh-title ldv-title"></div><div class="ldv-note"><b>🧾 Zettel</b><div class="ldv-lines"></div></div><div class="ldv-grid"></div><div class="ldv-bar"><img class="ldv-bimg" src="img/shop_basket.webp"><div class="ldv-items"></div><div class="ldv-go">Zur Kasse ➜</div></div>');
+const shGrid = ldv.querySelector('.ldv-grid'), shItems = ldv.querySelector('.ldv-items');
+SH.forEach((p, id) => {
+  const c = $('div', 'ldv-c', shGrid); c.innerHTML = `<img src="img/sh_${id}.webp"><div class="ldv-tag"><b>${p[3]}</b> ${p[2]} Fr.</div>`;
+  c.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    if (shCount() >= 14) { ldv.querySelector('.ldv-title').textContent = 'Dein Korb ist voll!'; tone(220, 0.2, 'triangle', 0.08); return; }
+    SS.bk[id] = (SS.bk[id] || 0) + 1; tnSave(); tone(660 + rnd(4) * 60, 0.12, 'sine', 0.1);
+    c.classList.remove('pick'); void c.offsetWidth; c.classList.add('pick'); shBar(id);
+  });
+});
+function shBar(pop) {
+  shItems.innerHTML = '';
+  Object.keys(SS.bk).forEach((id) => {
+    if (!SS.bk[id]) return;
+    const b = $('div', 'ldv-it' + (+id === pop ? ' pop' : ''), shItems); b.innerHTML = `<img src="img/sh_${id}.webp"><i>${SS.bk[id]}</i>`;
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); SS.bk[id]--; if (!SS.bk[id]) delete SS.bk[id]; tnSave(); tone(330, 0.12, 'triangle', 0.08); shBar(); });
+  });
+  if (!shCount()) shItems.innerHTML = '<span class="ldv-empty">Der Korb ist leer. Tippe oben etwas an.</span>';
+}
+ldv.querySelector('.ldv-go').addEventListener('pointerdown', (e) => { e.stopPropagation(); closeX(); setTimeout(() => ACT.kasse(1500), 500); });
+ACT.shelf = (x) => walkTo(Math.max(200, Math.min(1380, x)), 690, () => {
+  if (SS.bag) { lgToast('Du hast schon alles. Bring die Tasche nach Hause in den Kühlschrank.', 3600); return; }
+  if (!SS.list) shNew();
+  xOpen('shelf', ldv, G.x, () => { ldv.querySelector('.ldv-title').textContent = 'Lies den Zettel. Lege alles in den Korb.'; ldv.querySelector('.ldv-lines').innerHTML = shLinesHtml(); shBar(); });
+});
+
+// ===== Kasse =====
+const kav = xView('kav', '<img class="ka-lady" src="img/shop_lady.webp"><div class="ka-say"></div><div class="ka-bill"></div><div class="ka-opts"></div>' +
+  '<div class="ka-pay"><div class="ka-tray"><small>Teller</small><div class="ka-on"></div><b class="ka-sum"></b></div><div class="ka-purse"></div><div class="ka-ok">Bezahlen ✔</div></div>');
+const kaQ = (s) => kav.querySelector(s), KA_M = [1, 2, 5, 10, 20];
+let KA = null;
+KA_M.forEach((m) => {
+  const b = $('div', 'ka-m m' + m, kaQ('.ka-purse')); b.innerHTML = m + '<small>Fr.</small>';
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KA || KA.ph !== 1 || KA.on.length >= 7) return; KA.on.push(m); tone(1200 + m * 20, 0.08, 'triangle', 0.09); kaTray(); });
+});
+function kaTray() {
+  const o = kaQ('.ka-on'); o.innerHTML = '';
+  KA.on.forEach((m, i) => { const b = $('div', 'ka-m m' + m, o); b.innerHTML = m + '<small>Fr.</small>'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (KA.ph !== 1) return; KA.on.splice(i, 1); tone(500, 0.08, 'triangle', 0.08); kaTray(); }); });
+  kaQ('.ka-sum').textContent = KA.miss >= 2 ? '= ' + KA.on.reduce((a, b) => a + b, 0) + ' Fr.' : '';
+}
+kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
+  e.stopPropagation(); if (!KA || KA.ph !== 1) return;
+  const s = KA.on.reduce((a, b) => a + b, 0);
+  if (s !== KA.tot) {
+    KA.miss++; kaQ('.ka-say').textContent = !s ? 'Lege das Geld auf den Teller. Es kostet ' + KA.tot + ' Franken.' : s < KA.tot ? 'Das ist noch zu wenig. Es kostet ' + KA.tot + ' Franken.' : 'Das ist zu viel. Nimm etwas weg. Es kostet ' + KA.tot + ' Franken.';
+    const t = kaQ('.ka-tray'); t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); kaTray(); return;
+  }
+  KA.ph = 2; [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.18, 'triangle', 0.1, i * 0.07)); tone(2637, 0.5, 'sine', 0.08, 0.3);
+  kaQ('.ka-say').textContent = 'Genau richtig! Vielen Dank. Hier ist deine Tasche. 🛍️'; addStars(3, kav, kav.querySelector('.xv-stars'));
+  SS.bag = SS.list; SS.list = null; SS.bk = {}; SS.n++; tnSave();
+  const me = KA; setTimeout(() => { if (KA !== me || XO !== 'kasse') return; closeX(); setTimeout(() => { shSay('Bring alles gut nach Hause. In den Kühlschrank damit!'); }, 500); }, 2600);
+});
+function kaStart() {
+  const tot = shSum(SS.list); KA = { ph: 0, tot, on: [], miss: 0 };
+  kaQ('.ka-bill').innerHTML = '<b>🧾 Kassenzettel</b>' + SS.list.map(([id, n]) => `<div><img src="img/sh_${id}.webp"><span>${n} × ${SH[id][3]}</span><i>${n > 1 ? n + ' × ' + SH[id][2] + ' = ' : ''}${SH[id][2] * n} Fr.</i></div>`).join('') + '<div class="ka-tot"><span>Zusammen</span><i>? Fr.</i></div>';
+  kaQ('.ka-say').textContent = 'Alles da! Wie viel kostet es zusammen? Rechne nach.';
+  const v = new Set([tot]); while (v.size < 3) { const o = tot + rnd(7) - 3; if (o > 0 && o <= 20) v.add(o); }
+  const c = kaQ('.ka-opts'); c.innerHTML = ''; c.style.display = 'flex'; kaQ('.ka-pay').style.display = 'none';
+  [...v].sort(() => Math.random() - 0.5).forEach((o) => {
+    const b = $('div', 'ka-o', c); b.innerHTML = o + '<small>Fr.</small>';
+    b.addEventListener('pointerdown', (e) => {
+      e.stopPropagation(); if (KA.ph !== 0) return;
+      if (o !== tot) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); kaQ('.ka-say').textContent = 'Fast! Zähle alle Preise noch einmal zusammen.'; return; }
+      b.classList.add('yes'); ding(); kaQ('.ka-tot i').textContent = tot + ' Fr.';
+      setTimeout(() => { if (!KA || KA.tot !== tot || KA.ph !== 0) return; KA.ph = 1; c.style.display = 'none'; kaQ('.ka-pay').style.display = 'block'; kaTray(); kaQ('.ka-say').textContent = 'Richtig, ' + tot + ' Franken! Lege genau so viel Geld auf den Teller.'; }, 900);
+    });
+  });
+}
+ACT.kasse = (x) => walkTo(1500, 700, () => {
+  G.face = 1; tone(990, 0.1, 'sine', 0.06);
+  if (SS.bag) return shSay('Du hast schon bezahlt. Bring alles nach Hause!');
+  if (!SS.list) return shSay('Grüezi! Heute brauchst du nichts. Komm bald wieder!');
+  if (!shCount()) return shSay('Grüezi! Dein Korb ist noch leer. Hol die Sachen vom Regal.');
+  if (!shOk()) return shSay('Hm, das stimmt noch nicht ganz. Lies deinen Zettel noch einmal genau.');
+  xOpen('kasse', kav, 1600, kaStart);
+});
+
+// ===== Zu Hause: Einkäufe in den Kühlschrank =====
+const shFridge0 = ACT.fridge;
+ACT.fridge = (x, el) => {
+  if (!SS.bag) return shFridge0(x, el);
+  walkTo(x + 190, 700, () => {
+    G.face = -1; const bag = SS.bag; SS.bag = null; tnSave(); shHud();
+    let k = 0; bag.forEach(([id, n]) => { for (let j = 0; j < n; j++) { const d = k++ * 260;
+      setTimeout(() => { const im = $('img', 'sh-fly', floors[0]); im.src = 'img/sh_' + id + '.webp'; im.style.left = G.x - 40 + 'px'; im.style.top = G.y - 190 + 'px'; tone(700 + k * 30, 0.1, 'sine', 0.08);
+        requestAnimationFrame(() => requestAnimationFrame(() => { im.style.left = x - 30 + 'px'; im.style.top = WALL - 250 + 'px'; im.style.transform = 'scale(.45)'; im.style.opacity = 0.2; })); setTimeout(() => im.remove(), 750); }, d); } });
+    setTimeout(() => {
+      lgStar(); lgToast('Alles ist im Kühlschrank. Gut eingekauft! +1 ⭐', 3600); fx('💗', x, WALL - 300, 0, 4);
+      if (typeof NPC !== 'undefined' && NPC.mom && typeof npcSay === 'function') setTimeout(() => npcSay(NPC.mom, 'Danke fürs Einkaufen! Du bist eine grosse Hilfe.', 'Mama'), 900);
+    }, k * 260 + 500);
+  });
+};
+window.__sh = { SS, shNew, shOk, ka: () => KA };

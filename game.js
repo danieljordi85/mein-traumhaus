@@ -2,9 +2,10 @@
 // Outfit: '1' = Grundlook, sonst Bilder mit Endung _o2, _o5, _o6
 let OUT = (() => { try { return localStorage.getItem('th_outfit') || '1'; } catch (_) { return '1'; } })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 6;
-const maxX = (f) => (f === 0 ? WW + GW : f === 3 || f === 4 ? PW * 2 : f === 5 ? PW : WW); // 4 = Schulzimmer, 5 = Pausenplatz
-const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz'];
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 11;
+const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco
+const maxX = (f) => MAXW[f];
+const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco'];
 const stage = document.getElementById('stage'), world = document.getElementById('world'), fore = document.getElementById('fore');
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 function fit() { const s = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -30,8 +31,13 @@ const LAY = [
   ['p_tree', 'p_tree flip'],
   ['p_class', 'p_class2'],
   ['g_yard'],
+  ['p_shop', 'p_shop flip'],
+  ['p_salon', 'p_salon flip'],
+  ['p_attic', 'p_attic flip'],
+  ['p_secret', 'p_secret flip'],
+  ['p_play'],
 ];
-const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], []];
+const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], []];
 LAY.forEach((row, f) => {
   const fl = $('div', 'floor f' + f, world); fl.style.top = -f * PH + 'px'; fl.style.width = maxX(f) + 'px'; floors.push(fl);
   WALLS[f].forEach((x) => { const w = $('div', 'divwall' + (x === WW ? ' outer' : ''), fl); w.style.left = x + 'px'; });
@@ -508,7 +514,7 @@ function loop(now) {
   } else if (G.sit) {
     pose('w_sit'); if (girl.className) girl.className = '';
   } else {
-    pose('girl_1'); const c = discoOn && G.f === 2 ? 'dance' : 'idle'; if (girl.className !== c) girl.className = c;
+    pose('girl_1'); const c = discoOn && (G.f === 2 || G.f === 10) ? (window.DMOVE || 'dance') : 'idle'; if (girl.className !== c) girl.className = c;
     if (G.then) { const f = G.then; G.then = null; f(); }
   }
   const sc = G.sit ? 0.86 : (G.scale || 1) * (0.9 + (G.y - 640) / 110 * 0.14);

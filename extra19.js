@@ -10,15 +10,17 @@ if (WINTER) document.querySelectorAll('.panel img').forEach((im) => { if (im.get
 
 // Ortswechsel mit Überblendung, ohne den Hund mitzunehmen
 function tnDog() {
-  if (G.f >= 4) { if (D.f !== 0 || dog.parentNode !== floors[0]) { floors[0].appendChild(dog); D.f = 0; D.x = 5900; D.y = 660; } D.goal = { x: 5990, y: 652, hide: true }; }
+  if (G.f === 10) { /* Disco: der Hund tanzt mit */ }
+  else if (G.f >= 8) { /* Dachboden und Geheimgang: der Hund wartet unten bei der Leiter (extra23.js) */ if (typeof secDog === 'function') secDog(); }
+  else if (G.f >= 4) { if (D.f !== 0 || dog.parentNode !== floors[0]) { floors[0].appendChild(dog); D.f = 0; D.x = 5900; D.y = 660; } D.goal = { x: 5990, y: 652, hide: true }; }
   else { D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; }
   stage.classList.toggle('intown', G.f >= 4);
 }
 function tnGo(f, x, then) {
   if (G.busy) return; G.busy = true; fade.classList.add('on'); tone(520, 0.3, 'sine', 0.06); tone(780, 0.4, 'sine', 0.06, 0.15);
   setTimeout(() => {
-    const home = G.f < 4; G.sit = null; G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
-    if (f < 4 && !home) { D.x = x - 130; D.y = 712; }
+    const home = G.f < 4 || G.f >= 8; G.sit = null; G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
+    if (f < 4 && !home) { D.x = x - 130; D.y = 712; if (D.f !== f) { D.f = f; floors[f].appendChild(dog); } }
     camY = camYT = f * PH; camX = Math.max(0, Math.min(maxX(f) - 1024, x - 512)); setFloorLabel(); save(); tnDog(); fade.classList.remove('on'); G.busy = false; if (then) then();
   }, 450);
 }
@@ -33,18 +35,21 @@ ACT.town = (x) => walkTo(x, 672, () => {
 
 // ===== Stadtkarte =====
 const tmv = xView('tmv', '<img class="tm-bg" src="img/map' + (WINTER ? '_w' : '') + '.jpg"><div class="sh-title tm-title"></div>');
-const TM = [['home', '🏠', 'Zuhause', 47, 423, 353, 180, 1], ['school', '🏫', 'Schule', 120, 143, 333, 180, 1], ['hair', '💇', 'Coiffeur', 727, 157, 253, 200, 0], ['shop', '🛒', 'Laden', 747, 470, 233, 160, 0]];
+const TM = [['home', '🏠', 'Zuhause', 47, 423, 353, 180, 1], ['school', '🏫', 'Schule', 120, 143, 333, 180, 1], ['hair', '💇', 'Coiffeur', 727, 157, 253, 200, 1], ['shop', '🛒', 'Laden', 747, 470, 233, 160, 1]];
 const tmTitle = (t) => { tmv.querySelector('.tm-title').textContent = t; };
-const tnWhere = () => (G.f >= 4 ? 'school' : 'home');
+const tnWhere = () => (G.f === 6 ? 'shop' : G.f === 7 ? 'hair' : G.f === 4 || G.f === 5 ? 'school' : 'home');
+// Reiseziele: weitere Orte hängen sich hier ein (extra21.js Laden, extra22.js Coiffeur)
+const TNPL = { home: () => tnGo(0, 5532), school: () => tnGo(5, 720, () => lgToast('Du bist bei der Schule. Deine Freunde warten schon!', 3000)) };
 TM.forEach(([k, ic, name, l, t, w, h, open]) => {
   const d = $('div', 'tm-pl' + (open ? '' : ' soon'), tmv); d.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; d.dataset.k = k;
   d.innerHTML = `<div class="tm-lb"><span>${ic}</span> ${name}${open ? '' : ' <small>bald</small>'}</div><div class="tm-pin">📍</div>`;
   d.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     if (!open) { tmTitle((k === 'hair' ? 'Der Coiffeur' : 'Der Laden') + ' wird noch gebaut. Bald kannst du hin!'); tone(220, 0.15, 'square', 0.05); d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); return; }
+    if (!TNPL[k]) { tmTitle('Hier wird noch gebaut. Bald kannst du hin!'); tone(220, 0.15, 'square', 0.05); d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); return; }
     const here = tnWhere(); closeX(); if (k === here) return;
     tone(880, 0.12, 'sine', 0.09); tone(1320, 0.2, 'sine', 0.08, 0.1);
-    setTimeout(() => { if (k === 'home') tnGo(0, 5532); else tnGo(5, 720, () => lgToast('Du bist bei der Schule. Deine Freunde warten schon!', 3000)); }, 250);
+    setTimeout(() => { (TNPL[k] || TNPL.home)(); }, 250);
   });
 });
 function tnMap(x) { xOpen('town', tmv, x, () => { const here = tnWhere(); tmv.querySelectorAll('.tm-pl').forEach((d) => d.classList.toggle('here', d.dataset.k === here)); tmTitle('Wohin möchtest du? Tippe einen Ort an.'); }); }
@@ -100,7 +105,8 @@ const FQ_Y = [['Haus', ['Maus', 'Hund', 'Baum'], 0], ['Hose', ['Schuh', 'Rose', 
 function fqMake(i) {
   if (i === 0) { const r = FQ_R[rnd(FQ_R.length)]; return { head: 'Ich habe ein Rätsel für dich. Lies genau!', q: r[0] + ' Was bin ich?', o: r[1], ok: r[2], oc: 'pic' }; }
   if (i === 1) { const r = FQ_Y[rnd(FQ_Y.length)]; return { head: 'Wir reimen! Welches Wort klingt fast gleich?', q: 'Was reimt sich auf ' + r[0] + '?', o: r[1], ok: r[2], oc: 'word' }; }
-  const v = new Set(); while (v.size < 3) v.add(4 + rnd(17));   // Zahlenraum bis 20 const vals = [...v], more = Math.random() < 0.5, want = more ? Math.max(...vals) : Math.min(...vals);
+  const v = new Set(); while (v.size < 3) v.add(4 + rnd(17)); /* Zahlenraum bis 20 */
+  const vals = [...v], more = Math.random() < 0.5, want = more ? Math.max(...vals) : Math.min(...vals);
   const o = vals.map((n) => { const z = Math.random(); if (z < 0.4) { const a = 1 + rnd(n - 1); return a + ' + ' + (n - a); } if (z < 0.65 && n < 20) { const b = 1 + rnd(20 - n); return (n + b) + ' − ' + b; } return String(n); });
   return { head: 'Ich wette, das schaffst du nicht! Rechne im Kopf.', q: more ? 'Was ist am meisten?' : 'Was ist am wenigsten?', o, ok: vals.indexOf(want), oc: 'num' };
 }

@@ -30,6 +30,7 @@ if (G.f >= 4) tnDog();
 sp(0, 'hdoor', 5532, WALL + 58, 404, { act: 'town', z: 3 });
 ACT.town = (x) => walkTo(x, 672, () => {
   if (typeof NIGHT !== 'undefined' && NIGHT) { lgToast('Es ist Nacht. Die Stadt schläft. Am Morgen kannst du wieder los.', 3800); tone(330, 0.3, 'sine', 0.07); return; }
+  if (OUT === '0') { lgToast('Im Pyjama in die Stadt? Zieh dich zuerst um!', 4200); fx('👗', G.x, G.y - 260, G.f, 2); tone(392, 0.2, 'sine', 0.07); tone(330, 0.3, 'sine', 0.07, 0.2); return; }
   tnMap(x);
 });
 

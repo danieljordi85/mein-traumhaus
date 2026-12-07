@@ -40,7 +40,7 @@ function wdStart() {
     c.innerHTML = `<div class="wd-pic"><img src="img/${img}.webp"></div><b>${name}</b>` + (ownHas('o' + id, need) ? '<small>gehört dir</small>' : `<small class="wd-pr">${need} ⭐</small>`);
     c.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      wdSel = id; wdCol = CLO[id] || 0; msg.textContent = ownHas('o' + id, need) ? 'Probier es an! Der grüne Knopf zieht es an.' : (starCount >= need ? 'Gefällt es dir? Du kannst es mit Sternen kaufen.' : 'Das kostet ' + need + ' Sterne, du hast ' + starCount + '. Spiele im Haus, dann bekommst du Sterne.'); tone(1047, 0.12, 'sine', 0.09); tone(1319, 0.12, 'sine', 0.09, 0.12); wdPrev();
+      wdSel = id; wdCol = CLO[id] || 0; msg.textContent = ownHas('o' + id, need) ? 'Probier es an! Der grüne Knopf zieht es an.' : (starCount >= need ? 'Gefällt es dir? Kauf es mit Sternen!' : 'Das kostet ' + need + ' Sterne. Du hast erst ' + starCount + '.'); tone(1047, 0.12, 'sine', 0.09); tone(1319, 0.12, 'sine', 0.09, 0.12); wdPrev();
     });
   });
   CLO_T.forEach((t, i) => {

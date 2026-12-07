@@ -11,7 +11,7 @@ const MK = {
   eyes: ['👁️', 'mk_eyes', [['hue-rotate(0deg)', '#a45be8'], ['saturate(.5) brightness(1.3)', '#d6bcf5'], ['hue-rotate(-60deg)', '#4a8cff'], ['hue-rotate(-95deg)', '#2fc6d6'], ['hue-rotate(-130deg)', '#35c9a0'], ['hue-rotate(50deg)', '#ff5fb0'], ['hue-rotate(35deg) saturate(.7) brightness(1.2)', '#f7a3c8'], ['hue-rotate(72deg)', '#f0485a'], ['hue-rotate(92deg) brightness(1.1)', '#ff8a3a'], ['hue-rotate(108deg) brightness(1.3)', '#f2c940'], ['saturate(0) brightness(1.35)', '#dcdce6'], ['saturate(.2) brightness(.5)', '#4a4458']]],
   blush: ['😊', 'mk_blush', [['hue-rotate(0deg)', '#ff8fb0'], ['hue-rotate(30deg)', '#ffb08a'], ['hue-rotate(14deg) saturate(1.4)', '#ff7a72'], ['hue-rotate(-60deg)', '#d59cf2'], ['hue-rotate(8deg) saturate(1.6) brightness(.9)', '#e8506a']]],
 };
-const MK_DECO = [['mk_tiara', '👑', 'head'], ['mk_bow', '🎀', 'head'], ['mk_flowers', '🌸', 'head'], ['mk_catears', '🐱', 'head'], ['mk_stars', '⭐', ''], ['mk_glasses', '🕶️', ''], ['mk_earrings', '💎', ''], ['mk_necklace', '📿', '']];
+const MK_DECO = [['mk_tiara', '👑', 'head'], ['mk_bow', '🎀', 'head'], ['mk_flowers', '🌸', 'head'], ['mk_catears', '🐱', 'head'], ['mk_cap', '🧢', 'head'], ['mk_sunhat', '👒', 'head'], ['mk_beanie', '🧶', 'head'], ['mk_stars', '⭐', ''], ['mk_glasses', '💗', 'eye'], ['mk_shades', '🕶️', 'eye'], ['mk_earrings', '💎', ''], ['mk_necklace', '📿', '']];
 let MKS = { hair: 0, lips: 0, eyes: 0, blush: 0, deco: {} }; try { MKS = Object.assign(MKS, JSON.parse(localStorage.getItem('th_mk') || '{}')); } catch (_) {}
 const mkFaces = [];
 function mkFace(host) { // ein Gesicht aus Schichten bauen

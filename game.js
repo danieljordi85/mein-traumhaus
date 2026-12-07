@@ -63,7 +63,7 @@ function sp(f, n, x, y, h, o = {}) {
       const u = MAN[ON(un)], uw = (u.box[2] - u.box[0]) * k, uh = (u.box[3] - u.box[1]) * k, i2 = $('img', 'usedimg' + (i ? '' : ' cur'), d);
       i2.src = 'img/' + ON(un) + '.webp';
       i2.style.cssText = o.ku ? `width:${uw}px;height:${uh}px;left:${l0 + (u.box[0] - u0.box[0]) * k}px;top:${t0 + (u.box[1] - u0.box[1]) * k}px` : `width:${uw}px;height:${uh}px;left:${(u.box[0] - m.box[0]) * k}px;top:${(u.box[1] - m.box[1]) * k}px`;
-      d.frames.push(i2);
+      d.frames.push(i2); const h2 = $('img', 'hairl', d); h2.style.cssText = i2.style.cssText; h2.dataset.h = 'img/h/' + ON(un) + '.webp';
     });
     d.dataset.fx = o.fx || ''; d.dataset.off = o.off || 0; d.dataset.inst = o.inst || ''; if (o.dog) d.dataset.dog = 1;
   }
@@ -150,13 +150,23 @@ stars(2, 4100, 150, 600, 250, 5);
 // ---------- Figur und Hund ----------
 const G = { x: 600, y: 700, f: 0, tx: 600, ty: 700, face: 1, busy: false, sit: null, then: null, dist: 0 };
 const H0 = 335, K = H0 / (MAN[ON('girl_1')].box[3] - MAN[ON('girl_1')].box[1]);
-const girl = $('div', 'idle', floors[0]); girl.id = 'girl'; const gin = $('div', 'in', girl), gi = {};
+const girl = $('div', 'idle', floors[0]); girl.id = 'girl'; const gin = $('div', 'in', girl), gi = {}, gh = {};
+function hairOf(im, file, key) { const h = $('img', 'hairl', gin); h.style.cssText = im.style.cssText; h.dataset.h = 'img/h/' + file + '.webp'; gh[key] = h; }
+// Haarfarbe vom Schminktisch auf alle Figuren-Bilder legen (Bilder erst laden, wenn gebraucht)
+function hairApply() { const i = MKS.hair || 0; document.querySelectorAll('.hairl').forEach((el) => { if (i) { if (!el.getAttribute('src')) el.src = el.dataset.h; el.style.filter = MK.hair[2][i - 1][0]; } el.classList.toggle('on', i > 0); });
+  // Laufbilder: mit Haarfarbe eigenes Grundbild (aus dem gefärbten Bogen) plus Maske darüber
+  const WH = ON('wh_'), W0 = ON('w8_'), m = MAN[i ? WH : W0], kk = H0 * 0.985 / m.body;
+  for (let f = 0; f < 8; f++) { const im = gi['w' + f], h = gh['w' + f]; if (!im) continue;
+    const src = i ? 'img/h/' + WH + f + '.webp' : 'img/' + W0 + f + '.webp'; if (im.getAttribute('src') !== src) im.src = src;
+    if (i) { const ms = 'img/h/' + WH + 'm' + f + '.webp'; if (h.getAttribute('src') !== ms) h.src = ms; }
+    [im, h].forEach((e) => { e.style.width = m.w * kk + 'px'; e.style.height = m.h * kk + 'px'; e.style.left = -m.w * kk / 2 + 'px'; }); }
+}
 ['girl_1', 'w_sit'].forEach((n) => {
   const mm = MAN[ON(n)], b = mm.box, h = (b[3] - b[1]) * K, w = h * mm.w / mm.h, im = $('img', '', gin);
-  im.src = 'img/' + ON(n) + '.webp'; im.style.cssText = `width:${w}px;height:${h}px;left:${-w / 2}px`; gi[n] = im;
+  im.src = 'img/' + ON(n) + '.webp'; im.style.cssText = `width:${w}px;height:${h}px;left:${-w / 2}px`; gi[n] = im; hairOf(im, ON(n), n);
 });
-for (let i = 0; i < 8; i++) { const m = MAN[ON('w8_')], kk = H0 * 0.985 / m.body, im = $('img', '', gin); im.src = 'img/' + ON('w8_') + i + '.webp'; im.style.cssText = `width:${m.w * kk}px;height:${m.h * kk}px;left:${-m.w * kk / 2}px`; gi['w' + i] = im; }
-let shown; function pose(n) { if (shown === n) return; if (shown) gi[shown].style.display = 'none'; gi[n].style.display = 'block'; shown = n; }
+for (let i = 0; i < 8; i++) { const m = MAN[ON('w8_')], kk = H0 * 0.985 / m.body, im = $('img', '', gin); im.src = 'img/' + ON('w8_') + i + '.webp'; im.style.cssText = `width:${m.w * kk}px;height:${m.h * kk}px;left:${-m.w * kk / 2}px`; gi['w' + i] = im; hairOf(im, ON('w8_') + i, 'w' + i); }
+let shown; function pose(n) { if (shown === n) return; if (shown) { gi[shown].style.display = 'none'; gh[shown].style.display = 'none'; } gi[n].style.display = 'block'; gh[n].style.display = 'block'; shown = n; }
 pose('girl_1');
 const D = { x: 420, y: 715, f: 0, face: 1, hop: 0 };
 const dog = sp(0, 'dog_1', 0, 0, 165, { act: 'dog' }); dog.style.left = dog.style.top = '0';

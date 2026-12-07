@@ -5,7 +5,7 @@ const SHOP = [
   ['Zimmer', [['dining_table', 'Tisch', [0, 5, 16]], ['wardrobe', 'Schrank', [0, 9, 24]], ['dresser', 'Kommode', [0, 7, 20]], ['toybox', 'Kiste', [0, 2, 12]]]],
 ];
 const WALLF = [['', '#f7b7cf'], ['hue-rotate(-28deg)', '#d9b3f2'], ['hue-rotate(38deg) saturate(.9)', '#f9c9a3'], ['hue-rotate(150deg) saturate(.75)', '#a9e3d2']];
-const WALLNEED = [0, 5, 12, 20], WALLROOM = [[0, 'Stock 1'], [1, 'Stock 2'], [2, 'Stock 3'], [3, 'Baumhaus']];
+const WALLNEED = [0, 3, 5, 8], WALLROOM = [[0, 'Stock 1'], [1, 'Stock 2'], [2, 'Stock 3'], [3, 'Baumhaus']];
 let FURN = {}, WALLSEL = {}; try { FURN = JSON.parse(localStorage.getItem('th_furn') || '{}'); WALLSEL = JSON.parse(localStorage.getItem('th_wall') || '{}'); } catch (_) {}
 function furnApply(n, i) {
   const name = i && MAN[n + '_v' + i] ? n + '_v' + i : n, m = MAN[name], m0 = MAN[n];
@@ -18,6 +18,7 @@ function furnApply(n, i) {
 function wallApply(f, i) {
   floors[f].querySelectorAll('.panel').forEach((p) => { const s = p.querySelector('img').src; if (/p_lift|g_lawn/.test(s)) return; p.style.filter = WALLF[i][0]; });
 }
+if (ownFirst) { Object.keys(FURN).forEach((n) => { if (FURN[n]) OWN['f:' + n + ':' + FURN[n]] = 1; }); Object.keys(WALLSEL).forEach((f) => { if (WALLSEL[f]) OWN['w:' + f + ':' + WALLSEL[f]] = 1; }); ownSave(); }
 Object.keys(FURN).forEach((n) => { if (FURN[n]) furnApply(n, FURN[n]); });
 Object.keys(WALLSEL).forEach((f) => { if (WALLSEL[f]) wallApply(+f, WALLSEL[f]); });
 
@@ -33,11 +34,16 @@ function shShow(f, x, y, text, el) {
     if (G.f === f && Math.abs(G.x - gx) < 60) go(); else { goRoom(f, gx); setTimeout(go, 1100); }
   }, 500);
 }
-function shOpt(row, open, sel, need, inner, pick) {
-  const o = $('div', 'sh-opt' + (sel ? ' sel' : '') + (open ? '' : ' lock'), row); o.innerHTML = inner + (open ? '' : `<small>🔒 ab ${need} ⭐</small>`);
+let shAsk = null;   // Stück, bei dem gerade "Kaufen?" gefragt wird
+function shOpt(row, key, sel, need, inner, pick) {
+  const mine = ownHas(key, need), o = $('div', 'sh-opt' + (sel ? ' sel' : '') + (mine ? '' : ' buy'), row); o.innerHTML = inner + (mine ? '' : `<small>${need} ⭐</small>`);
   o.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    if (!open) { shv.querySelector('.sh-title').textContent = 'Noch zu! Dafür brauchst du ' + need + ' Sterne, du hast ' + starCount + '. Spiele im Haus, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
+    e.stopPropagation(); const title = shv.querySelector('.sh-title');
+    if (!ownHas(key, need)) {
+      if (starCount < need) { shAsk = null; title.textContent = 'Das kostet ' + need + ' Sterne, du hast ' + starCount + '. Spiele im Haus, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
+      if (shAsk !== key) { shAsk = key; shv.querySelectorAll('.sh-opt.ask').forEach((x) => x.classList.remove('ask')); o.classList.add('ask'); title.textContent = 'Kaufen für ' + need + ' Sterne? Tippe es nochmal an.'; tone(880, 0.08, 'sine', 0.07); return; }
+      shAsk = null; ownBuy(key, need, shv.querySelector('.xv-stars'));
+    }
     row.querySelectorAll('.sh-opt').forEach((x) => x.classList.remove('sel')); o.classList.add('sel'); pick();
   });
 }
@@ -49,13 +55,13 @@ function shDraw() {
   });
   if (shTab < SHOP.length) SHOP[shTab][1].forEach(([n, name, need]) => {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
-    need.forEach((nd, i) => shOpt(row, starCount >= nd, (FURN[n] || 0) === i, nd, `<img src="img/${i ? n + '_v' + i : n}.webp">`, () => { FURN[n] = i; try { localStorage.setItem('th_furn', JSON.stringify(FURN)); } catch (_) {} furnApply(n, i); const d = SPR[n][0], f = floors.indexOf(d.parentElement); shShow(f, parseFloat(d.style.left) + parseFloat(d.style.width) / 2, parseFloat(d.style.top) + parseFloat(d.style.height) / 2, i ? 'Schau! Das ist jetzt neu in deinem Haus.' : 'Schau! Das alte Stück ist wieder da.', d); }));
+    need.forEach((nd, i) => shOpt(row, 'f:' + n + ':' + i, (FURN[n] || 0) === i, nd, `<img src="img/${i ? n + '_v' + i : n}.webp">`, () => { FURN[n] = i; try { localStorage.setItem('th_furn', JSON.stringify(FURN)); } catch (_) {} furnApply(n, i); const d = SPR[n][0], f = floors.indexOf(d.parentElement); shShow(f, parseFloat(d.style.left) + parseFloat(d.style.width) / 2, parseFloat(d.style.top) + parseFloat(d.style.height) / 2, i ? 'Schau! Das ist jetzt neu in deinem Haus.' : 'Schau! Das alte Stück ist wieder da.', d); }));
   });
   else WALLROOM.forEach(([f, name]) => {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
     const src = floors[f].querySelector('.panel img').src;
-    WALLF.forEach((w, i) => shOpt(row, starCount >= WALLNEED[i], (WALLSEL[f] || 0) === i, WALLNEED[i], `<div class="sh-sw" style="background-image:url(${src});filter:${w[0] || 'none'}"></div>`, () => { WALLSEL[f] = i; try { localStorage.setItem('th_wall', JSON.stringify(WALLSEL)); } catch (_) {} wallApply(f, i); shShow(f, G.f === f ? G.x + 230 : 900, 330, 'Schau! Die Wand hat eine neue Farbe.', null); }));
+    WALLF.forEach((w, i) => shOpt(row, 'w:' + f + ':' + i, (WALLSEL[f] || 0) === i, WALLNEED[i], `<div class="sh-sw" style="background-image:url(${src});filter:${w[0] || 'none'}"></div>`, () => { WALLSEL[f] = i; try { localStorage.setItem('th_wall', JSON.stringify(WALLSEL)); } catch (_) {} wallApply(f, i); shShow(f, G.f === f ? G.x + 230 : 900, 330, 'Schau! Die Wand hat eine neue Farbe.', null); }));
   });
 }
-ACT.shop = () => { if (G.use || G.sit) return; XO = 'shop'; xStars(shv.querySelector('.xv-stars')); shv.querySelector('.sh-title').textContent = 'Tippe ein Möbel an. Es steht dann neu in deinem Haus!'; shDraw(); shv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
+ACT.shop = () => { if (G.use || G.sit) return; XO = 'shop'; xStars(shv.querySelector('.xv-stars')); shAsk = null; shv.querySelector('.sh-title').textContent = 'Kaufe neue Möbel mit deinen Sternen!'; shDraw(); shv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
 window.__x6 = { furnApply, wallApply, SHOP };

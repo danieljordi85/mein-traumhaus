@@ -24,12 +24,21 @@ Object.keys(WALLSEL).forEach((f) => { if (WALLSEL[f]) wallApply(+f, WALLSEL[f]);
 const shBtn = $('div', '', stage); shBtn.id = 'shopbtn'; shBtn.textContent = '🛍️'; shBtn.dataset.act = 'shop'; shBtn.dataset.x = 0;
 const shv = xView('shv', '<div class="sh-title">Richte dein Haus neu ein!</div><div class="sh-tabs"></div><div class="sh-list"></div>');
 let shTab = 0;
+// Nach dem Aussuchen: Laden zu, hingehen und das neue Stück zeigen
+function shShow(f, x, y, text, el) {
+  closeX();
+  setTimeout(() => {
+    const go = () => { lgToast(text, 3600); for (let i = 0; i < 4; i++) setTimeout(() => fx('✨', x + (i - 1.5) * 70, y - 60 - (i % 2) * 90, f, 1), i * 220); if (el) { el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); } tone(1047, 0.12, 'sine', 0.08); tone(1568, 0.25, 'sine', 0.08, 0.12); };
+    const gx = Math.max(120, Math.min(maxX(f) - 120, x - 230));
+    if (G.f === f && Math.abs(G.x - gx) < 60) go(); else { goRoom(f, gx); setTimeout(go, 1100); }
+  }, 500);
+}
 function shOpt(row, open, sel, need, inner, pick) {
-  const o = $('div', 'sh-opt' + (sel ? ' sel' : '') + (open ? '' : ' lock'), row); o.innerHTML = inner + (open ? '' : `<small>🔒 ⭐ ${need}</small>`);
+  const o = $('div', 'sh-opt' + (sel ? ' sel' : '') + (open ? '' : ' lock'), row); o.innerHTML = inner + (open ? '' : `<small>🔒 ab ${need} ⭐</small>`);
   o.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
-    if (!open) { shv.querySelector('.sh-title').textContent = 'Dafür brauchst du ' + need + ' Sterne. Du hast ' + starCount + '.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
-    row.querySelectorAll('.sh-opt').forEach((x) => x.classList.remove('sel')); o.classList.add('sel'); shv.querySelector('.sh-title').textContent = 'Schön! ✨'; tone(1047, 0.1, 'sine', 0.09); tone(1568, 0.2, 'sine', 0.09, 0.1); pick();
+    if (!open) { shv.querySelector('.sh-title').textContent = 'Noch zu! Dafür brauchst du ' + need + ' Sterne, du hast ' + starCount + '. Spiele im Haus, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
+    row.querySelectorAll('.sh-opt').forEach((x) => x.classList.remove('sel')); o.classList.add('sel'); pick();
   });
 }
 function shDraw() {
@@ -40,13 +49,13 @@ function shDraw() {
   });
   if (shTab < SHOP.length) SHOP[shTab][1].forEach(([n, name, need]) => {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
-    need.forEach((nd, i) => shOpt(row, starCount >= nd, (FURN[n] || 0) === i, nd, `<img src="img/${i ? n + '_v' + i : n}.webp">`, () => { FURN[n] = i; try { localStorage.setItem('th_furn', JSON.stringify(FURN)); } catch (_) {} furnApply(n, i); }));
+    need.forEach((nd, i) => shOpt(row, starCount >= nd, (FURN[n] || 0) === i, nd, `<img src="img/${i ? n + '_v' + i : n}.webp">`, () => { FURN[n] = i; try { localStorage.setItem('th_furn', JSON.stringify(FURN)); } catch (_) {} furnApply(n, i); const d = SPR[n][0], f = floors.indexOf(d.parentElement); shShow(f, parseFloat(d.style.left) + parseFloat(d.style.width) / 2, parseFloat(d.style.top) + parseFloat(d.style.height) / 2, i ? 'Schau! Das ist jetzt neu in deinem Haus.' : 'Schau! Das alte Stück ist wieder da.', d); }));
   });
   else WALLROOM.forEach(([f, name]) => {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
     const src = floors[f].querySelector('.panel img').src;
-    WALLF.forEach((w, i) => shOpt(row, starCount >= WALLNEED[i], (WALLSEL[f] || 0) === i, WALLNEED[i], `<div class="sh-sw" style="background-image:url(${src});filter:${w[0] || 'none'}"></div>`, () => { WALLSEL[f] = i; try { localStorage.setItem('th_wall', JSON.stringify(WALLSEL)); } catch (_) {} wallApply(f, i); }));
+    WALLF.forEach((w, i) => shOpt(row, starCount >= WALLNEED[i], (WALLSEL[f] || 0) === i, WALLNEED[i], `<div class="sh-sw" style="background-image:url(${src});filter:${w[0] || 'none'}"></div>`, () => { WALLSEL[f] = i; try { localStorage.setItem('th_wall', JSON.stringify(WALLSEL)); } catch (_) {} wallApply(f, i); shShow(f, G.f === f ? G.x + 230 : 900, 330, 'Schau! Die Wand hat eine neue Farbe.', null); }));
   });
 }
-ACT.shop = () => { if (G.use || G.sit) return; XO = 'shop'; xStars(shv.querySelector('.xv-stars')); shv.querySelector('.sh-title').textContent = 'Richte dein Haus neu ein!'; shDraw(); shv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
+ACT.shop = () => { if (G.use || G.sit) return; XO = 'shop'; xStars(shv.querySelector('.xv-stars')); shv.querySelector('.sh-title').textContent = 'Tippe ein Möbel an. Es steht dann neu in deinem Haus!'; shDraw(); shv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
 window.__x6 = { furnApply, wallApply, SHOP };

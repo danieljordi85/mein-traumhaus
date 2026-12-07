@@ -37,7 +37,9 @@ LAY.forEach((row, f) => {
     const [n, pc] = spec.split(' ');
     const p = $('div', 'panel ' + (pc || ''), fl); p.style.left = i * PW + 'px';
     const im = $('img', '', p); im.src = 'img/' + n + '.jpg';
-    if (n === 'p_lift0') { const o = $('img', 'open', p); o.src = 'img/p_lift1.jpg'; fl.liftOpen = o; p.dataset.act = 'lift'; }
+    if (n === 'p_lift0') { const o = $('img', 'open', p); o.src = 'img/p_lift1.jpg'; fl.liftOpen = o;
+      // nur die Türe und der Knopf rufen den Lift, nicht die ganze Wand
+      [[386, 75, 380, 525], [762, 300, 82, 145]].forEach(([l, t, w, h]) => { const hs = $('div', 'lifthot', p); hs.style.cssText = `position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px`; hs.dataset.act = 'lift'; }); }
     if (n === 'p_window') { const b = $('div', 'beam', p); b.style.cssText = 'left:300px;top:150px;width:560px;height:618px'; }
     if (n === 'p_fire') {
       const g = $('div', 'glow fire', p); g.style.cssText = 'left:476px;top:430px;width:200px;height:170px';

@@ -18,7 +18,7 @@ const dStage = sp(10, 'disco_stage', 630, WALL + 134, 470, { act: 'dstage', z: 3
 const dDj = sp(10, 'disco_dj', 140, WALL + 142, 235, { act: 'ddj', z: 742, cls: 'droll l' }); dDj.dataset.x = 310;
 const dSong = $('div', 'd-song', floors[10]);
 const dLights = $('div', 'dlights', floors[10]); dLights.innerHTML = '<i></i><i></i><i></i><i></i><i></i><b></b>';
-const dFr = TFR.map((f, i) => { const e = sp(10, f.img, [452, 850, 968][i], WALL + [150, 150, 136][i], 300, { act: 'dfriend', cls: 'npc dfr' }); e.dataset.fr = i; e.lb = $('div', 'fr-lb named', e); e.style.animationDelay = i * 0.17 + 's'; return e; });
+const dFr = TFR.map((f, i) => { const e = sp(10, f.img, [452, 838, 948][i], WALL + [150, 150, 136][i], 300, { act: 'dfriend', cls: 'npc dfr' }); e.dataset.fr = i; e.lb = $('div', 'fr-lb named', e); e.style.animationDelay = i * 0.17 + 's'; return e; });
 
 // Musik: eigener kleiner Takt-Geber. Schlagzeug ist erzeugt, die Melodie spielt mit den aufgenommenen Gitarren-Tönen.
 function dKick(t) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g).connect(DI.out); o.start(t); o.stop(t + 0.22); }

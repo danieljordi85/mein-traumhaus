@@ -241,8 +241,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .wd-lab{position:absolute;left:28px;bottom:58px;font-size:26px;font-weight:700;color:#7a1e55}.wd-cols{position:absolute;left:140px;right:28px;bottom:28px;height:96px;display:flex;gap:14px}
 .wd-col{flex:1;border-radius:24px;background:#fff;border:6px solid transparent;box-shadow:0 4px 12px rgba(120,20,70,.25);display:flex;align-items:center;justify-content:center}.wd-col i{display:block;width:62%;height:62%;border-radius:50%}.wd-col.sel{border-color:#e9b949;background:#fff8e2}
 .clol{position:absolute;max-width:none;opacity:0;pointer-events:none}#girl .clol.on{opacity:1}.used .usedimg.cur+.hairl+.clol.on{opacity:1}
-.acc{position:absolute;pointer-events:none;display:none;z-index:5}.acc img{position:absolute!important;left:0!important;top:0!important;bottom:auto!important;width:100%!important;height:100%!important;max-width:none;display:block;transform-origin:51.5% 42%;opacity:1!important}
-.acc .a-hat{transform-origin:51.5% 30%;transform:scale(1.12)}.acc.side .a-hat{transform:translateX(-7%) scale(1.12)}.acc.side .a-eye{transform:translateX(7%) scaleX(.5)}.acc.nogl .a-eye{display:none!important}.acc.side .a-earrings,.acc.side .a-stars,.acc.back .a-eye,.acc.back .a-earrings,.acc.back .a-necklace,.acc.back .a-stars{display:none!important}.acc.side .a-necklace{transform:translateX(2%) scaleX(.6)}
+.acc{position:absolute;pointer-events:none;display:none;z-index:5;width:0;height:0;transform-origin:0 0}.acc img{position:absolute!important;bottom:auto!important;right:auto!important;max-width:none;opacity:1!important;transform:none!important;filter:none!important}
 .sp:not(.used)>.acc{display:none!important}
 #stickbtn{position:absolute;left:102px;bottom:14px;z-index:20;width:76px;height:76px;border-radius:50%;background:linear-gradient(#e6f4ff,#9fd0ff);box-shadow:0 4px 12px rgba(20,60,120,.4);font-size:38px;line-height:76px;text-align:center}#stickbtn.pop{animation:boing .6s ease-out 3}
 #skv{background:linear-gradient(#eef7ff,#bfe0ff)}.sk-title{color:#1e4f7a}
@@ -355,6 +354,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 <script src="extra12.js"></script>
 <script src="extra13.js"></script>
 <script src="extra14.js"></script>
-<script src="heads.js"></script>
+<script src="heads.js"></script><script src="acc.js"></script>
 <script src="extra15.js"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update();});setInterval(function(){r.update();},1800000);});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)setTimeout(function(){location.reload();},4000);});}if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>

@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Kleider-Farben: über jeder Pose liegt eine Schicht nur mit dem Haupt-Kleidungsstück, die umgefärbt wird ----------
 const CLO_T = [0, 45, 95, 150, 200, 250, 300, 330];                       // Farbton-Drehungen (0 = Original)
-const CLO_BASE = { 1: '#b98ee6', 2: '#f472b6', 5: '#f2c84b', 6: '#b68be0', 7: '#1fb9ae', 8: '#2440e0' };
+const CLO_BASE = { 1: '#b98ee6', 2: '#f472b6', 3: '#1f6b2e', 4: '#1f35c0', 5: '#f2c84b', 6: '#b68be0', 7: '#1fb9ae', 8: '#2440e0' };   // Look 0 (Pyjama) hat keine Farbwahl
 let CLO = {}; try { CLO = JSON.parse(localStorage.getItem('th_clo') || '{}'); } catch (_) {}
 const cloIdx = () => CLO[OUT] || 0, cloF = (i) => (i ? `hue-rotate(${CLO_T[i]}deg)` : 'none');
 const gc = {};

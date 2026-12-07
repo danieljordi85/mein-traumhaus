@@ -11,7 +11,7 @@ function ownBuy(k, price, starEl) {   // true = gekauft
   if (starEl) xStars(starEl); [784, 1047, 1319, 1568].forEach((q, i) => tone(q, 0.18, 'triangle', 0.11, i * 0.09)); return true;
 }
 if (ownFirst) { OWN['o' + OUT] = 1; ownSave(); }   // was sie schon trägt, gehört ihr
-const WD = [['1', 'Jeansjacke', 0, 'girl_1'], ['7', 'Hoodie', 3, 'girl_1_o7'], ['6', 'Sport', 6, 'girl_1_o6'], ['8', 'Cool', 10, 'girl_1_o8'], ['5', 'Sommerkleid', 15, 'girl_1_o5'], ['2', 'Ballkleid', 25, 'girl_1_o2']];
+const WD = [['1', 'Jeansjacke', 0, 'girl_1'], ['7', 'Hoodie', 3, 'girl_1_o7'], ['0', 'Pyjama', 5, 'girl_1_o0'], ['6', 'Sport', 6, 'girl_1_o6'], ['3', 'Latzhose', 8, 'girl_1_o3'], ['8', 'Cool', 10, 'girl_1_o8'], ['4', 'Strickkleid', 12, 'girl_1_o4'], ['5', 'Sommerkleid', 15, 'girl_1_o5'], ['2', 'Ballkleid', 25, 'girl_1_o2']].filter((w) => MAN[w[3]]);
 const wdv = xView('wdv', '<div class="wd-msg"></div><div class="wd-prev"><div class="wd-fig"><img class="wd-b"><img class="wd-h"><img class="wd-c"></div></div><div class="wd-row"></div><div class="wd-lab">Farbe:</div><div class="wd-cols"></div><div class="wd-ok">✓<small>Fertig</small></div>');
 function wdShow(text) { closeX(); setTimeout(() => { lgToast(text, 3400); for (let i = 0; i < 4; i++) setTimeout(() => fx('✨', G.x + (i - 1.5) * 50, G.y - 150 - (i % 2) * 120, G.f, 1), i * 200); tone(1047, 0.12, 'sine', 0.08); tone(1568, 0.25, 'sine', 0.08, 0.12); }, 650); }
 let wdSel = OUT, wdCol = 0, wdAcc = null;
@@ -24,7 +24,8 @@ function wdPrev() {   // Vorschau: gewählter Look mit gewählter Farbe, dazu ih
   const hi = MKS.hair || 0; h.style.display = hi ? 'block' : 'none'; if (hi) { h.src = 'img/h/' + img + '.webp'; h.style.filter = MK.hair[2][hi - 1][0]; }
   c.style.display = wdCol ? 'block' : 'none'; if (wdCol) { c.src = 'img/c/' + img + '.webp'; c.style.filter = cloF(wdCol); }
   if (typeof accMake === 'function') { if (!wdAcc) wdAcc = accMake(fig); accPut(wdAcc, 0, 0, w, WD_H, accAny() ? HEADS[img] : null, 'girl_1'); }
-  // Farbknöpfe in den Farben dieses Looks
+  // Farbknöpfe in den Farben dieses Looks (der Pyjama hat keine Farbwahl: rosa auf rosa Möbeln lässt sich nicht sauber umfärben)
+  const hasCol = !!CLO_BASE[wdSel]; if (!hasCol) wdCol = 0; wdv.classList.toggle('nocol', !hasCol); c.style.display = wdCol ? 'block' : 'none';
   wdv.querySelectorAll('.wd-col').forEach((s, i) => { s.classList.toggle('sel', i === wdCol); s.firstChild.style.background = CLO_BASE[wdSel]; s.firstChild.style.filter = cloF(i); });
   wdv.querySelectorAll('.wd-card').forEach((x) => x.classList.toggle('sel', x.dataset.id === wdSel));
   const ok = wdv.querySelector('.wd-ok'), changed = wdSel !== OUT || wdCol !== cloIdx(), need = WD.find((w) => w[0] === wdSel)[2], mine = ownHas('o' + wdSel, need), can = starCount >= need;

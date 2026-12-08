@@ -39,14 +39,16 @@ const shSay = (t) => npcSay(SHL, t, 'Frau Zucker');
 // Zettel-Knopf und Tasche
 const ldBtn = $('div', 'sh-listbtn', stage); ldBtn.innerHTML = '<span>📝</span><small>Zettel</small>';
 ldBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (XO || G.busy) return; shNote(G.x); });
-const shBag = $('div', 'sh-bag', stage); shBag.textContent = '🛍️';
+// Die Tasche hängt an der Figur selbst (in ihrer Hand): sie bewegt, dreht und verkleinert sich mit ihr.
+const shBag = $('div', 'sh-bag', gin); shBag.innerHTML = '<svg viewBox="0 0 60 84" width="60" height="84"><path d="M20 30C20 4 40 4 40 30" fill="none" stroke="#c9952f" stroke-width="3.6" stroke-linecap="round"/><rect x="33" y="13" width="9" height="28" rx="4.5" fill="#e8b96a" stroke="#b9812f" stroke-width="1.2" transform="rotate(16 37 27)"/><path d="M15 33q-5-13 5-15q3 8-1 15z" fill="#58b86a"/><path d="M22 33q-2-15 8-14q1 9-4 14z" fill="#7ccf7f"/><path d="M6 30H54L50 82H10Z" fill="#ff8fc0"/><path d="M6 30H54L53 40H7Z" fill="#ffb9da"/><path d="M44 30H54L50 82H42Z" fill="#e85c9c" opacity=".5"/><path d="M30 70c-14-9-11-20-4-20c3 0 4 2 4 4c0-2 1-4 4-4c7 0 10 11-4 20z" fill="#fff"/></svg>';
 function shHud() {
   ldBtn.style.display = G.f === 6 && SS.list && !SS.bag && !XO ? 'flex' : 'none';
   shBadge.textContent = shCount() || ''; shBadge.style.display = shCount() && !SS.bag ? 'flex' : 'none';
   const fr = SPR.fridge && SPR.fridge[0]; if (fr) fr.classList.toggle('sh-want', !!SS.bag && G.f === 0);
 }
 (function bagLoop() {
-  if (SS.bag && !XO && !G.use) { shBag.style.display = 'block'; shBag.style.left = G.x - camX + G.face * 46 - 24 + 'px'; shBag.style.top = G.y - camY + G.f * PH - 150 + 'px'; shBag.style.transform = G.face < 0 ? 'scaleX(-1)' : ''; }
+  // Hand der Figur (gemessen, in Figur-Massen): stehend links im Bild 67 / 170 über den Füssen, im Gehen vorne 82 / 170
+  if (SS.bag && !G.sit && !tnSeat) { const wk = shown !== 'girl_1'; shBag.style.display = 'block'; shBag.style.left = (wk ? 82 : 67) - 30 + 'px'; shBag.style.bottom = '97px'; if (shBag.classList.contains('walk') !== wk) shBag.classList.toggle('walk', wk); }
   else shBag.style.display = 'none';
   requestAnimationFrame(bagLoop);
 })();

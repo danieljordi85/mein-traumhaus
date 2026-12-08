@@ -1,7 +1,6 @@
 'use strict';
-// ---------- Tag und Nacht: Mond-Knopf, Schlafen im Bett, Sterne, Glühwürmchen ----------
+// ---------- Tag und Nacht: kein Knopf mehr. Geht sie ins Bett, wird es Nacht; hat sie ausgeschlafen, wird es Morgen. ----------
 let NIGHT = false;
-const nBtn = $('div', '', stage); nBtn.id = 'nightbtn'; nBtn.textContent = '🌙'; nBtn.dataset.act = 'night'; nBtn.dataset.x = 0;
 const nLights = [];
 function nLight(f, x, y, r, col) { const g = $('div', 'nlight', floors[f]); g.style.cssText = `left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;background:radial-gradient(closest-side,${col},transparent)`; nLights.push(g); return g; }
 floors.forEach((fl, f) => { const o = $('div', 'nightov', fl); o.style.width = maxX(f) + 'px'; });
@@ -19,7 +18,7 @@ for (let i = 0; i < 60; i++) { const s = $('div', 'nstar', sky); const z = 3 + M
 const moon = $('div', 'nmoon', sky); moon.textContent = '🌙'; moon.style.left = '760px';
 for (let i = 0; i < 16; i++) { const b = $('div', 'nfly', sky); b.style.cssText = `left:${120 + Math.random() * (GW - 240)}px;top:${380 + Math.random() * 280}px;animation-delay:${-Math.random() * 8}s,${-Math.random() * 2}s;animation-duration:${7 + Math.random() * 6}s,${1.4 + Math.random()}s`; }
 function setNight(on, quiet) {
-  NIGHT = on; stage.classList.toggle('night', on); nBtn.textContent = on ? '☀️' : '🌙';
+  NIGHT = on; stage.classList.toggle('night', on);
   if (!quiet) { if (on) { tone(523, 0.5, 'sine', 0.07); tone(392, 0.7, 'sine', 0.07, 0.3); } else [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.09, i * 0.15)); }
 }
 ACT.night = () => setNight(!NIGHT);

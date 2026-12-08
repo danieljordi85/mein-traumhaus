@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Weihnachten: Baum wählen und schmücken, Lichterketten, Deko im Haus und im Garten, Adventskalender ----------
 let XM = null; try { XM = JSON.parse(localStorage.getItem('th_xmas') || 'null'); } catch (_) {}
-if (!XM) XM = {}; XM.orn = XM.orn || []; XM.lt = XM.lt || {}; XM.deco = XM.deco || {}; XM.cal = XM.cal || {};
+if (!XM) XM = {}; XM.orn = XM.orn || []; XM.lt = XM.lt || {}; XM.deco = XM.deco || {}; XM.cal = XM.cal || {}; if (!XM.tree) XM.tree = 1;   // im Winter steht der Baum einfach da (grün, ungeschmückt)
 const xmSave = () => { try { localStorage.setItem('th_xmas', JSON.stringify(XM)); } catch (_) {} };
 const XL = [null, ['#ffe7a0'], ['#ff4d5e', '#ffd84a', '#4fd66b', '#4aa8ff', '#ff7be0'], ['#ff8fc8', '#ffffff']];   // Lichterfarben: warm, bunt, rosa
 const XLN = ['aus', 'warm', 'bunt', 'rosa'];
@@ -32,7 +32,7 @@ function xtDraw(ov, H, W, minL = -1e9) {   // minL: im Zimmer steht der Baum am 
 const xTree = sp(0, 'x_tree1', XT_X, WALL + 14, XT_H, { act: 'xtree' }), xTreeOv = $('div', 'xt-ov', xTree);
 const xGlow = nLight(0, XT_X, WALL - 200, 340, 'rgba(255,225,150,.75)');
 function xTreeApply() {
-  const on = !!XM.tree; xTree.style.display = on ? '' : 'none'; if (SPR.plant && SPR.plant[0]) SPR.plant[0].style.display = on ? 'none' : '';
+  const on = WINTER; xTree.style.display = on ? '' : 'none'; if (SPR.plant && SPR.plant[0]) SPR.plant[0].style.display = on ? 'none' : '';
   if (on) { const n = XT_TREES[XM.tree], m = MAN[n], w = XT_H * m.w / m.h; xTree.im.src = 'img/' + n + '.webp'; xTree.style.width = w + 'px'; xTree.style.left = XT_X - w / 2 + 'px'; xtDraw(xTreeOv, XT_H, w, w / 2 - XT_X + 3); }
   xGlow.style.display = on && XM.tl ? '' : 'none';
 }
@@ -60,7 +60,7 @@ const XD = [['garland', 'Girlande', 3, 0, 1728, 400], ['stockings', 'Strümpfe',
   ['snowman', 'Schneemann', 4, 1, 8690, 540], ['reindeer', 'Rentier', 5, 1, 8215, 640], ['canes', 'Zuckerstangen', 3, 1, 6528, 590], ['sleigh', 'Schlitten', 6, 1, 9050, 680], ['snow', 'Schneeflocken', 3, 1, 7600, 300]];
 const XD_IMG = { stockings: 'x_stockings' };
 const xdTab = {}; XD.forEach((d) => { xdTab[d[0]] = d[3]; });
-function xdApply(k) { const on = XM.deco[k] && (WINTER || !xdTab[k]); xdEl[k].forEach((e) => { e.style.display = on ? '' : 'none'; }); }   // Schneemann und Co. nur im Winter
+function xdApply(k) { const on = XM.deco[k] && WINTER; xdEl[k].forEach((e) => { e.style.display = on ? '' : 'none'; }); }   // Schneemann und Co. nur im Winter
 // Adventskranz: so viele Kerzen brennen, wie Adventssonntage vorbei sind
 function xAdvN() { const d = xNow(), y = d.getFullYear(), m = d.getMonth(); if (m < 10) return m === 0 && d.getDate() <= 6 ? 4 : 0; const c = new Date(y, 11, 25), s4 = 25 - (c.getDay() || 7); let n = 0; for (let i = 0; i < 4; i++) if (d >= new Date(y, 11, s4 - 7 * (3 - i))) n++; return n; }
 function xAdvApply() { const n = xAdvN(); xFl.forEach((f, i) => { f.style.display = i < n ? '' : 'none'; }); }
@@ -78,10 +78,9 @@ function xlMake(f, x0, x1, y, z) {
 }
 const XLA = { 0: [xlMake(0, 0, WW, 56)], 1: [xlMake(1, 0, WW, 56)], 2: [xlMake(2, 0, WW, 56)], g: [xlMake(0, WW, WW + GW, 470, 590)] };
 const XLR = [[0, 'Stock 1', 0, 900], [1, 'Stock 2', 1, 900], [2, 'Stock 3', 2, 900], ['g', 'Garten', 0, WW + 700]];
-function xlApply(a) { const c = XM.lt[a] || 0; XLA[a].forEach((o) => { o.s.style.display = c ? '' : 'none'; if (c) o.bulbs.forEach(([h, k], i) => { const col = XL[c][i % XL[c].length]; h.setAttribute('fill', col); k.setAttribute('fill', col); }); }); }
+function xlApply(a) { const c = WINTER ? XM.lt[a] || 0 : 0; XLA[a].forEach((o) => { o.s.style.display = c ? '' : 'none'; if (c) o.bulbs.forEach(([h, k], i) => { const col = XL[c][i % XL[c].length]; h.setAttribute('fill', col); k.setAttribute('fill', col); }); }); }
 
-// ===== Weihnachts-Knopf: Baum, Lichter, Deko aussuchen und mit Sternen kaufen =====
-const xmBtn = $('div', '', stage); xmBtn.id = 'xmasbtn'; xmBtn.textContent = '🎄'; xmBtn.dataset.act = 'xmas'; xmBtn.dataset.x = 0;
+// ===== Weihnachts-Auswahl (öffnet sich beim Baum über "Haus schmücken"): Baum, Lichter, Deko aussuchen und mit Sternen kaufen =====
 const xmv = xView('xmv', '<div class="sh-title">Schmücke dein Haus für Weihnachten!</div><div class="sh-tabs"></div><div class="sh-list"></div>');
 let xmTab = 0, xmAsk = null;
 function xmOpt(row, key, need, inner, sel, pick) {
@@ -103,8 +102,8 @@ function xmDraw() {
   ['Baum', 'Lichter', 'Im Haus', 'Garten'].forEach((t, i) => { const b = $('div', 'sh-tab' + (i === xmTab ? ' sel' : ''), tabs); b.textContent = t; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); xmTab = i; xmAsk = null; tone(700, 0.06, 'sine', 0.06); xmDraw(); }); });
   if (xmTab === 0) {
     const row = $('div', 'sh-row xm-big', list); $('div', 'sh-lab', row).textContent = 'Baum';
-    [0, 0, 6, 10].forEach((need, i) => xmOpt(row, 'x:t:' + i, need, i ? `<img src="img/${XT_TREES[i]}.webp">` : '<span class="xm-off">🚫</span>', (XM.tree || 0) === i, () => { XM.tree = i; if (i) xtRefit(); xmSave(); xTreeApply(); shShow(0, XT_X, 380, i ? 'Dein Baum steht! Tippe ihn an und schmücke ihn.' : 'Der Baum ist weggeräumt.', i ? xTree : null); }));
-    $('div', 'xm-hint', list).innerHTML = '🎄 Tippe den Baum im Wohnzimmer an. Dann kannst du ihn schmücken.<br>🎅 Die Weihnachtsmütze findest du am Schminktisch.<br>📅 Der Adventskalender hängt im Wohnzimmer an der Wand.';
+    [0, 6, 10].forEach((need, j) => { const i = j + 1; xmOpt(row, 'x:t:' + i, need, `<img src="img/${XT_TREES[i]}.webp">`, XM.tree === i, () => { XM.tree = i; xtRefit(); xmSave(); xTreeApply(); shShow(0, XT_X, 380, 'Dein neuer Baum steht! Tippe ihn an und schmücke ihn.', xTree); }); });
+    $('div', 'xm-hint', list).innerHTML = '🎄 Such dir deinen Baum aus. Dein Schmuck bleibt daran hängen.<br>🎅 Die Weihnachtsmütze findest du am Schminktisch.<br>📅 Der Adventskalender hängt im Wohnzimmer an der Wand.';
   } else if (xmTab === 1) XLR.forEach(([a, name, f, x]) => {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
     [0, 1, 2, 3].forEach((c) => xmOpt(row, 'x:l:' + a, c ? 3 : 0, xmDots(c), (XM.lt[a] || 0) === c, () => { XM.lt[a] = c; xmSave(); xlApply(a); shShow(f, a === 'g' ? x : (G.f === f ? G.x + 230 : x), 120, c ? 'Schau! Die Lichterkette leuchtet.' : 'Die Lichterkette ist aus.', null); }));
@@ -119,7 +118,7 @@ function xmDraw() {
 ACT.xmas = () => { if (G.use || G.sit) return; XO = 'xmas'; xStars(xmv.querySelector('.xv-stars')); xmAsk = null; xmv.querySelector('.sh-title').textContent = 'Schmücke dein Haus für Weihnachten!'; xmDraw(); xmv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
 
 // ===== Nahansicht: den Baum schmücken (Schmuck an den Baum ziehen), mit Wünschen zum Zählen =====
-const xtv = xView('xtv', '<div class="sh-title xt-msg"></div><div class="xt-host"><img class="xt-img"><div class="xt-ov"></div></div><div class="xt-side"><div class="xt-lab">Spitze</div><div class="xt-row xt-tops"></div><div class="xt-lab">Lichter</div><div class="xt-row xt-lts"></div><div class="xt-lab">Schmuck: zieh ihn an den Baum</div><div class="xt-pal"></div><div class="xt-clr">🧹 Alles abräumen</div></div>');
+const xtv = xView('xtv', '<div class="sh-title xt-msg"></div><div class="xt-host"><img class="xt-img"><div class="xt-ov"></div></div><div class="xt-side"><div class="xt-lab">Spitze</div><div class="xt-row xt-tops"></div><div class="xt-lab">Lichter</div><div class="xt-row xt-lts"></div><div class="xt-lab">Schmuck: zieh ihn an den Baum</div><div class="xt-pal"></div><div class="xt-btns"><div class="xt-clr">🧹 Alles abräumen</div><div class="xt-house">🎁 Haus schmücken</div></div></div>');
 const XTH = 596, XTL = 44, XTT = 158; let xtW = 0, xtD = null, xtWi = null, xtClr = 0;
 const xtHost = xtv.querySelector('.xt-host'), xtOv = xtHost.querySelector('.xt-ov'), xtMsg = xtv.querySelector('.xt-msg');
 const XW = [[1, 'rote Kugeln'], [2, 'goldene Kugeln'], [3, 'rosa Kugeln'], [5, 'lila Kugeln'], [7, 'blaue Kugeln'], [8, 'grüne Kugeln'], [13, 'Zuckerstangen'], [15, 'Glocken'], [16, 'Schleifen'], [17, 'Schneeflocken'], [18, 'Engel'], [19, 'Herzen'], [20, 'Geschenke'], [21, 'Sterne'], [23, 'Rentiere'], [24, 'Tannzapfen']];
@@ -164,6 +163,7 @@ xtv.querySelector('.xt-clr').addEventListener('pointerdown', (e) => {
   if (!xtClr) { xtClr = 1; b.textContent = 'Wirklich alles weg? Nochmal tippen.'; setTimeout(() => { xtClr = 0; b.textContent = '🧹 Alles abräumen'; }, 3000); return; }
   xtClr = 0; b.textContent = '🧹 Alles abräumen'; XM.orn = []; xmSave(); xtRe(); tone(440, 0.15, 'sine', 0.07);
 });
+xtv.querySelector('.xt-house').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xtD) return; closeX(); setTimeout(() => ACT.xmas(), 80); });
 function xtStart() { const n = XT_TREES[XM.tree], m = MAN[n]; xtW = XTH * m.w / m.h; xtHost.style.cssText = `left:${XTL}px;top:${XTT}px;width:${xtW}px;height:${XTH}px`; xtHost.querySelector('.xt-img').src = 'img/' + n + '.webp'; xtSide(); xtRe(); xtWi = null; xtWish(); }
 ACT.xtree = (x) => walkTo(x + 190, 700, () => xOpen('xtree', xtv, x, xtStart));
 
@@ -175,7 +175,7 @@ const XCE = [['star', '⭐'], ['snow', '❄️'], ['tree', '🎄'], ['gift', '�
 const xcDay = () => { const d = xNow(), m = d.getMonth(); return m === 11 ? Math.min(24, d.getDate()) : (m === 0 && d.getDate() <= 6 ? 24 : 0); };
 const xCal = sp(0, 'x_calendar', 1128, 282, 176, { act: 'xcal', z: 600 }), xCalB = $('div', 'xc-badge', xCal); xCalB.textContent = '!';
 const xcOpen = () => { const t = xcDay(); let n = 0; for (let d = 1; d <= t; d++) if (!XM.cal[d]) n++; return n; };
-function xCalApply() { const t = xcDay(); xCal.style.display = t ? '' : 'none'; xCalB.style.display = xcOpen() ? '' : 'none'; }
+function xCalApply() { const t = xcDay() && WINTER; xCal.style.display = t ? '' : 'none'; xCalB.style.display = t && xcOpen() ? '' : 'none'; }   // Weihnachtliches gibt es nur im Winter
 const xcv = xView('xcv', '<div class="sh-title xc-title"></div><div class="xc-grid"></div><div class="xc-task"><div class="xc-q"></div><div class="xc-ans"></div></div>');
 let xcCur = 0;
 function xcTitle() { const t = xcDay(), n = xcOpen(); xcv.querySelector('.xc-title').textContent = n ? (n === 1 ? 'Ein Türchen wartet auf dich! Tippe es an.' : n + ' Türchen warten auf dich! Tippe eines an.') : (t >= 24 ? 'Alle Türchen sind offen. Frohe Weihnachten!' : 'Für heute sind alle Türchen offen. Morgen kommt ein neues.'); }

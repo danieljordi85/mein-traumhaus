@@ -19,17 +19,18 @@ function tnDog() {
 function tnGo(f, x, then) {
   if (G.busy) return; G.busy = true; fade.classList.add('on'); tone(520, 0.3, 'sine', 0.06); tone(780, 0.4, 'sine', 0.06, 0.15);
   setTimeout(() => {
-    const home = G.f < 4 || G.f >= 8; G.sit = null; G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
+    const home = G.f < 4 || G.f >= 8; G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
     if (f < 4 && !home) { D.x = x - 130; D.y = 712; if (D.f !== f) { D.f = f; floors[f].appendChild(dog); } }
     camY = camYT = f * PH; camX = Math.max(0, Math.min(maxX(f) - 1024, x - 512)); setFloorLabel(); save(); tnDog(); fade.classList.remove('on'); G.busy = false; if (then) then();
   }, 450);
 }
 if (G.f >= 4) tnDog();
 
-// ===== Haustüre in der Küche =====
-sp(0, 'hdoor', 5532, WALL + 58, 404, { act: 'town', z: 3 });
+// ===== Haustüre: grosse Eingangstüre in der Eingangshalle, gleich rechts neben dem Lift (im Winter zeigt das Milchglas Schnee) =====
+const TDX = 3306;
+{ const d = sp(0, 'fdoor', TDX, WALL + 56, 420, { act: 'town', z: 3 }); if (WINTER) d.im.src = 'img/fdoor_w.webp'; }
 ACT.town = (x) => walkTo(x, 672, () => {
-  if (typeof NIGHT !== 'undefined' && NIGHT) { lgToast('Es ist Nacht. Die Stadt schläft. Am Morgen kannst du wieder los.', 3800); tone(330, 0.3, 'sine', 0.07); return; }
+  if (typeof NIGHT !== 'undefined' && NIGHT) { lgToast('Es ist Nacht. Die Stadt schläft. Geh ins Bett, dann wird es Morgen.', 3800); tone(330, 0.3, 'sine', 0.07); return; }
   if (OUT === '0') { lgToast('Im Pyjama in die Stadt? Zieh dich zuerst um!', 4200); fx('👗', G.x, G.y - 260, G.f, 2); tone(392, 0.2, 'sine', 0.07); tone(330, 0.3, 'sine', 0.07, 0.2); return; }
   tnMap(x);
 });
@@ -40,7 +41,7 @@ const TM = [['home', '🏠', 'Zuhause', 47, 423, 353, 180, 1], ['school', '🏫'
 const tmTitle = (t) => { tmv.querySelector('.tm-title').textContent = t; };
 const tnWhere = () => (G.f === 6 ? 'shop' : G.f === 7 ? 'hair' : G.f === 4 || G.f === 5 ? 'school' : 'home');
 // Reiseziele: weitere Orte hängen sich hier ein (extra21.js Laden, extra22.js Coiffeur)
-const TNPL = { home: () => tnGo(0, 5532), school: () => tnGo(5, 720, () => lgToast('Du bist bei der Schule. Deine Freunde warten schon!', 3000)) };
+const TNPL = { home: () => tnGo(0, TDX), school: () => tnGo(5, 720, () => lgToast('Du bist bei der Schule. Deine Freunde warten schon!', 3000)) };
 TM.forEach(([k, ic, name, l, t, w, h, open]) => {
   const d = $('div', 'tm-pl' + (open ? '' : ' soon'), tmv); d.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; d.dataset.k = k;
   d.innerHTML = `<div class="tm-lb"><span>${ic}</span> ${name}${open ? '' : ' <small>bald</small>'}</div><div class="tm-pin">📍</div>`;
@@ -172,7 +173,14 @@ ACT.schoolin = (x) => walkTo(x + 40, 652, () => {
 tnHot(4, 1204, 112, 256, 482, 'classout', 1332);
 ACT.classout = (x) => walkTo(x, 652, () => tnGo(5, 330));
 const mySeat = sp(4, 'sdesk', 1550, WALL + 72, 168, { z: 668, act: 'myseat' }); $('div', 'fr-lb named seat', mySeat).textContent = '⭐ Dein Platz';
-ACT.myseat = (x) => walkTo(x - 140, 700, () => { G.face = 1; lgToast('Das ist dein Platz. Zum Lernen gehst du zur Tafel.', 3200); tone(990, 0.12, 'sine', 0.06); });
+// Am eigenen Platz hinsetzen: sie sitzt wie ihre Freunde hinter dem Pult (Beine verdeckt). Jedes Weitergehen lässt sie zuerst aufstehen.
+let tnSeat = false;
+function tnSeatUp() { if (!tnSeat) return; tnSeat = false; girl.style.clipPath = ''; mySeat.classList.remove('taken'); G.x = G.tx = 1550 - 140; G.y = G.ty = 700; }
+{ const w0 = walkTo; walkTo = function (x, y, then) { if (tnSeat && !G.busy) tnSeatUp(); return w0(x, y, then); }; }
+ACT.myseat = (x) => {
+  if (tnSeat) { tnSeatUp(); tone(660, 0.1, 'sine', 0.07); return; }
+  walkTo(x - 140, 700, () => { tnSeat = true; G.x = G.tx = 1550; G.y = G.ty = 658; G.face = 1; girl.style.clipPath = 'polygon(-220px -420px,220px -420px,220px -134px,-220px -134px)'; mySeat.classList.add('taken'); lgToast('Du sitzt an deinem Platz. Tippe die Tafel an, dann beginnt die Stunde.', 3600); tone(784, 0.1, 'sine', 0.07); tone(1047, 0.16, 'sine', 0.07, 0.1); });
+};
 tnHot(4, 265, 82, 630, 353, 'lesson', 580);
 const tnTeach = sp(4, 'teacher', 1010, WALL + 52, 404, { act: 'lesson', cls: 'npc' }); $('div', 'npc-b', tnTeach).textContent = '📚';
 const LSK = [['read', '📖', 'Lesen'], ['math', '🔢', 'Rechnen'], ['eng', '🇬🇧', 'Englisch'], ['mus', '🎵', 'Musik']];
@@ -210,6 +218,7 @@ function lsRight() {
     setTimeout(() => { if (LS !== c || XO !== 'lesson') return; closeX(); tnBell(); lgToast('Es klingelt! Pause! Alle gehen nach draussen.', 2600); setTimeout(() => tnGo(5, 430), 1300); }, 2600);
   }, 800);
 }
-ACT.lesson = () => walkTo(200, 664, () => { G.face = 1; xOpen('lesson', lsv, 580, () => { LS = null; lsQ('.ls-head').textContent = 'Welche Stunde möchtest du? Tippe eine an.'; lsShow(); }); });
+const lsOpen = () => xOpen('lesson', lsv, 580, () => { LS = null; lsQ('.ls-head').textContent = 'Welche Stunde möchtest du? Tippe eine an.'; lsShow(); });
+ACT.lesson = () => { if (tnSeat) return lsOpen(); walkTo(200, 664, () => { G.face = 1; lsOpen(); }); };   // sitzt sie an ihrem Platz, lernt sie von dort aus
 { const c0 = closeX; closeX = function () { LS = null; HP = null; c0(); }; }
 window.__tn = { go: tnGo, map: tnMap, TFR, ls: () => LS, hp: () => HP };

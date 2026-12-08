@@ -1,8 +1,8 @@
 'use strict';
 // ---------- Disco (Stockwerk 10) ----------
-// Knopf 🪩 unten links: das Musikzimmer wird zur Disco. Die Bühne fährt herein, das DJ-Pult rollt an, Lichter gehen an,
+// Disco-Schalter an der Wand unter der Discokugel (Stock 3): das Musikzimmer wird zur Disco. Die Bühne fährt herein, das DJ-Pult rollt an, Lichter gehen an,
 // die drei Freunde kommen tanzen, der Hund ist dabei. Auf die Bühne tippen = hinaufsteigen und Tanzschritt wechseln.
-// DJ-Pult antippen = nächstes Lied. Der Knopf (dann 🏠) bringt sie wieder zurück.
+// DJ-Pult antippen = nächstes Lied. Der gleiche Schalter in der Disco schaltet sie wieder aus.
 const DI = { on: false, song: 0, back: null, bar: 0, next: 0, timer: 0, out: null, mv: 0, prev: false };
 const DSONG = [
   { name: 'Glitzer-Beat', bpm: 122, ch: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], pat: [0, 2, 1, 2, 3, 2, 1, 2], hue: 0 },
@@ -10,7 +10,9 @@ const DSONG = [
   { name: 'Sternen-Funk', bpm: 108, ch: [[50, 53, 57], [55, 59, 62], [48, 52, 55], [57, 60, 64]], pat: [0, 0, -1, 2, 1, -1, 3, 2], hue: 200 },
 ];
 const DMV = ['dance', 'dance2', 'dance3'];
-const dBtn = $('div', '', stage); dBtn.id = 'discobtn'; dBtn.textContent = '🪩';
+const DSX = 3392;
+function dSwMake(f, x, top) { const e = $('div', 'dswitch', floors[f]); e.style.cssText = `left:${x - 52}px;top:${top}px`; e.innerHTML = '<b>🪩</b><i></i><small>Disco</small>'; e.dataset.act = 'dswitch'; e.dataset.x = x; return e; }
+const dSw2 = dSwMake(2, DSX, 300), dSw10 = dSwMake(10, 250, 176); dSw10.classList.add('on');
 
 // Raum
 const dBall = sp(10, 'discoball', 630, 190, 170, { cls: 'hang spin', z: 640 }); dBall.style.top = '6px';
@@ -46,7 +48,7 @@ function dSongShow() { const s = DSONG[DI.song]; dSong.innerHTML = '🎵 ' + s.n
 
 function dEnter(quick) {
   DI.on = true; DI.prev = discoOn; discoOn = true; DI.mv = 0; window.DMOVE = 'dance';
-  stage.classList.add('intown', 'indisco'); dBtn.textContent = '🏠';
+  stage.classList.add('intown', 'indisco');
   dFr.forEach((e, i) => { e.lb.textContent = TN.n[i] || (TFR[i].girl ? 'Freundin' : 'Freund'); });
   const go = () => {
     if (!DI.on) return; dStage.classList.add('in'); dDj.classList.add('in'); [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((w) => tone(70 + w * 20, 0.2, 'sawtooth', 0.05, w));
@@ -55,19 +57,26 @@ function dEnter(quick) {
   setTimeout(go, quick ? 50 : 700);
 }
 function dLeave() {
-  DI.on = false; discoOn = DI.prev; window.DMOVE = null; dMusic(false); dBtn.textContent = '🪩';
+  DI.on = false; discoOn = DI.prev; window.DMOVE = null; dMusic(false);
   dLights.classList.remove('on'); floors[10].classList.remove('party'); dStage.classList.remove('in'); dDj.classList.remove('in'); dFr.forEach((e) => e.classList.remove('in')); dSong.innerHTML = '';
-  stage.classList.remove('indisco'); const b = DI.back || { f: 2, x: 3300 }; if (b.f < 4) stage.classList.remove('intown');
+  stage.classList.remove('indisco'); const b = DI.back || { f: 2, x: DSX - 96 }; if (b.f < 4) stage.classList.remove('intown');
   goRoom(b.f, b.x);
 }
-dBtn.addEventListener('pointerdown', (e) => {
-  e.stopPropagation(); if (G.busy || XO) return;
-  if (DI.on) return dLeave();
-  if (G.f >= 4) { lgToast(G.f >= 8 ? 'Die Disco ist unten im Haus. Steig zuerst hinunter.' : 'Die Disco ist bei dir zu Hause. Geh zuerst heim.', 3400); tone(220, 0.15, 'square', 0.05); return; }
-  if (G.use || G.sit) { G.then = null; }
-  DI.back = { f: G.f, x: G.x }; tone(660, 0.12, 'sine', 0.1); tone(990, 0.2, 'sine', 0.1, 0.1);
-  goRoom(10, 630); setTimeout(() => dEnter(false), 500);
-});
+// Schalter antippen: sie geht hin und drückt ihn. Im Haus geht die Disco an, in der Disco geht sie wieder aus.
+ACT.dswitch = (x, el) => {
+  const on10 = G.f === 10;
+  walkTo(on10 ? 330 : DSX - 96, on10 ? 722 : 700, () => {
+    G.face = on10 ? -1 : 1; el.classList.add('press'); tone(180, 0.06, 'square', 0.08); tone(660, 0.12, 'sine', 0.1, 0.08); tone(990, 0.2, 'sine', 0.1, 0.18);
+    fx('✨', on10 ? 250 : DSX, on10 ? 200 : 330, G.f, 3);
+    setTimeout(() => {
+      el.classList.remove('press'); if (XO || G.use) return;
+      if (on10) { if (DI.on) dLeave(); return; }
+      if (G.f !== 2 || DI.on) return;
+      DI.back = { f: 2, x: DSX - 96 }; goRoom(10, 630); setTimeout(() => dEnter(false), 500);
+    }, 420);
+  });
+};
+ACT.disco = () => ACT.dswitch(DSX, dSw2);   // auch die Discokugel selbst führt zum Schalter
 ACT.dstage = () => {
   if (Math.abs(G.x - 630) < 70 && G.y < 620) { DI.mv = (DI.mv + 1) % 3; window.DMOVE = DMV[DI.mv]; tone(880 + DI.mv * 220, 0.15, 'sine', 0.1); fx(['💃', '⭐', '🌀'][DI.mv], 630, WALL - 330, 10, 3); return; }
   walkTo(630, 640, () => { G.y = G.ty = 598; G.face = 1; tone(520, 0.1, 'sine', 0.1); tone(780, 0.18, 'sine', 0.1, 0.08); fx('✨', 630, WALL - 300, 10, 4); });
@@ -75,5 +84,5 @@ ACT.dstage = () => {
 ACT.ddj = (x) => walkTo(310, 722, () => { G.face = -1; DI.song = (DI.song + 1) % DSONG.length; dSongShow(); if (DI.on) dMusic(true); fx('🎶', 140, WALL - 200, 10, 4); });
 ACT.dfriend = (x, el) => { const i = +el.dataset.fr; npcSay({ f: 10, x: +el.dataset.x, h: 300 }, ['Das Lied ist so toll! Tanz mit!', 'Geh auf die Bühne! Wir klatschen.', 'Schau mal, wie ich tanze!'][i], frName(i)); tone(990, 0.12, 'sine', 0.06); };
 setInterval(() => { if (DI.on && D.f === 10 && !D.mov && Math.random() < 0.5) { D.hop = 0.7; } }, 1600);
-if (G.f === 10) { DI.back = { f: 2, x: 3300 }; dEnter(true); }
+if (G.f === 10) { DI.back = { f: 2, x: DSX - 96 }; dEnter(true); }
 window.__di = DI;

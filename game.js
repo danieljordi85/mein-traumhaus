@@ -1,6 +1,16 @@
 'use strict';
 // Outfit: '1' = Grundlook, sonst Bilder mit Endung _o2, _o5, _o6
-let OUT = (() => { try { return localStorage.getItem('th_outfit') || '1'; } catch (_) { return '1'; } })();
+// Grundkleid je Jahreszeit (beide gratis): im Sommer die Jeansjacke ('1'), im Winter das warme Strickkleid ('4').
+// Beim Wechsel der Jahreszeit wechselt das Grundkleid von selbst mit. Ein gekaufter Look bleibt, und sie darf danach frei wählen.
+const SEASON_W = (() => { let v = null; try { v = localStorage.getItem('th_season'); } catch (_) {} if (v) return v === 'w'; const m = new Date().getMonth(); return m === 11 || m <= 1; })();
+const BASE_OUT = SEASON_W && MAN.girl_1_o4 && MAN.w8__o4 ? '4' : '1';
+let OUT = (() => {
+  try {
+    let o = localStorage.getItem('th_outfit'); const se = SEASON_W ? 'w' : 's';
+    if (localStorage.getItem('th_outseason') !== se) { if (!o || o === '1' || o === '4') { o = BASE_OUT; localStorage.setItem('th_outfit', o); } localStorage.setItem('th_outseason', se); }
+    return o || BASE_OUT;
+  } catch (_) { return BASE_OUT; }
+})();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
 const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 11;
 const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco

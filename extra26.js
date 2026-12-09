@@ -78,3 +78,26 @@ if (typeof hsRoom === 'function') {
   hsRoom();
 }
 window.__x26 = { CUD, cudApply };
+
+// ===== Schminktisch-Porträt und kleines Porträt oben links tragen das Kleid, das sie gerade anhat (Schicht über der Haar-Schicht) =====
+const MKO = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1 }, MKO_SKIN = { 0: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1 };   // mk_s<N> = Haut und Haar-Reste, werden nicht mitgefärbt
+mkFaces.forEach((L) => {
+  const a = L.hair2 || L.hair, o = document.createElement('img'), s = document.createElement('img'); o.className = s.className = 'mk-ol'; o.style.display = s.style.display = 'none';
+  a.after(s); s.after(o); L.out = o; L.skin = s;   // unten das ganze Bild (ungefärbt), darüber nur das Kleid (wird gefärbt)
+});
+function mkoApply() {
+  const ci = cloIdx(), on = !!MKO[OUT], sk = !!MKO_SKIN[OUT];
+  mkFaces.forEach((L) => {
+    if (!L.out) return;
+    if (on && L.out.dataset.o !== OUT) { L.out.dataset.o = OUT; L.out.src = 'img/mk_o' + OUT + '.webp'; }
+    if (sk && L.skin.dataset.o !== OUT) { L.skin.dataset.o = OUT; L.skin.src = 'img/mk_s' + OUT + '.webp'; }
+    L.out.style.display = on && ci ? '' : 'none'; L.skin.style.display = sk ? '' : 'none'; L.out.style.filter = on && ci ? cloF(ci) : '';
+  });
+}
+{ const c1 = cloApply; cloApply = function () { c1(); mkoApply(); }; mkoApply(); }
+
+// ===== Gartentüre: offene Glastüre am Ende der Küche. So geht sie durch eine Türe in den Garten, nicht durch die Wand. =====
+MAN.gdoor = { w: 454, h: 900, box: [0, 0, 454, 900] };
+const GDX = WW - 14;
+const gdEl = sp(0, 'gdoor', GDX - 47, WALL + 58, 410, { act: 'gdoor', z: 3 }); gdEl.dataset.x = GDX;
+ACT.gdoor = () => { tone(784, 0.1, 'sine', 0.06); if (G.x < WW) walkTo(WW + 240, 705); else walkTo(WW - 250, 700); };

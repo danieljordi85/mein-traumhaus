@@ -151,12 +151,13 @@ const scToday = () => { const d = new Date(); return d.getFullYear() + '-' + (d.
 ACT.chest = (x) => scNear(x, -200, () => {
   if (!SC.gold) {
     if (!SC.key) { scAnim(scChest, 'scwob', 900); tone(200, 0.2, 'square', 0.06); return lgToast(SC.rid ? 'Die Truhe ist zu. Hol den Schlüssel beim Grammophon.' : 'Die Truhe ist abgeschlossen. Lies, was an der Wand steht.', 3800); }
-    SC.gold = 1; SC.day = scToday(); tnSave(); scChestSet(); scInv(); [0, 0.1, 0.2].forEach((w) => tone(900, 0.05, 'square', 0.08, w));
+    SC.gold = 1; SC.day = scToday(); SC.t0 = Date.now(); tnSave(); scChestSet(); scInv(); [0, 0.1, 0.2].forEach((w) => tone(900, 0.05, 'square', 0.08, w));
     for (let i = 0; i < 14; i++) setTimeout(() => { fx(i % 3 ? '🪙' : '💎', x - 60 + Math.random() * 120, WALL - 150, 9, 1); tone(1400 + Math.random() * 800, 0.08, 'sine', 0.06); }, 300 + i * 110);
     setTimeout(() => { lgStar(10); lgToast('Die Truhe ist voller Gold! Du hast den Schatz gefunden! +10 ⭐', 5000); [523, 659, 784, 1047, 1319].forEach((q, k) => tone(q, 0.4, 'triangle', 0.12, k * 0.13)); }, 900);
     return;
   }
-  if (SC.day !== scToday()) { SC.day = scToday(); tnSave(); fx('🪙', x, WALL - 150, 9, 3); lgStar(); return lgToast('Heute liegt eine neue Münze in der Truhe! +1 ⭐', 3600); }
+  if (SC.t0 && Date.now() - SC.t0 < 6500) return;      // gleich nach dem Öffnen: der Schatz-Text bleibt stehen
+  if (SC.day !== scToday()) { SC.day = scToday(); SC.t0 = Date.now(); tnSave(); fx('🪙', x, WALL - 150, 9, 3); lgStar(); return lgToast('Heute liegt eine neue Münze in der Truhe! +1 ⭐', 3600); }
   scAnim(scChest, 'scwob', 900); tone(1400, 0.1, 'sine', 0.06); lgToast('Die Truhe glitzert. Morgen liegt wieder eine neue Münze darin.', 3400);
 });
 if (G.f === 8 || G.f === 9) { secDog(); stage.classList.add('intown'); }

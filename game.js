@@ -109,7 +109,7 @@ sp(0, 'painting', 2110, 300, 160);
 const aq = sp(0, 'aquarium', 2440, WALL + 8, 290, { act: 'fish' });
 for (let i = 0; i < 6; i++) { const b = $('div', 'bub', aq); b.style.cssText = `left:${25 + Math.random() * 50}%;top:${45 + Math.random() * 10}%;animation-delay:${i * 0.5}s`; }
 sp(0, 'wall_clock', 2470, 292, 120);                 // Uhr hängt über dem Aquarium (rechts vom Lift steht jetzt die Haustüre)
-sp(0, 'vase', 5560, WALL + 4, 130, P('🌸'));         // Vase steht in der Küche, wo früher die Türe war
+sp(0, 'vase', 5535, WALL + 4, 130, P('🌸'));         // Vase steht in der Küche, wo früher die Türe war
 sp(0, 'fridge', 3640, WALL + 8, 400, { act: 'fridge' });
 sp(0, 'kitchen_counter', 4000, WALL + 10, 300, P('🧁'));
 sp(0, 'stove', 4370, WALL + 10, 0, { k: 0.36, act: 'use', use: 'u_stove', inst: 'cook' });

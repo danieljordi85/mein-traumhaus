@@ -179,7 +179,7 @@ function tnSeatUp() { if (!tnSeat) return; tnSeat = false; girl.style.clipPath =
 { const w0 = walkTo; walkTo = function (x, y, then) { if (tnSeat && !G.busy) tnSeatUp(); return w0(x, y, then); }; }
 ACT.myseat = (x) => {
   if (tnSeat) { tnSeatUp(); tone(660, 0.1, 'sine', 0.07); return; }
-  walkTo(x - 140, 700, () => { tnSeat = true; G.x = G.tx = 1550; G.y = G.ty = 658; G.face = 1; girl.style.clipPath = 'polygon(-220px -420px,220px -420px,220px -134px,-220px -134px)'; mySeat.classList.add('taken'); lgToast('Du sitzt an deinem Platz. Tippe die Tafel an, dann beginnt die Stunde.', 3600); tone(784, 0.1, 'sine', 0.07); tone(1047, 0.16, 'sine', 0.07, 0.1); });
+  walkTo(x - 140, 700, () => { tnSeat = true; G.x = G.tx = 1550; G.y = G.ty = 658; G.face = 1; girl.style.clipPath = 'polygon(-220px -420px,220px -420px,220px -134px,-220px -134px)'; mySeat.classList.add('taken'); lgToast('Du sitzt an deinem Platz. Die Stunde beginnt!', 2400); setTimeout(() => { if (tnSeat && !XO && G.f === 4 && !G.busy) lsOpen(); }, 1500); tone(784, 0.1, 'sine', 0.07); tone(1047, 0.16, 'sine', 0.07, 0.1); });
 };
 tnHot(4, 265, 82, 630, 353, 'lesson', 580);
 const tnTeach = sp(4, 'teacher', 1010, WALL + 52, 404, { act: 'lesson', cls: 'npc' }); $('div', 'npc-b', tnTeach).textContent = '📚';
@@ -215,7 +215,7 @@ function lsRight() {
   if (c.n < 5) { setTimeout(() => { if (LS === c) lsNext(); }, c.k === 'mus' ? 1300 : 950); return; }
   setTimeout(() => {
     if (LS !== c) return; addStars(3, lsv, lsQ('.xv-stars')); lsQ('.ls-head').textContent = 'Super gemacht! ⭐⭐⭐ Jetzt ist Pause.';
-    setTimeout(() => { if (LS !== c || XO !== 'lesson') return; closeX(); tnBell(); lgToast('Es klingelt! Pause! Alle gehen nach draussen.', 2600); setTimeout(() => tnGo(5, 430), 1300); }, 2600);
+    setTimeout(() => { if (LS !== c || XO !== 'lesson') return; closeX(); tnBell(); lgToast('Es klingelt! Pause! Alle gehen nach draussen.', 4600); setTimeout(() => tnGo(5, 430), 1300); }, 2600);
   }, 800);
 }
 const lsOpen = () => xOpen('lesson', lsv, 580, () => { LS = null; lsQ('.ls-head').textContent = 'Welche Stunde möchtest du? Tippe eine an.'; lsShow(); });

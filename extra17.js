@@ -118,7 +118,7 @@ function xmDraw() {
 ACT.xmas = () => { if (G.use || G.sit) return; XO = 'xmas'; xStars(xmv.querySelector('.xv-stars')); xmAsk = null; xmv.querySelector('.sh-title').textContent = 'Schmücke dein Haus für Weihnachten!'; xmDraw(); xmv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
 
 // ===== Nahansicht: den Baum schmücken (Schmuck an den Baum ziehen), mit Wünschen zum Zählen =====
-const xtv = xView('xtv', '<div class="sh-title xt-msg"></div><div class="xt-host"><img class="xt-img"><div class="xt-ov"></div></div><div class="xt-side"><div class="xt-lab">Spitze</div><div class="xt-row xt-tops"></div><div class="xt-lab">Lichter</div><div class="xt-row xt-lts"></div><div class="xt-lab">Schmuck: zieh ihn an den Baum</div><div class="xt-pal"></div><div class="xt-btns"><div class="xt-clr">🧹 Alles abräumen</div><div class="xt-house">🎁 Haus schmücken</div></div></div>');
+const xtv = xView('xtv', '<div class="sh-title xt-msg"></div><div class="xt-host"><img class="xt-img"><div class="xt-ov"></div></div><div class="xt-side"><div class="xt-lab">Spitze</div><div class="xt-row xt-tops"></div><div class="xt-lab">Lichter</div><div class="xt-row xt-lts"></div><div class="xt-lab">Schmuck: antippen oder ziehen</div><div class="xt-pal"></div><div class="xt-btns"><div class="xt-clr">🧹 Alles abräumen</div><div class="xt-house">🎁 Haus schmücken</div></div></div>');
 const XTH = 596, XTL = 44, XTT = 158; let xtW = 0, xtD = null, xtWi = null, xtClr = 0;
 const xtHost = xtv.querySelector('.xt-host'), xtOv = xtHost.querySelector('.xt-ov'), xtMsg = xtv.querySelector('.xt-msg');
 const XW = [[1, 'rote Kugeln'], [2, 'goldene Kugeln'], [3, 'rosa Kugeln'], [5, 'lila Kugeln'], [7, 'blaue Kugeln'], [8, 'grüne Kugeln'], [13, 'Zuckerstangen'], [15, 'Glocken'], [16, 'Schleifen'], [17, 'Schneeflocken'], [18, 'Engel'], [19, 'Herzen'], [20, 'Geschenke'], [21, 'Sterne'], [23, 'Rentiere'], [24, 'Tannzapfen']];
@@ -145,12 +145,29 @@ function xtMove(e) { const [x, y] = xtPt(e); xtD.hx = x; xtD.hy = y - xtD.h - 18
 function xtGrab(e, id, from) {
   e.stopPropagation(); e.preventDefault(); if (xtD) return;
   const m = MAN['x_o' + id], s = XTH * 0.1 / Math.max(m.w, m.h), el = $('img', 'xt-drag', xtv); el.src = 'img/x_o' + id + '.webp'; el.style.width = m.w * s + 'px'; el.style.height = m.h * s + 'px';
-  xtD = { id, el, w: m.w * s, h: m.h * s }; if (from !== null) { XM.orn.splice(from, 1); xtRe(); } xtMove(e); tone(900, 0.06, 'sine', 0.06);
+  xtD = { id, el, w: m.w * s, h: m.h * s, from, old: from !== null ? XM.orn[from] : null }; if (from !== null) { XM.orn.splice(from, 1); xtRe(); } xtMove(e); xtD.sx = xtD.hx; xtD.sy = xtD.hy; tone(900, 0.06, 'sine', 0.06);
 }
+// Antippen statt ziehen: Schmuck antippen (er leuchtet), dann auf den Baum tippen, dort hängt er. Mehrmals tippen = mehrere davon.
+let xtSel = 0; const xtHint = $('div', 'xt-hint', xtv); xtHint.textContent = '👆 Tippe jetzt auf den Baum!';
+function xtPick(id) { xtSel = id; [...xtPal.children].forEach((o, i) => o.classList.toggle('sel', i + 1 === id)); xtHint.classList.toggle('on', id > 0); }
+xtv.addEventListener('pointerdown', (e) => {
+  if (!xtSel || xtD || e.target.closest('.xt-pi,.xt-opt,.xt-btns,.xv-x,.xt-side') || (e.target.dataset && e.target.dataset.i !== undefined)) return;
+  const [x, y] = xtPt(e), m = MAN['x_o' + xtSel], s = XTH * 0.1 / Math.max(m.w, m.h), h = m.h * s;
+  if (XM.orn.length >= 120) { xtHint.textContent = 'Der Baum ist ganz voll!'; return; }
+  const fit = xtFit((x - XTL) / xtW, (y - h * 0.38 - XTT) / XTH, h / XTH);
+  if (!fit) { tone(500, 0.1, 'sine', 0.05); xtHint.classList.remove('on'); void xtHint.offsetWidth; xtHint.classList.add('on'); return; }
+  XM.orn.push([xtSel, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); tone(1320, 0.25, 'sine', 0.1); tone(1760, 0.3, 'sine', 0.07, 0.08);
+  xmSave(); xtRe(); xtCheck();
+});
 xtOv.addEventListener('pointerdown', (e) => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) xtGrab(e, XM.orn[+i][0], +i); });
 xtv.addEventListener('pointermove', (e) => { if (xtD) xtMove(e); });
 function xtDrop() {
   if (!xtD) return; const d = xtD; xtD = null; d.el.remove(); const fx2 = (d.hx - XTL) / xtW, fy = (d.hy - XTT) / XTH;
+  if (Math.hypot(d.hx - d.sx, d.hy - d.sy) < 12) {   // nur angetippt, nicht gezogen
+    if (d.old) { XM.orn.splice(d.from, 0, d.old); xtRe(); return; }
+    xtPick(xtSel === d.id ? 0 : d.id); tone(1047, 0.1, 'sine', 0.08); return;
+  }
+  if (xtSel) xtPick(0);
   const full = XM.orn.length >= 120, fit = full ? null : xtFit(fx2, fy, d.h / XTH);
   if (full && xtFit(fx2, fy, d.h / XTH)) { xtMsg.textContent = 'Der Baum ist ganz voll! Nimm zuerst etwas ab.'; xtWi = null; setTimeout(() => { if (XO === 'xtree' && !xtWi) xtWish(); }, 3200); }
   if (fit) { XM.orn.push([d.id, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); tone(1320, 0.25, 'sine', 0.1); tone(1760, 0.3, 'sine', 0.07, 0.08); }

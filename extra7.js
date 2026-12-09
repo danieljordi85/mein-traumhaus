@@ -1,14 +1,15 @@
 'use strict';
 // ---------- Esstisch: Tisch decken (zählen) ----------
-const TB_ITEMS = [['Teller', '🍽️'], ['Becher', '🥤'], ['Gabeln', '🍴']];
+const TB_ITEMS = [['Teller', '🍽️', 'einen Teller'], ['Becher', '🥤', 'einen Becher'], ['Gabeln', '🍴', 'eine Gabel']];
 const tbv = xView('tbv', '<div class="tb-msg"></div><div class="tb-table"></div><div class="tb-stack"></div><div class="tb-ok">✓<small>Fertig</small></div><div class="tb-back">↩<small>Eins zurück</small></div>'); let TB = null;
 function tbStep() {
   const it = TB_ITEMS[TB.step]; TB.count = 0;
-  tbv.querySelector('.tb-msg').innerHTML = `Heute essen <b>${TB.n}</b> am Tisch. Stelle <b>${TB.n} ${it[0]}</b> hin!`;
+  const g = TB.n - 4, who = '<span class="tb-who">👩 👨 👦 👧' + (g ? ' <i>+</i> ' + Array(g).fill('🧒').join(' ') : '') + '</span>';
+  tbv.querySelector('.tb-msg').innerHTML = 'Heute essen am Tisch: ' + who + `<br>Stelle für jeden <b>${it[2]}</b> hin!`;
   const st = tbv.querySelector('.tb-stack'); st.textContent = it[1]; st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
 }
 function tbStart() {
-  TB = { n: 2 + Math.floor(Math.random() * 5), step: 0, count: 0, placed: [] }; tbv.querySelector('.tb-table').innerHTML = ''; tbStep();
+  TB = { n: 4 + Math.floor(Math.random() * 5), step: 0, count: 0, placed: [] }; tbv.querySelector('.tb-table').innerHTML = ''; tbStep();
 }
 tbv.querySelector('.tb-stack').addEventListener('pointerdown', (e) => {
   e.stopPropagation(); if (!TB || TB.lock || TB.count >= 8) return; const it = TB_ITEMS[TB.step], k = TB.count++;
@@ -17,7 +18,7 @@ tbv.querySelector('.tb-stack').addEventListener('pointerdown', (e) => {
 tbv.querySelector('.tb-back').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!TB || TB.lock || !TB.count) return; TB.count--; TB.placed.pop().remove(); tone(440, 0.08, 'sine', 0.06); });
 tbv.querySelector('.tb-ok').addEventListener('pointerdown', (e) => {
   e.stopPropagation(); if (!TB || TB.lock) return; const msg = tbv.querySelector('.tb-msg');
-  if (TB.count !== TB.n) { msg.innerHTML = `Das sind <b>${TB.count}</b>. Zähl nochmal: Es sollen <b>${TB.n}</b> sein.`; tone(220, 0.2, 'triangle', 0.08); return; }
+  if (TB.count !== TB.n) { { const w = tbv.querySelector('.tb-who'); msg.innerHTML = `Das sind <b>${TB.count}</b>. Zähl die Leute nochmal: ` + (w ? w.outerHTML : TB.n); } tone(220, 0.2, 'triangle', 0.08); return; }
   tone(784, 0.12, 'sine', 0.1); tone(1047, 0.2, 'sine', 0.1, 0.1);
   if (++TB.step < TB_ITEMS.length) return tbStep();
   TB.lock = true; msg.textContent = 'Der Tisch ist gedeckt! Guten Appetit! ⭐⭐⭐'; addStars(3, tbv, tbv.querySelector('.xv-stars'));

@@ -12,7 +12,7 @@ const DSONG = [
 const DMV = ['dance', 'dance2', 'dance3'];
 const DSX = 3392;
 function dSwMake(f, x, top) { const e = $('div', 'dswitch', floors[f]); e.style.cssText = `left:${x - 52}px;top:${top}px`; e.innerHTML = '<b>🪩</b><i></i><small>Disco</small>'; e.dataset.act = 'dswitch'; e.dataset.x = x; return e; }
-const dSw2 = dSwMake(2, DSX, 300), dSw10 = dSwMake(10, 250, 176); dSw10.classList.add('on');
+const dSw2 = dSwMake(2, DSX, 300), dSw10 = dSwMake(10, 250, 176); dSw10.classList.add('on'); dSw10.querySelector('small').textContent = 'Nach Hause'; dSw10.classList.add('home');
 
 // Raum
 const dBall = sp(10, 'discoball', 630, 190, 170, { cls: 'hang spin', z: 640 }); dBall.style.top = '6px';
@@ -52,7 +52,7 @@ function dEnter(quick) {
   dFr.forEach((e, i) => { e.lb.textContent = TN.n[i] || (TFR[i].girl ? 'Freundin' : 'Freund'); });
   const go = () => {
     if (!DI.on) return; dStage.classList.add('in'); dDj.classList.add('in'); [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((w) => tone(70 + w * 20, 0.2, 'sawtooth', 0.05, w));
-    setTimeout(() => { if (!DI.on) return; dLights.classList.add('on'); floors[10].classList.add('party'); dSongShow(); dMusic(true); dFr.forEach((e) => e.classList.add('in')); lgToast('Disco! Tippe die Bühne an und tanze. Am Pult wechselst du das Lied.', 4200); }, quick ? 200 : 1700);
+    setTimeout(() => { if (!DI.on) return; dLights.classList.add('on'); floors[10].classList.add('party'); dSongShow(); dMusic(true); dFr.forEach((e) => e.classList.add('in')); lgToast('Disco! Tippe die Bühne an und tanze.', 4200); }, quick ? 200 : 1700);
   };
   setTimeout(go, quick ? 50 : 700);
 }

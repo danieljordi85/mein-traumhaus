@@ -126,11 +126,11 @@ kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
   KA.ph = 2; [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.18, 'triangle', 0.1, i * 0.07)); tone(2637, 0.5, 'sine', 0.08, 0.3);
   kaQ('.ka-say').textContent = 'Genau richtig! Vielen Dank. Hier ist deine Tasche. 🛍️'; addStars(3, kav, kav.querySelector('.xv-stars'));
   SS.bag = SS.list; SS.list = null; SS.bk = {}; SS.n++; tnSave();
-  const me = KA; setTimeout(() => { if (KA !== me || XO !== 'kasse') return; closeX(); setTimeout(() => { shSay('Bring alles gut nach Hause. In den Kühlschrank damit!'); }, 500); }, 2600);
+  const me = KA; setTimeout(() => { if (KA !== me || XO !== 'kasse') return; closeX(); setTimeout(() => { shSay('Bring alles gut nach Hause. In den Kühlschrank damit!'); walkTo(1385, 716, () => { G.face = 1; }); }, 700); }, 2600);
 });
 function kaStart() {
   const tot = shSum(SS.list); KA = { ph: 0, tot, on: [], miss: 0 };
-  kaQ('.ka-bill').innerHTML = '<b>🧾 Kassenzettel</b>' + SS.list.map(([id, n]) => `<div><img src="img/sh_${id}.webp"><span>${n} × ${SH[id][3]}</span><i>${n > 1 ? n + ' × ' + SH[id][2] + ' = ' : ''}${SH[id][2] * n} Fr.</i></div>`).join('') + '<div class="ka-tot"><span>Zusammen</span><i>? Fr.</i></div>';
+  kaQ('.ka-bill').innerHTML = '<b>🧾 Kassenzettel</b>' + SS.list.map(([id, n]) => `<div><img src="img/sh_${id}.webp"><span>${n} × ${SH[id][3]}</span><i>${n > 1 ? Array(n).fill(SH[id][2]).join(' + ') + ' = ' : ''}${SH[id][2] * n} Fr.</i></div>`).join('') + '<div class="ka-tot"><span>Zusammen</span><i>? Fr.</i></div>';
   kaQ('.ka-say').textContent = 'Alles da! Wie viel kostet es zusammen? Rechne nach.';
   const v = new Set([tot]); while (v.size < 3) { const o = tot + rnd(7) - 3; if (o > 0 && o <= 20) v.add(o); }
   const c = kaQ('.ka-opts'); c.innerHTML = ''; c.style.display = 'flex'; kaQ('.ka-pay').style.display = 'none';

@@ -5,7 +5,7 @@
 // Der Hund kommt an der Leine mit. Die Haustüre im Haus führt hierher (extra19.js ACT.town -> stEnter), die Villa-Türe zurück ins Haus.
 if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   const F = 11, FL = floors[F], WORLD = maxX(F);
-  const BY0 = 424, BY1 = 442, FY0 = 612, FY1 = 750, MIDY = 527;   // hinteres Trottoir, vorderes Trottoir, Strassenmitte
+  const BY0 = 424, BY1 = 442, FY0 = 612, FY1 = 750, MIDY = 527, KF = FY0 + 10;   // hinteres Trottoir, vorderes Trottoir, Strassenmitte
   const ZX0 = 1660, ZX1 = 1900;                                    // Fussgängerstreifen (breit: sie und der Hund gehen nebeneinander hinüber)
   const ZMID = (ZX0 + ZX1) / 2, zx0 = (dir) => (dir > 0 ? ZX0 + 136 : ZX1 - 136);   // ihr Platz am Rand: der Hund hat hinter ihr noch Platz auf dem Streifen
   const HOMEX = 620, HB = 404, BOARDX = 250;
@@ -98,8 +98,57 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   }
 
   // ----- Laufen: zwei Trottoirs, hinüber nur am Streifen
-  let tapPt = null, W = null, CR = false, wT = 0, DR = false, hT = 0, PC = null, CT = null, hPose = 0;   // W wartet bei Rot, PC stellt sich mit dem Hund bereit, CR quert (CT = wohin)
+  let tapPt = null, W = null, CR = false, wT = 0, DR = false, hT = 0, PC = null, CT = null, hPose = 0, KT = null;   // W wartet bei Rot, PC stellt sich mit dem Hund bereit, CR quert (CT = wohin)
   const inRoad = (y) => y > 448 && y < 607;
+  // ----- Blick von vorne und von hinten: über die Strasse geht sie gerade, auf uns zu (cf0..3) oder von uns weg (cb0..3), der Hund ebenso (dcf / dcb).
+  // Am vorderen Rand wartet sie mit dem Rücken zu uns und schaut zur Ampel hinüber. Bilder gibt es für den Sommer-Grundlook und den Wintermantel;
+  // in einem anderen Look geht sie wie bisher seitlich hinüber.
+  const XK = ['cf0', 'cf1', 'cf2', 'cf3', 'cb0', 'cb1', 'cb2', 'cb3'], XR = /^c[fb]\d/;
+  const xvOK = () => !!MAN.cf0 && (OUT === '1' || !!MAN['cf0_o' + OUT]);
+  let CRV = false, CRup = false, xvSig = '', xvMade = false;
+  if (MAN.cf0 && MAN.cb0) {
+    XK.forEach((k) => {
+      const im = $('img', '', gin); gi[k] = im; hairOf(im, ON(k), k);
+      const c = document.createElement('img'); c.className = 'clol'; c.style.display = 'none'; c.addEventListener('error', () => { c.dataset.bad = 1; c.classList.remove('on'); });
+      gh[k].after(c); if (typeof gc !== 'undefined') gc[k] = c; im.xc = c;
+    });
+    xvMade = true;
+    const p0 = pose; pose = function (n) { p0(xv(n)); };
+  }
+  function xv(n) {
+    if (G.f !== F || !xvMade || !xvOK()) return n;
+    if (CR && CRV && /^w\d$/.test(n)) return (CRup ? 'cb' : 'cf') + Math.floor(G.dist / 26) % 4;
+    if (n === 'girl_1' && (W || PC) && !G.busy && sideOf(G.y) === 'f') return 'cb1';   // wartet vorne: Blick zur Strasse
+    return n;
+  }
+  function xvSkin() {                                               // Bilder passend zu Look, Haarfarbe und Rockfarbe
+    XK.forEach((k) => {
+      const nm = ON(k), m = MAN[nm], kk = H0 / m.body, w = m.w * kk, h = m.h * kk, im = gi[k], hl = gh[k], c = im.xc, src = 'img/' + nm + '.webp';
+      if (im.getAttribute('src') !== src) im.src = src;
+      [im, hl, c].forEach((e) => { e.style.width = w + 'px'; e.style.height = h + 'px'; e.style.left = -w / 2 + 'px'; });
+      if (hl.dataset.h !== 'img/h/' + nm + '.webp') { hl.dataset.h = 'img/h/' + nm + '.webp'; hl.removeAttribute('src'); }
+      if (OUT === '1') { if (c.dataset.c !== 'img/c/' + nm + '.webp') { c.dataset.c = 'img/c/' + nm + '.webp'; c.removeAttribute('src'); } delete c.dataset.bad; }
+      else { c.dataset.bad = 1; c.classList.remove('on'); }
+    });
+    hairApply();
+  }
+  // Hand, in der sie die Leine hält (links / rechts im Bild), in Prozent der Figurenhöhe: [x von der Mitte, y von oben]
+  const XH = {
+    cf: [[[-12.5, 42], [17, 51.5]], [[-17, 51.5], [17, 52]], [[-13, 42], [17, 52]], [[-17, 51.5], [17, 52]]],
+    cb: [[[-17, 43], [17, 50]], [[-17, 51], [17, 51]], [[-12, 50], [17, 45]], [[-17, 51], [17, 51]]],
+    cf9: [[[-13, 43], [15.5, 53]], [[-15.5, 53], [15.5, 53]], [[-13, 43], [15.5, 53]], [[-15.5, 53], [15.5, 53]]],
+    cb9: [[[-17, 50], [14, 41]], [[-15.5, 53], [15.5, 53]], [[-17, 48], [15.5, 52]], [[-15.5, 53], [15.5, 53]]]
+  };
+  // Hund von vorne und von hinten
+  const DX = {}; let dvShown = '';
+  ['dcf', 'dcb'].forEach((k) => { for (let i = 0; i < 4; i++) { const m = MAN[k + i]; if (!m) return; const kk = 165 / m.body, im = $('img', '', dog); im.dataset.s = 'img/' + k + i + '.webp'; im.style.cssText = `position:absolute;display:none;width:${m.w * kk}px;height:${m.h * kk}px;left:${(dw - m.w * kk) / 2}px;bottom:0`; DX[k + i] = im; } });
+  function dogView(n) {
+    if (n) { dogPose(-1); dIdle.style.visibility = 'hidden'; }
+    if (n === dvShown) return;
+    if (dvShown) DX[dvShown].style.display = 'none';
+    if (n) { const im = DX[n]; if (!im.getAttribute('src')) im.src = im.dataset.s; im.style.display = 'block'; } else dIdle.style.visibility = dShown < 0 ? 'visible' : 'hidden';
+    dvShown = n;
+  }
   const dogRoad = (y) => y > 456 && y < 602;   // der Hund bleibt bis 8 px vor seinem Ziel am Rand stehen, das zählt noch als Trottoir
   stage.addEventListener('pointerdown', (e) => { const p = pt(e); tapPt = { x: p.x, y: p.y, t: performance.now() }; }, true);
   const bub = $('div', 'st-bub', FL); bub.innerHTML = `<div class="st-man">${MAN_R}</div>`; let bubS = '';
@@ -110,20 +159,20 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
     if (G.busy || CR) return;
     x = clamp(x, 60, WORLD - 60); const cur = sideOf(G.y), want = sideOf(y), ty = want === 'b' ? clamp(y, BY0, BY1) : clamp(y, FY0, FY1);
     if (mark) ring(x, ty);
-    W = null; PC = null; setBub(''); follow = true;
+    W = null; PC = null; KT = null; setBub(''); follow = true;
     if (cur === want) { G.tx = x; G.ty = ty; G.then = then || null; return; }
     toKerb({ x, y: ty, then: then || null, dir: x >= ZMID ? 1 : -1 });
   }
-  function toKerb(T) { W = null; PC = null; G.tx = zx0(T.dir); G.ty = sideOf(G.y) === 'b' ? BY1 : FY0; G.then = () => atKerb(T); }
+  function toKerb(T) { W = null; PC = null; KT = T; G.tx = zx0(T.dir); G.ty = sideOf(G.y) === 'b' ? BY1 : KF; G.then = () => atKerb(T); }
   function atKerb(T) {
-    G.face = T.dir;
+    KT = null; G.face = T.dir;
     if (L.ph === 4 && L.t < 5) { PC = { T, t: 0 }; return; }   // schon Grün: kurz warten, bis der Hund neben ihr ist
     W = T; wT = 0;                                              // sie wartet am Rand, die Blase zeigt das rote Männchen
   }
   function cross(T) {
-    CR = true; CT = T; W = null; PC = null; setBub(''); const up = G.y > MIDY;
-    G.tx = zx0(T.dir) + T.dir * 62; G.ty = up ? BY1 : FY0;
-    G.then = () => { CR = false; CT = null; stGoTo(T.x, T.y, T.then); };
+    CR = true; CT = T; W = null; PC = null; setBub(''); const up = G.y > MIDY; CRup = up; CRV = xvOK();
+    G.tx = CRV ? G.x : zx0(T.dir) + T.dir * 62; G.ty = up ? BY1 : KF;   // gerade hinüber (von vorne oder von hinten zu sehen)
+    G.then = () => { CR = false; CT = null; if (Math.abs(T.x - G.x) > 8) D.face = T.x > G.x ? 1 : -1; stGoTo(T.x, T.y, T.then); };
   }
   { const w0 = walkTo; walkTo = function (x, y, then) {
     if (G.f !== F) return w0(x, y, then);
@@ -138,7 +187,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   ACT.stmap = () => stGoTo(BOARDX + 70, 434, () => { G.face = -1; tnMap(BOARDX); });
   ACT.stcat = () => stGoTo(2470 - 78, 436, () => { G.face = 1; cat.classList.remove('st-cathop'); void cat.offsetWidth; cat.classList.add('st-cathop'); fx('💕', 2470, 290, F, 3); bell(784, 0.025, 0.35); bell(880, 0.025, 0.4, 0.16); });
   ACT.stbtn = () => {
-    const f = sideOf(G.y) === 'f', p = f ? PF : PB, T = W;
+    const f = sideOf(G.y) === 'f', p = f ? PF : PB, T = W || KT;   // KT: sie ist noch unterwegs zum Rand und will hinüber
     stGoTo(f ? p.x + 46 : p.x - 26, f ? FY0 + 6 : BY1 - 2, () => { G.face = f ? -1 : 1; request(); bell(392, 0.04, 0.3); fx('👆', p.x, p.y - 190 * p.k, F, 1); if (T) toKerb(T); });
   };
 
@@ -166,7 +215,12 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (G.f === F) {
       on = true; const s = SC(G.y);
-      G.scale = G.y >= FY0 ? 1 : s / (0.9 + (G.y - 640) / 110 * 0.14); G.strd = clamp(s / 0.9, 0.5, 1); G.spd = clamp(s / 0.9 * 1.32, 0.6, 1) * (CR ? 0.8 : 1);   // hinten etwas flotter, die Beine gehen passend schneller
+      G.scale = G.y >= FY0 ? 1 : s / (0.9 + (G.y - 640) / 110 * 0.14); G.strd = clamp(s / 0.9, 0.5, 1); G.spd = clamp(s / 0.9 * 1.32, 0.6, 1) * (CR ? (CRV ? 0.42 : 0.8) : 1);   // hinten etwas flotter, die Beine gehen passend schneller
+      if (xvMade) {
+        const sg = OUT + '|' + (MKS.hair || 0); if (sg !== xvSig && xvOK()) { xvSig = sg; xvSkin(); Object.keys(DX).forEach((k) => { if (!DX[k].getAttribute('src')) DX[k].src = DX[k].dataset.s; }); }
+        if (XR.test(shown)) gin.style.scale = `${s} ${s}`;         // von vorne und hinten wird sie nie gespiegelt
+      }
+      const view = xvMade && xvOK() && !G.busy;
       // Hund: bleibt nah bei ihr, hinten kleiner
       const k = Math.min(1, s / 0.9), dkk = Math.min(1, SC(D.y) / 0.9);
       if (!G.busy) {
@@ -175,9 +229,13 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
           const t = clamp((G.y - BY1) / (FY0 - BY1), 0, 1), gx = G.x - H.dir * 84 * k, gy = G.y - 3 + 13 * t, dx = gx - D.x, dy = gy - D.y, dd = Math.hypot(dx, dy);
           if (dd > 3) { const st = Math.min(dd, 340 * (G.spd || 1) * dt); D.x += dx / dd * st; D.y += dy / dd * st; if (Math.abs(dx) > 4) D.face = dx > 0 ? 1 : -1; D.dist = (D.dist || 0) + st / (G.strd || 1); hPose = 0.25; }
           else if (hPose <= 0) D.face = H.dir;
-          hPose -= dt; dogPose(hPose > 0 ? Math.floor(D.dist / 24) % 8 : -1);   // die Lauf-Pose bleibt kurz stehen, damit er nicht zittert
+          hPose -= dt;
+          if (view && CR && CRV) { D.face = 1; dogView((CRup ? 'dcb' : 'dcf') + (hPose > 0 ? Math.floor(D.dist / 20) % 4 : 1)); }            // geht gerade mit hinüber
+          else if (view && hPose <= 0 && Math.abs(dx) < 6) { D.face = 1; dogView(sideOf(G.y) === 'f' ? 'dcb1' : 'dcf1'); }                 // steht neben ihr und schaut zur Strasse
+          else { dogView(''); dogPose(hPose > 0 ? Math.floor(D.dist / 24) % 8 : -1); }   // die Lauf-Pose bleibt kurz stehen, damit er nicht zittert
           D.goal = { x: D.x, y: D.y }; D.mov = false;                             // das Spiel selbst bewegt ihn hier nicht
         } else {
+          dogView('');
           let gx = G.x - G.face * 132 * k, gy = G.y + 7 * k; const dOn = dogRoad(D.y);
           if (dogRoad(gy) || dOn) {                                    // Notfall: über die Strasse geht auch er nur auf dem Streifen
             gx = clamp(G.x - G.face * 56 * k, ZX0 + 50, ZX1 - 50);
@@ -192,12 +250,15 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
       if (D.f === F && dog.style.opacity !== '0') {
         // Stehend hält sie die Leine in der Hand auf der Seite des Hundes. Im Gehen: Hund vorne = vordere Hand; Hund hinten = hintere Hand, die Leine kommt hinter ihr hervor.
         const stand = shown === 'girl_1', sd = D.x >= G.x ? 1 : -1, ahead = sd === G.face, back = !stand && !ahead;
-        const hx = G.x + (stand ? sd * 66 : ahead ? G.face * 88 : -G.face * 22) * s, hy = G.y - (stand ? 166 : ahead ? 163 : 158) * s;
-        const cx = D.x + D.face * 34 * dkk, cy = D.y - 98 * dkk, d = Math.hypot(cx - hx, cy - hy), len = 175 * s;
+        let hx = G.x + (stand ? sd * 66 : ahead ? G.face * 88 : -G.face * 22) * s, hy = G.y - (stand ? 166 : ahead ? 163 : 158) * s;
+        let cx = D.x + D.face * 34 * dkk, cy = D.y - 98 * dkk; const gv = XR.test(shown);
+        if (gv) { const p = XH[shown.slice(0, 2) + (OUT === '9' ? '9' : '')][+shown[2]][sd > 0 ? 1 : 0]; hx = G.x + p[0] * 3.35 * s; hy = G.y - (100 - p[1]) * 3.35 * s; }
+        if (dvShown) { cx = D.x; cy = D.y - (dvShown[2] === 'f' ? 96 : 116) * dkk; }
+        const d = Math.hypot(cx - hx, cy - hy), len = 175 * s;
         const sag = clamp(Math.sqrt(Math.max(0, len * len - d * d)) * 0.42, 5 * s, 60 * s);   // die Leine hängt durch, wenn der Hund nah ist
-        lead.style.display = 'block'; lead.style.zIndex = back ? Math.round(G.y) - 1 : Math.round(Math.max(G.y, D.y)) + 1;
+        lead.style.display = 'block'; lead.style.zIndex = back && !gv ? Math.round(G.y) - 1 : Math.round(Math.max(G.y, D.y)) + 1;
         leadP.setAttribute('d', `M${hx.toFixed(1)} ${hy.toFixed(1)}Q${((hx + cx) / 2).toFixed(1)} ${((hy + cy) / 2 + sag).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`);
-        leadP.setAttribute('stroke-width', Math.max(2, 3.6 * s).toFixed(1)); leadC.setAttribute('cx', hx); leadC.setAttribute('cy', hy); leadC.setAttribute('r', back ? 0 : (3.4 * s).toFixed(1));
+        leadP.setAttribute('stroke-width', Math.max(2, 3.6 * s).toFixed(1)); leadC.setAttribute('cx', hx); leadC.setAttribute('cy', hy); leadC.setAttribute('r', back && !gv ? 0 : (3.4 * s).toFixed(1));
       } else lead.style.display = 'none';
       // Warten am Rand
       if (W) {
@@ -216,11 +277,11 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
         if ((ready && PC.t > 0.25) || PC.t > 3) cross(PC.T);
       }
     } else if (on) {
-      on = false; G.scale = 1; G.spd = 1; G.strd = 0; W = null; PC = null; CT = null; CR = false; setBub(''); dogScale(1); lead.style.display = 'none'; if (hint) { hint = false; paint(); }
+      on = false; dogView(''); CRV = false; G.scale = 1; G.spd = 1; G.strd = 0; W = null; PC = null; CT = null; CR = false; setBub(''); dogScale(1); lead.style.display = 'none'; if (hint) { hint = false; paint(); }
     }
     if (G.f === F) { lightStep(dt); carStep(dt); }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  window.__x28 = { L, CARS, request, stGoTo, state: () => ({ ph: L.ph, car: L.car, ped: L.ped, W: !!W, PC: !!PC, CR, side: sideOf(G.y), bub: bubS, hint, cars: CARS.length }), PF, PB, ZX0, ZX1 };
+  window.__x28 = { L, CARS, request, stGoTo, state: () => ({ ph: L.ph, car: L.car, ped: L.ped, W: !!W, PC: !!PC, CR, CRV, shown, dv: dvShown, side: sideOf(G.y), bub: bubS, hint, cars: CARS.length }), PF, PB, ZX0, ZX1 };
 }

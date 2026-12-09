@@ -12,10 +12,10 @@ function hsPick(i) {
 }
 function hsClip(el, side, x) { const v = side === 'L' ? `inset(0 ${100 - x}% 0 0)` : side === 'R' ? `inset(0 0 0 ${x}%)` : 'none'; el.style.clipPath = v; el.style.webkitClipPath = v; }
 // Eine Haar-Schicht teilen: orig zeigt die Seite mit der Haupt-Farbe, der Zwilling die andere Seite
-function hsPut(orig, twin, x) {
+function hsPut(orig, twin, x, flip) {   // flip: Figur von hinten gesehen, links und rechts sind im Bild vertauscht
   const l = hsL(), r = hsR();
   if (!hsSplit()) { hsClip(orig, '', 0); if (twin) twin.style.display = 'none'; return; }
-  const side = l > 0 ? 'L' : 'R', other = side === 'L' ? r : l; hsClip(orig, side, x);
+  const s0 = l > 0 ? 'L' : 'R', other = s0 === 'L' ? r : l, side = flip ? (s0 === 'L' ? 'R' : 'L') : s0; hsClip(orig, side, x);
   if (!twin) return;
   if (other > 0) {
     const src = orig.getAttribute('src') || orig.dataset.h; if (twin.getAttribute('src') !== src) twin.src = src;
@@ -46,7 +46,7 @@ function hsTick() {
   if (o) {
     let hd = null; if (/^w\d$/.test(shown)) { const t = HEADS[ON('wh_')]; hd = t && t[+shown[1]]; } else hd = HEADS[ON(shown)];
     if (hsT.previousSibling !== o) o.after(hsT);
-    hsPut(o, hsT, hsX(hd)); if (!hsSplit() || !o.classList.contains('on')) hsT.style.display = 'none';
+    hsPut(o, hsT, hsX(hd), !!hd && hd[3] === 2); if (!hsSplit() || !o.classList.contains('on')) hsT.style.display = 'none';
   }
   // Figur auf einem Möbel
   if (hsUel !== u) { if (hsU) hsU.remove(); hsU = null; hsUel = u; if (u && u.frames) { hsU = document.createElement('img'); hsU.style.display = 'none'; u.appendChild(hsU); } }

@@ -5,12 +5,31 @@ const W_DE = [['Hund', '🐶'], ['Katze', '🐱'], ['Maus', '🐭'], ['Haus', '�
 const W_EN = [['dog', '🐶'], ['cat', '🐱'], ['sun', '☀️'], ['moon', '🌙'], ['star', '⭐'], ['ball', '⚽'], ['car', '🚗'], ['book', '📖'], ['apple', '🍎'], ['banana', '🍌'], ['fish', '🐟'], ['flower', '🌸'], ['house', '🏠'], ['tree', '🌳'], ['milk', '🥛'], ['egg', '🥚'], ['cake', '🍰'], ['bird', '🐦'], ['horse', '🐴'], ['duck', '🦆'], ['heart', '💗'], ['bed', '🛏️'], ['hat', '🎩'], ['cow', '🐮'], ['bear', '🐻'], ['bee', '🐝'], ['bus', '🚌'], ['pig', '🐷'], ['frog', '🐸'], ['shoe', '👟']];
 const ROUNDS = 5, rnd = (n) => Math.floor(Math.random() * n), shuf = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 function pick3(list, i) { const o = [list[i]]; while (o.length < 3) { const c = list[rnd(list.length)]; if (!o.includes(c)) o.push(c); } return shuf(o); }
+// ---------- Zahlen-Feld: bei Rechenaufgaben tippt das Kind die Zahl selber ein (keine drei Antworten zum Antippen) ----------
+// numPad(host, right, onOk(box), onNo(box)): Anzeige links, Tasten 0 bis 9, Löschen und ein grüner Haken zum Abschicken.
+function numPad(host, right, onOk, onNo) {
+  host.innerHTML = ''; const np = $('div', 'np', host), box = $('div', 'np-box empty', np), keys = $('div', 'np-keys', np); let v = '', lock = false; box.textContent = '?';
+  const show = () => { box.textContent = v === '' ? '?' : v; box.classList.toggle('empty', v === ''); };
+  const type = (n) => { if (lock) return; if (v.length >= 2) { box.classList.remove('no'); void box.offsetWidth; box.classList.add('no'); return; } v = v === '0' ? String(n) : v + n; show(); };   // mehr als zwei Ziffern gibt es nicht: das Feld wackelt
+  const submit = () => {
+    if (lock) return;
+    if (v === '') { box.classList.remove('no'); void box.offsetWidth; box.classList.add('no'); return; }
+    if (+v === right) { lock = true; box.classList.remove('no'); box.classList.add('yes'); onOk(box); return; }
+    lock = true; box.classList.remove('no'); void box.offsetWidth; box.classList.add('no'); if (onNo) onNo(box);
+    setTimeout(() => { lock = false; v = ''; show(); box.classList.remove('no'); }, 750);
+  };
+  const key = (label, cls, fn) => { const b = $('div', 'np-k' + cls, keys); b.textContent = label; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (lock) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); fn(); }); };
+  [1, 2, 3, 4, 5].forEach((n) => key(n, '', () => type(n))); key('⌫', ' del', () => { v = v.slice(0, -1); show(); });
+  [6, 7, 8, 9, 0].forEach((n) => key(n, '', () => type(n))); key('✓', ' ok', submit);
+  const pad = { el: np, box, right, set: (n) => { if (!lock) { v = String(n); show(); } }, submit, value: () => v };
+  window.__np = pad; return pad;
+}
 const GAMES = {
   read: { ic: '📖', name: 'Lesen', hint: 'Lies das Wort. Welches Bild passt?', make: () => { const i = rnd(W_DE.length), o = pick3(W_DE, i); return { q: W_DE[i][0], qc: 'word', opts: o.map((w) => w[1]), oc: 'pic', ok: o.indexOf(W_DE[i]) }; } },
-  math: { ic: '🔢', name: 'Rechnen', hint: 'Rechne. Welche Zahl stimmt?', make: () => {
+  math: { ic: '🔢', name: 'Rechnen', hint: 'Rechne. Tippe die Zahl ein und dann den grünen Haken.', make: () => {
     let a, b, r, op; if (Math.random() < 0.55) { a = 2 + rnd(17); b = 1 + rnd(20 - a); r = a + b; op = '+'; } else { a = 5 + rnd(16); b = 1 + rnd(a - 1); r = a - b; op = '−'; }   // Zahlenraum bis 20
     const s = new Set([r]); while (s.size < 3) { const c = r + rnd(7) - 3; if (c >= 0 && c <= 20) s.add(c); }
-    const o = shuf([...s]); return { q: `${a} ${op} ${b} = ?`, qc: 'calc', dots: op === '+' ? [a, b] : null, opts: o.map(String), oc: 'num', ok: o.indexOf(r) };
+    const o = shuf([...s]); return { q: `${a} ${op} ${b} = ?`, qc: 'calc', dots: op === '+' ? [a, b] : null, opts: o.map(String), oc: 'num', ok: o.indexOf(r), num: r };
   } },
   eng: { ic: '🇬🇧', name: 'Englisch', hint: 'Wie heisst das auf Englisch?', make: () => { const i = rnd(W_EN.length), o = pick3(W_EN, i); return { q: W_EN[i][1], qc: 'bigpic', opts: o.map((w) => w[0]), oc: 'word', ok: o.indexOf(W_EN[i]), say: W_EN[i][0] }; } },
 };
@@ -31,7 +50,8 @@ function nextTask() {
   lnQ('.ln-hint').textContent = g.hint; const q = lnQ('.ln-q'); q.className = 'ln-q ' + t.qc; q.textContent = t.q;
   lnQ('.ln-dots').innerHTML = t.dots ? t.dots.map((n, i) => `<span class="d${i}">${'●'.repeat(n)}</span>`).join(' ') : '';
   let pr = ''; for (let i = 0; i < ROUNDS; i++) pr += `<i class="${i < LN.n ? 'on' : ''}"></i>`; lnQ('.ln-prog').innerHTML = pr;
-  lnOpts.innerHTML = '';
+  lnOpts.innerHTML = ''; LN.pad = null;
+  if (t.num !== undefined) { LN.pad = numPad(lnOpts, t.num, (b) => { lnQ('.ln-hint').textContent = 'Richtig!'; answer(t.ok, b); }, () => { tone(220, 0.2, 'triangle', 0.08); lnQ('.ln-hint').textContent = 'Fast! Rechne nochmal.'; }); return; }
   t.opts.forEach((o, i) => { const b = $('div', 'ln-opt ' + t.oc, lnOpts); b.textContent = o; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); answer(i, b); }); });
 }
 function answer(i, b) {
@@ -53,4 +73,4 @@ function openLearn(el, x) {
   setTimeout(() => { if (!LN) return; ln.classList.add('on'); lnBar.querySelectorAll('.cbtn').forEach((b) => b.classList.remove('sel')); lnFirst.classList.add('sel'); startGame('read'); }, 550);
 }
 function closeLearn() { if (!LN) return; LN = null; ln.classList.remove('on'); ZT = 1; try { speechSynthesis.cancel(); } catch (_) {} }
-window.__ln = { get: () => LN, start: startGame, answerOk: () => answer(LN.t.ok, lnOpts.children[LN.t.ok]), answerBad: () => { const i = (LN.t.ok + 1) % 3; answer(i, lnOpts.children[i]); } };
+window.__ln = { get: () => LN, start: startGame, answerOk: () => { if (LN.pad) { LN.pad.set(LN.t.num); LN.pad.submit(); } else answer(LN.t.ok, lnOpts.children[LN.t.ok]); }, answerBad: () => { if (LN.pad) { LN.pad.set(LN.t.num + 1); LN.pad.submit(); } else { const i = (LN.t.ok + 1) % 3; answer(i, lnOpts.children[i]); } } };

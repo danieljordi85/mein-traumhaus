@@ -162,7 +162,7 @@ function lgMake() {
   if (t === 1) { // Zahlenreihe
     const step = [1, 2, 2, 5, -1][Math.floor(Math.random() * 5)], st = step < 0 ? 6 + Math.floor(Math.random() * 4) : step === 5 ? 5 : 1 + Math.floor(Math.random() * 3), seq = []; for (let i = 0; i < 5; i++) seq.push(st + i * step);
     const ok = seq.pop(), s = new Set([ok]); while (s.size < 3) { const c = ok + Math.floor(Math.random() * 5) - 2; if (c >= 0) s.add(c); }
-    return { msg: 'Welche Zahl fehlt?', row: seq.map(String).concat('❓'), opts: lgPick([...s], 3).map(String), ok: String(ok), num: true };
+    return { msg: 'Welche Zahl fehlt? Tippe sie ein.', row: seq.map(String).concat('❓'), opts: lgPick([...s], 3).map(String), ok: String(ok), num: true };
   }
   const [c1, c2] = lgPick(LG_CAT, 2), odd = lgPick(c2, 1)[0], row = lgPick(lgPick(c1, 3).concat(odd), 4); // Was passt nicht?
   return { msg: 'Was passt nicht dazu? Tippe es an!', row: [], opts: row, ok: odd };
@@ -172,6 +172,10 @@ function lgNext() {
   lgv.querySelector('.lg-row').innerHTML = t.row.map((r) => `<span class="${t.num ? 'num' : ''}">${r}</span>`).join('');
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < LG.n ? 'on' : ''}"></i>`; lgv.querySelector('.lg-prog').innerHTML = pr;
   const o = lgv.querySelector('.lg-opts'); o.innerHTML = '';
+  const lgRight = () => { LG.lock = true; tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); LG.n++; const me = LG;
+    if (LG.n < 5) { setTimeout(() => { if (LG === me) lgNext(); }, 900); return; }
+    setTimeout(() => { if (LG !== me) return; lgv.querySelector('.lg-msg').textContent = 'Schlau gedacht! ⭐⭐⭐'; addStars(3, lgv, lgv.querySelector('.xv-stars')); setTimeout(() => { if (LG === me) { me.n = 0; lgNext(); } }, 2600); }, 600); };
+  if (t.num) { numPad(o, +t.ok, () => { if (LG && !LG.lock) lgRight(); }, () => tone(220, 0.2, 'triangle', 0.08)); return; }   // Zahlenreihe: die Zahl selber eintippen
   t.opts.forEach((v) => { const b = $('div', 'ln-opt ' + (t.num ? 'num' : 'pic'), o); b.textContent = v; if (t.opts.length > 3) b.style.width = '200px'; b.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); if (!LG || LG.lock) return;
     if (v !== t.ok) { b.classList.add('no'); b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); tone(220, 0.2, 'triangle', 0.08); return; }

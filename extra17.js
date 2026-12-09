@@ -209,6 +209,11 @@ function xcAsk(d) {
   else if (d % 3 === 1) { const i = r(1, XCW.length); q.innerHTML = `Lies das Wort! <b>${XCW[i][0]}</b>`; right = XCW[i][1]; opts = [right, XCW[(i + 2) % XCW.length][1], XCW[(i + 5) % XCW.length][1]]; }
   else { const i = r(1, XCE.length); q.innerHTML = `Wie heisst das auf Englisch? <b class="xc-big">${XCE[i][1]}</b>`; right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
   for (let k = 0; k < d % 3; k++) opts.push(opts.shift());
+  const xcOk = () => { xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); addStars(2, xcv, xcv.querySelector('.xv-stars')); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' und 2 Sterne für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); };
+  if (d % 3 === 0) {   // Rechnen: die Zahl selber eintippen
+    numPad(an, right, () => { if (xcCur === d) setTimeout(xcOk, 500); }, () => { tone(220, 0.2, 'triangle', 0.08); q.innerHTML = q.innerHTML.replace(/^(Rechne!|Fast! Rechne nochmal\.)/, 'Fast! Rechne nochmal.'); });
+    box.classList.add('on'); tone(880, 0.1, 'sine', 0.08); return;
+  }
   an.innerHTML = ''; opts.forEach((o) => { const b = $('div', 'xc-a', an); b.textContent = o; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d) return;
     if (o !== right) { tone(220, 0.2, 'triangle', 0.08); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); q.innerHTML = q.innerHTML.replace(/^(Fast! Probier es nochmal\. )?/, 'Fast! Probier es nochmal. '); return; }
     xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); addStars(2, xcv, xcv.querySelector('.xv-stars')); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' und 2 Sterne für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); }); });

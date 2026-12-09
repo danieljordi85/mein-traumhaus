@@ -106,14 +106,12 @@ function stStart() {
   const n = 5 + rnd(8); ST = { n, lock: false }; const sky = stv.querySelector('.st-sky'); sky.innerHTML = '';
   const pts = []; let guard = 0; while (pts.length < n && guard++ < 900) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 190, x = 230 + Math.cos(a) * r, y = 230 + Math.sin(a) * r; if (pts.every((p) => Math.hypot(p[0] - x, p[1] - y) > 62)) pts.push([x, y]); }
   ST.n = pts.length; pts.forEach(([x, y]) => { const s = $('i', '', sky); s.textContent = '⭐'; s.style.left = x - 20 + 'px'; s.style.top = y - 22 + 'px'; });
-  stv.querySelector('.st-title').textContent = 'Du schaust durch das Fernrohr. Wie viele Sterne siehst du?';
-  const v = new Set([ST.n]); while (v.size < 3) { const o = ST.n + rnd(5) - 2; if (o > 1) v.add(o); }
+  stv.querySelector('.st-title').textContent = 'Du schaust durch das Fernrohr. Wie viele Sterne siehst du? Tippe die Zahl ein.';
   const c = stv.querySelector('.st-opts'); c.innerHTML = '';
-  [...v].sort((a, b) => a - b).forEach((o) => { const b = $('div', 'st-o', c); b.textContent = o; scTap(b, () => {
-    if (ST.lock) return; if (o !== ST.n) { scShake(b); stv.querySelector('.st-title').textContent = 'Fast! Zähle noch einmal ganz genau.'; return; }
-    ST.lock = true; b.classList.add('yes'); stv.querySelector('.st-title').textContent = 'Richtig! ' + o + ' Sterne leuchten am Himmel.'; addStars(1, stv, stv.querySelector('.xv-stars'));
+  numPad(c, ST.n, (b) => {   // die Zahl selber eintippen
+    if (ST.lock) return; ST.lock = true; stv.querySelector('.st-title').textContent = 'Richtig! ' + ST.n + ' Sterne leuchten am Himmel.'; addStars(1, stv, stv.querySelector('.xv-stars'));
     const me = ST; setTimeout(() => { if (ST === me && XO === 'tele') closeX(); }, 1900);
-  }); });
+  }, () => { stv.querySelector('.st-title').textContent = 'Fast! Zähle noch einmal ganz genau.'; });
 }
 ACT.at_tele = (x) => scNear(x, -170, () => xOpen('tele', stv, x, stStart));
 

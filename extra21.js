@@ -131,18 +131,12 @@ kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
 function kaStart() {
   const tot = shSum(SS.list); KA = { ph: 0, tot, on: [], miss: 0 };
   kaQ('.ka-bill').innerHTML = '<b>🧾 Kassenzettel</b>' + SS.list.map(([id, n]) => `<div><img src="img/sh_${id}.webp"><span>${n} × ${SH[id][3]}</span><i>${n > 1 ? Array(n).fill(SH[id][2]).join(' + ') + ' = ' : ''}${SH[id][2] * n} Fr.</i></div>`).join('') + '<div class="ka-tot"><span>Zusammen</span><i>? Fr.</i></div>';
-  kaQ('.ka-say').textContent = 'Alles da! Wie viel kostet es zusammen? Rechne nach.';
-  const v = new Set([tot]); while (v.size < 3) { const o = tot + rnd(7) - 3; if (o > 0 && o <= 20) v.add(o); }
+  kaQ('.ka-say').textContent = 'Alles da! Wie viel kostet es zusammen? Tippe die Zahl ein.';
   const c = kaQ('.ka-opts'); c.innerHTML = ''; c.style.display = 'flex'; kaQ('.ka-pay').style.display = 'none';
-  [...v].sort(() => Math.random() - 0.5).forEach((o) => {
-    const b = $('div', 'ka-o', c); b.innerHTML = o + '<small>Fr.</small>';
-    b.addEventListener('pointerdown', (e) => {
-      e.stopPropagation(); if (KA.ph !== 0) return;
-      if (o !== tot) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); kaQ('.ka-say').textContent = 'Fast! Zähle alle Preise noch einmal zusammen.'; return; }
-      b.classList.add('yes'); ding(); kaQ('.ka-tot i').textContent = tot + ' Fr.';
-      setTimeout(() => { if (!KA || KA.tot !== tot || KA.ph !== 0) return; KA.ph = 1; c.style.display = 'none'; kaQ('.ka-pay').style.display = 'block'; kaTray(); kaQ('.ka-say').textContent = 'Richtig, ' + tot + ' Franken! Lege genau so viel Geld auf den Teller.'; }, 900);
-    });
-  });
+  numPad(c, tot, () => {   // die Summe selber eintippen
+    if (KA.ph !== 0) return; ding(); kaQ('.ka-tot i').textContent = tot + ' Fr.';
+    setTimeout(() => { if (!KA || KA.tot !== tot || KA.ph !== 0) return; KA.ph = 1; c.style.display = 'none'; kaQ('.ka-pay').style.display = 'block'; kaTray(); kaQ('.ka-say').textContent = 'Richtig, ' + tot + ' Franken! Lege genau so viel Geld auf den Teller.'; }, 900);
+  }, () => { tone(220, 0.2, 'triangle', 0.08); kaQ('.ka-say').textContent = 'Fast! Zähle alle Preise noch einmal zusammen.'; });
 }
 ACT.kasse = (x) => walkTo(1500, 700, () => {
   G.face = 1; tone(990, 0.1, 'sine', 0.06);

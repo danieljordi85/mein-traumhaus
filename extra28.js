@@ -6,7 +6,8 @@
 if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   const F = 11, FL = floors[F], WORLD = maxX(F);
   const BY0 = 424, BY1 = 442, FY0 = 612, FY1 = 750, MIDY = 527;   // hinteres Trottoir, vorderes Trottoir, Strassenmitte
-  const ZX0 = 1700, ZX1 = 1840;                                    // Fussgängerstreifen
+  const ZX0 = 1660, ZX1 = 1900;                                    // Fussgängerstreifen (breit: sie und der Hund gehen nebeneinander hinüber)
+  const ZMID = (ZX0 + ZX1) / 2, zx0 = (dir) => (dir > 0 ? ZX0 + 136 : ZX1 - 136);   // ihr Platz am Rand: der Hund hat hinter ihr noch Platz auf dem Streifen
   const HOMEX = 620, HB = 404, BOARDX = 250;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const SC = (y) => (y >= FY0 ? 0.9 + (y - 640) / 110 * 0.14 : Math.max(0.5, 0.52 + (y - 433) / 179 * 0.344));   // Grösse je nach Tiefe
@@ -22,7 +23,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
     const h = add(n, x, HB, 425, { z: 400 }), d = MAN[n].door, t = $('div', 'st-door', h), w = parseFloat(h.style.width);
     t.style.cssText = `left:${d[0] * 100}%;top:${d[1] * 100}%;width:${(d[2] - d[0]) * 100}%;height:${(d[3] - d[1]) * 100}%`; t.dataset.act = 'stbell'; t.dataset.x = Math.round(x - w / 2 + w * (d[0] + d[2]) / 2);
   });
-  add('st_box', 960, 410, 96, { z: 408 }); add('st_tree1', 1050, 412, 335, { z: 409 }); add('st_lamp', 1612, 410, 250, { z: 408 });
+  add('st_box', 960, 410, 96, { z: 408 }); add('st_tree1', 1050, 412, 335, { z: 409 }); add('st_lamp', 1540, 410, 250, { z: 408 });
   add('st_tree2', 2590, 412, 265, { z: 409 }); add('st_tree1', 3215, 412, 335, { z: 409 }); add('st_lamp', 3330, 410, 250, { z: 408 });
   add('st_bench', 2470, 412, 84, { z: 409 });
   const cat = add('st_cat', 2470, 377, 62, { act: 'stcat', z: 410 });
@@ -40,7 +41,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   const mkPole = (x, y, k, side) => {
     const p = $('div', 'st-pole cg pr', FL); p.style.cssText = `left:${x}px;top:${y}px;scale:${k};z-index:${Math.round(y)}`;
     p.dataset.act = 'stbtn'; p.dataset.x = x;
-    p.innerHTML = `<div class="hit"></div><div class="foot"></div><div class="post"></div><div class="carl"><i></i><i></i><i></i></div><div class="pedl"><div class="st-man">${MAN_R}</div><div class="st-man">${MAN_G}</div></div><div class="btn" data-act="stbtn" data-x="${x}" data-side="${side}"></div>`;
+    p.innerHTML = `<div class="hit"></div><div class="foot"></div><div class="post"></div><div class="pedl"><div class="st-man">${MAN_R}</div><div class="st-man">${MAN_G}</div></div><div class="btn" data-act="stbtn" data-x="${x}" data-side="${side}"></div>`;
     return { el: p, x, y, k };
   };
   const PF = mkPole(ZX0 - 34, FY0 + 3, 0.86, 'f'), PB = mkPole(ZX1 + 34, 445, 0.53, 'b'), POLES = [PF, PB];
@@ -56,7 +57,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
     else if (p === 2 && L.t > 1.4) go(3, 'r');
     else if (p === 3 && L.t > 1.0 && zebraFree()) { go(4, 'r', 'g'); bell(523, 0.03, 0.5); bell(659, 0.03, 0.6, 0.14); }
     else if (p === 4 && L.t > 8) go(5, 'r', 'b');
-    else if (p === 5 && L.t > 2.6 && !CR && !DR) go(6, 'r', 'r');
+    else if (p === 5 && L.t > 2.6 && !CR && !DR && !PC) go(6, 'r', 'r');
     else if (p === 6 && L.t > 1.6 && !CR && !DR) go(7, 'ry');
     else if (p === 7 && L.t > 0.9) go(0, 'g');
   }
@@ -97,7 +98,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   }
 
   // ----- Laufen: zwei Trottoirs, hinüber nur am Streifen
-  let tapPt = null, W = null, CR = false, wT = 0, DR = false, hT = 0;
+  let tapPt = null, W = null, CR = false, wT = 0, DR = false, hT = 0, PC = null, CT = null, hPose = 0;   // W wartet bei Rot, PC stellt sich mit dem Hund bereit, CR quert (CT = wohin)
   const inRoad = (y) => y > 448 && y < 607;
   const dogRoad = (y) => y > 456 && y < 602;   // der Hund bleibt bis 8 px vor seinem Ziel am Rand stehen, das zählt noch als Trottoir
   stage.addEventListener('pointerdown', (e) => { const p = pt(e); tapPt = { x: p.x, y: p.y, t: performance.now() }; }, true);
@@ -109,19 +110,20 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
     if (G.busy || CR) return;
     x = clamp(x, 60, WORLD - 60); const cur = sideOf(G.y), want = sideOf(y), ty = want === 'b' ? clamp(y, BY0, BY1) : clamp(y, FY0, FY1);
     if (mark) ring(x, ty);
-    W = null; setBub(''); follow = true;
+    W = null; PC = null; setBub(''); follow = true;
     if (cur === want) { G.tx = x; G.ty = ty; G.then = then || null; return; }
-    const T = { x, y: ty, then: then || null };
-    G.tx = clamp(G.x, ZX0 + 24, ZX1 - 24); G.ty = cur === 'b' ? BY1 : FY0; G.then = () => atKerb(T);
+    toKerb({ x, y: ty, then: then || null, dir: x >= ZMID ? 1 : -1 });
   }
+  function toKerb(T) { W = null; PC = null; G.tx = zx0(T.dir); G.ty = sideOf(G.y) === 'b' ? BY1 : FY0; G.then = () => atKerb(T); }
   function atKerb(T) {
-    if (L.ph === 4) return cross(T);
-    W = T; wT = 0; G.face = T.x >= G.x ? 1 : -1;      // sie wartet am Rand, die Blase zeigt das rote Männchen
+    G.face = T.dir;
+    if (L.ph === 4 && L.t < 5) { PC = { T, t: 0 }; return; }   // schon Grün: kurz warten, bis der Hund neben ihr ist
+    W = T; wT = 0;                                              // sie wartet am Rand, die Blase zeigt das rote Männchen
   }
   function cross(T) {
-    CR = true; W = null; setBub(''); const up = G.y > MIDY, dir = T.x >= G.x ? 1 : -1;
-    G.tx = clamp(G.x + dir * 62, ZX0 + 24, ZX1 - 24); G.ty = up ? BY1 : FY0;
-    G.then = () => { CR = false; stGoTo(T.x, T.y, T.then); };
+    CR = true; CT = T; W = null; PC = null; setBub(''); const up = G.y > MIDY;
+    G.tx = zx0(T.dir) + T.dir * 62; G.ty = up ? BY1 : FY0;
+    G.then = () => { CR = false; CT = null; stGoTo(T.x, T.y, T.then); };
   }
   { const w0 = walkTo; walkTo = function (x, y, then) {
     if (G.f !== F) return w0(x, y, then);
@@ -137,7 +139,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   ACT.stcat = () => stGoTo(2470 - 78, 436, () => { G.face = 1; cat.classList.remove('st-cathop'); void cat.offsetWidth; cat.classList.add('st-cathop'); fx('💕', 2470, 290, F, 3); bell(784, 0.025, 0.35); bell(880, 0.025, 0.4, 0.16); });
   ACT.stbtn = () => {
     const f = sideOf(G.y) === 'f', p = f ? PF : PB, T = W;
-    stGoTo(f ? p.x + 46 : p.x - 26, f ? FY0 + 6 : BY1 - 2, () => { G.face = f ? -1 : 1; request(); bell(392, 0.04, 0.3); fx('👆', p.x, p.y - 190 * p.k, F, 1); if (T) { W = T; wT = 0; } });
+    stGoTo(f ? p.x + 46 : p.x - 26, f ? FY0 + 6 : BY1 - 2, () => { G.face = f ? -1 : 1; request(); bell(392, 0.04, 0.3); fx('👆', p.x, p.y - 190 * p.k, F, 1); if (T) toKerb(T); });
   };
 
   // Neustart auf der Strasse: sie steht wieder auf dem Trottoir, auf dem sie war (das Spiel stellt sie sonst immer nach vorne)
@@ -157,7 +159,8 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
   if (typeof TNPL !== 'undefined') { const h0 = TNPL.home; TNPL.home = () => (G.f >= 4 && G.f <= 7 ? window.stEnter() : h0()); }
 
   // ----- Takt: Grösse, Tempo, Hund an der Leine, Blase, Ampel, Autos
-  const lead = $('div', 'st-lead', FL), dparts = [...dog.children]; let on = false, dk = 1, last = performance.now();
+  const lead = $('div', 'st-lead', FL); lead.innerHTML = '<svg width="1" height="1" style="overflow:visible;display:block"><path fill="none" stroke="#d6336c" stroke-linecap="round"/><circle r="3" fill="#d6336c"/></svg>';
+  const leadP = lead.querySelector('path'), leadC = lead.querySelector('circle'), dparts = [...dog.children]; let on = false, dk = 1, last = performance.now();
   const dogScale = (k) => { if (Math.abs(k - dk) < 0.004) return; dk = k; dparts.forEach((e) => { e.style.transformOrigin = '50% 100%'; e.style.scale = k === 1 ? '' : k; }); };
   function tick(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -167,24 +170,39 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
       // Hund: bleibt nah bei ihr, hinten kleiner
       const k = Math.min(1, s / 0.9), dkk = Math.min(1, SC(D.y) / 0.9);
       if (!G.busy) {
-        let gx = G.x - G.face * 132 * k, gy = G.y + 7 * k; const dOn = dogRoad(D.y);
-        if (inRoad(gy) || dOn) {                                       // über die Strasse geht auch er nur auf dem Streifen
-          gx = clamp(G.x - G.face * 56 * k, ZX0 + 24, ZX1 - 24);
-          if (!dOn && (D.x < ZX0 + 16 || D.x > ZX1 - 16)) gy = D.y;    // zuerst auf dem Trottoir bis zum Streifen
+        const H = W || (PC && PC.T) || CT;
+        if (H) {                                                       // bei Fuss: am Rand und auf dem Streifen geht er dicht hinter ihr, nie allein auf der Strasse
+          const t = clamp((G.y - BY1) / (FY0 - BY1), 0, 1), gx = G.x - H.dir * 84 * k, gy = G.y - 3 + 13 * t, dx = gx - D.x, dy = gy - D.y, dd = Math.hypot(dx, dy);
+          if (dd > 3) { const st = Math.min(dd, 340 * (G.spd || 1) * dt); D.x += dx / dd * st; D.y += dy / dd * st; if (Math.abs(dx) > 4) D.face = dx > 0 ? 1 : -1; D.dist = (D.dist || 0) + st / (G.strd || 1); hPose = 0.25; }
+          else if (hPose <= 0) D.face = H.dir;
+          hPose -= dt; dogPose(hPose > 0 ? Math.floor(D.dist / 24) % 8 : -1);   // die Lauf-Pose bleibt kurz stehen, damit er nicht zittert
+          D.goal = { x: D.x, y: D.y }; D.mov = false;                             // das Spiel selbst bewegt ihn hier nicht
+        } else {
+          let gx = G.x - G.face * 132 * k, gy = G.y + 7 * k; const dOn = dogRoad(D.y);
+          if (dogRoad(gy) || dOn) {                                    // Notfall: über die Strasse geht auch er nur auf dem Streifen
+            gx = clamp(G.x - G.face * 56 * k, ZX0 + 50, ZX1 - 50);
+            if (!dOn && (D.x < ZX0 + 40 || D.x > ZX1 - 40)) gy = D.y;
+          }
+          D.goal = { x: gx, y: gy };
         }
-        D.goal = { x: gx, y: gy };
       }
       DR = D.f === F && dogRoad(D.y);
       dogScale(dkk);
       // Leine von ihrer Hand zum Halsband
       if (D.f === F && dog.style.opacity !== '0') {
-        const stand = shown === 'girl_1', hx = G.x + (stand ? 67 : G.face * 82) * s, hy = G.y - 170 * s, cx = D.x + D.face * 34 * dkk, cy = D.y - 98 * dkk, dx = cx - hx, dy = cy - hy;
-        lead.style.display = 'block'; lead.style.width = Math.hypot(dx, dy) + 'px'; lead.style.height = Math.max(2, 3.4 * s) + 'px'; lead.style.transform = `translate(${hx}px,${hy}px) rotate(${Math.atan2(dy, dx)}rad)`; lead.style.zIndex = Math.round(Math.max(G.y, D.y)) + 1;
+        // Stehend hält sie die Leine in der Hand auf der Seite des Hundes. Im Gehen: Hund vorne = vordere Hand; Hund hinten = hintere Hand, die Leine kommt hinter ihr hervor.
+        const stand = shown === 'girl_1', sd = D.x >= G.x ? 1 : -1, ahead = sd === G.face, back = !stand && !ahead;
+        const hx = G.x + (stand ? sd * 66 : ahead ? G.face * 88 : -G.face * 22) * s, hy = G.y - (stand ? 166 : ahead ? 163 : 158) * s;
+        const cx = D.x + D.face * 34 * dkk, cy = D.y - 98 * dkk, d = Math.hypot(cx - hx, cy - hy), len = 175 * s;
+        const sag = clamp(Math.sqrt(Math.max(0, len * len - d * d)) * 0.42, 5 * s, 60 * s);   // die Leine hängt durch, wenn der Hund nah ist
+        lead.style.display = 'block'; lead.style.zIndex = back ? Math.round(G.y) - 1 : Math.round(Math.max(G.y, D.y)) + 1;
+        leadP.setAttribute('d', `M${hx.toFixed(1)} ${hy.toFixed(1)}Q${((hx + cx) / 2).toFixed(1)} ${((hy + cy) / 2 + sag).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`);
+        leadP.setAttribute('stroke-width', Math.max(2, 3.6 * s).toFixed(1)); leadC.setAttribute('cx', hx); leadC.setAttribute('cy', hy); leadC.setAttribute('r', back ? 0 : (3.4 * s).toFixed(1));
       } else lead.style.display = 'none';
       // Warten am Rand
       if (W) {
         wT += dt; setBub(L.ph === 4 ? 'g' : 'r');
-        if (L.ph === 4 && L.t > 0.7 && L.t < 5 && !G.busy) { const T = W; cross(T); }
+        if (L.ph === 4 && L.t > 0.7 && L.t < 5 && !G.busy) { PC = { T: W, t: 0 }; W = null; }
         bub.style.left = G.x + 'px'; bub.style.top = G.y - 335 * s - 16 + 'px';
         const h = L.ph === 0 && wT > 0.7; if (h !== hint) { hint = h; paint(); }
         if (L.ph === 0 && !L.req) {
@@ -193,12 +211,16 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.st_car1 && floors[11]) {
           else if (wT > 5 && hT > 2.4) { hT = 0; fx('👆', pl.x, pl.y - 150 * pl.k, F, 1); }   // Finger zeigt auf den gelben Knopf
         }
       } else { setBub(''); if (hint) { hint = false; paint(); } }
+      if (PC) {                                                        // bereit machen: sie am Platz, der Hund neben ihr, dann los
+        PC.t += dt; const kk = Math.min(1, SC(G.y) / 0.9), ready = Math.hypot(G.tx - G.x, G.ty - G.y) < 2 && Math.hypot(G.x - PC.T.dir * 84 * kk - D.x, G.y - D.y) < 22;
+        if ((ready && PC.t > 0.25) || PC.t > 3) cross(PC.T);
+      }
     } else if (on) {
-      on = false; G.scale = 1; G.spd = 1; G.strd = 0; W = null; CR = false; setBub(''); dogScale(1); lead.style.display = 'none'; if (hint) { hint = false; paint(); }
+      on = false; G.scale = 1; G.spd = 1; G.strd = 0; W = null; PC = null; CT = null; CR = false; setBub(''); dogScale(1); lead.style.display = 'none'; if (hint) { hint = false; paint(); }
     }
     if (G.f === F) { lightStep(dt); carStep(dt); }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  window.__x28 = { L, CARS, request, stGoTo, state: () => ({ ph: L.ph, car: L.car, ped: L.ped, W: !!W, CR, side: sideOf(G.y), bub: bubS, hint, cars: CARS.length }), PF, PB, ZX0, ZX1 };
+  window.__x28 = { L, CARS, request, stGoTo, state: () => ({ ph: L.ph, car: L.car, ped: L.ped, W: !!W, PC: !!PC, CR, side: sideOf(G.y), bub: bubS, hint, cars: CARS.length }), PF, PB, ZX0, ZX1 };
 }

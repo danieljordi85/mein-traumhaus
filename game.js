@@ -12,10 +12,10 @@ let OUT = (() => {
   } catch (_) { return BASE_OUT; }
 })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 11;
-const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 12;
+const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 3]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js)
 const maxX = (f) => MAXW[f];
-const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco'];
+const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse'];
 const stage = document.getElementById('stage'), world = document.getElementById('world'), fore = document.getElementById('fore');
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 function fit() { const s = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -46,8 +46,9 @@ const LAY = [
   ['p_attic', 'p_attic flip'],
   ['p_secret', 'p_secret flip'],
   ['p_play'],
+  ['st_bg', 'st_bg flip', 'st_bg'],
 ];
-const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], []];
+const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], []];
 LAY.forEach((row, f) => {
   const fl = $('div', 'floor f' + f, world); fl.style.top = -f * PH + 'px'; fl.style.width = maxX(f) + 'px'; floors.push(fl);
   WALLS[f].forEach((x) => { const w = $('div', 'divwall' + (x === WW ? ' outer' : ''), fl); w.style.left = x + 'px'; });
@@ -515,7 +516,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
   const dx = G.tx - G.x, dy = G.ty - G.y, d = Math.hypot(dx, dy);
   if (!G.sit && !G.use && d > 3) {
-    const st = Math.min(d, 270 * dt); G.x += dx / d * st; G.y += dy / d * st; G.dist += st; stepAcc += st;
+    const sp1 = G.spd || 1, st = Math.min(d, 270 * sp1 * dt); G.x += dx / d * st; G.y += dy / d * st; G.dist += st / (G.strd || sp1); stepAcc += st / (G.strd || sp1);
     if (Math.abs(dx) > 2) G.face = dx > 0 ? 1 : -1;
     pose('w' + Math.floor(G.dist / 34) % 8); if (girl.className) girl.className = '';
     if (stepAcc > 84) { stepAcc = 0; tone(140, 0.04, 'triangle', 0.04); }
@@ -534,7 +535,7 @@ function loop(now) {
   // Hund läuft hinterher und hüpft
   if (!G.busy) {
     const hx = D.goal ? D.goal.x : G.x - G.face * 170, ddx = hx - D.x, ddy = (D.goal ? D.goal.y : Math.min(750, G.y + 12)) - D.y, dd = Math.hypot(ddx, ddy);
-    if (dd > 60 || (D.mov && dd > 8)) { const st = Math.min(dd, 250 * dt); D.x += ddx / dd * st; D.y += ddy / dd * st; if (Math.abs(ddx) > 4) D.face = ddx > 0 ? 1 : -1; D.dist = (D.dist || 0) + st; D.mov = true; dogPose(Math.floor(D.dist / 24) % 8); }
+    if (dd > 60 * (G.spd || 1) || (D.mov && dd > 8)) { const sp1 = G.spd || 1, st = Math.min(dd, 250 * sp1 * dt); D.x += ddx / dd * st; D.y += ddy / dd * st; if (Math.abs(ddx) > 4) D.face = ddx > 0 ? 1 : -1; D.dist = (D.dist || 0) + st / (G.strd || sp1); D.mov = true; dogPose(Math.floor(D.dist / 24) % 8); }
     else { D.mov = false; dogPose(-1); if (D.goal && D.goal.hide) { dog.style.opacity = 0; if (D.goal.x === 5990 && dhDog.style.opacity !== '1') { dhDog.style.opacity = 1; bark(); } } }
   }
   D.hop = Math.max(0, D.hop - dt * 2.2);

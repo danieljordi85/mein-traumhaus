@@ -10,7 +10,8 @@ if (WINTER) document.querySelectorAll('.panel img').forEach((im) => { if (im.get
 
 // Ortswechsel mit Überblendung, ohne den Hund mitzunehmen
 function tnDog() {
-  if (G.f === 10) { /* Disco: der Hund tanzt mit */ }
+  if (G.f === 11) { /* Strasse: der Hund kommt an der Leine mit (extra28.js) */ D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; if (D.f !== 11) { D.f = 11; floors[11].appendChild(dog); D.x = G.x - 90; D.y = G.y + 6; } }
+  else if (G.f === 10) { /* Disco: der Hund tanzt mit */ }
   else if (G.f >= 8) { /* Dachboden und Geheimgang: der Hund wartet unten bei der Leiter (extra23.js) */ if (typeof secDog === 'function') secDog(); }
   else if (G.f >= 4) { if (D.f !== 0 || dog.parentNode !== floors[0]) { floors[0].appendChild(dog); D.f = 0; D.x = 5900; D.y = 660; } D.goal = { x: 5990, y: 652, hide: true }; }
   else { D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; }
@@ -19,7 +20,7 @@ function tnDog() {
 function tnGo(f, x, then) {
   if (G.busy) return; G.busy = true; fade.classList.add('on'); tone(520, 0.3, 'sine', 0.06); tone(780, 0.4, 'sine', 0.06, 0.15);
   setTimeout(() => {
-    const home = G.f < 4 || G.f >= 8; G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
+    const home = (G.f < 4 || G.f >= 8) && G.f !== 11; G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
     if (f < 4 && !home) { D.x = x - 130; D.y = 712; if (D.f !== f) { D.f = f; floors[f].appendChild(dog); } }
     camY = camYT = f * PH; camX = Math.max(0, Math.min(maxX(f) - 1024, x - 512)); setFloorLabel(); save(); tnDog(); fade.classList.remove('on'); G.busy = false; if (then) then();
   }, 450);
@@ -32,7 +33,7 @@ const TDX = 3306;
 ACT.town = (x) => walkTo(x, 672, () => {
   if (typeof NIGHT !== 'undefined' && NIGHT) { lgToast('Es ist Nacht. Die Stadt schläft. Geh ins Bett, dann wird es Morgen.', 3800); tone(330, 0.3, 'sine', 0.07); return; }
   if (OUT === '0') { lgToast('Im Pyjama in die Stadt? Zieh dich zuerst um!', 4200); fx('👗', G.x, G.y - 260, G.f, 2); tone(392, 0.2, 'sine', 0.07); tone(330, 0.3, 'sine', 0.07, 0.2); return; }
-  tnMap(x);
+  if (typeof stEnter === 'function') stEnter(); else tnMap(x);   // die Haustüre führt auf die Strasse; der Stadtplan hängt dort an einer Tafel
 });
 
 // ===== Stadtkarte =====

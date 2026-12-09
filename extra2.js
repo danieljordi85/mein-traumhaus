@@ -52,7 +52,7 @@ Object.keys(MK).forEach((k) => {
 }
 mkv.querySelector('.mk-photo').addEventListener('pointerdown', (e) => {
   e.stopPropagation(); const fl = mkv.querySelector('.mk-flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); tone(1800, 0.05, 'square', 0.06); tone(1200, 0.08, 'square', 0.05, 0.07);
-  if (!mkDone && (MKS.hair || MKS.lips || MKS.eyes || MKS.blush || Object.values(MKS.deco).some(Boolean))) { mkDone = true; setTimeout(() => addStars(2, mkv, mkv.querySelector('.xv-stars')), 400); }
+  if (!mkDone && (MKS.hair || MKS.lips || MKS.eyes || MKS.blush || Object.values(MKS.deco).some(Boolean))) { mkDone = true; doneCount++; }   // fürs Sticker-Album und die Wünsche (kein Stern, kein Klang)
 });
 // kleines Bild oben links: so sieht sie gerade aus
 const mkMini = $('div', '', stage); mkMini.id = 'mkmini'; mkFace(mkMini); mkApply();
@@ -174,14 +174,14 @@ function lgNext() {
   const o = lgv.querySelector('.lg-opts'); o.innerHTML = '';
   const lgRight = () => { LG.lock = true; tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); LG.n++; const me = LG;
     if (LG.n < 5) { setTimeout(() => { if (LG === me) lgNext(); }, 900); return; }
-    setTimeout(() => { if (LG !== me) return; lgv.querySelector('.lg-msg').textContent = 'Schlau gedacht! ⭐⭐⭐'; addStars(3, lgv, lgv.querySelector('.xv-stars')); setTimeout(() => { if (LG === me) { me.n = 0; lgNext(); } }, 2600); }, 600); };
+    setTimeout(() => { if (LG !== me) return; lgv.querySelector('.lg-msg').textContent = 'Schlau gedacht!'; doneCalm(lgv); setTimeout(() => { if (LG === me) { me.n = 0; lgNext(); } }, 2600); }, 600); };
   if (t.num) { numPad(o, +t.ok, () => { if (LG && !LG.lock) lgRight(); }, () => tone(220, 0.2, 'triangle', 0.08)); return; }   // Zahlenreihe: die Zahl selber eintippen
   t.opts.forEach((v) => { const b = $('div', 'ln-opt ' + (t.num ? 'num' : 'pic'), o); b.textContent = v; if (t.opts.length > 3) b.style.width = '200px'; b.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); if (!LG || LG.lock) return;
     if (v !== t.ok) { b.classList.add('no'); b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); tone(220, 0.2, 'triangle', 0.08); return; }
     LG.lock = true; b.classList.add('yes'); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); LG.n++; const me = LG;
     if (LG.n < 5) { setTimeout(() => { if (LG === me) lgNext(); }, 900); return; }
-    setTimeout(() => { if (LG !== me) return; lgv.querySelector('.lg-msg').textContent = 'Schlau gedacht! ⭐⭐⭐'; addStars(3, lgv, lgv.querySelector('.xv-stars')); setTimeout(() => { if (LG === me) { me.n = 0; lgNext(); } }, 2600); }, 600);
+    setTimeout(() => { if (LG !== me) return; lgv.querySelector('.lg-msg').textContent = 'Schlau gedacht!'; doneCalm(lgv); setTimeout(() => { if (LG === me) { me.n = 0; lgNext(); } }, 2600); }, 600);
   }); });
 }
 ACT.logic = (x) => walkTo(x + 170, 700, () => xOpen('logic', lgv, x, () => { LG = { n: 0 }; lgNext(); }));

@@ -40,7 +40,7 @@ function shOpt(row, key, sel, need, inner, pick) {
   o.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); const title = shv.querySelector('.sh-title');
     if (!ownHas(key, need)) {
-      if (starCount < need) { shAsk = null; title.textContent = 'Das kostet ' + need + ' Sterne, du hast ' + starCount + '. Spiele im Haus, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
+      if (starCount < need) { shAsk = null; title.textContent = 'Das kostet ' + need + ' Sterne, du hast ' + starCount + '. Hilf im Haus mit, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
       if (shAsk !== key) { shAsk = key; shv.querySelectorAll('.sh-opt.ask').forEach((x) => x.classList.remove('ask')); o.classList.add('ask'); title.textContent = 'Kaufen für ' + need + ' Sterne? Tippe es nochmal an.'; tone(880, 0.08, 'sine', 0.07); return; }
       shAsk = null; ownBuy(key, need, shv.querySelector('.xv-stars'));
     }

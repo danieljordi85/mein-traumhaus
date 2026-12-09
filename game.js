@@ -437,9 +437,7 @@ function press(n) {
   const L = CU.learn; if (!L || n !== L.seq[L.i]) return;
   keyEl[n].classList.remove('hint'); L.i++;
   if (L.i < L.seq.length) { const nx = keyEl[L.seq[L.i]]; nx.classList.remove('hint'); void nx.offsetWidth; nx.classList.add('hint'); return; }
-  CU.learn = null; starCount += 3; localStorage.setItem('th_probe_stars', starCount); showStars(); cuMsg.textContent = 'Super gespielt! ⭐⭐⭐';
-  setTimeout(() => [523, 659, 784, 1047].forEach((q, i) => tone(q, 0.4, 'triangle', 0.14, i * 0.13)), 350);
-  for (let i = 0; i < 9; i++) setTimeout(() => { const e = $('div', 'cfx big', cu); e.textContent = '⭐'; e.style.left = 80 + Math.random() * 860 + 'px'; setTimeout(() => e.remove(), 1300); }, 300 + i * 90);
+  CU.learn = null; cuMsg.textContent = 'Super gespielt!'; setTimeout(() => doneCalm(cu), 350);   // Lied gelernt: kein Stern, kein Jubel
   cuBar.querySelectorAll('.cbtn').forEach((x) => x.classList.remove('sel')); bFree.classList.add('sel');
 }
 const ptr = {};

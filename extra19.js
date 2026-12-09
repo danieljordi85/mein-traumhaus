@@ -119,13 +119,13 @@ function fqOpen(i) {
     const t = fqMake(i); fqLock = false; fqv.querySelector('.fr-big').src = 'img/' + (WINTER ? f.img + '_w' : f.img) + '.webp';
     fqv.querySelector('.fq-name').textContent = frName(i); fqv.querySelector('.fq-head').textContent = t.head; fqv.querySelector('.fq-q').textContent = t.q;
     const c = fqv.querySelector('.fq-opts'); c.innerHTML = '';
-    const fqRight = (b) => { fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Richtig! Du bist super!'; addStars(1, fqv, fqv.querySelector('.xv-stars'));
+    const fqRight = (b) => { fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Richtig! Du bist super!'; doneCalm(fqv);
       setTimeout(() => { if (XO !== 'fquiz') return; closeX(); setTimeout(() => { frSay(i, 5, ['Das war toll! Noch ein Rätsel?', 'Du reimst wie ein Profi!', 'Na gut, du hast gewonnen!'][i]); fx('⭐', f.yx, WALL - 250, 5, 3); }, 450); }, 1700); };
     if (t.num !== undefined) { numPad(c, t.num, (b) => { if (!fqLock) fqRight(b); }, () => { tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
     t.o.forEach((o, k) => { const b = $('div', 'fq-o ' + t.oc, c); b.textContent = o; b.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); if (fqLock) return;
       if (k !== t.ok) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Fast! Probier es nochmal.'; return; }
-      fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Richtig! Du bist super!'; addStars(1, fqv, fqv.querySelector('.xv-stars'));
+      fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Richtig! Du bist super!'; doneCalm(fqv);
       setTimeout(() => { if (XO !== 'fquiz') return; closeX(); setTimeout(() => { frSay(i, 5, ['Das war toll! Noch ein Rätsel?', 'Du reimst wie ein Profi!', 'Na gut, du hast gewonnen!'][i]); fx('⭐', f.yx, WALL - 250, 5, 3); }, 450); }, 1700);
     }); });
   });
@@ -148,7 +148,7 @@ HP_POS.forEach(([c, r], k) => {
     setTimeout(() => {
       if (HP !== c0) return; d.classList.remove('yes');
       if (HP.n < 5) return hpNext();
-      addStars(2, hpv, hpv.querySelector('.xv-stars')); hpv.querySelector('.hp-title').textContent = 'Super gehüpft! ⭐⭐'; setTimeout(() => { if (HP === c0) { HP.n = 0; hpProg(); hpNext(); } }, 2600);
+      doneCalm(hpv); hpv.querySelector('.hp-title').textContent = 'Super gehüpft!'; setTimeout(() => { if (HP === c0) { HP.n = 0; hpProg(); hpNext(); } }, 2600);
     }, 900);
   });
 });
@@ -217,7 +217,7 @@ function lsRight() {
   const c = LS; tone(784, 0.15, 'sine', 0.12, 0.35); tone(1047, 0.25, 'sine', 0.12, 0.47); c.n++; lsProg();
   if (c.n < 5) { setTimeout(() => { if (LS === c) lsNext(); }, c.k === 'mus' ? 1300 : 950); return; }
   setTimeout(() => {
-    if (LS !== c) return; addStars(3, lsv, lsQ('.xv-stars')); lsQ('.ls-head').textContent = 'Super gemacht! ⭐⭐⭐ Jetzt ist Pause.';
+    if (LS !== c) return; doneCalm(lsv); lsQ('.ls-head').textContent = 'Super gemacht! Jetzt ist Pause.';
     setTimeout(() => { if (LS !== c || XO !== 'lesson') return; closeX(); tnBell(); lgToast('Es klingelt! Pause! Alle gehen nach draussen.', 4600); setTimeout(() => tnGo(5, 430), 1300); }, 2600);
   }, 800);
 }

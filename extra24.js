@@ -84,7 +84,7 @@ hsTap(hsQ('.hs-done'), () => {
   if (HV.free) {
     fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); tone(1800, 0.05, 'square', 0.06); tone(1200, 0.08, 'square', 0.05, 0.07);
     HH.ph = (HH.ph || []).concat([[HV.i, HV.s, HV.c, HV.j]]).slice(-4); tnSave(); hsRoom();
-    if (!HH.fs) { HH.fs = 1; tnSave(); setTimeout(() => addStars(1, hsv, hsv.querySelector('.xv-stars')), 400); }
+    if (!HH.fs) { HH.fs = 1; tnSave(); }
     return;
   }
   const w = HH.w, bad = [HV.s !== w[0], HV.c !== w[1], HV.j !== w[2]];

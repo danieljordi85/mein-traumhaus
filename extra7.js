@@ -38,12 +38,12 @@ function skDraw() {
   STK.forEach(([k, ic, name]) => { const c = $('div', 'sk-cell' + (STG[k] ? ' got' : ''), g); c.innerHTML = `<span>${STG[k] ? ic : '❔'}</span><small>${name}</small>`; });
 }
 ACT.album = () => { if (G.use || G.sit) return; XO = 'album'; xStars(skv.querySelector('.xv-stars')); skDraw(); skv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
-let skLast = starCount;
+let skLast = doneCount;   // hängt an allem Fertigen, nicht mehr an den Sternen
 setInterval(() => {
-  if (starCount <= skLast) { skLast = starCount; return; }
-  skLast = starCount; const where = CK ? 'cook' : LN ? 'learn' : CU ? 'piano' : TY ? 'toys' : XO; if (!where || STG[where] || !STK.some((s) => s[0] === where)) return;
+  if (doneCount <= skLast) { skLast = doneCount; return; }
+  skLast = doneCount; const where = CK ? 'cook' : LN ? 'learn' : CU ? 'piano' : TY ? 'toys' : XO; if (!where || STG[where] || !STK.some((s) => s[0] === where)) return;
   STG[where] = 1; try { localStorage.setItem('th_stick', JSON.stringify(STG)); } catch (_) {}
   const s = STK.find((s) => s[0] === where);
-  setTimeout(() => { qToast.textContent = 'Neuer Sticker: ' + s[1] + ' ' + s[2] + '!'; qToast.classList.add('on'); tone(1175, 0.12, 'sine', 0.08); tone(1568, 0.3, 'sine', 0.08, 0.13); setTimeout(() => qToast.classList.remove('on'), 3000); skBtn.classList.remove('pop'); void skBtn.offsetWidth; skBtn.classList.add('pop'); }, 5200);
+  setTimeout(() => { qToast.textContent = 'Neuer Sticker: ' + s[1] + ' ' + s[2] + '!'; qToast.classList.add('on'); calmTone(); setTimeout(() => qToast.classList.remove('on'), 3000); skBtn.classList.remove('pop'); void skBtn.offsetWidth; skBtn.classList.add('pop'); }, 5200);
 }, 450);
 window.__x7 = { tb: () => TB, STG: () => STG };

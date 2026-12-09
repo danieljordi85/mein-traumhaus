@@ -62,9 +62,7 @@ function answer(i, b) {
   const c = LN;
   if (LN.n < ROUNDS) { setTimeout(() => { if (LN === c) nextTask(); }, 900); return; }
   setTimeout(() => {
-    if (LN !== c) return; starCount += 3; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {} lnStars();
-    lnQ('.ln-hint').textContent = 'Super gemacht! ⭐⭐⭐'; [523, 659, 784, 1047].forEach((q, k) => tone(q, 0.4, 'triangle', 0.14, k * 0.13));
-    for (let k = 0; k < 9; k++) setTimeout(() => { const e = $('div', 'cfx big', ln); e.textContent = '⭐'; e.style.left = 80 + Math.random() * 860 + 'px'; setTimeout(() => e.remove(), 1300); }, k * 90);
+    if (LN !== c) return; lnQ('.ln-hint').textContent = 'Super gemacht!'; doneCalm(ln);   // Lernen: kein Stern, kein Jubel
     setTimeout(() => { if (LN === c) { c.n = 0; nextTask(); } }, 2400);
   }, 700);
 }

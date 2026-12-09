@@ -70,8 +70,7 @@ setInterval(() => {
       BL.st = 0; D.goal = null; ballPut(Math.max(5950, Math.min(9050, D.x + D.face * 70)), Math.min(748, D.y + 6)); bark(); D.hop = 1; fx('💗', D.x, D.y - 190, 0, 3);
       BL.n++; try { localStorage.setItem('th_ball', BL.n); } catch (_) {}
       if (BL.n % 3 === 0) {
-        starCount += 1; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {}
-        setTimeout(() => { qToast.textContent = 'Der Hund freut sich! +1 ⭐'; qToast.classList.add('on'); tone(1319, 0.12, 'sine', 0.08); tone(1760, 0.3, 'sine', 0.08, 0.13); setTimeout(() => qToast.classList.remove('on'), 3000); }, 500);
+        setTimeout(() => { qToast.textContent = 'Der Hund freut sich!'; qToast.classList.add('on'); calmTone(); setTimeout(() => qToast.classList.remove('on'), 3000); }, 500);
       }
     }
   }

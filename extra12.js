@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Logische Details: Pyjama, Familie schläft / isst, Hundenapf, Hände waschen, Kuchen nur wenn gebacken, TV und Lampe aus ----------
 function lgToast(t, ms = 3200) { qToast.textContent = t; if (t.includes('+1')) setTimeout(() => voPlay(t.replace(/ ?\+1 ⭐/, '')), 450); qToast.classList.add('on'); clearTimeout(lgToast.t); lgToast.t = setTimeout(() => qToast.classList.remove('on'), ms); }
-function lgStar(n = 1) { starCount += n; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {} tone(1319, 0.12, 'sine', 0.08); tone(1760, 0.3, 'sine', 0.08, 0.13); }
+function lgStar(n = 1) { starCount += n; doneCount++; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {} calmTone(); }
 // Ein Bild genau über ein Möbel legen (gleiche Leinwand wie das Möbel)
 function lgOver(d, base, name, cls) {
   const m = MAN[base], u = MAN[name], k = d.base.h / (m.box[3] - m.box[1]), im = $('img', 'lgov ' + cls, d); im.src = 'img/' + name + '.webp';

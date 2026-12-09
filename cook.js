@@ -55,7 +55,7 @@ function stir() {
   CK.step = 'bake'; ck.classList.remove('stir'); ck.classList.add('bake'); ckMsg.textContent = 'Ab in den Ofen …'; tone(140, 1.6, 'sine', 0.05);
   const c = CK; setTimeout(() => {
     if (CK !== c) return; c.step = 'done'; ck.classList.remove('bake'); ck.classList.add('done'); ckCake.src = 'img/' + c.r.cake + '.webp';
-    ckMsg.textContent = 'Fertig! ' + c.r.name + ' ⭐⭐⭐'; setTimeout(() => { if (CK === c) { bark(); D.hop = 1; const e = $('div', 'cfx big', ck); e.textContent = '🐶'; e.style.left = '700px'; setTimeout(() => e.remove(), 1300); } }, 1200); starCount += 3; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {} ckStars();
+    ckMsg.textContent = 'Fertig! ' + c.r.name + ' ⭐⭐⭐'; setTimeout(() => { if (CK === c) { bark(); D.hop = 1; const e = $('div', 'cfx big', ck); e.textContent = '🐶'; e.style.left = '700px'; setTimeout(() => e.remove(), 1300); } }, 1200); starCount += 3; doneCount++; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {} ckStars();
     [523, 659, 784, 1047].forEach((q, i) => tone(q, 0.4, 'triangle', 0.14, i * 0.13));
     for (let i = 0; i < 9; i++) setTimeout(() => { const e = $('div', 'cfx big', ck); e.textContent = '⭐'; e.style.left = 80 + Math.random() * 860 + 'px'; setTimeout(() => e.remove(), 1300); }, i * 90);
     setTimeout(() => { if (CK === c) { ckMsg.textContent = 'Der Hund bekommt auch ein Stück! Tippe auf den Kuchen.'; c.step = 'next'; } }, 2200);

@@ -88,7 +88,7 @@ function xmOpt(row, key, need, inner, sel, pick) {
   o.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); const title = xmv.querySelector('.sh-title');
     if (!ownHas(key, need)) {
-      if (starCount < need) { xmAsk = null; title.textContent = 'Das kostet ' + need + ' Sterne, du hast ' + starCount + '. Spiele im Haus, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
+      if (starCount < need) { xmAsk = null; title.textContent = 'Das kostet ' + need + ' Sterne, du hast ' + starCount + '. Hilf im Haus mit, dann bekommst du Sterne.'; tone(220, 0.15, 'square', 0.05); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
       if (xmAsk !== key + inner) { xmAsk = key + inner; xmv.querySelectorAll('.sh-opt.ask').forEach((x) => x.classList.remove('ask')); o.classList.add('ask'); title.textContent = 'Kaufen für ' + need + ' Sterne? Tippe es nochmal an.'; tone(880, 0.08, 'sine', 0.07); return; }
       xmAsk = null; ownBuy(key, need, xmv.querySelector('.xv-stars'));
     }
@@ -131,7 +131,7 @@ function xtWish() {
 }
 function xtCheck() {
   if (!xtWi || xtWi.done || xtCnt(xtWi.id) !== xtWi.n) return; xtWi.done = 1; XM.wn = (XM.wn || 0) + 1; xmSave();
-  xtMsg.textContent = 'Genau richtig gezählt! ⭐'; addStars(1, xtv, xtv.querySelector('.xv-stars')); const me = xtWi; setTimeout(() => { if (XO === 'xtree' && xtWi === me) xtWish(); }, 2800);
+  xtMsg.textContent = 'Genau richtig gezählt!'; doneCalm(xtv); const me = xtWi; setTimeout(() => { if (XO === 'xtree' && xtWi === me) xtWish(); }, 2800);
 }
 function xtSide() {
   const tops = xtv.querySelector('.xt-tops'), lts = xtv.querySelector('.xt-lts'); tops.innerHTML = ''; lts.innerHTML = '';
@@ -209,14 +209,14 @@ function xcAsk(d) {
   else if (d % 3 === 1) { const i = r(1, XCW.length); q.innerHTML = `Lies das Wort! <b>${XCW[i][0]}</b>`; right = XCW[i][1]; opts = [right, XCW[(i + 2) % XCW.length][1], XCW[(i + 5) % XCW.length][1]]; }
   else { const i = r(1, XCE.length); q.innerHTML = `Wie heisst das auf Englisch? <b class="xc-big">${XCE[i][1]}</b>`; right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
   for (let k = 0; k < d % 3; k++) opts.push(opts.shift());
-  const xcOk = () => { xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); addStars(2, xcv, xcv.querySelector('.xv-stars')); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' und 2 Sterne für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); };
+  const xcOk = () => { xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); doneCalm(xcv); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' ist für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); };
   if (d % 3 === 0) {   // Rechnen: die Zahl selber eintippen
     numPad(an, right, () => { if (xcCur === d) setTimeout(xcOk, 500); }, () => { tone(220, 0.2, 'triangle', 0.08); q.innerHTML = q.innerHTML.replace(/^(Rechne!|Fast! Rechne nochmal\.)/, 'Fast! Rechne nochmal.'); });
     box.classList.add('on'); tone(880, 0.1, 'sine', 0.08); return;
   }
   an.innerHTML = ''; opts.forEach((o) => { const b = $('div', 'xc-a', an); b.textContent = o; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d) return;
     if (o !== right) { tone(220, 0.2, 'triangle', 0.08); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); q.innerHTML = q.innerHTML.replace(/^(Fast! Probier es nochmal\. )?/, 'Fast! Probier es nochmal. '); return; }
-    xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); addStars(2, xcv, xcv.querySelector('.xv-stars')); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' und 2 Sterne für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); }); });
+    xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); doneCalm(xcv); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' ist für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); }); });
   box.classList.add('on'); tone(880, 0.1, 'sine', 0.08);
 }
 function xcStart() { xcCur = 0; xcv.querySelector('.xc-task').classList.remove('on'); xcTitle(); xcDraw(); }

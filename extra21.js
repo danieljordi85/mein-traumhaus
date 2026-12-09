@@ -123,7 +123,7 @@ kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
     KA.miss++; kaQ('.ka-say').textContent = !s ? 'Lege das Geld auf den Teller. Es kostet ' + KA.tot + ' Franken.' : s < KA.tot ? 'Das ist noch zu wenig. Es kostet ' + KA.tot + ' Franken.' : 'Das ist zu viel. Nimm etwas weg. Es kostet ' + KA.tot + ' Franken.';
     const t = kaQ('.ka-tray'); t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); kaTray(); return;
   }
-  KA.ph = 2; [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.18, 'triangle', 0.1, i * 0.07)); tone(2637, 0.5, 'sine', 0.08, 0.3);
+  KA.ph = 2; calmTone();
   kaQ('.ka-say').textContent = 'Genau richtig! Vielen Dank. Hier ist deine Tasche. 🛍️'; addStars(3, kav, kav.querySelector('.xv-stars'));
   SS.bag = SS.list; SS.list = null; SS.bk = {}; SS.n++; tnSave();
   const me = KA; setTimeout(() => { if (KA !== me || XO !== 'kasse') return; closeX(); setTimeout(() => { shSay('Bring alles gut nach Hause. In den Kühlschrank damit!'); walkTo(1385, 716, () => { G.face = 1; }); }, 700); }, 2600);

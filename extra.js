@@ -3,9 +3,17 @@
 let XO = null; // offene Nahansicht: 'dolls' oder 'books'
 function xStars(el) { el.textContent = '⭐ ' + starCount; }
 function addStars(n, host, el) {
-  starCount += n; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {} xStars(el);
+  starCount += n; doneCount++; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {} xStars(el);
   [523, 659, 784, 1047].slice(0, n + 1).forEach((q, k) => tone(q, 0.35, 'triangle', 0.13, k * 0.12));
   for (let k = 0; k < n * 3; k++) setTimeout(() => { const e = $('div', 'cfx big', host); e.textContent = '⭐'; e.style.left = 80 + Math.random() * 860 + 'px'; setTimeout(() => e.remove(), 1300); }, k * 90);
+}
+// Lernen und Spielen (Mittelweg nach Montessori, Entscheid 9.12.2026): kein Stern und kein Jubel, nur ein ruhiger Klang und ein kurzes Leuchten.
+// Sterne gibt es nur noch für Alltags-Arbeiten. doneCount zählt alles Fertige (auch ohne Stern), z. B. für die Wünsche der Familie.
+let doneCount = 0;
+function calmTone() { tone(523, 0.5, 'sine', 0.05); tone(784, 0.7, 'sine', 0.04, 0.18); }   // ruhiger Klang statt hoher Pieptöne (Klang-Regel)
+function doneCalm(host) {
+  doneCount++; calmTone();
+  if (host) for (let k = 0; k < 4; k++) setTimeout(() => { const e = $('div', 'cfx big', host); e.textContent = '✨'; e.style.left = 200 + Math.random() * 620 + 'px'; setTimeout(() => e.remove(), 1300); }, k * 150);
 }
 function zoomTo(x) { ZT = 2.3; world.style.transformOrigin = `${x}px ${WALL - 130 - G.f * PH}px`; }
 
@@ -29,7 +37,7 @@ const DOLLS = [[0, 135, 150, 0], [1, 135, 330, 0], [2, 135, 650, 0], [3, 95, 250
     if (!moved) { hop(d); tone(880 + i * 90, 0.12, 'sine', 0.1); return; }
     d.fy = d.y < 470 ? DH_FLOOR[0] : DH_FLOOR[1]; d.y = d.fy; if (Math.abs(d.x - 512) < 30) d.x = d.x < 512 ? 475 : 549;
     el.classList.add('drop'); place(d); setTimeout(() => el.classList.remove('drop'), 300); tone(300, 0.08, 'triangle', 0.08);
-    if (d.wish >= 0 && roomOf(d) === d.wish) { d.wish = -1; bub.classList.remove('on'); hop(d); dhMsg.textContent = 'Danke! ⭐'; addStars(1, dhv, dhStars); }
+    if (d.wish >= 0 && roomOf(d) === d.wish) { d.wish = -1; bub.classList.remove('on'); hop(d); dhMsg.textContent = 'Danke!'; doneCalm(dhv); }
   };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   return d;
@@ -69,7 +77,7 @@ function showPage() {
     bkQ('.bk-pic').textContent = '❓'; bkQ('.bk-txt').textContent = b.q;
     b.a.map((t, k) => [Math.random(), t, k === 0]).sort((x, y) => x[0] - y[0]).forEach(([, t, ok]) => {
       const o = $('div', 'bk-opt', ans); o.textContent = t;
-      o.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK.done) return; if (!ok) { o.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); return; } BK.done = true; o.classList.add('yes'); bkQ('.bk-txt').textContent = 'Richtig! Super gelesen! ⭐⭐⭐'; addStars(3, bkv, bkStars); });
+      o.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK.done) return; if (!ok) { o.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); return; } BK.done = true; o.classList.add('yes'); bkQ('.bk-txt').textContent = 'Richtig! Super gelesen!'; doneCalm(bkv); });
     });
   }
   let d = ''; for (let k = 0; k <= n; k++) d += `<i class="${k === BK.i ? 'on' : ''}"></i>`; bkQ('.bk-dots').innerHTML = d;
@@ -104,7 +112,7 @@ function newMemory() {
       const [a, b] = TY.open; TY.open = [];
       if (a.dataset.t === b.dataset.t) {
         a.classList.add('ok'); b.classList.add('ok'); tone(880, 0.15, 'sine', 0.1); tone(1175, 0.2, 'sine', 0.1, 0.1);
-        if (--TY.left === 0) { tyMsg.textContent = 'Alle gefunden! ⭐⭐⭐'; addStars(3, tyv, tyStars); const me = TY; setTimeout(() => { if (TY === me && XO === 'toys') newMemory(); }, 3000); }
+        if (--TY.left === 0) { tyMsg.textContent = 'Alle gefunden!'; doneCalm(tyv); const me = TY; setTimeout(() => { if (TY === me && XO === 'toys') newMemory(); }, 3000); }
       } else { TY.lock = true; const me = TY; setTimeout(() => { a.classList.remove('up'); b.classList.remove('up'); if (TY === me) TY.lock = false; }, 900); }
     });
   });

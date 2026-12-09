@@ -1,5 +1,5 @@
 'use strict';
-// ---------- Familie im Haus: Mama, Papa, Bruder. Antippen = kleiner Wunsch zum Lesen. Erfüllt = 1 Stern extra. ----------
+// ---------- Familie im Haus: Mama, Papa, Bruder. Antippen = kleiner Wunsch zum Lesen. Erfüllt = die Person freut sich (Herzen), kein Stern mehr (Mittelweg, 9.12.2026). ----------
 const NPC = {
   mom: { name: 'Mama', img: 'n_mom', f: 0, x: 1740, h: 400, q: [['Backst du einen Kuchen für uns?', 'cook', '🍰'], ['Fütterst du bitte die Fische?', 'aqua', '🐠'], ['Räumst du die Kommode auf?', 'drawer', '🧦'], ['Putzt du dir die Zähne?', 'teeth', '🪥']] },
   dad: { name: 'Papa', img: 'n_dad', f: 0, x: 6900, h: 415, q: [['Liest du eine Geschichte im Bücherregal?', 'books', '📖'], ['Holst du etwas aus dem Kühlschrank?', 'fridge', '🧃'], ['Hilfst du bei der Wäsche?', 'wash', '👕']] },
@@ -28,16 +28,15 @@ ACT.npc = (x, el) => {
   });
 };
 // Stern dazugekommen? Dann schauen, in welcher Nahansicht, und passende Wünsche erfüllen.
-let qLast = starCount;
+let qLast = doneCount;
 setInterval(() => {
-  if (starCount <= qLast) { qLast = starCount; return; }
-  const where = CK ? 'cook' : LN ? 'learn' : CU ? 'piano' : TY ? 'toys' : XO; qLast = starCount; if (!where) return;
+  if (doneCount <= qLast) { qLast = doneCount; return; }
+  const where = CK ? 'cook' : LN ? 'learn' : CU ? 'piano' : TY ? 'toys' : XO; qLast = doneCount; if (!where) return;
   Object.keys(NPC).forEach((k) => {
     const n = NPC[k], q = n.q[n.i % n.q.length]; if (!n.on || q[1] !== where) return;
     n.on = false; n.i++; QS[k] = { i: n.i, on: false }; qSave(); n.bub.textContent = '💬';
-    starCount += 1; qLast = starCount; try { localStorage.setItem('th_probe_stars', starCount); } catch (_) {}
-    document.querySelectorAll('.xv-stars,.cstars').forEach((e) => { if (/^⭐ \d+$/.test(e.textContent)) e.textContent = '⭐ ' + starCount; });
-    setTimeout(() => { qToast.textContent = n.name + ' freut sich! +1 ⭐'; qToast.classList.add('on'); tone(1319, 0.12, 'sine', 0.08); tone(1760, 0.3, 'sine', 0.08, 0.13); setTimeout(() => qToast.classList.remove('on'), 3200); }, 1600);
+    fx('💗', n.x, WALL - n.h + 60, n.f, 3);   // kein Stern mehr: die Freude ist der Lohn
+    setTimeout(() => { qToast.textContent = n.name + ' freut sich!'; qToast.classList.add('on'); calmTone(); setTimeout(() => qToast.classList.remove('on'), 3200); }, 1600);
   });
 }, 400);
 window.__x5 = { NPC };

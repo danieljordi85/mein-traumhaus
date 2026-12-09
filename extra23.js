@@ -86,7 +86,7 @@ scTap(tkv.querySelector('.tk-ok'), () => {
   if (bad.length) { bad.forEach((o) => scShake(o.row)); tkv.querySelector('.tk-title').textContent = 'Das Schloss klemmt noch. Rechne die wackelnden Zeilen noch einmal.'; return; }
   TK.lock = true; [0, 0.12, 0.24].forEach((w) => tone(900, 0.05, 'square', 0.08, w)); tone(1319, 0.3, 'sine', 0.1, 0.4);
   tkv.querySelector('.tk-img').classList.add('scopen'); tkv.querySelector('.tk-map').classList.add('on'); tkv.querySelector('.tk-title').textContent = 'Klick! Der Koffer ist offen. Darin liegt eine alte Schatzkarte!';
-  SC.map = 1; tnSave(); addStars(2, tkv, tkv.querySelector('.xv-stars'));
+  SC.map = 1; tnSave(); doneCalm(tkv);
   const me = TK; setTimeout(() => { if (TK !== me || XO !== 'trunk') return; closeX(); setTimeout(() => scMap(1300), 700); }, 2800);
 });
 ACT.at_trunk = (x) => scNear(x, -190, () => {
@@ -109,7 +109,7 @@ function stStart() {
   stv.querySelector('.st-title').textContent = 'Du schaust durch das Fernrohr. Wie viele Sterne siehst du? Tippe die Zahl ein.';
   const c = stv.querySelector('.st-opts'); c.innerHTML = '';
   numPad(c, ST.n, (b) => {   // die Zahl selber eintippen
-    if (ST.lock) return; ST.lock = true; stv.querySelector('.st-title').textContent = 'Richtig! ' + ST.n + ' Sterne leuchten am Himmel.'; addStars(1, stv, stv.querySelector('.xv-stars'));
+    if (ST.lock) return; ST.lock = true; stv.querySelector('.st-title').textContent = 'Richtig! ' + ST.n + ' Sterne leuchten am Himmel.'; doneCalm(stv);
     const me = ST; setTimeout(() => { if (ST === me && XO === 'tele') closeX(); }, 1900);
   }, () => { stv.querySelector('.st-title').textContent = 'Fast! Zähle noch einmal ganz genau.'; });
 }
@@ -141,7 +141,7 @@ scChestSet();
 const srv = xView('srv', '<div class="sr-wall"><small>An der Wand steht mit Kreide:</small><div class="sr-t">Der Schlüssel liegt dort, wo die Musik wohnt.</div></div><div class="sh-title sr-q">Wo suchst du den Schlüssel?</div><div class="sr-opts"></div>');
 [['at_1', 0], ['at_0', 1], ['at_4', 0]].forEach(([img, ok]) => { const b = $('div', 'sr-o', srv.querySelector('.sr-opts')); b.innerHTML = '<img src="img/' + img + '.webp">'; scTap(b, () => {
   if (srv.lock) return; if (!ok) { scShake(b); srv.querySelector('.sr-q').textContent = 'Lies noch einmal genau. Wo wohnt die Musik?'; return; }
-  srv.lock = true; b.classList.add('yes'); srv.querySelector('.sr-q').textContent = 'Genau! Im Grammophon auf dem Dachboden.'; const first = !SC.rid; SC.rid = 1; tnSave(); if (first) addStars(1, srv, srv.querySelector('.xv-stars')); else ding();
+  srv.lock = true; b.classList.add('yes'); srv.querySelector('.sr-q').textContent = 'Genau! Im Grammophon auf dem Dachboden.'; const first = !SC.rid; SC.rid = 1; tnSave(); if (first) doneCalm(srv); else ding();
   setTimeout(() => { if (XO === 'riddle') closeX(); }, 2200);
 }); });
 ACT.riddle = (x) => scNear(x, -130, () => xOpen('riddle', srv, x, () => { srv.lock = false; srv.querySelector('.sr-q').textContent = 'Wo suchst du den Schlüssel?'; srv.querySelectorAll('.sr-o').forEach((b) => b.classList.remove('yes')); }));

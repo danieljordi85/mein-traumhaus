@@ -20,6 +20,21 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   let wgP = null;
   { const p0 = pose; pose = function (n) { p0(wgP && (n === 'girl_1' || /^w\d$/.test(n)) ? wgP : n); }; }
   let wgT = null; stage.addEventListener('pointerdown', (e) => { wgT = pt(e); }, true);   // wohin sie getippt hat
+  // ----- Sanfte Töne (Wunsch Daniel 9.12.2026: keine stechenden Töne, nichts was wie ein Fehler klingt).
+  // Glöckchen = Sinus mit weichem Anfang und langem Ausklang, tief gehalten. Schnee und Eis = leises Rauschen statt Piepsen.
+  const bell = (f, v = 0.035, d = 0.55, when = 0) => { if (!AC) return; try { const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (_) {} };
+  let nzBuf = null;
+  const hiss = (f, q) => {   // weiches Rauschen durch einen Filter: gibt { g } zurück, die Lautstärke steuert der Aufrufer
+    if (!AC) return null;
+    try {
+      if (!nzBuf) { nzBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = nzBuf.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = (b + 0.03 * (Math.random() * 2 - 1)) / 1.03; d[i] = b * 9; } }
+      const src = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = nzBuf; src.loop = true; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0.0001;
+      const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 850; lp.Q.value = 0.5;   // nimmt alles Scharfe weg
+      src.connect(fl).connect(lp).connect(g).connect(AC.destination); src.start(); return { src, g, fl };
+    } catch (_) { return null; }
+  };
+  const whoosh = (d = 0.3, v = 0.1, f = 650) => { const h = hiss(f, 0.7); if (!h) return; const t = AC.currentTime; h.g.gain.linearRampToValueAtTime(v, t + d * 0.35); h.g.gain.linearRampToValueAtTime(0.0001, t + d); h.src.stop(t + d + 0.05); };
+  const wuff = () => { if (!AC) return; try { [[250, 0], [205, 0.12]].forEach(([f, w]) => { const t = AC.currentTime + w, o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.8, t + 0.09); lp.type = 'lowpass'; lp.frequency.value = 700; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(lp).connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.12); }); } catch (_) {} };
   const sizeFix = () => { G.scale = G.y < 640 ? 0.9 / (0.9 + (G.y - 640) / 110 * 0.14) : 1; };   // auf dem Hügel nicht kleiner werden
 
   // ================= Eislaufen =================
@@ -27,11 +42,11 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   let SK = false, skS = false, skAuto = 0;
   pool.dataset.act = 'skate';
   const onIce = (x, y) => { let dx = x - ICX, dy = y - ICY; const k = Math.hypot(dx / IRX, dy / IRY); if (k > 1) { dx /= k; dy /= k; } return [ICX + dx, ICY + dy]; };
-  const swoosh = () => { tone(1500, 0.16, 'sine', 0.035); tone(1100, 0.22, 'sine', 0.03, 0.08); };
+  const swoosh = () => whoosh(0.34, 0.034, 460);   // leises Kratzen der Kufen
   function skSpin() {
     if (!SK || skS) return; skS = true; wgP = 'sk_spin'; gin.style.animation = 'wgspin 1.2s ease-in-out';
-    fx('✨', G.x, G.y - 300, 0, 4); fx('❄️', G.x, G.y - 120, 0, 3); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.16, 'sine', 0.06, i * 0.1));
-    setTimeout(() => { D.hop = 1; bark(); }, 500);
+    fx('✨', G.x, G.y - 300, 0, 4); fx('❄️', G.x, G.y - 120, 0, 3); [392, 523, 659, 784].forEach((f, i) => bell(f, 0.034, 0.6, i * 0.13));
+    setTimeout(() => { D.hop = 1; wuff(); }, 500);
     setTimeout(() => { skS = false; gin.style.animation = ''; if (SK) wgP = 'sk_glide'; skAuto = performance.now(); }, 1200);
   }
   function skGo(x, y, spin) {
@@ -41,7 +56,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   }
   function skOn() {
     if (!WINTER || G.f !== 0) return; SK = true; wgP = 'sk_glide'; D.goal = { x: 7286, y: 716 };
-    fx('⛸️', G.x, G.y - 290, 0, 2); tone(988, 0.12, 'sine', 0.06); tone(1319, 0.18, 'sine', 0.06, 0.1);
+    fx('⛸️', G.x, G.y - 290, 0, 2); bell(659, 0.035, 0.4); bell(784, 0.035, 0.5, 0.12);
     G.tx = ICX; G.ty = ICY + 6; G.then = skSpin; skAuto = performance.now();
   }
   function skOff() { SK = false; if (D.goal && D.goal.x === 7286) D.goal = null; if (skS) { skS = false; gin.style.animation = ''; } }
@@ -80,21 +95,26 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
     const a = PATH[i - 1], b = PATH[i], k = (s - PL[i - 1]) / (PL[i] - PL[i - 1] || 1);
     return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, a: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
   }
-  let SL = null;
+  let SL = null, slHiss = null;
+  const slHissOff = () => { if (!slHiss) return; const h = slHiss; slHiss = null; try { h.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.12); h.src.stop(AC.currentTime + 0.7); } catch (_) {} };
   const GAP = 92;   // so weit hinter ihr folgt der Schlitten beim Hochziehen
   function slStart() {
     if (SL || G.f !== 0) return; G.busy = true; follow = true; G.face = -1; SL = { ph: 'up', s: LEN - GAP, ss: LEN, d: 0, t: 0, v: 0, a: 0 };
-    tone(659, 0.1, 'sine', 0.06); tone(784, 0.14, 'sine', 0.06, 0.09);
+    bell(523, 0.035, 0.4); bell(659, 0.035, 0.5, 0.12);
   }
   function slEnd() {
     SL = null; wgP = null; gin.style.rotate = ''; delete G.scale; sled.style.visibility = ''; sledPut(PX, PY, 0, false); rope.style.display = 'none';
     G.x = G.tx = PX; G.y = G.ty = PY + 36;   // sie steht vor dem Schlitten auf, nicht darauf
-    G.face = 1; G.busy = false; D.hop = 1; bark();
-    fx('❄️', PX - 60, PY - 60, 0, 4); fx('⭐', PX, PY - 300, 0, 3); [784, 988, 1319].forEach((f, i) => tone(f, 0.15, 'sine', 0.06, i * 0.09));
+    G.face = 1; G.busy = false; D.hop = 1; wuff(); slHissOff();
+    fx('❄️', PX - 60, PY - 60, 0, 4); fx('⭐', PX, PY - 300, 0, 3); [523, 659, 784].forEach((f, i) => bell(f, 0.034, 0.6, i * 0.13));
   }
-  function slDog(dt, tx) {   // der Hund rennt vor dem Hügel mit
-    const ty = 716, dx = tx - D.x, dy = ty - D.y, dd = Math.hypot(dx, dy);
-    if (dd > 14) { const st = Math.min(dd, 620 * dt); D.x += dx / dd * st; D.y += dy / dd * st; if (Math.abs(dx) > 4) D.face = dx > 0 ? 1 : -1; D.dist = (D.dist || 0) + st; dogPose(Math.floor(D.dist / 24) % 8); } else dogPose(-1);
+  function slDog(dt, tx, ty = 716) {   // der Hund rennt vor dem Hügel mit: er folgt in jedem Bild weich, und er bleibt im Lauf-Bild, solange er sich bewegt
+    const dx = tx - D.x, dy = ty - D.y, dd = Math.hypot(dx, dy), S = SL;
+    if (dd > 0.5) {
+      const st = Math.min(dd, 620 * dt, Math.max(dd * 10 * dt, 90 * dt)); D.x += dx / dd * st; D.y += dy / dd * st; D.dist = (D.dist || 0) + st;
+      if (st > 45 * dt) { S.dm = 0.3; if (Math.abs(dx) > 6) D.face = dx > 0 ? 1 : -1; }
+    }
+    S.dm = Math.max(0, (S.dm || 0) - dt); D.mov = S.dm > 0; dogPose(S.dm > 0 ? Math.floor(D.dist / 24) % 8 : -1);
   }
   function slStep(dt) {
     const S = SL; S.t += dt;
@@ -108,14 +128,15 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
       if (S.s <= 14) { S.ph = 'turn'; S.t = 0; wgP = null; rope.style.display = 'none'; }
     } else if (S.ph === 'turn') {   // oben: Schlitten zurechtrücken, sie dreht sich um
       S.ss = Math.max(46, S.ss - 190 * dt); const q = at(S.ss); sledPut(q.x, q.y, q.a * Math.min(1, S.t / 0.3), S.t < 0.3); G.face = S.t < 0.3 ? -1 : 1; sizeFix(); slDog(dt, G.x + 150);
-      if (S.t > 0.75 && S.ss <= 46) { S.ph = 'ride'; S.t = 0; S.s = 46; S.v = 50; S.a = at(46).a; sled.style.visibility = 'hidden'; wgP = 'sled_ride'; G.face = 1; bark(); tone(523, 0.5, 'sawtooth', 0.02); }
+      if (S.t > 0.75 && S.ss <= 46) { S.ph = 'ride'; S.t = 0; S.s = 46; S.v = 50; S.a = at(46).a; sled.style.visibility = 'hidden'; wgP = 'sled_ride'; G.face = 1; wuff(); slHiss = hiss(300, 0.6); }
     } else if (S.ph === 'ride') {   // Abfahrt
       if (S.s < LHILL) S.v = Math.min(640, S.v + 560 * dt); else S.v = Math.max(46, S.v - 1500 * dt * (S.v / 640));
       const rest = LEN - S.s; if (S.s >= LHILL) S.v = Math.min(S.v, 46 + rest * 5.2);
       S.s = Math.min(LEN, S.s + S.v * dt); const p = at(S.s); S.a += (p.a - S.a) * Math.min(1, dt * 9);
       G.x = G.tx = p.x; G.y = G.ty = p.y; G.face = 1; gin.style.rotate = S.a + 'deg'; sizeFix();
-      if ((S.fx = (S.fx || 0) + dt) > 0.11) { S.fx = 0; fx('❄️', p.x - 95, p.y - 30, 0, 1); tone(900 + S.v, 0.07, 'sine', 0.02); }
-      slDog(dt, p.x + 190);
+      if ((S.fx = (S.fx || 0) + dt) > 0.11) { S.fx = 0; fx('❄️', p.x - 95, p.y - 30, 0, 1); }
+      if (slHiss) { try { slHiss.g.gain.setTargetAtTime(0.012 + 0.03 * S.v / 640, AC.currentTime, 0.1); slHiss.fl.frequency.setTargetAtTime(300 + 180 * S.v / 640, AC.currentTime, 0.12); } catch (_) {} }   // Rauschen der Kufen im Schnee, je schneller desto voller
+      slDog(dt, p.x + 270, 738);   // läuft ein gutes Stück vor dem Schlitten und weiter vorne, damit der Schlitten nie in ihn hineinfährt
       if (S.s >= LEN - 0.5) slEnd();
     }
   }
@@ -131,5 +152,5 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
     else if (!SK && wgP && (G.y >= 628 || G.f !== 0)) { wgP = null; fx('✨', G.x, G.y - 60, G.f, 1); }
     if (SK && G.f !== 0) skOff();
   })();
-  window.__x27 = { at, LEN, PATH, skOn, skSpin, slStart, hold: (v) => { wgHold = v; }, state: () => ({ SK, skS, SL: SL && SL.ph, s: SL && SL.s, wgP }) };
+  window.__x27 = { at, LEN, PATH, skOn, skSpin, slStart, hold: (v) => { wgHold = v; }, snd: { bell, whoosh, wuff, hiss }, state: () => ({ SK, skS, SL: SL && SL.ph, s: SL && SL.s, wgP }) };
 }

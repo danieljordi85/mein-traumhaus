@@ -437,7 +437,7 @@ function press(n) {
   const L = CU.learn; if (!L || n !== L.seq[L.i]) return;
   keyEl[n].classList.remove('hint'); L.i++;
   if (L.i < L.seq.length) { const nx = keyEl[L.seq[L.i]]; nx.classList.remove('hint'); void nx.offsetWidth; nx.classList.add('hint'); return; }
-  CU.learn = null; cuMsg.textContent = 'Super gespielt!'; setTimeout(() => doneCalm(cu), 350);   // Lied gelernt: kein Stern, kein Jubel
+  CU.learn = null; cuMsg.textContent = 'Du kannst das Lied jetzt spielen.'; setTimeout(() => doneCalm(cu), 350);   // Lied gelernt: kein Stern, kein Jubel
   cuBar.querySelectorAll('.cbtn').forEach((x) => x.classList.remove('sel')); bFree.classList.add('sel');
 }
 const ptr = {};

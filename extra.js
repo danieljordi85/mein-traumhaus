@@ -77,7 +77,7 @@ function showPage() {
     bkQ('.bk-pic').textContent = '❓'; bkQ('.bk-txt').textContent = b.q;
     b.a.map((t, k) => [Math.random(), t, k === 0]).sort((x, y) => x[0] - y[0]).forEach(([, t, ok]) => {
       const o = $('div', 'bk-opt', ans); o.textContent = t;
-      o.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK.done) return; if (!ok) { o.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); return; } BK.done = true; o.classList.add('yes'); bkQ('.bk-txt').textContent = 'Richtig! Super gelesen!'; doneCalm(bkv); });
+      o.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK.done) return; if (!ok) { o.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); return; } BK.done = true; o.classList.add('yes'); bkQ('.bk-txt').textContent = 'Richtig! Du hast die Geschichte gelesen.'; doneCalm(bkv); });
     });
   }
   let d = ''; for (let k = 0; k <= n; k++) d += `<i class="${k === BK.i ? 'on' : ''}"></i>`; bkQ('.bk-dots').innerHTML = d;

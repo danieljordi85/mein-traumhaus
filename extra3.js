@@ -68,7 +68,7 @@ function frStart() {
       setTimeout(() => {
         if (FR !== me) return; b.classList.remove('yes'); me.lock = false;
         if (me.n < 5) return frNext();
-        me.lock = true; frv.querySelector('.fr-msg').textContent = 'Well done!'; frv.querySelector('.fr-word').textContent = '🎉'; doneCalm(frv); setTimeout(() => { if (FR === me && XO === 'fridge') frStart(); }, 3000);
+        me.lock = true; frv.querySelector('.fr-msg').textContent = 'Alle fünf Wörter gefunden.'; frv.querySelector('.fr-word').textContent = '✓'; doneCalm(frv); setTimeout(() => { if (FR === me && XO === 'fridge') frStart(); }, 3000);
       }, 800);
     });
   });

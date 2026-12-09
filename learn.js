@@ -62,7 +62,7 @@ function answer(i, b) {
   const c = LN;
   if (LN.n < ROUNDS) { setTimeout(() => { if (LN === c) nextTask(); }, 900); return; }
   setTimeout(() => {
-    if (LN !== c) return; lnQ('.ln-hint').textContent = 'Super gemacht!'; doneCalm(ln);   // Lernen: kein Stern, kein Jubel
+    if (LN !== c) return; lnQ('.ln-hint').textContent = 'Alle Aufgaben sind gelöst.'; doneCalm(ln);   // Lernen: kein Stern, kein Jubel
     setTimeout(() => { if (LN === c) { c.n = 0; nextTask(); } }, 2400);
   }, 700);
 }

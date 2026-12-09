@@ -50,14 +50,14 @@ xdEl.nutcracker = [xsp('x_nutcracker', 1466, WALL + 8, 178, P('🎶'))];
 const xStarW = xsp('x_starwin', 576, 300, 135, { cls: 'hang', z: 600 }); const xStarG = $('div', 'glow xstarg', floors[0]); xStarG.style.cssText = 'left:446px;top:105px;width:260px;height:260px;z-index:599'; xdEl.starwin = [xStarW, xStarG];
 xdEl.snowman = [xsp('x_snowman', 8712, WALL + 62, 235, P('⛄'))];
 xdEl.reindeer = [xsp('x_reindeer', 8215, 750, 190, { ...P('✨'), z: 758 })];
-xdEl.canes = [xsp('x_canes', 6528, WALL + 44, 96, P('🍭'))];
+xdEl.canes = [xsp('x_canes', 6135, WALL + 44, 96, P('🍭'))];
 xdEl.sleigh = [xsp('x_sleigh', 9075, 752, 150, { ...P('🎁'), z: 760 })];
 // Schnee im Garten: Schneehaufen am Zaun und fallende Flocken
 xdEl.snow = [];
 const xSnowF = $('div', 'xsnow', floors[0]); xSnowF.style.cssText = `left:${WW}px;width:${GW}px`; xdEl.snow.push(xSnowF);
 for (let i = 0; i < 46; i++) { const s = $('div', 'xflake', xSnowF), z = 5 + (i % 5) * 2; s.style.cssText = `left:${(i * 73.7) % GW}px;width:${z}px;height:${z}px;animation-duration:${7 + (i % 6) * 1.3}s;animation-delay:${-((i * 1.9) % 13)}s`; }
 const XD = [['garland', 'Girlande', 3, 0, 1728, 400], ['stockings', 'Strümpfe', 3, 0, 1728, 450], ['wreath', 'Kranz', 2, 0, 1340, 200], ['gifts', 'Geschenke', 4, 0, 318, 560], ['advent', 'Adventskranz', 2, 0, 1728, 320], ['nutcracker', 'Nussknacker', 3, 0, 1466, 500], ['starwin', 'Fensterstern', 2, 0, 576, 260],
-  ['snowman', 'Schneemann', 4, 1, 8690, 540], ['reindeer', 'Rentier', 5, 1, 8215, 640], ['canes', 'Zuckerstangen', 3, 1, 6528, 590], ['sleigh', 'Schlitten', 6, 1, 9050, 680], ['snow', 'Schneeflocken', 3, 1, 7600, 300]];
+  ['snowman', 'Schneemann', 4, 1, 8690, 540], ['reindeer', 'Rentier', 5, 1, 8215, 640], ['canes', 'Zuckerstangen', 3, 1, 6135, 590], ['sleigh', 'Schlitten', 6, 1, 9050, 680], ['snow', 'Schneeflocken', 3, 1, 7600, 300]];
 const XD_IMG = { stockings: 'x_stockings' };
 const xdTab = {}; XD.forEach((d) => { xdTab[d[0]] = d[3]; });
 function xdApply(k) { const on = XM.deco[k] && WINTER; xdEl[k].forEach((e) => { e.style.display = on ? '' : 'none'; }); }   // Schneemann und Co. nur im Winter

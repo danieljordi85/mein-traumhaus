@@ -7,7 +7,7 @@
 if (window.ST && MAN.in_bakery && floors[13]) (function () {
   const S = window.ST, bell = S.bell;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const VET_ON = false;                                            // Tierarzt: erst offen, wenn der Kinder-Test ihn freigibt (dann true)
+  const VET_ON = true;                                           // Tierarzt: erst offen, wenn der Kinder-Test ihn freigibt (dann true)
   const KEYS = { 13: 'bakery', 14: 'library', 15: 'post', 16: 'vet' };                                    // gebaute Orte: Etage -> Türe
   const hG = () => 335 * (0.9 + (G.y - 640) / 110 * 0.14) * (G.scale || 1);
   const pop = (el) => { el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); };
@@ -369,11 +369,11 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
   let VETX = null;
   if (VET_ON && MAN.in_vet && MAN.vt_0 && floors[16]) (function () {
     const F = 16, FL = floors[F], here = () => G.f === F, SAYX = 760, SAYY = 150;
-    place('vet', F, 400, 620);
+    place('vet', F, 400, 886);
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     if (!TN.vet) TN.vet = { kg0: R(12, 18), n: 0 };
-    if (TN.vet.day !== day) { const v = TN.vet; v.day = day; v.w = v.h = v.t = v.b = v.c = 0; let kg = v.kg0 + [0, 1, -1][day % 3]; if (kg % 5 === 0) kg += 1; v.kg = kg; v.hb = R(5, 12); }   // er wiegt jeden Tag fast gleich viel
+    if (TN.vet.day !== day) { const v = TN.vet; v.day = day; v.w = v.h = v.t = v.b = v.c = 0; let kg = v.kg0 + [0, 1, -1][day % 3]; if (kg % 5 === 0) kg += 1; v.kg = kg; v.hb = R(5, 12); tnSave(); }   // er wiegt jeden Tag fast gleich viel; gleich gespeichert, damit Neu-Laden nichts ändert
     const V = TN.vet;
     sp(F, 'tn_w_vet', 850, 598, 420, { z: 596 });                     // die Tierärztin steht neben dem Tisch
     const zs = $('div', 'po-zone', FL); zs.style.cssText = 'left:14px;top:318px;width:250px;height:262px'; zs.dataset.act = 'vtscale'; zs.dataset.x = 140;
@@ -438,7 +438,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       const kg = V.kg; let ticks = '';
       for (let i = 0; i <= 20; i++) {
         const a = (180 - i * 9) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), big = i % 5 === 0, r0 = big ? 136 : 150, rt = big ? 112 : 128;
-        ticks += `<line x1="${(200 + c * r0).toFixed(1)}" y1="${(200 - sn * r0).toFixed(1)}" x2="${(200 + c * 168).toFixed(1)}" y2="${(200 - sn * 168).toFixed(1)}" class="${big ? 'l5' : 'l1'}"/><text x="${(200 + c * rt).toFixed(1)}" y="${(200 - sn * rt + (big ? 9 : 5)).toFixed(1)}" class="${big ? 't5' : 't1'}">${i}</text>`;
+        ticks += `<line x1="${(200 + c * r0).toFixed(1)}" y1="${(200 - sn * r0).toFixed(1)}" x2="${(200 + c * 168).toFixed(1)}" y2="${(200 - sn * 168).toFixed(1)}" class="${big ? 'l5' : 'l1'}" data-i="${i}"/><circle cx="${(200 + c * 173).toFixed(1)}" cy="${(200 - sn * 173).toFixed(1)}" r="4.5" class="dt" data-i="${i}"/><text x="${(200 + c * rt).toFixed(1)}" y="${(200 - sn * rt + (big ? 9 : 5)).toFixed(1)}" class="${big ? 't5' : 't1'}">${i}</text>`;
       }
       area.innerHTML = `<svg class="vt-dial" viewBox="0 0 400 226"><path d="M20 200A180 180 0 0 1 380 200Z" class="bg"/>${ticks}<g class="ptr"><path d="M200 204L192 200L200 44L208 200Z"/></g><circle cx="200" cy="200" r="15" class="hub"/></svg><div class="vt-kg">kg</div><div class="vt-plat"><img src="img/dog_1.webp"></div>`;
       opts.style.display = 'flex'; sayV('Wie schwer ist dein Hund?');
@@ -447,7 +447,13 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
         if (!live(me)) return; V.w = 1; tnSave(); sync(); bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16);
         area.querySelector('.vt-dial').classList.add('help'); const k = area.querySelector('.vt-kg'); k.textContent = kg + ' kg'; k.classList.add('on');
         setTimeout(() => { if (live(me)) closeX(); }, 2400);
-      }, () => { if (live(me)) area.querySelector('.vt-dial').classList.add('help'); });   // Hilfe: an jedem Strich steht die Zahl
+      }, () => { if (live(me)) helpS(); });                         // Hilfe OHNE Zahlen: von der Fünfer-Zahl davor leuchtet Strich um Strich bis zum Zeiger (weiterzählen)
+      let hrun = 0;
+      async function helpS() {
+        const dl = area.querySelector('.vt-dial'); if (!dl) return; const my = ++hrun, b0 = Math.floor(kg / 5) * 5;
+        dl.querySelectorAll('.hl').forEach((e) => e.classList.remove('hl'));
+        for (let i = b0; i <= kg; i++) { await wait(i === b0 ? 250 : 560); if (!live(me) || my !== hrun) return; dl.querySelectorAll('[data-i="' + i + '"]').forEach((e) => e.classList.add('hl')); bell(196 + (i - b0) * 22, 0.02, 0.14); }
+      }
     }
     // Tisch: abhören, Fieber messen, bürsten, Guetzli
     const TOOLS = [['h', 'vt_0'], ['t', 'vt_1'], ['b', 'vt_4'], ['c', 'vt_3']];
@@ -465,11 +471,11 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       opts.style.display = 'flex'; sayV(''); tray(me);
     }
     async function beats(me, show) {                                  // das Herz klopft: sichtbar (Herz pulsiert) und leise hörbar
-      if (BEAT) return; BEAT = true; const h = area.querySelector('.vt-heart'), c = area.querySelector('.vt-cnt'); if (c) c.innerHTML = ''; await wait(400);
+      if (BEAT) return; BEAT = true; const h = area.querySelector('.vt-heart'), c = area.querySelector('.vt-cnt'); if (c) c.innerHTML = ''; let cn = 0; await wait(400);
       for (let i = 1; i <= V.hb; i++) {
         if (!live(me) || !h || !h.isConnected) break;
         h.classList.remove('b'); void h.offsetWidth; h.classList.add('b'); bell(98, 0.05, 0.14); bell(123, 0.035, 0.12, 0.17);
-        if (show) { const d = $('s', '', c); d.textContent = i; }
+        if (show) { const d = $('s', '', c); d.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (d.textContent) return; d.textContent = ++cn; d.classList.add('cnt'); bell(294, 0.02, 0.1); }); }   // Punkt ohne Zahl; die Zahl kommt erst, wenn sie ihn antippt (Zählen durch Berühren)
         await wait(780);
       }
       BEAT = false;
@@ -494,7 +500,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
         numPad(opts, V.hb, () => {
           if (!live(me)) return; HQ = false; V.h = 1; tnSave(); bell(523, 0.03, 0.3);
           setTimeout(() => { if (!live(me)) return; t.remove(); const c = area.querySelector('.vt-cnt'); if (c) c.innerHTML = ''; sayV(''); tray(me); ACTV = false; }, 1300);
-        }, () => { if (live(me)) beats(me, true); });                 // Hilfe: nochmals hören, jeder Schlag bekommt seine Zahl
+        }, () => { if (live(me)) beats(me, true); });                 // Hilfe: nochmals hören, jeder Schlag legt einen Punkt hin (ohne Zahl)
         return;
       }
       if (k === 't') {
@@ -515,5 +521,5 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     VETX = { V, spot: () => SPOT, busy: () => BUSY, mode: () => MODE, actv: () => ACTV, POS, use: (k) => { const b = opts.querySelector('.vt-tool[data-k="' + k + '"]'); if (b) use(k, RUN, b); } };
   })();
 
-  window.__x32 = { BK, FOOD, on: () => ON.map((o) => o.i), pay: () => PAY, eat, BX, say, LIB: LIBX, POST: POSTX, VET: VETX };
+  window.__x32 = { BK, FOOD, on: () => ON.map((o) => o.i), pay: () => PAY, eat, BX, say, LIB: LIBX, POST: POSTX, VET: VETX, FW: { place, onIn, say, hush, pop, KEYS } };   // FW: Baukasten für weitere Orte (extra33.js)
 })();

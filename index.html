@@ -580,6 +580,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .vt-dial .t5{font-size:27px;font-weight:800;fill:#5a2a7a;text-anchor:middle}
 .vt-dial .t1{font-size:14px;font-weight:700;fill:#2f8fd0;text-anchor:middle;opacity:0;transition:opacity .4s}
 .vt-dial.help .t1{opacity:1}
+.vt-dial .dt{fill:#2f8fd0;opacity:0;transition:opacity .25s}
+.vt-dial .dt.hl{opacity:1}
+.vt-dial line.hl{stroke:#2f8fd0;stroke-width:6.5}
 .vt-dial .ptr{transform:rotate(-90deg);transform-origin:200px 200px;transition:transform 1.3s cubic-bezier(.3,1.4,.5,1)}
 .vt-dial .ptr path{fill:#e2457f}
 .vt-dial .hub{fill:#f3cf7a;stroke:#b9812f;stroke-width:3}
@@ -596,7 +599,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .vt-heart.b{animation:vtb .62s ease-out}
 @keyframes vtb{0%{transform:translate(-50%,-50%) scale(0)}30%{transform:translate(-50%,-50%) scale(1.25)}60%{transform:translate(-50%,-50%) scale(.9)}100%{transform:translate(-50%,-50%) scale(0)}}
 .vt-cnt{position:absolute;left:14px;top:12px;width:200px;display:flex;flex-wrap:wrap;gap:5px}
-.vt-cnt s{width:32px;height:32px;border-radius:50%;background:#ff8fc0;border:2px solid #d7609a;box-sizing:border-box;color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none;animation:boing .4s ease-out}
+.vt-cnt s.cnt{filter:brightness(.82)}
+.vt-cnt s{pointer-events:auto;cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ff8fc0;border:2px solid #d7609a;box-sizing:border-box;color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none;animation:boing .4s ease-out}
 .vt-temp{position:absolute;left:548px;top:118px;padding:8px 18px;border-radius:18px;background:#fff;border:4px solid #e9b949;font-size:34px;font-weight:800;color:#5a2a7a;display:none;align-items:center;gap:10px}
 .vt-temp.on{display:flex;animation:boing .5s ease-out}
 .vt-temp i{font-style:normal;color:#fff;background:#5cc97b;border-radius:50%;width:38px;height:38px;display:none;align-items:center;justify-content:center;font-size:24px}

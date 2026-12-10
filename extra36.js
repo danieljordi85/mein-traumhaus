@@ -31,7 +31,7 @@
   };
   const pending = () => !night() && !M.task;
   // Schule und Bett gelten, bis sie getan sind: ein Tipp auf Mama wiederholt den Ruf (Runde 18: sonst rief sie "Zeit für die Schule!" und fragte beim Antippen nach einem Kuchen)
-  const mine = () => DY.ph === 0 || DY.ph === 1 || DY.ph === 3 || DY.heard !== DY.ph;
+  const mine = () => DY.ph === 0 || DY.ph === 1 || DY.ph === 3 || DY.heard !== DY.ph || (typeof meal === 'undefined' || !meal);   // Phase 2: bis der Tisch gedeckt ist, wiederholt Mama den Ruf zum Abendessen
   function tell() {
     if (DY.ph === 1) {
       if (!DY.q) { DY.q = newList(); DY.heard = 1; keep(); say(SAY[1]); paint(); list.classList.remove('boing'); void list.offsetWidth; list.classList.add('boing'); return; }

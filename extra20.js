@@ -3,7 +3,7 @@
 // Drinnen trägt sie wieder ihren gewählten Look. Der Kopf bleibt frei, so passen Haarfarbe, Mützen und Schmuck weiter. ----------
 if (WINTER && MAN.girl_1_o9 && MAN.w8__o9) {
   const LOOK_IN = OUT;
-  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f === 11;
+  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f >= 11;   // auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an
   const setLook = (o, quiet) => {
     if (OUT === o) return; OUT = o;
     ['girl_1', 'w_sit'].forEach((n) => {
@@ -17,8 +17,8 @@ if (WINTER && MAN.girl_1_o9 && MAN.w8__o9) {
     if (!quiet) { fx('✨', G.x, G.y - 200, G.f, 3); tone(1175, 0.12, 'sine', 0.05); tone(1568, 0.18, 'sine', 0.05, 0.09); }
   };
   // Rutsche, Schaukel und Baumhaus-Leiter stehen nur draussen: dort ist sie im Winter immer im Mantel zu sehen
-  ['slide', 'swing', 'treehouse'].forEach((n) => {
-    const d = (SPR[n] || [])[0], un = 'u_' + n + '_o9', u = MAN[un], m = MAN[n]; if (!d || !u || !d.frames) return;
+  ['slide', 'swing', 'treehouse'].forEach((n) => (SPR[n] || []).forEach((d) => {        // alle Rutschen und Schaukeln (Garten und Spielplatz)
+    const un = 'u_' + n + '_o9', u = MAN[un], m = MAN[n]; if (!u || !d.frames) return;
     const k = d.base.h / (m.box[3] - m.box[1]), i2 = d.frames[0], css = { width: (u.box[2] - u.box[0]) * k + 'px', height: (u.box[3] - u.box[1]) * k + 'px', left: (u.box[0] - m.box[0]) * k + 'px', top: (u.box[1] - m.box[1]) * k + 'px' };
     i2.src = 'img/' + un + '.webp'; Object.assign(i2.style, css);
     let e = i2.nextElementSibling;
@@ -28,7 +28,7 @@ if (WINTER && MAN.girl_1_o9 && MAN.w8__o9) {
       e = e.nextElementSibling;
     }
     d.dataset.wlook = un;
-  });
+  }));
   hairApply();
   let first = true;
   setInterval(() => { if (G.use || G.busy && !first) return; setLook(isOut() ? '9' : LOOK_IN, first); first = false; }, 120);

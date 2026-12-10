@@ -14,9 +14,11 @@ if (WINTER) {
   // Gartensachen: verschneites Bild über dem Sommerbild, beim Benutzen eine Schnee-Schicht über dem Benutz-Bild
   const lay = (d, m, name, cls) => { const w = MAN[name], k = d.base.h / (m.box[3] - m.box[1]), im = $('img', cls, d); im.src = 'img/' + name + '.webp'; im.style.cssText = `position:absolute;max-width:none;pointer-events:none;left:${(w.box[0] - m.box[0]) * k}px;top:${(w.box[1] - m.box[1]) * k}px;width:${(w.box[2] - w.box[0]) * k}px;height:${(w.box[3] - w.box[1]) * k}px`; return im; };
   ['tree', 'pool', 'doghouse', 'lounger', 'bbq', 'slide', 'swing', 'treehouse', 'flowerbed'].forEach((n) => {
-    const d = (SPR[n] || [])[0], m = MAN[n]; if (!d || !MAN[n + '_w']) return;
-    const wi = lay(d, m, n + '_w', 'winl'); d.insertBefore(wi, d.im.nextSibling); d.im.style.visibility = 'hidden';
-    if (MAN[n + '_ws']) lay(d, m, n + '_ws', 'snowl');
+    const m = MAN[n]; if (!MAN[n + '_w']) return;
+    (SPR[n] || []).slice(0, n === 'slide' || n === 'swing' ? 9 : 1).forEach((d) => {       // Rutsche und Schaukel stehen auch auf dem Spielplatz im Park
+      const wi = lay(d, m, n + '_w', 'winl'); d.insertBefore(wi, d.im.nextSibling); d.im.style.visibility = 'hidden';
+      if (MAN[n + '_ws']) lay(d, m, n + '_ws', 'snowl');
+    });
   });
   // Was im Winter Pause hat: sagt es freundlich, statt Sommer zu spielen
   const pause = (n, msg, ic) => { const d = (SPR[n] || [])[0]; if (!d) return; d.dataset.act = 'wint'; d.dataset.msg = msg; d.dataset.ic = ic; };

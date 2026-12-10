@@ -10,7 +10,9 @@ if (WINTER) document.querySelectorAll('.panel img').forEach((im) => { if (im.get
 
 // Ortswechsel mit Überblendung, ohne den Hund mitzunehmen
 function tnDog() {
-  if (G.f === 11) { /* Strasse: der Hund kommt an der Leine mit (extra28.js) */ D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; if (D.f !== 11) { D.f = 11; floors[11].appendChild(dog); D.x = G.x - 90; D.y = G.y + 6; } }
+  if (G.f === 12) { /* Park: der Hund läuft frei mit (extra31.js) */ D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; if (D.f !== 12 || dog.parentNode !== floors[12]) { D.f = 12; floors[12].appendChild(dog); D.x = G.x - 120; D.y = Math.min(750, G.y + 10); } }
+  else if (G.f === 11) { /* Strasse: der Hund kommt an der Leine mit (extra28.js) */ D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; if (D.f !== 11) { D.f = 11; floors[11].appendChild(dog); D.x = G.x - 90; D.y = G.y + 6; } }
+  else if (G.f >= 13) { /* neue Orte (extra32.js): der Hund wartet draussen vor der Türe; wer ihn hinein nimmt, setzt ihn selber */ if (typeof window.plDog === 'function') window.plDog(); }
   else if (G.f === 10) { /* Disco: der Hund tanzt mit */ }
   else if (G.f >= 8) { /* Dachboden und Geheimgang: der Hund wartet unten bei der Leiter (extra23.js) */ if (typeof secDog === 'function') secDog(); }
   else if (G.f >= 4) { if (D.f !== 0 || dog.parentNode !== floors[0]) { floors[0].appendChild(dog); D.f = 0; D.x = 5900; D.y = 660; } D.goal = { x: 5990, y: 652, hide: true }; }
@@ -20,7 +22,7 @@ function tnDog() {
 function tnGo(f, x, then) {
   if (G.busy) return; G.busy = true; fade.classList.add('on'); tone(520, 0.3, 'sine', 0.06); tone(780, 0.4, 'sine', 0.06, 0.15);
   setTimeout(() => {
-    const home = (G.f < 4 || G.f >= 8) && G.f !== 11; G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
+    const home = (G.f < 4 || G.f >= 8) && G.f < 11; G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
     if (f < 4 && !home) { D.x = x - 130; D.y = 712; if (D.f !== f) { D.f = f; floors[f].appendChild(dog); } }
     camY = camYT = f * PH; camX = Math.max(0, Math.min(maxX(f) - 1024, x - 512)); setFloorLabel(); save(); tnDog(); fade.classList.remove('on'); G.busy = false; if (then) then();
   }, 450);
@@ -40,7 +42,7 @@ ACT.town = (x) => walkTo(x, 672, () => {
 const tmv = xView('tmv', '<img class="tm-bg" src="img/map' + (WINTER ? '_w' : '') + '.jpg"><div class="sh-title tm-title"></div>');
 const TM = [['home', '🏠', 'Zuhause', 47, 423, 353, 180, 1], ['school', '🏫', 'Schule', 120, 143, 333, 180, 1], ['hair', '💇', 'Coiffeur', 727, 157, 253, 200, 1], ['shop', '🛒', 'Laden', 747, 470, 233, 160, 1]];
 const tmTitle = (t) => { tmv.querySelector('.tm-title').textContent = t; };
-const tnWhere = () => (G.f === 6 ? 'shop' : G.f === 7 ? 'hair' : G.f === 4 || G.f === 5 ? 'school' : 'home');
+const tnWhere = () => (G.f === 11 && window.stWhere ? window.stWhere() : G.f === 6 ? 'shop' : G.f === 7 ? 'hair' : G.f === 4 || G.f === 5 ? 'school' : 'home');
 // Reiseziele: weitere Orte hängen sich hier ein (extra21.js Laden, extra22.js Coiffeur)
 const TNPL = { home: () => tnGo(0, TDX), school: () => tnGo(5, 720, () => lgToast('Du bist bei der Schule. Deine Freunde warten schon!', 3000)) };
 TM.forEach(([k, ic, name, l, t, w, h, open]) => {

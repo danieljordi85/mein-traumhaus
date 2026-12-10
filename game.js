@@ -12,10 +12,10 @@ let OUT = (() => {
   } catch (_) { return BASE_OUT; }
 })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 12;
-const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 3]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js)
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 19;
+const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
 const maxX = (f) => MAXW[f];
-const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse'];
+const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr'];
 const stage = document.getElementById('stage'), world = document.getElementById('world'), fore = document.getElementById('fore');
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 function fit() { const s = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -46,9 +46,14 @@ const LAY = [
   ['p_attic', 'p_attic flip'],
   ['p_secret', 'p_secret flip'],
   ['p_play'],
-  ['st_bg', 'st_bg flip', 'st_bg'],
+  // die lange Strasse: Wohnstrasse, Marktplatz, Parkstrasse, Schulstrasse (jedes zweite Bild gespiegelt, damit Trottoir und Strasse fugenlos sind)
+  ['st_bg', 'st_bg flip', 'st_bg', 'tn_bg_market flip', 'tn_bg_market', 'tn_bg_market flip', 'tn_bg_park', 'tn_bg_park flip', 'st_bg', 'st_bg flip', 'st_bg'],
+  // der Park: ein langes Bild aus Park, Weiher, Waldrand und Spielplatz (process36.py)
+  ['pk_bg0', 'pk_bg1', 'pk_bg2', 'pk_bg3', 'pk_bg4'],
+  // neue Orte an der Strasse, je ein Raum (extra32.js): 13 Bäckerei, 14 Bibliothek, 15 Post, 16 Tierarzt, 17 Polizei, 18 Feuerwehr
+  ['in_bakery'], ['in_library'], ['in_post'], ['in_vet'], ['in_police'], ['in_fire'],
 ];
-const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], []];
+const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
 LAY.forEach((row, f) => {
   const fl = $('div', 'floor f' + f, world); fl.style.top = -f * PH + 'px'; fl.style.width = maxX(f) + 'px'; floors.push(fl);
   WALLS[f].forEach((x) => { const w = $('div', 'divwall' + (x === WW ? ' outer' : ''), fl); w.style.left = x + 'px'; });
@@ -131,6 +136,8 @@ sp(0, 'picnic', 8010, 742, 120, { z: 4, ...P('🍓') });
 sp(0, 'slide', 8040, WALL + 40, 0, { k: 0.36, act: 'use', use: 'u_slide', fx: 'party' });
 sp(0, 'swing', 8450, WALL + 50, 0, { k: 0.36, act: 'use', use: 'u_swing', fx: 'heart' });
 sp(0, 'treehouse', 8930, WALL + 40, 0, { k: 0.6, act: 'use', use: 'u_treehouse', fx: 'door', inst: 'tree' });
+// Spielplatz im Park (Stockwerk 12, extra31.js): dieselbe Rutsche und Schaukel wie im Garten
+if (MAN.pk_bg) { sp(12, 'slide', 3960, WALL + 40, 0, { k: 0.36, act: 'use', use: 'u_slide', fx: 'party' }); sp(12, 'swing', 4225, WALL + 50, 0, { k: 0.36, act: 'use', use: 'u_swing', fx: 'heart' }); }
 // Stock 2: Schlafen und Bad
 sp(1, 'wardrobe', 250, WALL + 6, 400, { act: 'outfit' });
 sp(1, 'bed_canopy', 820, WALL + 34, 0, { k: 0.41, act: 'use', use: 'u_bed', fx: 'sleep' });
@@ -461,7 +468,7 @@ stage.addEventListener('pointermove', (e) => {
   if (drag || Math.abs(p.x - down.x) > 14) { drag = true; follow = false; camX = Math.max(0, Math.min(maxX(G.f) - 1024, camX - (p.x - down.x))); down.x = p.x; }
 });
 addEventListener('pointerup', (e) => {
-  if (!down) return; const d = down; down = null; if (drag || G.busy || CU || CK || LN || XO) return;
+  if (!down) return; const d = down; down = null; if (drag || G.busy || CU || CK || LN || XO || window.EVON) return;   // während eines Erlebnisses auf der Strasse führt nur das Erlebnis sie
   const a = d.t.closest && d.t.closest('[data-act]');
   if (a) return ACT[a.dataset.act](+a.dataset.x, a);
   const wx = d.x + camX, wy = Math.max(640, d.y);
@@ -526,10 +533,10 @@ function loop(now) {
     pose('girl_1'); const c = discoOn && (G.f === 2 || G.f === 10) ? (window.DMOVE || 'dance') : 'idle'; if (girl.className !== c) girl.className = c;
     if (G.then) { const f = G.then; G.then = null; f(); }
   }
-  const sc = G.sit ? 0.86 : (G.scale || 1) * (0.9 + (G.y - 640) / 110 * 0.14);
-  const gy = G.sit ? WALL + 34 : G.y, gx = G.sit ? +G.sit.dataset.x : G.x;
+  const sc = G.sit ? (G.sit.ss || 0.86) : (G.scale || 1) * (0.9 + (G.y - 640) / 110 * 0.14);
+  const gy = G.sit ? (G.sit.sy !== undefined ? G.sit.sy : WALL + 34) : G.y, gx = G.sit ? (G.sit.sx !== undefined ? G.sit.sx : +G.sit.dataset.x) : G.x;   // sx, sy, ss, sf: eigener Sitzplatz (extra31.js)
   girl.style.transform = `translate(${gx}px,${gy}px)`; girl.style.zIndex = Math.round(gy);
-  gin.style.scale = `${sc * (shown === 'girl_1' || G.sit ? 1 : G.face)} ${sc}`;
+  gin.style.scale = `${sc * (G.sit ? (G.sit.sf || 1) : shown === 'girl_1' ? 1 : G.face)} ${sc}`;
   // Hund läuft hinterher und hüpft
   if (!G.busy) {
     const hx = D.goal ? D.goal.x : G.x - G.face * 170, ddx = hx - D.x, ddy = (D.goal ? D.goal.y : Math.min(750, G.y + 12)) - D.y, dd = Math.hypot(ddx, ddy);

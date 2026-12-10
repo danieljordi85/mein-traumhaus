@@ -271,7 +271,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
     if (RUN || !EV[id]) return false; RUN = id; window.EVON = true; shield.classList.add('on'); c = c || ctx();
     const back = S.snap(), far = Math.hypot(G.tx - G.x, G.ty - G.y) > 60;                             // wohin sie gerade wollte
     S.halt(); calm(); S.EZ.push(ZA, ZB);
-    try { await EV[id].run(c); LOG.seen[id] = { d: dayNo(), n: ((LOG.seen[id] || {}).n || 0) + 1 }; LOG.last = Date.now(); keep(); }
+    try { await EV[id].run(c); if (!EV[id].quiet) { LOG.seen[id] = { d: dayNo(), n: ((LOG.seen[id] || {}).n || 0) + 1 }; LOG.last = Date.now(); keep(); } }   // quiet: kein Erlebnis im engeren Sinn (Bus), zählt nicht mit
     catch (e) { console.error('Erlebnis', id, e); }
     const busy = G.busy; cleanup(); if (busy) G.busy = false;
     if (G.f === F && far && !c.stay) back();
@@ -317,5 +317,5 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
       });
     };
   }
-  window.__x29 = { EV, run: (id) => run(id), ctx, cand: () => { const c = ctx(); return Object.keys(EV).filter((id) => EV[id].ok(c)); }, pickEv: () => pickEv(ctx()), state: () => ({ run: RUN, plan, walked: Math.round(walked), log: LOG, cards: [...cardsEl.querySelectorAll('.ev-card')].map((b) => b.textContent), say: sayEl ? sayEl.textContent : '' }), pick: (i) => { const b = cardsEl.querySelectorAll('.ev-card')[i]; if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } };
+  window.__x29 = { EV, run: (id, c) => run(id, c), kit: { say, walk, wait, until, carCome, drv, top }, ctx, cand: () => { const c = ctx(); return Object.keys(EV).filter((id) => EV[id].ok(c)); }, pickEv: () => pickEv(ctx()), state: () => ({ run: RUN, plan, walked: Math.round(walked), log: LOG, cards: [...cardsEl.querySelectorAll('.ev-card')].map((b) => b.textContent), say: sayEl ? sayEl.textContent : '' }), pick: (i) => { const b = cardsEl.querySelectorAll('.ev-card')[i]; if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } };
 })();

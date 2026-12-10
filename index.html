@@ -616,6 +616,50 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .vt-tool.done{opacity:.45;border-color:#5cc97b}
 .vt-tool.done:after{content:"✓";position:absolute;right:-8px;top:-10px;width:34px;height:34px;border-radius:50%;background:#5cc97b;color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .vt-tool.wait{opacity:.4}
+/* Weg finden (extra34.js): Namensschilder über den Türen und Wegweiser */
+.wf-name{position:absolute;left:50%;top:-3px;translate:-50% -100%;padding:2px 8px 3px;background:#fffaf0;border:2px solid #b07a3a;border-radius:7px;font-weight:800;font-size:14px;line-height:1.1;color:#5a2a7a;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.wf-name.wf-school{font-size:24px;padding:4px 16px 5px;top:4px;translate:-50% -60%;border-width:3px;border-radius:11px}
+.wf-post{position:absolute;width:0;height:0;pointer-events:none}
+.wf-post{scale:.62}
+.wf-post .pole{position:absolute;left:-5px;bottom:0;width:10px;height:282px;border-radius:5px;background:linear-gradient(90deg,#f7efe2,#e9d9b8 45%,#c9a86a)}
+.wf-post .cap{position:absolute;left:-9px;bottom:278px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9963a)}
+.wf-b{position:absolute;height:52px;box-sizing:border-box;display:flex;align-items:center;gap:7px;padding:0 11px 0 9px;background:#fffaf0;border:3px solid #b07a3a;border-radius:9px;font-weight:800;font-size:21px;line-height:1;color:#5a2a7a;white-space:nowrap;pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.wf-post .wf-b.r,.wf-post .wf-b.x{left:3px}
+.wf-post .wf-b.l,.wf-post .wf-b.lft{right:3px;left:auto}
+.wf-b img{height:38px;width:auto;border-radius:4px;-webkit-user-drag:none;pointer-events:none}
+.wf-b em{font-style:normal;font-size:30px}
+.wf-b .ar{width:28px;height:28px;flex:none;fill:none;stroke:#e2457f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.wf-b .ar.up{transform:rotate(180deg)}
+.wf-b .zb{width:20px;height:27px;flex:none;border-radius:3px;background:repeating-linear-gradient(0deg,#f4c21f 0 5px,#5b5b5b 5px 9px)}
+.wf-gr{position:absolute;display:flex;gap:14px;translate:-50% 0;pointer-events:none;transform:scaleY(.84);transform-origin:50% 100%}
+.wf-gr .wf-b{position:relative;flex:none;background:rgba(255,250,240,.9);border-color:#c79a5a;box-shadow:none}
+/* Bus (extra35.js): Haltestellen-Schild und die Haltewunsch-Tafel im Bus */
+.st-shmap.bus-sign{background:#ffd54a;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px #e0a92a;cursor:pointer}
+.bus-sign b{font-size:30px;line-height:1}
+.bus-sign i{position:absolute;right:4px;top:4px;width:11px;height:11px;border-radius:50%;background:#fff3c4;box-shadow:inset 0 0 0 2px #c98f1f}
+.bus-sign.call i{background:#ff5a5a;box-shadow:0 0 8px 4px rgba(255,120,120,.8);animation:busblink .7s ease-in-out infinite}
+@keyframes busblink{50%{opacity:.35}}
+.bus-v{position:absolute;inset:0;z-index:955;display:none;background:linear-gradient(#c9eee5,#eef9f4 45%,#f8f1e4)}
+.bus-v.on{display:block}
+.bus-win{position:absolute;left:0;right:0;top:0;height:86px;background:repeating-linear-gradient(90deg,#9bdcf7 0 176px,#3fa796 176px 200px);border-bottom:10px solid #3fa796}
+.bus-top{position:absolute;left:40px;right:40px;top:116px;height:92px;display:flex;align-items:center;gap:16px}
+.bus-q{flex:1;height:84px;display:flex;align-items:center;justify-content:center;background:#fff;border:5px solid #f0c24f;border-radius:26px;font-size:30px;font-weight:800;color:#5a2a7a}
+.bus-pay{height:84px;padding:0 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:5px solid #f3a9c8;border-radius:26px;color:#5a2a7a}
+.bus-pay span{font-size:17px;font-weight:700}
+.bus-pay b{font-size:30px;line-height:1.1}
+.bus-pay.no{animation:boing .45s ease-out 2;border-color:#e2457f}
+.bus-mine{height:60px;padding:0 20px;display:flex;align-items:center;border-radius:30px;background:linear-gradient(#ffe38a,#f3c64a);font-size:28px;font-weight:800;color:#6b4a00}
+.bus-grid{position:absolute;left:40px;right:40px;top:232px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.bus-stop{height:142px;border:0;border-radius:22px;background:#fff;box-shadow:0 5px 0 #d9c4ef;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:inherit;cursor:pointer;padding:0}
+.bus-stop img{height:88px;max-width:88%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.bus-stop u{text-decoration:none;font-size:22px;font-weight:800;color:#5a2a7a}
+.bus-stop.here{opacity:.42}
+.bus-stop.go{background:#d8f5d0;box-shadow:0 5px 0 #8fd08a}
+.bus-out{position:absolute;right:40px;bottom:24px;height:64px;padding:0 22px;border:0;border-radius:20px;background:#fff;box-shadow:0 5px 0 #d9c4ef;display:flex;align-items:center;gap:10px;font:inherit;cursor:pointer}
+.bus-out i{font-style:normal;font-size:30px}
+.bus-out u{text-decoration:none;font-size:22px;font-weight:800;color:#5a2a7a}
+.bus-zone{position:absolute;inset:0;pointer-events:auto;cursor:pointer}
+.st-shmap.bus-sign{z-index:1}
 .sh-listbtn{position:absolute;left:470px;top:10px;width:84px;height:62px;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 3px 8px rgba(120,20,70,.3);display:none;flex-direction:column;align-items:center;justify-content:center;font-size:28px;line-height:1;z-index:21;animation:shpulse 1s ease-in-out infinite alternate}@keyframes shpulse{to{transform:scale(1.09)}}
 .sh-listbtn small{font-size:14px;font-weight:700;color:#7a1e55;margin-top:3px}
 .sh-bag{position:absolute;display:none;width:60px;height:84px;z-index:5;pointer-events:none;transform-origin:50% 13%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}.sh-bag svg{display:block}.sh-bag.walk{animation:shswing .46s ease-in-out infinite alternate}@keyframes shswing{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
@@ -1051,4 +1095,5 @@ img.dr-l{pointer-events:none}
 <script src="extra30.js"></script>
 <script src="extra31.js"></script>
 <script src="extra32.js"></script>
+<script src="extra34.js"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update();});setInterval(function(){r.update();},1800000);});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)setTimeout(function(){location.reload();},4000);});}if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>

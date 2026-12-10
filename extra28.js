@@ -71,7 +71,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   if (MAN.tn_shelter) { const sh = add('tn_shelter', BUSX, 408, 218, { z: 401 }), f = $('div', 'st-shmap', sh); f.dataset.act = 'stmap'; f.dataset.x = BUSX; f.innerHTML = `<img src="img/map${WINTER ? '_w' : ''}.jpg">`; BOARDS.push(BUSX); }
 
   // ----- Übergänge: z = Fussgängerstreifen ohne Ampel, l = mit Ampel, i = mit Insel
-  const XS = [{ k: 'z', x0: 1660, x1: 1900 }, { k: 'l', x0: 4660, x1: 4900 }, { k: 'i', x0: 9560, x1: 9800 }];
+  const XS = [{ k: 'z', x0: 1660, x1: 1900 }, { k: 'l', x0: 4660, x1: 4900 }, { k: 'i', x0: 9560, x1: 9800 }, { k: 'z', x0: 7150, x1: 7390 }, { k: 'z', x0: 11280, x1: 11520 }];   // der vierte liegt vor dem Parktor (dort endet das hintere Trottoir, ohne ihn wäre es eine Sackgasse), der fünfte direkt vor der Schule (Reihenfolge der ersten drei nicht ändern)
   const zx0 = (c, dir) => (dir > 0 ? c.x0 + 136 : c.x1 - 136);       // ihr Platz am Rand: der Hund hat hinter ihr noch Platz auf dem Streifen
   const segOf = (x) => { let b = 0, bd = 1e9; BSEG.forEach(([a, e], i) => { const d = x < a ? a - x : x > e ? x - e : 0; if (d < bd) { bd = d; b = i; } }); return b; };
   const intoSeg = (x) => { const [a, e] = BSEG[segOf(x)]; return clamp(x, a, e); };
@@ -450,7 +450,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
         if (L.ph === 0 && !L.req) {
           hT += dt; const pl = sideOf(G.y) === 'f' ? c.PF : c.PB;
           if (wT > 12 && !G.busy) { hT = 0; ACT.stbtn(c.mid); }                             // drückt niemand, drückt sie selber
-          else if (wT > 5 && hT > 2.4) { hT = 0; fx('👆', pl.x, pl.y - 267 * pl.k, F, 1); }   // Finger zeigt auf den gelben Knopf
+          else if (wT > 1.5 && hT > 2.4) { hT = 0; fx('👆', pl.x, pl.y - 267 * pl.k, F, 1); }   // Finger zeigt auf den gelben Knopf
         }
       } else if (W) {                                                // ohne Ampel: stehen bleiben, schauen, warten bis die Autos stehen, dann gehen
         wT += dt; const ok = wT > 1.7 && clear(W.c); setBub(ok ? 'g' : 'e');

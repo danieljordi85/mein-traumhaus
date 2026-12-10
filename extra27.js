@@ -8,13 +8,15 @@ let wgSave = null; try { wgSave = JSON.parse(localStorage.getItem('th_save') || 
 if (G.f === 0 && G.x > 7330 && G.x < 7790 && (G.y < 700 || (wgSave && wgSave.y < 634))) { G.x = G.tx = 7290; G.y = G.ty = 708; D.x = 7120; if (typeof camX === 'number') camX = Math.max(0, G.x - 512); }
 if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   // ----- neue Posen an die Figur hängen (vor dem Sitz-Bild, damit Hüte und Brillen darüber liegen)
-  ['sk_glide', 'sk_spin', 'sled_ride'].forEach((key) => {
+  // Pirouette von allen Seiten (process40.py): gleiche Pose von schräg vorne, Seite, schräg hinten, hinten. Fehlen die Bilder, bleibt nur das Bild von vorne.
+  const SPV = ['sk_spin45', 'sk_spin90', 'sk_spin135', 'sk_spin180'].filter((k) => MAN[k + '_o9']);
+  ['sk_glide', 'sk_spin', 'sled_ride'].concat(SPV).forEach((key) => {
     const n = key + '_o9', m = MAN[n], h = m.dh, w = h * m.w / m.h, im = document.createElement('img'), hl = document.createElement('img');
     im.src = 'img/' + n + '.webp'; im.style.cssText = `width:${w}px;height:${h}px;left:${-w * m.ax}px`; hl.className = 'hairl'; hl.style.cssText = im.style.cssText; hl.dataset.h = 'img/h/' + n + '.webp';
     gin.insertBefore(im, gi.w_sit); gin.insertBefore(hl, gi.w_sit); gi[key] = im; gh[key] = hl;
   });
   // Kopf von der Seite: Hüte und Brillen leicht nachrücken (Versatz x, y, Grösse, Neigung)
-  ACCP.pose.sk_glide = [0.06, 0, 1, 6]; ACCP.pose.sk_spin = [0, 0, 1, 0]; ACCP.pose.sled_ride = [0.06, 0, 1, 8];
+  ACCP.pose.sk_glide = [0.06, 0, 1, 6]; ACCP.pose.sk_spin = [0, 0, 1, 0]; ACCP.pose.sled_ride = [0.06, 0, 1, 8]; SPV.forEach((k) => { ACCP.pose[k] = [0, 0, 1, 0]; });
   hairApply();
   // wgP = Winter-Pose, die statt Stehen und Gehen gezeigt wird (null = normale Figur)
   let wgP = null;
@@ -43,11 +45,28 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   pool.dataset.act = 'skate';
   const onIce = (x, y) => { let dx = x - ICX, dy = y - ICY; const k = Math.hypot(dx / IRX, dy / IRY); if (k > 1) { dx /= k; dy /= k; } return [ICX + dx, ICY + dy]; };
   const swoosh = () => whoosh(0.34, 0.034, 460);   // leises Kratzen der Kufen
+  // Drehung = 8 echte Ansichten nacheinander (vorne, schräg, Seite, schräg hinten, hinten und gespiegelt zurück), zwei Runden: langsam, schnell, langsam.
+  // Wunsch 10.12.2026: früher wurde EIN Bild schmal gezogen, von der Seite sah sie zerquetscht aus.
+  const SPIN = SPV.length === 4 ? [['sk_spin', 1], ['sk_spin45', 1], ['sk_spin90', 1], ['sk_spin135', 1], ['sk_spin180', 1], ['sk_spin135', -1], ['sk_spin90', -1], ['sk_spin45', -1]] : null;
+  const SPT = []; { let t = 0; for (let i = 0; i < 16; i++) { SPT.push(t); t += 62 + 76 * (1 - Math.sin(Math.PI * (i + 0.5) / 16)); } SPT.push(t); }   // Beginn jedes Schritts in ms, am Schluss die Dauer
+  let skR = 0;
+  const skEnd = () => { skS = false; cancelAnimationFrame(skR); gin.style.animation = ''; gin.style.transform = ''; };
   function skSpin() {
-    if (!SK || skS) return; skS = true; wgP = 'sk_spin'; gin.style.animation = 'wgspin 1.2s ease-in-out';
+    if (!SK || skS) return; skS = true; wgP = 'sk_spin';
     fx('✨', G.x, G.y - 300, 0, 4); fx('❄️', G.x, G.y - 120, 0, 3); [392, 523, 659, 784].forEach((f, i) => bell(f, 0.034, 0.6, i * 0.13));
     setTimeout(() => { D.hop = 1; wuff(); }, 500);
-    setTimeout(() => { skS = false; gin.style.animation = ''; if (SK) wgP = 'sk_glide'; skAuto = performance.now(); }, 1200);
+    const done = () => { skEnd(); if (SK) wgP = 'sk_glide'; skAuto = performance.now(); };
+    if (!SPIN) { gin.style.animation = 'wgspin 1.2s ease-in-out'; setTimeout(() => { if (skS) done(); }, 1200); return; }
+    const t0 = performance.now(), T = SPT[16];
+    const step = () => {
+      if (!skS) return; const t = performance.now() - t0;
+      if (t >= T || !SK) { done(); if (SK) pose('girl_1'); return; }
+      let i = 0; while (i < 15 && SPT[i + 1] <= t) i++;
+      const v = SPIN[i % 8]; wgP = v[0]; pose('girl_1');
+      gin.style.transform = `scaleX(${v[1]}) translateY(${(-14 * Math.sin(Math.PI * t / T)).toFixed(1)}px)`;
+      skR = requestAnimationFrame(step);
+    };
+    step();
   }
   function skGo(x, y, spin) {
     if (skS) return; const [tx, ty] = onIce(x, y); skAuto = performance.now();
@@ -59,7 +78,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
     fx('⛸️', G.x, G.y - 290, 0, 2); bell(659, 0.035, 0.4); bell(784, 0.035, 0.5, 0.12);
     G.tx = ICX; G.ty = ICY + 6; G.then = skSpin; skAuto = performance.now();
   }
-  function skOff() { SK = false; if (D.goal && D.goal.x === 7286) D.goal = null; if (skS) { skS = false; gin.style.animation = ''; } }
+  function skOff() { SK = false; if (D.goal && D.goal.x === 7286) D.goal = null; if (skS) skEnd(); }
   ACT.skate = () => {
     if (G.busy || SL) return;
     if (!SK) { walkTo(ICX, 704, skOn); return; }

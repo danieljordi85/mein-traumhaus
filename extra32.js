@@ -114,7 +114,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     if (BK.bag && !EAT && !G.sit && !(typeof tnSeat !== 'undefined' && tnSeat) && !G.use) { const wk = shown !== 'girl_1'; bag.style.display = 'block'; bag.style.left = (wk ? 82 : 67) - 23 + (sb ? 22 : 0) + 'px'; bag.style.bottom = '118px'; if (bag.classList.contains('walk') !== wk) bag.classList.toggle('walk', wk); }
     else bag.style.display = 'none';
     // auf einer Bank oder dem Sofa packt sie das Znüni aus
-    if (BK.bag && G.sit && G.sit.dataset.act === 'sit' && !EAT && !XO && !G.busy) { sitT += 1; if (sitT > 50) eat(); } else sitT = 0;   // nur auf Bank und Sofa, nicht auf Schaukel oder Wippe
+    if (BK.bag && G.sit && G.sit.dataset.act === 'sit' && !EAT && !XO && !G.busy && !(window.bagHold && window.bagHold())) { sitT += 1; if (sitT > 50) eat(); } else sitT = 0;   // nur auf Bank und Sofa, nicht auf Schaukel oder Wippe
     requestAnimationFrame(bagLoop);
   })();
   async function eat() {
@@ -130,7 +130,8 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     if (!BK.bag) { const [x, y] = at(); say(f, x, y - 150, 'Mmh, das schmeckt.', true, 3000); }
     if (!sit && !wasBusy) G.busy = false; EAT = false;
   }
-  ACT.bkeat = () => { if (G.busy || XO || EAT || !BK.bag || G.use) return; if (G.f === 14) { pop(bag); return; }   // in der Bibliothek wird nicht gegessen
+  ACT.bkeat = () => { if (G.busy || XO || EAT || !BK.bag || G.use) return; if (G.f === 14) { pop(bag); return; }
+    if (window.bagHold && window.bagHold()) { pop(bag); say(G.f, G.x, G.y - hG() - 16, '🏠', true, 2200); return; }   // der Einkauf ist für Mama: sie denkt an zu Hause   // in der Bibliothek wird nicht gegessen
     if (G.f === S.F && S.free && !S.free()) return;
     if (G.sit) return;                                               // sie sitzt schon: das Auspacken beginnt von selbst
     const seats = [...floors[G.f].querySelectorAll('[data-act="sit"]')].sort((a, b) => Math.abs(+a.dataset.x - G.x) - Math.abs(+b.dataset.x - G.x));

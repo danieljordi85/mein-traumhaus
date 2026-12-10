@@ -71,7 +71,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   if (MAN.tn_shelter) { const sh = add('tn_shelter', BUSX, 408, 218, { z: 401 }), f = $('div', 'st-shmap', sh); f.dataset.act = 'stmap'; f.dataset.x = BUSX; f.innerHTML = `<img src="img/map${WINTER ? '_w' : ''}.jpg">`; BOARDS.push(BUSX); }
 
   // ----- Übergänge: z = Fussgängerstreifen ohne Ampel, l = mit Ampel, i = mit Insel
-  const XS = [{ k: 'z', x0: 1660, x1: 1900 }, { k: 'l', x0: 4660, x1: 4900 }, { k: 'i', x0: 9560, x1: 9800 }, { k: 'z', x0: 7150, x1: 7390 }, { k: 'z', x0: 11280, x1: 11520 }];   // der vierte liegt vor dem Parktor (dort endet das hintere Trottoir, ohne ihn wäre es eine Sackgasse), der fünfte direkt vor der Schule (Reihenfolge der ersten drei nicht ändern)
+  const XS = [{ k: 'z', x0: 1660, x1: 1900 }, { k: 'l', x0: 4660, x1: 4900 }, { k: 'i', x0: 9560, x1: 9800 }, { k: 'z', x0: 7150, x1: 7390 }, { k: 'z', x0: 11280, x1: 11520 }, { k: 'z', x0: 9120, x1: 9360 }];   /* der sechste liegt am anderen Ende der Hecke vor der Polizei (Runde 17: sonst führt ein Tipp nach Westen zuerst 600 px nach Osten zur Insel) */   // der vierte liegt vor dem Parktor (dort endet das hintere Trottoir, ohne ihn wäre es eine Sackgasse), der fünfte direkt vor der Schule (Reihenfolge der ersten drei nicht ändern)
   const zx0 = (c, dir) => (dir > 0 ? c.x0 + 136 : c.x1 - 136);       // ihr Platz am Rand: der Hund hat hinter ihr noch Platz auf dem Streifen
   const segOf = (x) => { let b = 0, bd = 1e9; BSEG.forEach(([a, e], i) => { const d = x < a ? a - x : x > e ? x - e : 0; if (d < bd) { bd = d; b = i; } }); return b; };
   const intoSeg = (x) => { const [a, e] = BSEG[segOf(x)]; return clamp(x, a, e); };
@@ -101,11 +101,15 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   const paint = (c) => [c.PF, c.PB].forEach((p) => { const L = c.L; p.el.className = 'st-pole c' + L.car + ' p' + L.ped + (L.ph >= 1 && L.ph <= 3 ? ' wait' : '') + (c.hint ? ' hint' : ''); });
   const request = (c) => { const L = c.L; if (L.ph === 0) { L.ph = 1; L.t = 0; paint(c); } else if (L.ph >= 5) L.req = true; };
   const zebraFree = (c) => !CARS.some((v) => v.x < c.x1 + 14 && v.x + v.w > c.x0 - 14);
-  // Ohne Ampel: frei ist es, wenn kein Auto auf dem Streifen steht und keines in der Nähe noch rollt ("Rad steht, Kind geht")
+  // Ohne Ampel ("Rad steht, Kind geht", Daniels Regel vom 10.12.2026, sicherheitsrelevant): frei ist es erst, wenn kein Auto auf dem Streifen ist und
+  // JEDES Auto, das noch auf den Streifen zu kommt und im Bild ist (oder näher als 900 px), steht. Autos weiter weg halten ausserhalb vom Bild an (HOLD in carStep).
+  const HOLD = 700;                                                // so weit vor dem Streifen warten Autos, die noch nicht im Bild sind
   const clear = (c) => !CARS.some((v) => {
     const ln = LANES[v.li], front = ln.dir > 0 ? v.x + v.w : v.x, rear = ln.dir > 0 ? v.x : v.x + v.w, dS = ((ln.dir > 0 ? c.x0 - 26 : c.x1 + 26) - front) * ln.dir;
-    if (dS > 560 || ((ln.dir > 0 ? c.x1 + 14 : c.x0 - 14) - rear) * ln.dir < 0) return false;   // noch weit weg oder schon ganz vorbei
-    return v.v > 5 || dS < -6;                                      // rollt noch, oder steht auf dem Streifen
+    if (((ln.dir > 0 ? c.x1 + 14 : c.x0 - 14) - rear) * ln.dir < 0) return false;   // schon ganz vorbei
+    if (dS < -6) return true;                                       // steht oder rollt auf dem Streifen
+    if (dS > 900 && !(v.x + v.w > camX - 40 && v.x < camX + 1064)) return false;   // weit weg und nicht im Bild
+    return v.v > 2;                                                 // es kommt noch: sie wartet, bis es steht
   });
   function lightStep(c, dt) {
     const L = c.L; L.t += dt; const p = L.ph, go = (n, car, ped) => { L.ph = n; L.t = 0; if (car) L.car = car; if (ped) L.ped = ped; paint(c); };
@@ -162,9 +166,13 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
         if (i > 0) { const a = cs[i - 1]; dist = Math.min(dist, ((ln.dir > 0 ? a.x : a.x + a.w) - front) * ln.dir - 46); }
         const brake = c.v * c.v / (2 * ACC) * 0.85;
         for (const x of XS) {
-          const dS = ((ln.dir > 0 ? x.x0 - 26 : x.x1 + 26) - front) * ln.dir; if (dS <= -6 || dS > 900) continue;
+          const dS = ((ln.dir > 0 ? x.x0 - 26 : x.x1 + 26) - front) * ln.dir; if (dS <= -6 || dS > 1200) { if (c.hl === x) c.hl = null; continue; }
           // hält an, wenn es noch bremsen kann; wer einmal bremst, bleibt dabei (c.yl), bis die Ampel grün oder der Streifen frei ist
           const stop = x.L ? x.L.car !== 'g' : x.want;
+          // Streifen ohne Ampel: wartet oder geht sie dort, bleiben Autos, die noch weit weg sind, ausserhalb vom Bild stehen (kein Auto rollt ins Bild, während sie geht)
+          if (stop && !x.L && (c.hl === x || (dS > HOLD && (c.v < 40 || dS - HOLD > brake)))) { dist = Math.min(dist, Math.max(0, dS - HOLD)); c.hl = x; continue; }
+          if (c.hl === x) c.hl = null;
+          if (dS > 900) continue;
           if (stop && (c.yl === x || c.v < 40 || dS > brake || (x.L && x.L.car !== 'y'))) { dist = Math.min(dist, dS); c.yl = x; } else if (c.yl === x) c.yl = null;
         }
         if (c.evStop != null) { const dS = (c.evStop - front) * ln.dir; if (dS > -6) dist = Math.min(dist, Math.max(0, dS)); }   // Auto aus einem Erlebnis hält an seiner Stelle
@@ -301,18 +309,17 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   function stGoTo(x, y, then, mark) {
     if (G.busy || CR || ENTB) return;
     x = clamp(x, 60, WORLD - 60); const cur = sideOf(G.y); let want = sideOf(y), ty = want === 'b' ? clamp(y, BY0, BY1) : clamp(y, FY0, FY1);
-    if (want === 'b' && x > BSEG[0][1] && x < BSEG[1][0]) {         // Tipp auf die Hecke beim Park: dort gibt es hinten kein Trottoir, also kein Umweg über die Ampel
-      if (cur === 'f') { want = 'f'; ty = FY0 + 6; }                // von vorne: sie geht vorne an den Rand unter die Stelle
-      else { const sg = BSEG[segOf(G.x)]; x = clamp(x, sg[0], sg[1]); }   // von hinten: bis ans Ende ihres Trottoirs
-    }
+    if (want === 'b' && x > BSEG[0][1] && x < BSEG[1][0]) { want = 'f'; ty = FY0 + 6; }   // Tipp auf die Hecke beim Park: dort gibt es hinten kein Trottoir. Sie geht vorne an den Rand unter die Stelle (von hinten nimmt sie dafür selbst den nächsten Übergang: Runde 17, keine stille Sackgasse mehr)
     if (want === 'b') x = intoSeg(x);                               // hinten gibt es nicht überall ein Trottoir
     if (mark) ring(x, ty);
-    W = null; PC = null; KT = null; setBub(''); follow = true;
-    const sc = cur === 'b' ? segOf(G.x) : -1, st = want === 'b' ? segOf(x) : -1;
-    if (cur === want && sc === st) { G.tx = x; G.ty = ty; G.then = then || null; return; }
+    const sc = cur === 'b' ? segOf(G.x) : -1, st = want === 'b' ? segOf(x) : -1; follow = true;
+    if (cur === want && sc === st) { W = null; PC = null; KT = null; setBub(''); G.tx = x; G.ty = ty; G.then = then || null; return; }
     // auf die andere Seite (oder hinten um die Hecke herum): über den Übergang, der am besten am Weg liegt
-    const c = cur === 'b' ? bestX(G.x, x, sc) : bestX(G.x, x, st);
-    toKerb({ x, y: ty, then: then || null, dir: x >= c.mid ? 1 : -1, c });
+    const c = cur === 'b' ? bestX(G.x, x, sc) : bestX(G.x, x, st), dir = x >= c.mid ? 1 : -1;
+    const T0 = W && W.c === c && W.dir === dir ? W : PC && PC.T.c === c && PC.T.dir === dir ? PC.T : null;
+    if (T0) { T0.x = x; T0.y = ty; T0.then = then || null; return; }   // sie wartet schon an diesem Übergang: ein neuer Tipp ändert nur das Ziel, das Schauen beginnt nicht von vorn
+    W = null; PC = null; KT = null; setBub('');
+    toKerb({ x, y: ty, then: then || null, dir, c });
   }
   function toKerb(T) { W = null; PC = null; KT = T; G.tx = zx0(T.c, T.dir); G.ty = sideOf(G.y) === 'b' ? BY1 : KF; G.then = () => atKerb(T); }
   function atKerb(T) {
@@ -456,8 +463,8 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
         wT += dt; const ok = wT > 1.7 && clear(W.c); setBub(ok ? 'g' : 'e');
         if (ok && wT > 2.2 && !G.busy) { PC = { T: W, t: 0 }; W = null; }
       } else if (IS) {                                               // auf der Insel: noch einmal schauen, dann die zweite Hälfte
-        IS.t += dt; setBub(IS.t > 1.1 ? 'g' : 'e');
-        if (IS.t > 1.6 && !G.busy) { G.tx = IS.ex; G.ty = IS.ey; G.then = IS.fin; IS = null; }
+        IS.t += dt; const ok = IS.t > 1.1 && (!CT || clear(CT.c)); setBub(ok ? 'g' : 'e');   // auch auf der Insel: erst gehen, wenn alles steht
+        if (ok && IS.t > 1.6 && !G.busy) { G.tx = IS.ex; G.ty = IS.ey; G.then = IS.fin; IS = null; }
       } else setBub('');
       if (bubS) { bub.style.left = G.x + 'px'; bub.style.top = G.y - 335 * s - 16 + 'px'; }
       XS.forEach((c) => { if (c.L && c.hint && !(W && W.c === c)) { c.hint = false; paint(c); } });

@@ -1,0 +1,84 @@
+// Der Tag hat einen Ablauf (Wunsch 10.12.2026): Mama führt durch den Tag, aber sie zwingt nicht. Der Spieltag folgt dem, was das Kind tut:
+// 0 Morgen "Zeit für die Schule!"  ->  1 Nachmittag: Auftrag "Gehst du für mich zum Bäcker?"  ->  2 "Zeit zum Abendessen! Deckst du den Tisch?"
+// ->  3 "Zeit fürs Bett. Schlaf gut!"  ->  nach dem Schlafen beginnt der nächste Tag. Nichts läuft ab, es gibt keinen Zeitdruck.
+// Mama zeigt in ihrer Blase, was ansteht (mit leuchtendem Rand). Tippt das Kind sie an, sagt sie es. Kommt das Kind nach Hause, ruft sie es einmal.
+// Draussen zeigt ein kleiner Pfeil am Bildrand, wo das Ziel liegt. Einkaufen ist eine Alltagsaufgabe: dafür gibt es Sterne (Mittelweg-Regel).
+(function () {
+  if (typeof NPC === 'undefined' || !NPC.mom || !NPC.mom.el || !window.ST || typeof TN === 'undefined') return;
+  const M = NPC.mom, S = window.ST, $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
+  if (!TN.day || typeof TN.day.ph !== 'number') TN.day = { ph: 0, n: 1, q: null, heard: -1 };
+  const DY = TN.day, keep = () => tnSave(), inHouse = () => G.f >= 0 && G.f <= 3, night = () => typeof NIGHT !== 'undefined' && NIGHT;
+  const SAY = ['Zeit für die Schule!', 'Gehst du für mich zum Bäcker?', 'Zeit zum Abendessen! Deckst du den Tisch?', 'Zeit fürs Bett. Schlaf gut!'], IC = ['🎒', '🛒', '🍽️', '🛏️'];
+  const FOODN = ['Brötchen', 'Brezel', 'Gipfeli', 'Apfel'];
+  const BK = () => TN.bak || (TN.bak = { bag: null, n: 0 });
+  // ----- Einkaufszettel: zwei Sorten, zusammen höchstens vier Stück (so viel hat auf dem Tablett Platz)
+  const newList = () => { const a = Math.floor(Math.random() * 4); let b = Math.floor(Math.random() * 3); if (b >= a) b++; return [[a, 1 + Math.floor(Math.random() * 2)], [b, 1 + Math.floor(Math.random() * 2)]]; };
+  const have = (i) => (BK().bag || []).filter((x) => x === i).length;
+  const complete = () => !!DY.q && DY.q.every(([i, n]) => have(i) >= n);
+  const list = $('div', 'day-list', stage);
+  const paint = () => {
+    const on = DY.ph === 1 && !!DY.q && !night(); list.classList.toggle('on', on); if (!on) return;
+    const h = DY.q.map(([i, n]) => { let s = ''; for (let k = 0; k < n; k++) s += `<span class="${k < have(i) ? 'ok' : ''}"><img src="img/bk_f${i}.webp"></span>`; return s; }).join('<i></i>');
+    if (list.dataset.h !== h) { list.dataset.h = h; list.innerHTML = '<b>🛒</b>' + h; }
+  };
+  // ----- Mama sagt, was ansteht
+  const say = (text, head) => { npcSay(M, text, head || 'Mama sagt:'); setTimeout(() => voPlay(text), 350); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11); };
+  const call = $('div', 'day-call', stage); let callT = 0;
+  const callOut = (text) => {                                        // sie ist nicht bei Mama: Mama ruft durchs Haus
+    if (DY.ph !== 1 && DY.heard !== DY.ph) { DY.heard = DY.ph; keep(); }
+    if (G.f === M.f && Math.abs(G.x - M.x) < 820 && M.el.style.opacity !== '0') { say(text, 'Mama ruft:'); return; }
+    call.innerHTML = '<small>Mama ruft:</small>' + text; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200); setTimeout(() => voPlay(text), 350); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11);
+  };
+  const pending = () => !night() && !M.task;
+  // Schule und Bett gelten, bis sie getan sind: ein Tipp auf Mama wiederholt den Ruf (Runde 18: sonst rief sie "Zeit für die Schule!" und fragte beim Antippen nach einem Kuchen)
+  const mine = () => DY.ph === 0 || DY.ph === 1 || DY.ph === 3 || DY.heard !== DY.ph;
+  function tell() {
+    if (DY.ph === 1) {
+      if (!DY.q) { DY.q = newList(); DY.heard = 1; keep(); say(SAY[1]); paint(); list.classList.remove('boing'); void list.offsetWidth; list.classList.add('boing'); return; }
+      if (complete()) {                                               // sie bringt alles: Mama nimmt die Sachen aus der Tüte
+        const bag = BK().bag.slice(); DY.q.forEach(([i, n]) => { for (let k = 0; k < n; k++) bag.splice(bag.indexOf(i), 1); }); BK().bag = bag.length ? bag : null;
+        DY.q = null; DY.ph = 2; DY.heard = -1; DY.shop = (DY.shop || 0) + 1; keep(); say('Danke fürs Einkaufen!'); fx('💗', M.x, WALL - M.h + 60, M.f, 3);
+        if (typeof lgStar === 'function') { lgStar(2); fx('⭐', M.x + 60, WALL - M.h + 20, M.f, 2); if (typeof showStars === 'function') showStars(); }
+        quiet = performance.now() + 14000; paint(); return;   // das Abendessen ruft sie erst nach einer kleinen Pause
+      }
+      say(have(DY.q[0][0]) + have(DY.q[1][0]) ? 'Es fehlt noch etwas.' : SAY[1]); list.classList.remove('boing'); void list.offsetWidth; list.classList.add('boing'); return;
+    }
+    DY.heard = DY.ph; keep(); say(SAY[DY.ph]);
+  }
+  const npc0 = ACT.npc;
+  ACT.npc = (x, el) => {
+    if (el.dataset.npc !== 'mom' || !pending() || !mine()) return npc0(x, el);   // nur vor dem Abendessen (schon gehört) hat Mama wieder ihre kleinen Wünsche
+    walkTo(x - 150, 690, () => { G.face = 1; tell(); });
+  };
+  // ----- Der Tag geht weiter mit dem, was sie tut
+  let wasNight = night(), wasMeal = typeof meal !== 'undefined' ? meal : 0, wasHouse = inHouse(), lastCall = -1e9, calledPh = -1, quiet = 0;
+  const next = (ph) => { DY.ph = ph; DY.heard = -1; if (ph !== 1) DY.q = null; keep(); calledPh = -1; };
+  setInterval(() => {
+    const n = night(), m = typeof meal !== 'undefined' ? meal : 0, h = inHouse(), now = performance.now();
+    if (wasNight && !n) { DY.n = (DY.n || 1) + 1; next(0); lastCall = now - 56000; }             // ausgeschlafen: ein neuer Tag (Mama ruft kurz nach dem Guten Morgen)
+    if (DY.ph === 0 && G.f === 5) next(1);                                                      // sie ist in der Schule angekommen
+    if (DY.ph === 2 && wasMeal === 2 && m === 0) next(3);                                        // das Abendessen ist vorbei
+    if (DY.ph === 3 && n && DY.heard !== 3) { DY.heard = 3; keep(); }
+    // Mamas Blase
+    const act = pending() && !(DY.ph === 3 && n), reg = M.on ? M.q[M.i % M.q.length][2] : '💬', mineN = act && mine(), want = mineN ? (DY.ph === 1 && DY.q && complete() ? '🧺' : IC[DY.ph]) : reg;   // die Blase zeigt immer das, was ein Tipp auf Mama bringt
+    if (M.bub.textContent !== want) M.bub.textContent = want; M.bub.classList.toggle('day', mineN && (DY.heard !== DY.ph || (DY.ph === 1 && complete())));
+    // Mama ruft: einmal, wenn etwas Neues ansteht und das Kind im Haus ist (oder nach Hause kommt)
+    const fresh = DY.heard !== DY.ph && calledPh !== DY.ph, back = !wasHouse && !(DY.ph === 1 && DY.q);               // neu, oder sie kommt nach Hause und es steht noch an
+    if (h && act && (fresh || back) && !G.busy && !(typeof XO !== 'undefined' && XO) && now > quiet && now - lastCall > (fresh ? 6000 : 60000)) { lastCall = now; calledPh = DY.ph; const ph = DY.ph; setTimeout(() => { if (inHouse() && pending() && DY.ph === ph) callOut(SAY[ph]); }, 1300); }
+    wasNight = n; wasMeal = m; wasHouse = h; paint(); arrow();
+  }, 500);
+  // ----- Pfeil am Bildrand: draussen zeigt er, wo das Ziel liegt
+  const ar = $('div', 'day-arrow', stage);
+  const goal = () => (DY.ph === 0 ? 'school' : DY.ph === 1 ? (DY.q ? (complete() ? 'home' : 'bakery') : null) : DY.heard === DY.ph ? 'home' : null);
+  const PIC = { school: 'tn_h_school', bakery: 'tn_h_bakery', home: 'st_home' };
+  function arrow() {
+    const k = goal(); let dir = '';
+    if (k && G.f === S.F && !window.EVON && window.__x34 && S.DOOR[k] != null && !(typeof XO !== 'undefined' && XO)) {
+      const dx = S.DOOR[k], side = S.sideOf(G.y); if (Math.abs(dx - G.x) > 430 || side !== 'b') dir = window.__x34.first(G.x, side, dx);
+      if (dir === 'x') dir = side === 'b' ? 'd' : 'u';
+    }
+    if (ar.dataset.s !== dir + k) { ar.dataset.s = dir + k; ar.className = 'day-arrow' + (dir ? ' on ' + dir : ''); if (dir) ar.innerHTML = `<img src="img/${S.nm(PIC[k])}.webp"><svg viewBox="0 0 24 24"><path d="M2 12h15M11 5l7 7-7 7"/></svg>`; }
+  }
+  window.bagHold = () => DY.ph === 1 && !!DY.q;                      // was sie für Mama trägt, isst sie nicht selber (extra32.js fragt danach)
+  window.__x36 = { DY, tell, complete, goal, next, SAY, list: () => DY.q };
+})();

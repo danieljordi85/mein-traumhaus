@@ -48,7 +48,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   add('st_tree2', 2590, 412, 265, { z: 409 }); add('st_tree1', 3140, 412, 335, { z: 409 });
   add('st_bench', 2470, 412, 84, { z: 409 });
   const cat = add('st_cat', 2470, 377, 62, { act: 'stcat', z: 410 });
-  [1120, 2700, 4350, 5950, 7500, 9100, 10650, 12250].forEach((x) => add('st_lamp', x, FY0 + 2, 430, { z: FY0 + 2 }));
+  [1120, 2700, 4350, 5950, 7500, 9100, 10540, 12250].forEach((x) => add('st_lamp', x, FY0 + 2, 430, { z: FY0 + 2 }));   // 10540 statt 10650: die Laterne stand genau vor ihr, wenn sie bei Haus 13 klingelt
   [[4000, 250], [5640, 250], [7180, 250], [9480, 250], [11880, 250]].forEach(([x, hh]) => add('st_lamp', x, 410, hh, { z: 408 }));
   const tree = (n, x, hh) => { if (MAN[n] && (n === 'tn_fir' || season(n))) add(n, x, 412, hh, { z: 409 }); };
   tree('tn_beech', 4025, 330); tree('tn_birch', 5590, 300); tree('tn_chestnut', 7225, 340); tree('tn_fir', 9500, 320); tree('tn_apple', 10465, 240); tree('tn_oak', 12480, 350); tree('tn_fir', 7440, 300);

@@ -678,7 +678,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .day-list span.ok::after{content:'✓';position:absolute;right:-5px;bottom:-7px;width:24px;height:24px;border-radius:50%;background:#58b947;color:#fff;font-size:17px;font-weight:800;line-height:24px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.3)}
 .day-list.boing{animation:dayboing .5s ease-out}
 @keyframes dayboing{30%{transform:rotate(-1.5deg) scale(1.18)}60%{transform:rotate(-1.5deg) scale(.96)}}
-.day-arrow{position:absolute;top:300px;z-index:59;display:none;align-items:center;gap:6px;background:rgba(255,255,255,.93);border:4px solid #ffd34d;border-radius:22px;padding:8px 10px;box-shadow:0 6px 14px rgba(0,0,0,.28);pointer-events:none}
+.day-arrow{position:absolute;top:132px;z-index:59;display:none;align-items:center;gap:6px;background:rgba(255,255,255,.93);border:4px solid #ffd34d;border-radius:22px;padding:8px 10px;box-shadow:0 6px 14px rgba(0,0,0,.28);pointer-events:none}
 .day-arrow.on{display:flex}
 .day-arrow img{height:62px;width:auto;max-width:96px;object-fit:contain}
 .day-arrow svg{width:46px;height:46px;fill:none;stroke:#e2960a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
@@ -686,7 +686,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .day-arrow.l{left:14px;flex-direction:row-reverse;animation:dayl 1.2s ease-in-out infinite}
 .day-arrow.l svg{transform:scaleX(-1)}
 .day-arrow.d,.day-arrow.u{left:50%;margin-left:-80px;top:auto;bottom:150px}
-.day-arrow.u{bottom:auto;top:300px}
+.day-arrow.u{bottom:auto;top:132px}
 .day-arrow.d svg{transform:rotate(90deg)}
 .day-arrow.u svg{transform:rotate(-90deg)}
 @keyframes dayr{50%{transform:translateX(8px)}}
@@ -722,7 +722,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .q-catarm i{display:block;width:52px;height:76px;background:url(img/st_cat.webp) center/contain no-repeat}
 .q-nb{opacity:0;transition:opacity .45s}
 .q-nb.on{opacity:1}
-.q-paw{position:absolute;z-index:404;font-size:19px;line-height:1;opacity:.8;pointer-events:none;filter:grayscale(1) brightness(.45) sepia(1) saturate(2.2)}
+.q-paw{position:absolute;z-index:404;font-size:27px;line-height:1;opacity:.95;pointer-events:none;filter:grayscale(1) brightness(.28) sepia(1) saturate(3)}
 .q-hid{cursor:pointer;animation:qpeek 2.6s ease-in-out infinite}
 .q-hid::after{content:'';position:absolute;inset:-26px -30px -20px}
 @keyframes qpeek{0%,70%,100%{translate:0 0}80%{translate:0 -7px}90%{translate:0 0}}
@@ -1165,4 +1165,6 @@ img.dr-l{pointer-events:none}
 <script src="extra32.js"></script>
 <script src="extra34.js"></script>
 <script src="extra35.js"></script>
+<script src="extra36.js"></script>
+<script src="extra37.js"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update();});setInterval(function(){r.update();},1800000);});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)setTimeout(function(){location.reload();},4000);});}if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>

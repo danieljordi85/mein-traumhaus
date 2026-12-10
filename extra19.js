@@ -44,7 +44,7 @@ const TM = [['home', '🏠', 'Zuhause', 47, 423, 353, 180, 1], ['school', '🏫'
 const tmTitle = (t) => { tmv.querySelector('.tm-title').textContent = t; };
 const tnWhere = () => (G.f === 11 && window.stWhere ? window.stWhere() : G.f === 6 ? 'shop' : G.f === 7 ? 'hair' : G.f === 4 || G.f === 5 ? 'school' : 'home');
 // Reiseziele: weitere Orte hängen sich hier ein (extra21.js Laden, extra22.js Coiffeur)
-const TNPL = { home: () => tnGo(0, TDX), school: () => tnGo(5, 720, () => lgToast('Du bist bei der Schule. Deine Freunde warten schon!', 3000)) };
+const TNPL = { home: () => tnGo(0, TDX), school: () => tnGo(5, 420, () => lgToast('Du bist bei der Schule. Deine Freunde warten schon!', 3000)) };
 TM.forEach(([k, ic, name, l, t, w, h, open]) => {
   const d = $('div', 'tm-pl' + (open ? '' : ' soon'), tmv); d.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; d.dataset.k = k;
   d.innerHTML = `<div class="tm-lb"><span>${ic}</span> ${name}${open ? '' : ' <small>bald</small>'}</div><div class="tm-pin">📍</div>`;
@@ -71,7 +71,7 @@ const frLabel = () => TFR.forEach((f, i) => { f.lb.textContent = TN.n[i] || '�
 tnHot(5, 150, 300, 175, 300, 'schoolin', 240);
 const tnSign = $('div', 'tnsign', floors[5]); tnSign.style.cssText = `left:1004px;top:${WALL - 128}px`; tnSign.innerHTML = '<b>🗺️ Stadt</b><i></i>'; tnSign.dataset.act = 'town2'; tnSign.dataset.x = 960;
 ACT.town2 = (x) => walkTo(x, 690, () => tnMap(x));
-const tnHop = $('div', 'tnhop', floors[5]); tnHop.style.cssText = 'left:300px;top:688px'; tnHop.innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<i>${n}</i>`).join(''); tnHop.dataset.act = 'hop'; tnHop.dataset.x = 440;
+const tnHop = $('div', 'tnhop', floors[5]); tnHop.style.cssText = 'left:420px;top:690px'; tnHop.innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<i>${n}</i>`).join(''); tnHop.dataset.act = 'hop'; tnHop.dataset.x = 560;
 TFR.forEach((f, i) => {
   f.el = sp(5, WINTER ? f.img + '_w' : f.img, f.yx, WALL + 44 + (i % 2) * 22, 318, { act: 'friend', cls: 'npc' }); f.el.dataset.fr = i; f.l0 = f.el.style.left;
   f.lb = $('div', 'fr-lb', f.el);
@@ -184,7 +184,7 @@ ACT.myseat = (x) => {
 };
 tnHot(4, 265, 82, 630, 353, 'lesson', 580);
 const tnTeach = sp(4, 'teacher', 1010, WALL + 52, 404, { act: 'lesson', cls: 'npc' }); $('div', 'npc-b', tnTeach).textContent = '📚';
-const LSK = [['read', '📖', 'Lesen'], ['math', '🔢', 'Rechnen'], ['eng', '🇬🇧', 'Englisch'], ['mus', '🎵', 'Musik']];
+const LSK = [['read', '📖', 'Lesen'], ['math', '🔢', 'Rechnen'], ['eng', '🇬🇧', 'Englisch'], ['mus', '🔔', 'Musik']];
 const lsv = xView('lsv', '<div class="ls-board"><div class="ls-head"></div><div class="ls-pick"></div><div class="ls-task"><div class="ls-q"></div><div class="ls-dots"></div><div class="ls-opts"></div></div><div class="ls-bells"></div><div class="ls-prog"></div></div>');
 const lsQ = (s) => lsv.querySelector(s); let LS = null;
 LSK.forEach(([k, ic, name]) => { const b = $('div', 'ls-card', lsQ('.ls-pick')); b.innerHTML = `<span>${ic}</span>${name}`; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (LS) return; tone(880, 0.12, 'sine', 0.09); LS = { k, n: 0, lock: false }; lsShow(); lsNext(); }); });

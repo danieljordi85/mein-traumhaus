@@ -67,7 +67,8 @@ function nextTask() {
   lnOpts.innerHTML = ''; LN.pad = null;
   if (t.num !== undefined) { LN.pad = numPad(lnOpts, t.num, (b) => { lnQ('.ln-hint').textContent = 'Richtig!'; answer(t.ok, b); }, () => { tone(220, 0.2, 'triangle', 0.08); lnQ('.ln-hint').textContent = 'Fast! Rechne nochmal.'; }); return; }
   pickOk(lnOpts, { opts: t.opts, ok: t.ok, cls: 'ln-opt', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => !LN || LN.lock || LN.t !== t, right: (b) => answer(t.ok, b),
-    wrong: () => { const c = LN; lnQ('.ln-hint').textContent = 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LN === c && LN.t === t && !LN.lock) nextTask(); }, 2300); } });
+    wrong: () => { const c = LN; if (LN.n > 0) { LN.n--; const d = lnQ('.ln-prog').children[LN.n]; if (d) d.classList.remove('on'); }   /* Raten lohnt nicht: falsch = ein Punkt zurück */
+      lnQ('.ln-hint').textContent = 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LN === c && LN.t === t && !LN.lock) nextTask(); }, 2300); } });
 }
 function answer(i, b) {
   if (!LN || LN.lock) return; const t = LN.t;

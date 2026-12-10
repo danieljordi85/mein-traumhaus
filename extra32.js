@@ -20,11 +20,19 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
 
   // ----- Hinein und hinaus
   const onIn = {};
-  function place(key, f, x0, sl = 22) {                             // sl: wo das Schild "Stadt" steht (links)
-    S.BACK[f] = key; S.PLACE[key] = () => tnGo(f, x0, () => { G.face = 1; if (onIn[key]) onIn[key](); });
+  // Hinaus geht es durch eine echte Türe am Raumrand (Tester Runde 22: ein Strassenschild "Stadt" mitten im Laden ist komisch).
+  // Sie kommt auch durch diese Türe herein und geht dann ein paar Schritte in den Raum. Steht rechts jemand, ist die Türe links, und umgekehrt.
+  const DSIDE = { 14: 'r', 15: 'r', 16: 'r' }, DW = 232, DH = 460, DB = 704;
+  function plDoor(f, right, cam) {                                  // cam: linker Bildrand bei fester Kamera
+    const dl = right ? 1152 - DW + 6 : (cam || 0) - 6, dx = right ? 1152 - 150 : dl + 172;
+    const sg = $('div', 'pl-door' + (right ? '' : ' l'), floors[f]); sg.style.cssText = 'left:' + dl + 'px;top:' + (DB - DH) + 'px;width:' + DW + 'px;height:' + DH + 'px';
+    sg.innerHTML = '<img src="img/gdoor.webp" draggable="false">'; sg.dataset.act = 'town2'; sg.dataset.x = dx; return dx;
+  }
+  function place(key, f, x0, sl = 22) {                             // sl: früher der Platz des Schilds, wird nicht mehr gebraucht
+    const right = DSIDE[f] === 'r', dx = plDoor(f, right, f >= 19 ? 64 : 0);
+    S.BACK[f] = key; S.PLACE[key] = () => tnGo(f, dx, () => { G.face = right ? -1 : 1; if (Math.abs(x0 - dx) > 40) walkTo(x0, G.y); if (onIn[key]) onIn[key](); });
     const d = [...S.FL.querySelectorAll('.st-door')].find((e) => e.dataset.k === key);
     if (d) { d.dataset.act = 'stin'; const s = d.querySelector('.st-soon'); if (s) s.remove(); }
-    const sg = $('div', 'tnsign pl-sign', floors[f]); sg.style.cssText = 'left:' + sl + 'px;top:470px'; sg.innerHTML = '<b>🗺️ Stadt</b><i></i>'; sg.dataset.act = 'town2'; sg.dataset.x = sl < 576 ? sl + 128 : sl - 50;
     if (WINTER) floors[f].querySelectorAll('.panel img').forEach((im) => { const n = (im.getAttribute('src').match(/img\/(.*)\.jpg/) || [])[1]; if (n && MAN[n + '_w']) im.src = 'img/' + n + '_w.jpg'; });   // draussen liegt Schnee: auch der Blick durchs Fenster ist verschneit (process37.py)
   }
   window.plDog = () => {                                            // der Hund wartet vor der Türe (auf der Strasse)
@@ -34,6 +42,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     D.x = (S.DOOR[k] || 5320) - 96; D.y = 440; D.goal = { x: D.x, y: D.y };   // er bleibt dort sitzen, bis sie wieder herauskommt
   };
   if (KEYS[G.f]) window.plDog();                 // neu geladen mitten in einem Ort
+  window.addEventListener('load', () => { if (G.f >= 13 && !(typeof XO !== 'undefined' && XO)) window.plDog(); });   /* Polizei, Feuerwehr und die Freunde-Zimmer melden sich erst in späteren Skripten an: nach dem Laden noch einmal (sonst stand der Hund nach Neuladen im Raum) */
 
   // ===================== Bäckerei =====================
   const F = 13, FL = floors[F], C = MAN.bk_counter;
@@ -146,7 +155,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
   // (zwei kurze Sätze, selber lesen; ein Tipp auf den Text liest ihn vor und zeigt die Wörter). Danach stellt sie es wieder ins richtige Fach.
   let LIBX = null;
   if (MAN.in_library && MAN.lb_b0 && floors[14]) (function () {
-    const F = 14, FL = floors[F], here = () => G.f === F, LX = 884, SAYX = 770, SAYY = 138;
+    const F = 14, FL = floors[F], here = () => G.f === F, LX = 846, SAYX = 732, SAYY = 138;
     place('library', F, 205, 250);
     const BOOKS = [['Apfel', 'A', ['Der Apfel ist rot.', 'Er schmeckt süss und saftig.']], ['Ball', 'B', ['Der Ball ist bunt.', 'Er rollt durch den Garten.']],
       ['Katze', 'K', ['Die Katze hat weiches Fell.', 'Sie spielt mit der Schleife.']], ['Ente', 'E', ['Die Ente ist klein und gelb.', 'Sie schwimmt im Teich.']],
@@ -262,7 +271,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
   // (kein Ton, keine Sterne). Sind alle Briefe verteilt, liegt die Post sichtbar in den Fächern. Jeden Tag kommt neue Post.
   let POSTX = null;
   if (MAN.in_post && MAN.po_m0 && floors[15]) (function () {
-    const F = 15, FL = floors[F], here = () => G.f === F, PX = 985, SAYX = 840, SAYY = 150;
+    const F = 15, FL = floors[F], here = () => G.f === F, PX = 870, SAYX = 725, SAYY = 150;   // sie steht links von der Türe
     place('post', F, 380, 660);   // sie kommt weiter links herein: so ist der gelbe Briefkasten ganz im Bild; das Schild steht rechts vom Regal-Platz
     const KIND = ['po_m0', 'po_m1', 'po_m4'];                         // weisser Brief, rosa Brief, Postkarte (Pakete passen nicht in den Briefkasten)
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);

@@ -47,3 +47,6 @@ setInterval(() => {
   }
 }, 500);
 window.__x8 = { set: setNight, is: () => NIGHT, p: (v) => (v === undefined ? nP : (nP = v)), N_BED, N_UP };
+
+/* Runde 23: Die runden Fenster im Baumhaus zeigen nachts keinen hellen Tag mehr (Tester Runde 22, C5). */
+if (floors[3]) [574, 2304 - 574].forEach((x) => { const w = $('div', 'th-nwin', floors[3]); w.style.cssText = 'left:' + (x - 166) + 'px;top:' + (279 - 166) + 'px;width:332px;height:332px'; });

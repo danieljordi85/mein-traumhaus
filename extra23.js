@@ -29,7 +29,7 @@ ACT.ladder = (x) => walkTo(x, 668, () => {
 });
 
 // ===== Dachboden =====
-const scDown = $('div', 'tnsign', floors[8]); scDown.style.cssText = `left:40px;top:${WALL - 110}px`; scDown.innerHTML = '<b>⬇️ Hinab</b><i></i>'; scDown.dataset.act = 'atdown'; scDown.dataset.x = 200;
+const scDown = $('div', 'sc-glow', floors[8]); scDown.style.cssText = `left:${330 - 120}px;top:${WALL + 150 - 96}px`;   // kein Schild mehr (Runde 22): durch die Ritzen der Luke scheint Licht von unten herauf
 const scHole = sp(8, 'ab_7', 330, WALL + 150, 150, { act: 'atdown', z: 601, cls: 'schole' }); scHole.dataset.x = 200;
 ACT.atdown = () => walkTo(260, 700, () => { [0, 0.14, 0.28, 0.42].forEach((w, i) => tone(570 - i * 60, 0.1, 'triangle', 0.08, w)); tnGo(2, SCX - 60); });
 const AT = {};
@@ -128,7 +128,7 @@ ACT.at_mirror = (x) => scNear(x, -210, () => {
 });
 
 // ===== Geheimgang =====
-const scBack = $('div', 'tnsign', floors[9]); scBack.style.cssText = `left:30px;top:${WALL - 150}px`; scBack.innerHTML = '<b style="font-size:21px">⬅️ Zurück</b><i></i>'; scBack.dataset.act = 'pasback'; scBack.dataset.x = 170;
+const scBack = $('div', 'sc-arch', floors[9]); scBack.style.cssText = 'left:58px;top:196px;width:212px;height:360px'; scBack.innerHTML = '<i></i>'; scBack.dataset.act = 'pasback'; scBack.dataset.x = 170;   // gemauerter Durchgang mit Treppe statt Schild "Zurück" (Runde 22; eine Glastüre passte nicht in den Gang)
 ACT.pasback = () => walkTo(180, 690, () => tnGo(8, 2010));
 sp(9, 'ab_5', 430, WALL + 46, 190, { act: 'lantern', cls: 'sc-lan' });
 ACT.lantern = (x) => scNear(x, 140, () => { tone(1047, 0.2, 'sine', 0.07); fx('✨', x, WALL - 150, 9, 4); lgToast('Die Laterne leuchtet dir den Weg.', 2400); });
@@ -138,17 +138,13 @@ const scChalk = $('div', 'sc-chalk', floors[9]); scChalk.style.cssText = 'left:1
 const scChest = sp(9, 'ab_0', 2040, WALL + 96, 230, { act: 'chest', cls: 'sc-chest' });
 const scChestSet = () => { scChest.im.src = 'img/' + (SC.gold ? 'ab_1' : 'ab_0') + '.webp'; };
 scChestSet();
-const srv = xView('srv', '<div class="sr-wall"><small>An der Wand steht mit Kreide:</small><div class="sr-t">Der Schlüssel liegt dort, wo die Musik wohnt.</div></div><div class="sh-title sr-q">Wo suchst du den Schlüssel?</div><div class="sr-opts"></div>');
-[['at_1', 0], ['at_0', 1], ['at_4', 0]].forEach(([img, ok]) => { const b = $('div', 'sr-o', srv.querySelector('.sr-opts')); b.innerHTML = '<img src="img/' + img + '.webp">'; scTap(b, () => {
-  if (srv.lock) return; if (!ok) { scShake(b); srv.querySelector('.sr-q').textContent = 'Lies noch einmal genau. Wo wohnt die Musik?'; return; }
-  srv.lock = true; b.classList.add('yes'); srv.querySelector('.sr-q').textContent = 'Genau! Im Grammophon auf dem Dachboden.'; const first = !SC.rid; SC.rid = 1; tnSave(); if (first) doneCalm(srv); else ding();
-  setTimeout(() => { if (XO === 'riddle') closeX(); }, 2200);
-}); });
-ACT.riddle = (x) => scNear(x, -130, () => xOpen('riddle', srv, x, () => { srv.lock = false; srv.querySelector('.sr-q').textContent = 'Wo suchst du den Schlüssel?'; srv.querySelectorAll('.sr-o').forEach((b) => b.classList.remove('yes')); }));
+const srv = xView('srv', '<div class="sr-wall big"><small>An der Wand steht mit Kreide:</small><div class="sr-t">Der Schlüssel liegt dort, wo die Musik wohnt.</div></div><div class="sh-title sr-q">Such den Schlüssel!</div>');
+/* Kein Auswahlbild mehr (war mit 2 Zufallstipps gelöst): sie liest und sucht den Ort selbst auf dem Dachboden. */
+ACT.riddle = (x) => scNear(x, -130, () => xOpen('riddle', srv, x, () => { if (!SC.rid) { SC.rid = 1; tnSave(); } }));
 const scToday = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 ACT.chest = (x) => scNear(x, -200, () => {
   if (!SC.gold) {
-    if (!SC.key) { scAnim(scChest, 'scwob', 900); tone(200, 0.2, 'square', 0.06); return lgToast(SC.rid ? 'Die Truhe ist zu. Hol den Schlüssel beim Grammophon.' : 'Die Truhe ist abgeschlossen. Lies, was an der Wand steht.', 3800); }
+    if (!SC.key) { scAnim(scChest, 'scwob', 900); tone(200, 0.2, 'square', 0.06); return lgToast(SC.rid ? 'Die Truhe ist zu. Der Schlüssel liegt dort, wo die Musik wohnt.' : 'Die Truhe ist abgeschlossen. Lies, was an der Wand steht.', 3800); }
     SC.gold = 1; SC.day = scToday(); SC.t0 = Date.now(); tnSave(); scChestSet(); scInv(); [0, 0.1, 0.2].forEach((w) => tone(900, 0.05, 'square', 0.08, w));
     for (let i = 0; i < 14; i++) setTimeout(() => { fx(i % 3 ? '🪙' : '💎', x - 60 + Math.random() * 120, WALL - 150, 9, 1); tone(1400 + Math.random() * 800, 0.08, 'sine', 0.06); }, 300 + i * 110);
     setTimeout(() => { lgStar(10); lgToast('Die Truhe ist voller Gold! Du hast den Schatz gefunden! +10 ⭐', 5000); [523, 659, 784, 1047, 1319].forEach((q, k) => tone(q, 0.4, 'triangle', 0.12, k * 0.13)); }, 900);

@@ -29,7 +29,7 @@ const shCount = () => Object.values(SS.bk).reduce((a, b) => a + b, 0);
 // ===== Raum =====
 tnHot(6, 30, 20, 1090, 525, 'shelf', 600);
 tnHot(6, 1182, 20, 1090, 525, 'shelf', 1400);
-const shSign = $('div', 'tnsign', floors[6]); shSign.style.cssText = `left:36px;top:${WALL - 128}px`; shSign.innerHTML = '<b>🗺️ Stadt</b><i></i>'; shSign.dataset.act = 'town2'; shSign.dataset.x = 150;
+const shSign = $('div', 'pl-door l', floors[6]); shSign.style.cssText = 'left:-6px;top:244px;width:232px;height:460px'; shSign.innerHTML = '<img src="img/gdoor.webp" draggable="false">'; shSign.dataset.act = 'town2'; shSign.dataset.x = 166;   // echte Türe statt Strassenschild (Runde 22)
 const shBasket = sp(6, 'shop_basket', 420, WALL + 118, 150, { act: 'shelf' }); shBasket.dataset.x = 600;
 const shBadge = $('div', 'sh-badge', shBasket);
 const SHL = { f: 6, x: 1800, h: 400 };

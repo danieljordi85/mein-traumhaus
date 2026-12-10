@@ -465,7 +465,7 @@ function closePiano() { if (!CU) return; const c = CU; stopMusic(); CU = null; c
 // ---------- Eingabe ----------
 let camX = 100, camY = 0, camYT = 0, camSpeed = 2.6, follow = true, down = null, drag = false;
 function pt(e) { const r = stage.getBoundingClientRect(), s = r.width / 1024; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
-stage.addEventListener('pointerdown', (e) => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} loadSnd(); } down = pt(e); down.t = e.target; down.cx = e.clientX; down.cy = e.clientY; drag = false; });
+stage.addEventListener('pointerdown', (e) => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} loadSnd(); } down = pt(e); down.t = e.tapThrough || e.target; down.cx = e.clientX; down.cy = e.clientY; drag = false; });
 stage.addEventListener('pointermove', (e) => {
   if (!down) return; const p = pt(e);
   if (drag || Math.abs(p.x - down.x) > 14) { drag = true; follow = false; camX = Math.max(0, Math.min(maxX(G.f) - 1024, camX - (p.x - down.x))); down.x = p.x; }

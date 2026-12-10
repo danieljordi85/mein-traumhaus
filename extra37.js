@@ -31,7 +31,7 @@
 
   // ===================== 1 Paket =====================
   const par = $('div', 'q-par', gin); par.innerHTML = '<i></i><b></b>';   // kein <img>: Bilder in der Figur sind die Posen und werden vom Spiel ein- und ausgeblendet
-  const PX = 985, PF = 15, hasPost = !!floors[PF] && !!S.DOOR.post && BELL.length > 0;
+  const PX = 870, PF = 15, hasPost = !!floors[PF] && !!S.DOOR.post && BELL.length > 0;
   let pz = null, pbang = null, dbang = null;
   if (hasPost) {
     pz = $('div', 'q-zone', floors[PF]); pz.style.cssText = `left:${PX - 80}px;top:150px;width:160px;height:452px;z-index:597`; pz.dataset.act = 'qpost'; pz.dataset.x = PX;

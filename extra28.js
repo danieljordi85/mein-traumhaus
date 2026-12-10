@@ -136,7 +136,9 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   const CARS = [];
   const EZ = [];                                                    // Erlebnisse: Stellen, vor denen die Autos halten ({x0, x1, li})
   function spawn(li, x, kdF) {
-    const ln = LANES[li]; let kd = kdF || pick(); for (let t = 0; t < 4 && !kdF && ln.last && ln.last.kd === kd; t++) kd = pick();   // nie zweimal das gleiche Fahrzeug hintereinander
+    const ln = LANES[li]; let kd = kdF || pick();
+    const sx = x === undefined ? (ln.dir > 0 ? -400 : WORLD + 30) : x, near = CARS.filter((c) => Math.abs(c.x - sx) < (c.li === li ? 4400 : 1800)).map((c) => c.kd);   /* nie das gleiche Fahrzeug in Sichtweite (vorher nur mit dem zuletzt erzeugten verglichen: zwei gleiche Lieferwagen hintereinander) */
+    for (let t = 0; t < 8 && !kdF && near.includes(kd); t++) kd = pick();
     if (kd.bus && CARS.some((c) => c.kd.bus && c.li === li)) kd = KIND[0];   // nur ein Bus je Richtung
     const m = MAN[kd.n] || MAN[kd.n + '_0'], w = kd.w * ln.k, h = w * m.h / m.w;
     const el = $('div', 'st-car', FL); el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.zIndex = ln.y;
@@ -204,13 +206,21 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   const PPL = [];
   function mkP(back) {
     const el = $('div', 'st-ppl', FL), p = { el, back, ims: [], x: 0, y: 0, dir: 1, v: 0, dist: 0, fk: -1, hi: 0, wait: 0, st: 'walk', to: 0, op: 1 };
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (p.hi > 0 || p.st !== 'walk') return; p.hi = 1.5; fx('👋', p.x, p.y - p.hh - 26, F, 1); bell(587, 0.03, 0.4); bell(740, 0.03, 0.45, 0.16); });
+    el.addEventListener('pointerdown', (e) => {
+      /* Passanten stehlen keine Tipps (Runde 23, seit sie wieder sichtbar sind): liegt hinter der Person etwas Antippbares (Haus, Türe, Baum) oder trifft der Tipp nur die Luft neben ihr, geht er dorthin weiter. */
+      try {
+        const cx = e.clientX, cy = e.clientY, im = p.ims[p.fk] || p.ims[0], T = window.__tap;
+        const b = document.elementsFromPoint(cx, cy).find((x) => !el.contains(x) && x !== stage && stage.contains(x)), a = b && b.closest ? b.closest('[data-act]') : null;
+        if (a && (!T || T.solid(a, cx, cy))) { e.tapThrough = b; return; }
+        if (T && im && T.inImg(im, cx, cy) === false) { e.tapThrough = b || stage; return; }
+      } catch (_) {}
+      e.stopPropagation(); if (p.hi > 0 || p.st !== 'walk') return; p.hi = 1.5; fx('👋', p.x, p.y - p.hh - 26, F, 1); bell(587, 0.03, 0.4); bell(740, 0.03, 0.45, 0.16); });
     PPL.push(p); return p;
   }
   function dress(p, kind) {
     const pool = PK.filter((k) => !(p.back && k[3]));               // das Trottinett fährt nur vorne
     const k = kind || pool[Math.floor(Math.random() * pool.length)]; p.k = k; p.el.innerHTML = ''; p.ims = []; p.fk = -1;
-    const n = k[3] || 4, s = SC(p.y); p.hh = 362 * k[1] * s; const sc = p.hh / 430;   // Erwachsene sind etwas grösser als sie p.stride = (k[3] ? 60 : 30) * s;
+    const n = k[3] || 4, s = SC(p.y); p.hh = 362 * k[1] * s; const sc = p.hh / 430; p.stride = (k[3] ? 60 : 30) * s;   /* Erwachsene sind etwas grösser als sie. (Der Schritt stand vorher hinter dem Kommentar: die Leute glitten ohne Beinbewegung.) */
     for (let i = 0; i < n; i++) { const m = MAN[k[0] + '_' + i], im = $('img', '', p.el); im.src = 'img/' + k[0] + '_' + i + '.webp'; im.style.cssText = `width:${m.w * sc}px;height:${m.h * sc}px;left:${-m.ax * m.w * sc}px;bottom:0;display:${i ? 'none' : 'block'}`; p.ims.push(im); }
     p.v = 108 * (k[2] || 1) * (0.85 + Math.random() * 0.3) * (p.back ? 0.62 : 1); p.el.style.zIndex = Math.round(p.y);
   }

@@ -616,6 +616,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .vt-tool.done{opacity:.45;border-color:#5cc97b}
 .vt-tool.done:after{content:"✓";position:absolute;right:-8px;top:-10px;width:34px;height:34px;border-radius:50%;background:#5cc97b;color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .vt-tool.wait{opacity:.4}
+
+.pl-door{position:absolute;z-index:595}
+.pl-door img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.pl-door.l img{transform:scaleX(-1)}
+.pl-door.dark img{filter:sepia(.9) saturate(1.5) hue-rotate(-18deg) brightness(.5)}
+.sc-glow{position:absolute;width:240px;height:110px;z-index:600;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,rgba(255,214,120,.55),rgba(255,190,90,.18) 55%,rgba(255,190,90,0) 72%);animation:scglow 3.2s ease-in-out infinite}
+@keyframes scglow{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* Runde 23: Durchgang zurück auf den Dachboden */
+.sc-arch{position:absolute;z-index:3;box-sizing:border-box;border-radius:106px 106px 0 0;border:16px solid #6a3b25;border-bottom:none;background:#170a06;box-shadow:inset 0 0 46px #000,0 0 0 5px #3d2014,0 6px 18px rgba(0,0,0,.5);overflow:hidden}
+.sc-arch:before{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;background:repeating-linear-gradient(to top,#4a2617 0 6px,#2b140c 6px 30px)}
+.sc-arch:after{content:"";position:absolute;left:0;right:0;top:0;height:70%;background:radial-gradient(ellipse at 50% 8%,rgba(255,206,120,.75),rgba(255,190,90,.2) 45%,rgba(255,190,90,0) 70%);animation:scglow 3.2s ease-in-out infinite}
+.sc-arch i{position:absolute;left:50%;top:44%;width:0;height:0;margin-left:-22px;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:30px solid rgba(255,225,160,.85);z-index:2;filter:drop-shadow(0 0 6px rgba(255,200,100,.8))}
 /* Weg finden (extra34.js): Namensschilder über den Türen und Wegweiser */
 .wf-name{position:absolute;left:50%;top:-3px;translate:-50% -100%;padding:2px 8px 3px;background:#fffaf0;border:2px solid #b07a3a;border-radius:7px;font-weight:800;font-size:14px;line-height:1.1;color:#5a2a7a;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .wf-name.wf-school{font-size:24px;padding:4px 16px 5px;top:4px;translate:-50% -60%;border-width:3px;border-radius:11px}
@@ -949,6 +962,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .nclock.late u{opacity:1;transform:scale(1.15)}
 .nclock.pop{animation:ncp 1.2s ease-in-out}
 @keyframes ncp{0%,100%{transform:scale(1)}30%,70%{transform:scale(1.18)}50%{transform:scale(1.05)}}
+.th-nwin{position:absolute;z-index:1;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 62% 30%,#39448c,#141a4a 70%);mix-blend-mode:multiply;opacity:0;transition:opacity 2.5s}
+#stage.night .th-nwin{opacity:.86}
 /* Frage mit zwei grossen Knöpfen (Bett, Kleiderschrank) */
 .askbox{position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(60,20,70,.28);opacity:0;pointer-events:none;transition:opacity .3s}
 .askbox.on{opacity:1;pointer-events:auto}
@@ -1013,6 +1028,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .fr-food small{font-size:30px;text-align:center}
 /* unsichtbare oder reine Anzeige-Elemente nehmen keine Tipps weg */
 .nb-say,.po-card,.tk-map{pointer-events:none}
+
+.wa-go{position:absolute;left:130px;top:446px;width:120px;height:72px;border-radius:36px;background:linear-gradient(#cfd6dc,#aab3bb);box-shadow:0 6px 0 #88929a;display:flex;align-items:center;justify-content:center;font-size:38px;color:#fff}
+.wa-go.on{background:linear-gradient(#7be08f,#34b85a);box-shadow:0 6px 0 #1f8a3f;animation:wagop 1.6s ease-in-out infinite}
+.wa-go.no{animation:wagon .35s}
+@keyframes wagop{0%,100%{transform:none}50%{transform:scale(1.07)}}
+@keyframes wagon{0%,100%{transform:none}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.wa-in .wa-shirt.mini{pointer-events:auto}
+#wav.washing .wa-in .wa-shirt.mini{pointer-events:none}
+
+/* Runde 23: Rätsel im Geheimgang ohne Auswahlbild */
+.sr-wall.big{top:150px;height:360px}
+.sr-wall.big .sr-t{font-size:58px}
+.sr-wall.big~.sr-q{top:548px}
+
+/* Runde 23: Himmel und Hölle als Kreide auf dem Boden, nicht als Knopfleiste neben dem Album (Blindtest C5) */
+.tnhop{background:none;box-shadow:none;padding:0;gap:0;border-radius:0;transform:skewX(-32deg)}
+.tnhop i{width:50px;height:44px;border:3px solid rgba(255,255,255,.92);border-radius:2px;margin-left:-3px;font-size:25px;color:rgba(255,255,255,.95);text-shadow:none}
+.tnhop i:nth-child(2n){border-color:rgba(255,255,255,.92);color:#ffe17a}
+.tnhop i:nth-child(3n){border-color:rgba(255,255,255,.92);color:#ffc0d8}
+#stage.winter .tnhop{background:#a9afbc;box-shadow:0 0 0 7px #a9afbc}
 .dswitch{position:absolute;width:104px;height:132px;z-index:5;border-radius:22px;background:linear-gradient(#fffafc,#ffd9ea);border:5px solid #d9a441;box-sizing:border-box;box-shadow:0 5px 10px rgba(90,20,70,.3),inset 0 2px 0 #fff}
 .dswitch b{position:absolute;left:14px;top:10px;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9c8ff 55%,#b77be8);box-shadow:0 5px 0 #8a4fc0,0 8px 10px rgba(60,10,90,.35);display:flex;align-items:center;justify-content:center;font-size:40px;transition:transform .12s,box-shadow .12s}.dswitch.press b{transform:translateY(5px);box-shadow:0 0 0 #8a4fc0,0 2px 4px rgba(60,10,90,.35)}.dswitch small{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:21px;font-weight:800;color:#7a1e55}.dswitch i{position:absolute;right:7px;top:7px;width:13px;height:13px;border-radius:50%;background:#c9b8c2;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}.dswitch.on i{background:#5dff8a;box-shadow:0 0 8px 3px rgba(90,255,140,.9)}.dswitch:not(.on) b{animation:dswglow 2.6s ease-in-out infinite}@keyframes dswglow{50%{filter:brightness(1.18) drop-shadow(0 0 8px rgba(255,160,255,.9))}}
 .indisco #stickbtn{display:none}

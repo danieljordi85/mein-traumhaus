@@ -67,7 +67,7 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
     fx('💧', x - 20, 520, F, 3); bell(294, 0.025, 0.25); bell(349, 0.025, 0.25, 0.2); pop(tap);
     D.goal = { x: x + 86, y: 650 }; setTimeout(() => { if (here() && D.goal && D.goal.x === x + 86) { fx('💧', x + 60, 560, F, 2); bell(262, 0.025, 0.2); setTimeout(() => { if (D.goal && D.goal.x === x + 86) D.goal = null; }, 1500); } }, 1700);
   });
-  add('st_bench', 830, 634, 152, { act: 'sit' });
+  add('st_bench', 830, 634, 152, { act: 'sit' }).sy = 676;            // sie sitzt VOR der Lehne auf der Bank, die Füsse auf dem Kiesweg (vorher stand die Bank vor ihr)
   if (!WINTER) {
     const pic = add('pk_picnic', 1190, 632, 104, { act: 'pkpic', z: 6 });
     ACT.pkpic = (x) => walkTo(x - 128, 644, () => { if (!here()) return; G.face = 1; fx('🍓', x - 40, 500, F, 2); bell(392, 0.03, 0.3); bell(494, 0.03, 0.35, 0.14); pop(pic); });

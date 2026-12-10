@@ -53,6 +53,10 @@ function shDraw() {
     const b = $('div', 'sh-tab' + (i === shTab ? ' sel' : ''), tabs); b.textContent = t;
     b.addEventListener('pointerdown', (e) => { e.stopPropagation(); shTab = i; tone(700, 0.06, 'sine', 0.06); shDraw(); });
   });
+  if (typeof WINTER !== 'undefined' && WINTER && ACT.xmas) {   // im Winter: Weihnachtsschmuck fürs Haus gibt es hier im Laden (nicht mehr beim Baum)
+    const b = $('div', 'sh-tab xm', tabs); b.textContent = '🎄 Weihnachten';
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); tone(700, 0.06, 'sine', 0.06); shv.classList.remove('on'); ACT.xmas(); });
+  }
   if (shTab < SHOP.length) SHOP[shTab][1].forEach(([n, name, need]) => {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
     need.forEach((nd, i) => shOpt(row, 'f:' + n + ':' + i, (FURN[n] || 0) === i, nd, `<img src="img/${i ? n + '_v' + i : n}.webp">`, () => { FURN[n] = i; try { localStorage.setItem('th_furn', JSON.stringify(FURN)); } catch (_) {} furnApply(n, i); const d = SPR[n][0], f = floors.indexOf(d.parentElement); shShow(f, parseFloat(d.style.left) + parseFloat(d.style.width) / 2, parseFloat(d.style.top) + parseFloat(d.style.height) / 2, i ? 'Schau! Das ist jetzt neu in deinem Haus.' : 'Schau! Das alte Stück ist wieder da.', d); }));

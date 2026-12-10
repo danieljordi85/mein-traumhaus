@@ -117,6 +117,7 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
   // ----- Das Natur-Buch: zweite Seite im Sticker-Album
   const title = skv.querySelector('.sk-title'), tabs = $('div', 'nb-tabs', skv), grid = $('div', 'nb-grid', skv), cap = $('div', 'nb-cap', skv);
   tabs.innerHTML = '<b data-t="s">📒</b><b data-t="n">🌳</b>';
+  const noStk = typeof STK_ON !== 'undefined' && !STK_ON; if (noStk) { tabs.style.display = 'none'; TAB = 'n'; }   // ohne Sticker: nur das Natur-Buch
   function draw() {
     skv.classList.toggle('nat', TAB === 'n'); [...tabs.children].forEach((b) => b.classList.toggle('on', b.dataset.t === TAB)); cap.textContent = '';
     if (TAB !== 'n') return skDraw();
@@ -132,7 +133,7 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
     });
   }
   tabs.addEventListener('pointerdown', (e) => { e.stopPropagation(); const b = e.target.closest('b'); if (!b || b.dataset.t === TAB) return; TAB = b.dataset.t; draw(); S.bell(440, 0.025, 0.3); });
-  const album0 = ACT.album; ACT.album = function () { album0.apply(this, arguments); if (XO === 'album') draw(); };
+  const album0 = ACT.album; ACT.album = function () { if (noStk) TAB = 'n'; album0.apply(this, arguments); if (XO === 'album') draw(); };
 
   // ----- Für andere Orte (Park, extra31.js): neue Einträge anmelden und eine Frage mit drei Bild-Karten stellen
   const addItem = (o) => { if (BY[o.k]) return BY[o.k]; ALL.push(o); BY[o.k] = o; return o; };

@@ -8,14 +8,15 @@ let OUT = (() => {
   try {
     let o = localStorage.getItem('th_outfit'); const se = SEASON_W ? 'w' : 's';
     if (localStorage.getItem('th_outseason') !== se) { if (!o || o === '1' || o === '4') { o = BASE_OUT; localStorage.setItem('th_outfit', o); } localStorage.setItem('th_outseason', se); }
+    if (o === '9') o = BASE_OUT;   /* 9 = Wintermantel für draussen, nie ein gewähltes Kleid (Tester Runde 22: Schrank hing damit) */
     return o || BASE_OUT;
   } catch (_) { return BASE_OUT; }
 })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 19;
-const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 22;
+const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW, PW, PW, PW]; // 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
 const maxX = (f) => MAXW[f];
-const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr'];
+const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr', '💛 Bei der Freundin', '💜 Bei der Freundin', '💙 Beim Freund'];
 const stage = document.getElementById('stage'), world = document.getElementById('world'), fore = document.getElementById('fore');
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 function fit() { const s = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -52,8 +53,10 @@ const LAY = [
   ['pk_bg0', 'pk_bg1', 'pk_bg2', 'pk_bg3', 'pk_bg4'],
   // neue Orte an der Strasse, je ein Raum (extra32.js): 13 Bäckerei, 14 Bibliothek, 15 Post, 16 Tierarzt, 17 Polizei, 18 Feuerwehr
   ['in_bakery'], ['in_library'], ['in_post'], ['in_vet'], ['in_police'], ['in_fire'],
+  // Zimmer der drei Freunde (extra40.js): 19 gelbes Zimmer, 20 lila Zimmer, 21 blaues Zimmer
+  ['in_fr1'], ['in_fr3'], ['in_fr2'],
 ];
-const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
+const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
 LAY.forEach((row, f) => {
   const fl = $('div', 'floor f' + f, world); fl.style.top = -f * PH + 'px'; fl.style.width = maxX(f) + 'px'; floors.push(fl);
   WALLS[f].forEach((x) => { const w = $('div', 'divwall' + (x === WW ? ' outer' : ''), fl); w.style.left = x + 'px'; });
@@ -462,14 +465,14 @@ function closePiano() { if (!CU) return; const c = CU; stopMusic(); CU = null; c
 // ---------- Eingabe ----------
 let camX = 100, camY = 0, camYT = 0, camSpeed = 2.6, follow = true, down = null, drag = false;
 function pt(e) { const r = stage.getBoundingClientRect(), s = r.width / 1024; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
-stage.addEventListener('pointerdown', (e) => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} loadSnd(); } down = pt(e); down.t = e.target; drag = false; });
+stage.addEventListener('pointerdown', (e) => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} loadSnd(); } down = pt(e); down.t = e.target; down.cx = e.clientX; down.cy = e.clientY; drag = false; });
 stage.addEventListener('pointermove', (e) => {
   if (!down) return; const p = pt(e);
   if (drag || Math.abs(p.x - down.x) > 14) { drag = true; follow = false; camX = Math.max(0, Math.min(maxX(G.f) - 1024, camX - (p.x - down.x))); down.x = p.x; }
 });
 addEventListener('pointerup', (e) => {
   if (!down) return; const d = down; down = null; if (drag || G.busy || CU || CK || LN || XO || window.EVON) return;   // während eines Erlebnisses auf der Strasse führt nur das Erlebnis sie
-  const a = d.t.closest && d.t.closest('[data-act]');
+  const a = window.tapAct ? window.tapAct(d.t, d.cx, d.cy) : (d.t.closest && d.t.closest('[data-act]'));   /* tapAct (extra41.js): bei grossen Bildern zählt nur der Umriss, nicht das Rechteck */
   if (a) return ACT[a.dataset.act](+a.dataset.x, a);
   const wx = d.x + camX, wy = Math.max(640, d.y);
   const r = $('div', 'ring', floors[G.f]); r.style.left = wx + 'px'; r.style.top = Math.max(650, Math.min(750, wy)) + 'px'; setTimeout(() => r.remove(), 700);

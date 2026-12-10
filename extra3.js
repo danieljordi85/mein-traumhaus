@@ -53,27 +53,45 @@ ACT.wash = (x) => walkTo(x - 160, 700, () => xOpen('wash', wav, x, waStart));
 const FR_ALL = [['apple', '🍎'], ['banana', '🍌'], ['milk', '🥛'], ['cheese', '🧀'], ['egg', '🥚'], ['carrot', '🥕'], ['grapes', '🍇'], ['cake', '🍰'], ['bread', '🍞'], ['tomato', '🍅'], ['ice cream', '🍦'], ['juice', '🧃'], ['strawberry', '🍓'], ['lemon', '🍋'], ['fish', '🐟'], ['pizza', '🍕']];
 const frv = xView('frv', '<div class="fr-msg"></div><div class="fr-word"></div><div class="lg-prog fr-prog"></div><div class="fr-fridge"></div>'); let FR = null;
 function frNext() {
-  FR.cur = FR.items[Math.floor(Math.random() * FR.items.length)]; const w = frv.querySelector('.fr-word'); w.textContent = FR.cur[0]; w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); say(FR.cur[0]);
+  const rest = FR.items.filter((it) => it !== FR.cur);   // nie zweimal hintereinander das gleiche Wort
+  FR.cur = rest[Math.floor(Math.random() * rest.length)]; FR.sel = null; FR.lock = false; const w = frv.querySelector('.fr-word'); w.textContent = FR.cur[0]; w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
+  const me = FR, cur = FR.cur, mEl = frv.querySelector('.fr-msg'), set = mEl.textContent !== FR_MSG, sayIt = () => { if (FR === me && me.cur === cur && XO === 'fridge') say(cur[0]); };
+  if (set && voWill(FR_MSG) && typeof voAfter === 'function') voAfter(sayIt, 800); else setTimeout(sayIt, 0);   /* wird der Hinweis gesprochen, kommt das Wort danach */
+  frv.querySelectorAll('.fr-food').forEach((c) => { c.classList.remove('sel', 'was', 'yes'); const sm = c.querySelector('small'); if (sm) sm.remove(); });
+  frv.querySelector('.fr-ok').classList.remove('on'); if (set) mEl.textContent = FR_MSG;
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < FR.n ? 'on' : ''}"></i>`; frv.querySelector('.fr-prog').innerHTML = pr;
 }
+const FR_MSG = 'Find the food! Tippe das richtige Essen an.';
+function voWill(T) { return typeof VO !== 'undefined' && !!VO[T] && typeof voSeen !== 'undefined' && !(voSeen[T] && Date.now() - voSeen[T] < 90000); }   // spricht die Stimme diesen Satz jetzt (nicht in den letzten 90 s)?
 function frStart() {
-  FR = { n: 0, items: FR_ALL.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, 8).map((x) => x[1]) };
-  frv.querySelector('.fr-msg').textContent = 'Find the food! Tippe das richtige Essen an.'; const f = frv.querySelector('.fr-fridge'); f.innerHTML = '';
+  FR = { n: 0, cur: null, sel: null, items: FR_ALL.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, 8).map((x) => x[1]) };
+  const f = frv.querySelector('.fr-fridge'); f.innerHTML = ''; frv.querySelector('.fr-msg').textContent = '';
   FR.items.forEach((it) => {
-    const b = $('div', 'fr-food', f); b.textContent = it[1];
-    b.addEventListener('pointerdown', (e) => {
-      e.stopPropagation(); if (!FR || FR.lock) return;
-      if (it !== FR.cur) { b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); tone(220, 0.2, 'triangle', 0.08); return; }
-      FR.lock = true; b.classList.add('yes'); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); FR.n++; const me = FR;
-      setTimeout(() => {
-        if (FR !== me) return; b.classList.remove('yes'); me.lock = false;
-        if (me.n < 5) return frNext();
-        me.lock = true; frv.querySelector('.fr-msg').textContent = 'Alle fünf Wörter gefunden.'; frv.querySelector('.fr-word').textContent = '✓'; doneCalm(frv); setTimeout(() => { if (FR === me && XO === 'fridge') frStart(); }, 3000);
-      }, 800);
+    const b = $('div', 'fr-food', f); b.innerHTML = '<span>' + it[1] + '</span>'; b.it = it;
+    b.addEventListener('pointerdown', (e) => {   // antippen = auswählen, erst der grüne Haken prüft (Raten durch Herumtippen bringt nichts)
+      e.stopPropagation(); if (!FR || FR.lock) return; FR.sel = b;
+      frv.querySelectorAll('.fr-food').forEach((c) => c.classList.toggle('sel', c === b)); frv.querySelector('.fr-ok').classList.add('on'); tone(660, 0.08, 'sine', 0.05);
     });
   });
   frNext();
 }
-frv.querySelector('.fr-word').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (FR) say(FR.cur[0]); });
+function frCheck() {
+  if (!FR || FR.lock || !FR.sel) return; FR.lock = true; const b = FR.sel, me = FR; frv.querySelector('.fr-ok').classList.remove('on'); b.classList.remove('sel');
+  if (b.it !== FR.cur) {   // falsch: sie sieht und hört, wie ihr Essen auf Englisch heisst, danach kommt ein anderes Wort
+    b.classList.add('was'); const sm = document.createElement('small'); sm.textContent = b.it[0]; b.appendChild(sm); tone(440, 0.14, 'sine', 0.05);
+    const T = 'Schau, wie dein Essen heisst.', name = () => { if (FR !== me || XO !== 'fridge') return; say(b.it[0]); setTimeout(() => { if (FR === me && XO === 'fridge') frNext(); }, 2250); };
+    if (voWill(T) && typeof voAfter === 'function') voAfter(name, 800); else setTimeout(name, 350);   /* wird der Satz gesprochen, kommt das Wort erst danach (sonst schneidet der Satz das Wort ab) */
+    frv.querySelector('.fr-msg').textContent = T; return;
+  }
+  b.classList.add('yes'); const sm = document.createElement('small'); sm.textContent = b.it[0]; b.appendChild(sm); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); setTimeout(() => { if (FR === me && XO === 'fridge') say(b.it[0]); }, 400); FR.n++;
+  let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < FR.n ? 'on' : ''}"></i>`; frv.querySelector('.fr-prog').innerHTML = pr;
+  setTimeout(() => {
+    if (FR !== me || XO !== 'fridge') return;
+    if (me.n < 5) return frNext();
+    frv.querySelector('.fr-msg').textContent = 'Alle fünf Wörter gefunden.'; frv.querySelector('.fr-word').textContent = '✓'; doneCalm(frv); setTimeout(() => { if (FR === me && XO === 'fridge') frStart(); }, 3000);
+  }, 1500);
+}
+{ const k = document.createElement('div'); k.className = 'fr-ok'; k.textContent = '✓'; frv.appendChild(k); k.addEventListener('pointerdown', (e) => { e.stopPropagation(); frCheck(); }); }
+frv.querySelector('.fr-word').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (FR && FR.cur && !FR.lock) say(FR.cur[0]); });
 ACT.fridge = (x) => walkTo(x + 190, 700, () => xOpen('fridge', frv, x, frStart));
 window.__x3 = { to: () => TO, wa: () => WA, fr: () => FR };

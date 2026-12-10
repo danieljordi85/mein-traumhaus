@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Jahreszeit: Sommer oder Winter. Knopf neben Tag und Nacht; ohne Wahl gilt der Kalender (Dezember bis Februar = Winter). ----------
 // WINTER steht schon in extra17.js fest. Hier wird der Garten und alles Sommerliche passend umgestellt.
-const seBtn = $('div', '', stage); seBtn.id = 'seasonbtn'; seBtn.innerHTML = (WINTER ? '❄️' : '🌻') + '<i>🔄</i>'; seBtn.dataset.act = 'season'; seBtn.dataset.x = 0;
+const seBtn = $('div', '', stage); seBtn.id = 'seasonbtn'; seBtn.innerHTML = (WINTER ? '❄️' : '🌻');   // ohne das Pfeil-Zeichen (Daniel 10.12.) seBtn.dataset.act = 'season'; seBtn.dataset.x = 0;
 ACT.season = () => {
   if (G.use || G.sit || G.busy) return; try { localStorage.setItem('th_season', WINTER ? 's' : 'w'); } catch (_) {}
   tone(880, 0.12, 'sine', 0.09); tone(1320, 0.2, 'sine', 0.08, 0.1); lgToast(WINTER ? 'Der Sommer kommt!' : 'Der Winter kommt!', 1500);

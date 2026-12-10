@@ -117,20 +117,17 @@ const fqv = xView('fqv', '<img class="fr-big"><div class="fq-box"><small class="
 let fqLock = false;
 function fqOpen(i) {
   const f = TFR[i];
-  xOpen('fquiz', fqv, f.yx, () => {
+  const fqStart = () => {
     const t = fqMake(i); fqLock = false; fqv.querySelector('.fr-big').src = 'img/' + (WINTER ? f.img + '_w' : f.img) + '.webp';
     fqv.querySelector('.fq-name').textContent = frName(i); fqv.querySelector('.fq-head').textContent = t.head; fqv.querySelector('.fq-q').textContent = t.q;
     const c = fqv.querySelector('.fq-opts'); c.innerHTML = '';
     const fqRight = (b) => { fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Richtig!'; doneCalm(fqv);
       setTimeout(() => { if (XO !== 'fquiz') return; closeX(); setTimeout(() => { frSay(i, 5, ['Das war toll! Noch ein Rätsel?', 'Du reimst wie ein Profi!', 'Na gut, du hast gewonnen!'][i]); fx('⭐', f.yx, WALL - 250, 5, 3); }, 450); }, 1700); };
     if (t.num !== undefined) { numPad(c, t.num, (b) => { if (!fqLock) fqRight(b); }, () => { tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
-    t.o.forEach((o, k) => { const b = $('div', 'fq-o ' + t.oc, c); b.textContent = o; b.addEventListener('pointerdown', (e) => {
-      e.stopPropagation(); if (fqLock) return;
-      if (k !== t.ok) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Fast! Probier es nochmal.'; return; }
-      fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Richtig!'; doneCalm(fqv);
-      setTimeout(() => { if (XO !== 'fquiz') return; closeX(); setTimeout(() => { frSay(i, 5, ['Das war toll! Noch ein Rätsel?', 'Du reimst wie ein Profi!', 'Na gut, du hast gewonnen!'][i]); fx('⭐', f.yx, WALL - 250, 5, 3); }, 450); }, 1700);
-    }); });
-  });
+    pickOk(c, { opts: t.o, ok: t.ok, cls: 'fq-o', oc: t.oc, mean: null, speak: false, busy: () => fqLock || XO !== 'fquiz', right: (b) => fqRight(b),
+      wrong: () => { fqv.querySelector('.fq-head').textContent = 'Das war es nicht. Ich habe noch eins!'; setTimeout(() => { if (XO === 'fquiz' && !fqLock) fqStart(); }, 2300); } });
+  };
+  xOpen('fquiz', fqv, f.yx, fqStart);
 }
 
 // Hüpfspiel auf dem Pausenplatz: auf die richtige Zahl hüpfen (Zahl, Zahlwort, kleine Rechnung, Nachbarzahl)
@@ -191,11 +188,11 @@ const LSK = [['read', '📖', 'Lesen'], ['math', '🔢', 'Rechnen'], ['eng', '�
 const lsv = xView('lsv', '<div class="ls-board"><div class="ls-head"></div><div class="ls-pick"></div><div class="ls-task"><div class="ls-q"></div><div class="ls-dots"></div><div class="ls-opts"></div></div><div class="ls-bells"></div><div class="ls-prog"></div></div>');
 const lsQ = (s) => lsv.querySelector(s); let LS = null;
 LSK.forEach(([k, ic, name]) => { const b = $('div', 'ls-card', lsQ('.ls-pick')); b.innerHTML = `<span>${ic}</span>${name}`; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (LS) return; tone(880, 0.12, 'sine', 0.09); LS = { k, n: 0, lock: false }; lsShow(); lsNext(); }); });
-const LS_BELL = [[523, '#ff6f91'], [659, '#ffc75f'], [784, '#5fd08a'], [1047, '#5fb4ff']];
+const LS_BELL = [[262, '#ff6f91'], [330, '#ffc75f'], [392, '#5fd08a'], [523, '#5fb4ff']];   /* eine Oktave tiefer (Daniel: leise und tief; Tester Ganzspiel: 1047 Hz bei 0.16 war viel lauter als alles andere) */
 LS_BELL.forEach(([fq], i) => { const b = $('div', 'ls-bell b' + i, lsQ('.ls-bells')); b.textContent = '🔔'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); lsBell(i); }); });
 function lsShow() { lsQ('.ls-pick').style.display = LS ? 'none' : 'flex'; lsQ('.ls-task').style.display = LS && LS.k !== 'mus' ? 'flex' : 'none'; lsQ('.ls-bells').style.display = LS && LS.k === 'mus' ? 'flex' : 'none'; lsProg(); }
 function lsProg() { let s = ''; if (LS) for (let i = 0; i < 5; i++) s += `<i class="${i < LS.n ? 'on' : ''}"></i>`; lsQ('.ls-prog').innerHTML = s; }
-function lsRing(i) { const b = lsQ('.ls-bells').children[i]; tone(LS_BELL[i][0], 0.55, 'sine', 0.16); tone(LS_BELL[i][0] * 2, 0.3, 'sine', 0.05); b.classList.remove('lsr'); void b.offsetWidth; b.classList.add('lsr'); }
+function lsRing(i) { const b = lsQ('.ls-bells').children[i]; tone(LS_BELL[i][0], 0.55, 'sine', 0.06); tone(LS_BELL[i][0] * 2, 0.3, 'sine', 0.02); b.classList.remove('lsr'); void b.offsetWidth; b.classList.add('lsr'); }
 function lsPlay() { const c = LS; c.lock = true; c.at = 0; lsQ('.ls-head').textContent = 'Hör gut zu!'; c.seq.forEach((b, j) => setTimeout(() => { if (LS === c) lsRing(b); }, 700 + j * 720)); setTimeout(() => { if (LS === c) { c.lock = false; lsQ('.ls-head').textContent = 'Jetzt du! Spiele die Glocken in der gleichen Reihenfolge.'; } }, 700 + c.seq.length * 720); }
 function lsBell(i) {
   if (!LS || LS.k !== 'mus' || LS.lock) return; lsRing(i);
@@ -209,11 +206,9 @@ function lsNext() {
   lsQ('.ls-dots').textContent = t.dots ? '●'.repeat(t.dots[0]) + '   ' + '●'.repeat(t.dots[1]) : '';
   const o = lsQ('.ls-opts'); o.innerHTML = '';
   if (t.num !== undefined) { numPad(o, t.num, () => { if (LS !== c || c.lock) return; c.lock = true; lsQ('.ls-head').textContent = 'Richtig!'; lsRight(); }, () => { tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
-  t.opts.forEach((v, i) => { const b = $('div', 'ls-o ' + t.oc, o); b.textContent = v; b.addEventListener('pointerdown', (e) => {
-    e.stopPropagation(); if (LS !== c || c.lock) return;
-    if (i !== t.ok) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Fast! Probier es nochmal.'; return; }
-    c.lock = true; b.classList.add('yes'); if (t.say) say(t.say); lsRight();
-  }); });
+  pickOk(o, { opts: t.opts, ok: t.ok, cls: 'ls-o', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => LS !== c || c.lock || c.t !== t,
+    right: (b) => { c.lock = true; b.classList.add('yes'); if (t.say) say(t.say); lsRight(); },
+    wrong: () => { lsQ('.ls-head').textContent = 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LS === c && c.t === t && !c.lock) lsNext(); }, 2300); } });
 }
 function lsRight() {
   const c = LS; tone(784, 0.15, 'sine', 0.12, 0.35); tone(1047, 0.25, 'sine', 0.12, 0.47); c.n++; lsProg();

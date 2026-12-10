@@ -174,7 +174,8 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
     const target = SEE.on ? Math.sin((now - SEE.t0) / 620) * 9 - 0.01 : 9; SEE.a += (target - SEE.a) * 0.18; board.style.transform = `rotate(${SEE.a}deg)`;       // ohne Kinder liegt das Brett rechts auf
     if (SEE.on) {
       const l = seat(-1, SEE.a), r = seat(1, SEE.a); see.sx = l.x + 4; see.sy = l.y + 74; see.ss = 0.66; see.sf = 1;
-      if (Math.hypot(D.x - (SX + 86), D.y - (SY - 2)) < 90 || SEE.dog) { SEE.dog = true; D.x = r.x + 6; D.y = r.y + 30; D.face = -1; D.goal = { x: D.x, y: D.y, tag: 'see' }; }
+      if (SEE.fr && SEE.fr()) { SEE.dog = false; if (D.goal && D.goal.tag === 'see') D.goal = null; }   // ein Freund ist dabei: er sitzt gegenüber (extra39.js), der Hund schaut zu
+      else if (Math.hypot(D.x - (SX + 86), D.y - (SY - 2)) < 90 || SEE.dog) { SEE.dog = true; D.x = r.x + 6; D.y = r.y + 30; D.face = -1; D.goal = { x: D.x, y: D.y, tag: 'see' }; }
     } else SEE.dog = false;
     if (CLIMB) G.scale = 0.93 / (0.9 + (G.y - 640) / 110 * 0.14);
   }
@@ -217,5 +218,5 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
     requestAnimationFrame(tick);
   })(last);
 
-  window.__x31 = { PK: () => PK, DUCKS, FEED, SQ, B, SEE, enter: (x) => tnGo(F, x || 262), HX, SX, RX, AX, FEEDX };
+  window.__x31 = { PK: () => PK, DUCKS, FEED, SQ, B, SEE, seat, SY, enter: (x) => tnGo(F, x || 262), HX, SX, RX, AX, FEEDX };
 })();

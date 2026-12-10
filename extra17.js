@@ -80,7 +80,7 @@ const XLA = { 0: [xlMake(0, 0, WW, 56)], 1: [xlMake(1, 0, WW, 56)], 2: [xlMake(2
 const XLR = [[0, 'Stock 1', 0, 900], [1, 'Stock 2', 1, 900], [2, 'Stock 3', 2, 900], ['g', 'Garten', 0, WW + 700]];
 function xlApply(a) { const c = WINTER ? XM.lt[a] || 0 : 0; XLA[a].forEach((o) => { o.s.style.display = c ? '' : 'none'; if (c) o.bulbs.forEach(([h, k], i) => { const col = XL[c][i % XL[c].length]; h.setAttribute('fill', col); k.setAttribute('fill', col); }); }); }
 
-// ===== Weihnachts-Auswahl (öffnet sich beim Baum über "Haus schmücken"): Baum, Lichter, Deko aussuchen und mit Sternen kaufen =====
+// ===== Weihnachts-Auswahl (öffnet sich im Laden 🛍️ über den Reiter "🎄 Weihnachten"; früher beim Baum): Baum, Lichter, Deko aussuchen und mit Sternen kaufen =====
 const xmv = xView('xmv', '<div class="sh-title">Schmücke dein Haus für Weihnachten!</div><div class="sh-tabs"></div><div class="sh-list"></div>');
 let xmTab = 0, xmAsk = null;
 function xmOpt(row, key, need, inner, sel, pick) {
@@ -99,11 +99,12 @@ function xmOpt(row, key, need, inner, sel, pick) {
 const xmDots = (c) => c ? '<div class="xm-dots">' + [0, 1, 2, 3, 4].map((i) => `<i style="background:${XL[c][i % XL[c].length]};color:${XL[c][i % XL[c].length]}"></i>`).join('') + '</div>' : '<span class="xm-off">🚫</span>';
 function xmDraw() {
   const tabs = xmv.querySelector('.sh-tabs'), list = xmv.querySelector('.sh-list'); tabs.innerHTML = ''; list.innerHTML = '';
+  { const b = $('div', 'sh-tab back', tabs); b.textContent = '‹ Möbel'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); tone(700, 0.06, 'sine', 0.06); xmv.classList.remove('on'); ACT.shop(); }); }
   ['Baum', 'Lichter', 'Im Haus', 'Garten'].forEach((t, i) => { const b = $('div', 'sh-tab' + (i === xmTab ? ' sel' : ''), tabs); b.textContent = t; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); xmTab = i; xmAsk = null; tone(700, 0.06, 'sine', 0.06); xmDraw(); }); });
   if (xmTab === 0) {
     const row = $('div', 'sh-row xm-big', list); $('div', 'sh-lab', row).textContent = 'Baum';
     [0, 6, 10].forEach((need, j) => { const i = j + 1; xmOpt(row, 'x:t:' + i, need, `<img src="img/${XT_TREES[i]}.webp">`, XM.tree === i, () => { XM.tree = i; xtRefit(); xmSave(); xTreeApply(); shShow(0, XT_X, 380, 'Dein neuer Baum steht! Tippe ihn an und schmücke ihn.', xTree); }); });
-    $('div', 'xm-hint', list).innerHTML = '🎄 Such dir deinen Baum aus. Dein Schmuck bleibt daran hängen.<br>🎅 Die Weihnachtsmütze findest du am Schminktisch.<br>📅 Der Adventskalender hängt im Wohnzimmer an der Wand.';
+    $('div', 'xm-hint', list).innerHTML = '🎄 Such dir deinen Baum aus. Tippe ihn im Wohnzimmer an, dann kannst du ihn schmücken.<br>🎅 Die Weihnachtsmütze findest du am Schminktisch.<br>📅 Der Adventskalender hängt im Wohnzimmer an der Wand.';
   } else if (xmTab === 1) XLR.forEach(([a, name, f, x]) => {
     const row = $('div', 'sh-row', list); $('div', 'sh-lab', row).textContent = name;
     [0, 1, 2, 3].forEach((c) => xmOpt(row, 'x:l:' + a, c ? 3 : 0, xmDots(c), (XM.lt[a] || 0) === c, () => { XM.lt[a] = c; xmSave(); xlApply(a); shShow(f, a === 'g' ? x : (G.f === f ? G.x + 230 : x), 120, c ? 'Schau! Die Lichterkette leuchtet.' : 'Die Lichterkette ist aus.', null); }));
@@ -118,7 +119,7 @@ function xmDraw() {
 ACT.xmas = () => { if (G.use || G.sit) return; XO = 'xmas'; xStars(xmv.querySelector('.xv-stars')); xmAsk = null; xmv.querySelector('.sh-title').textContent = 'Schmücke dein Haus für Weihnachten!'; xmDraw(); xmv.classList.add('on'); tone(880, 0.08, 'sine', 0.07); };
 
 // ===== Nahansicht: den Baum schmücken (Schmuck an den Baum ziehen), mit Wünschen zum Zählen =====
-const xtv = xView('xtv', '<div class="sh-title xt-msg"></div><div class="xt-host"><img class="xt-img"><div class="xt-ov"></div></div><div class="xt-side"><div class="xt-lab">Spitze</div><div class="xt-row xt-tops"></div><div class="xt-lab">Lichter</div><div class="xt-row xt-lts"></div><div class="xt-lab">Schmuck: antippen oder ziehen</div><div class="xt-pal"></div><div class="xt-btns"><div class="xt-clr">🧹 Alles abräumen</div><div class="xt-house">🎁 Haus schmücken</div></div></div>');
+const xtv = xView('xtv', '<div class="sh-title xt-msg"></div><div class="xt-host"><img class="xt-img"><div class="xt-ov"></div></div><div class="xt-side"><div class="xt-lab">Spitze</div><div class="xt-row xt-tops"></div><div class="xt-lab">Lichter</div><div class="xt-row xt-lts"></div><div class="xt-lab">Schmuck: antippen oder ziehen</div><div class="xt-pal"></div><div class="xt-btns"><div class="xt-clr">🧹 Alles abräumen</div><div class="xt-house" style="display:none"></div></div></div>');
 const XTH = 596, XTL = 44, XTT = 158; let xtW = 0, xtD = null, xtWi = null, xtClr = 0;
 const xtHost = xtv.querySelector('.xt-host'), xtOv = xtHost.querySelector('.xt-ov'), xtMsg = xtv.querySelector('.xt-msg');
 const XW = [[1, 'rote Kugeln'], [2, 'goldene Kugeln'], [3, 'rosa Kugeln'], [5, 'lila Kugeln'], [7, 'blaue Kugeln'], [8, 'grüne Kugeln'], [13, 'Zuckerstangen'], [15, 'Glocken'], [16, 'Schleifen'], [17, 'Schneeflocken'], [18, 'Engel'], [19, 'Herzen'], [20, 'Geschenke'], [21, 'Sterne'], [23, 'Rentiere'], [24, 'Tannzapfen']];
@@ -203,20 +204,28 @@ function xcDraw() {
       if (d > t) { xcv.querySelector('.xc-title').textContent = 'Das geht erst am ' + d + '. Dezember auf.'; tone(220, 0.15, 'square', 0.05); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); return; }
       xcAsk(d); }); });
 }
-function xcAsk(d) {
+function xcAsk(d, att = 0) {
   xcCur = d; const box = xcv.querySelector('.xc-task'), q = box.querySelector('.xc-q'), an = box.querySelector('.xc-ans'), r = (k, m) => (d * k + 3) % m; let opts, right;
   if (d % 3 === 0) { const a = 4 + r(7, 9), b = 2 + r(5, 7); if (d % 2) { q.innerHTML = `Rechne! <b>${a + b} − ${b} = ?</b>`; right = a; } else { q.innerHTML = `Rechne! <b>${a} + ${b} = ?</b>`; right = a + b; } opts = [right, right + 1 + (d % 2), right - 1 - (d % 4 ? 0 : 1)]; }
-  else if (d % 3 === 1) { const i = r(1, XCW.length); q.innerHTML = `Lies das Wort! <b>${XCW[i][0]}</b>`; right = XCW[i][1]; opts = [right, XCW[(i + 2) % XCW.length][1], XCW[(i + 5) % XCW.length][1]]; }
-  else { const i = r(1, XCE.length); q.innerHTML = `Wie heisst das auf Englisch? <b class="xc-big">${XCE[i][1]}</b>`; right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
-  for (let k = 0; k < d % 3; k++) opts.push(opts.shift());
+  else if (d % 3 === 1) { const i = (r(1, XCW.length) + att * 2) % XCW.length; q.innerHTML = `Lies das Wort! <b>${XCW[i][0]}</b>`; right = XCW[i][1]; opts = [right, XCW[(i + 2) % XCW.length][1], XCW[(i + 5) % XCW.length][1]]; }
+  else { const i = (r(1, XCE.length) + att * 3) % XCE.length; q.innerHTML = `Wie heisst das auf Englisch? <b class="xc-big">${XCE[i][1]}</b>`; right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
+  for (let k = 0; k < (d + att) % 3; k++) opts.push(opts.shift());
   const xcOk = () => { xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); doneCalm(xcv); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' ist für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); };
   if (d % 3 === 0) {   // Rechnen: die Zahl selber eintippen
     numPad(an, right, () => { if (xcCur === d) setTimeout(xcOk, 500); }, () => { tone(220, 0.2, 'triangle', 0.08); q.innerHTML = q.innerHTML.replace(/^(Rechne!|Fast! Rechne nochmal\.)/, 'Fast! Rechne nochmal.'); });
     box.classList.add('on'); tone(880, 0.1, 'sine', 0.08); return;
   }
-  an.innerHTML = ''; opts.forEach((o) => { const b = $('div', 'xc-a', an); b.textContent = o; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d) return;
-    if (o !== right) { tone(220, 0.2, 'triangle', 0.08); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); q.innerHTML = q.innerHTML.replace(/^(Fast! Probier es nochmal\. )?/, 'Fast! Probier es nochmal. '); return; }
-    xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); doneCalm(xcv); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' ist für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); }); });
+  // Lesen und Englisch (Daniel 10.12.): antippen = auswählen, ein englisches Wort wird dabei GESPROCHEN. Erst der grüne Knopf prüft.
+  // Falsch: die gewählte Karte zeigt, was sie bedeutet, dann kommt ein ANDERES Wort. So bringt blosses Herumtippen nichts.
+  const eng = d % 3 === 2, tab = eng ? XCE : XCW, mean = (o) => { const t = tab.find((w) => w[eng ? 0 : 1] === o); return t ? t[eng ? 1 : 0] : ''; };
+  an.innerHTML = ''; let sel = null, lock = false; const okB = $('div', 'xc-ok', an); okB.innerHTML = '✓';
+  opts.forEach((o) => { const b = $('div', 'xc-a' + (eng ? ' en' : ''), an); b.innerHTML = (eng ? '<i>🔊</i>' : '') + '<span>' + o + '</span>'; an.insertBefore(b, okB);
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d || lock) return;
+      sel = o; an.querySelectorAll('.xc-a').forEach((x) => x.classList.toggle('sel', x === b)); okB.classList.add('on'); if (eng && typeof say === 'function') say(o); else tone(880, 0.08, 'sine', 0.07); }); });
+  okB.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d || lock || sel === null) return; lock = true; const b = an.querySelector('.xc-a.sel');
+    if (sel === right) { if (eng && typeof say === 'function') say(right); b.classList.add('yes'); b.innerHTML = eng ? '<em>' + mean(right) + '</em><span>' + right + '</span>' : '<span>' + right + '</span><small>' + mean(right) + '</small>'; setTimeout(() => { if (xcCur === d) xcOk(); }, eng ? 1500 : 900); return; }
+    b.classList.add('was'); b.innerHTML = eng ? '<em>' + mean(sel) + '</em><span>' + sel + '</span>' : '<span>' + sel + '</span><small>' + mean(sel) + '</small>'; if (eng && typeof say === 'function') say(sel); else calmTone();   // kein Fehlerton: sie sieht, was ihre Karte bedeutet
+    setTimeout(() => { if (xcCur === d && XO === 'xcal') xcAsk(d, att + 1); }, 2200); });
   box.classList.add('on'); tone(880, 0.1, 'sine', 0.08);
 }
 function xcStart() { xcCur = 0; xcv.querySelector('.xc-task').classList.remove('on'); xcTitle(); xcDraw(); }
@@ -224,4 +233,5 @@ ACT.xcal = (x) => walkTo(x + 120, 700, () => xOpen('xcal', xcv, x, xcStart));
 
 // alles Gemerkte anwenden
 xTreeApply(); XD.forEach((d) => xdApply(d[0])); xAdvApply(); Object.keys(XLA).forEach(xlApply); xCalApply();
+if (WINTER && typeof shBtn !== 'undefined') { const t = $('i', 'sh-xm', shBtn); t.textContent = '🎄'; }
 window.__x17 = { XM, xtIn, xtFit, xmSave, xTreeApply, xcDay };

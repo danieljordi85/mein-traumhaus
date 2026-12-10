@@ -3,7 +3,7 @@
 // Drinnen trägt sie wieder ihren gewählten Look. Der Kopf bleibt frei, so passen Haarfarbe, Mützen und Schmuck weiter. ----------
 if (WINTER && MAN.girl_1_o9 && MAN.w8__o9) {
   const LOOK_IN = OUT;
-  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f >= 11;   // auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an
+  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || (G.f >= 11 && G.f < 19);   // auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an
   const setLook = (o, quiet) => {
     if (OUT === o) return; OUT = o;
     ['girl_1', 'w_sit'].forEach((n) => {

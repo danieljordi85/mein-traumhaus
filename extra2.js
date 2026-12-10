@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Nahansichten Paket 2: Schminktisch, Kommode, Aquarium ----------
 function xView(id, html) { const v = $('div', 'xv', stage); v.id = id; v.innerHTML = html + '<div class="cbtn xv-x"><span>✕</span><small>Zurück</small></div><div class="cstars xv-stars"></div>'; v.addEventListener('pointerdown', (e) => e.stopPropagation()); v.querySelector('.xv-x').addEventListener('pointerdown', (e) => { e.stopPropagation(); closeX(); }); return v; }
-function xOpen(name, v, x, start) { XO = name; zoomTo(x); xStars(v.querySelector('.xv-stars')); setTimeout(() => { if (XO !== name) return; start(); v.classList.add('on'); }, 550); }
+function xOpen(name, v, x, start) { XO = name; zoomTo(x); xStars(v.querySelector('.xv-stars')); setTimeout(() => { if (XO !== name) return; try { start(); } catch (e) { console.error('xOpen ' + name, e); closeX(); return; } v.classList.add('on'); }, 550); }   /* ein Fehler beim Aufbau darf nie einen Zoom ohne Ausgang hinterlassen */
 const closeX1 = closeX; closeX = function () { document.querySelectorAll('.xv').forEach((v) => v.classList.remove('on')); clearInterval(aqTimer); closeX1(); };
 
 // ===== Schminktisch: Farben für Haare, Lippen, Augen, Wangen und Schmuck. Alles bleibt gespeichert. =====

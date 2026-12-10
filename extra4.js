@@ -33,9 +33,10 @@ function wdPrev() {   // Vorschau: gewählter Look mit gewählter Farbe, dazu ih
   ok.classList.toggle('go', changed && (mine || can)); ok.classList.toggle('no', !mine && !can); ok.firstChild.textContent = mine ? '✓' : can ? '🛍️' : '🔒';
   ok.lastChild.textContent = !mine ? (can ? 'Kaufen für ' + need + ' ⭐' : 'Noch ' + (need - starCount) + ' ⭐ sammeln') : changed ? 'Anziehen' : 'Fertig';
 }
+function wdCur() { const has = (o) => WD.some((w) => w[0] === o); if (has(OUT)) return OUT; let o = null; try { o = localStorage.getItem('th_outfit'); } catch (_) {} return has(o) ? o : WD[0][0]; }   // was sie drinnen trägt (trägt sie gerade den Mantel: ihr gespeichertes Kleid)
 function wdStart() {
   const row = wdv.querySelector('.wd-row'), msg = wdv.querySelector('.wd-msg'), cols = wdv.querySelector('.wd-cols'); row.innerHTML = ''; cols.innerHTML = '';
-  wdSel = OUT; wdCol = cloIdx(); msg.textContent = 'Was ziehst du heute an?';
+  wdSel = wdCur(); wdCol = cloIdx();   /* trägt sie etwas, das nicht im Schrank hängt (Mantel), startet die Auswahl beim ersten Kleid */ msg.textContent = 'Was ziehst du heute an?';
   WD.forEach(([id, name, need, img]) => {
     const c = $('div', 'wd-card', row); c.dataset.id = id;
     c.innerHTML = `<div class="wd-pic"><img src="img/${img}.webp"></div><b>${name}</b>` + (ownHas('o' + id, need) ? '<small>gehört dir</small>' : `<small class="wd-pr">${need} ⭐</small>`);

@@ -22,12 +22,12 @@
     if (list.dataset.h !== h) { list.dataset.h = h; list.innerHTML = '<b>🛒</b>' + h; }
   };
   // ----- Mama sagt, was ansteht
-  const say = (text, head) => { npcSay(M, text, head || 'Mama sagt:'); setTimeout(() => voPlay(text), 350); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11); };
+  const say = (text, head) => { npcSay(M, text, head || 'Mama sagt:'); (typeof voAfter === 'function' ? voAfter : setTimeout)(() => voPlay(text), 350);   /* wartet, bis ein laufender Satz fertig ist */ tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11); };
   const call = $('div', 'day-call', stage); let callT = 0;
   const callOut = (text) => {                                        // sie ist nicht bei Mama: Mama ruft durchs Haus
     if (DY.ph !== 1 && DY.heard !== DY.ph) { DY.heard = DY.ph; keep(); }
     if (G.f === M.f && Math.abs(G.x - M.x) < 820 && M.el.style.opacity !== '0') { say(text, 'Mama ruft:'); return; }
-    call.innerHTML = '<small>Mama ruft:</small>' + text; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200); setTimeout(() => voPlay(text), 350); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11);
+    call.innerHTML = '<small>Mama ruft:</small>' + text; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200); (typeof voAfter === 'function' ? voAfter : setTimeout)(() => voPlay(text), 350); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11);
   };
   const pending = () => !night() && !M.task;
   // Schule und Bett gelten, bis sie getan sind: ein Tipp auf Mama wiederholt den Ruf (Runde 18: sonst rief sie "Zeit für die Schule!" und fragte beim Antippen nach einem Kuchen)

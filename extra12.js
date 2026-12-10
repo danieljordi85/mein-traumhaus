@@ -95,7 +95,7 @@ setInterval(() => {
     if (bowl.t % 3 === 0) tone(180 + Math.random() * 60, 0.05, 'square', 0.03);
     if (bowl.t > 26) {
       BW = 0; dog.classList.remove('deat'); bowl.classList.remove('full'); D.goal = null; D.hop = 1; bark(); fx('💗', D.x, D.y - 190, 0, 3);
-      if (!bwStar) { bwStar = true; lgStar(); lgToast('Der Hund ist satt und glücklich! +1 ⭐'); } else lgToast('Der Hund ist satt und glücklich!');
+      if (typeof jobPay === 'function' ? jobPay('dog') : !bwStar) { bwStar = true; lgStar(); lgToast('Der Hund ist satt und glücklich! +1 ⭐'); } else lgToast('Der Hund ist satt und glücklich!');
     }
   }
 }, 200);
@@ -104,7 +104,7 @@ setInterval(() => {
 let washNeed = false, lgUse = null; const sinkEl = SPR.sink_bath[0];
 { const t0 = ACT.teeth; ACT.teeth = (x) => (washNeed ? walkTo(x + 150, 700, () => {
   washNeed = false; sinkEl.classList.remove('lgpulse'); G.face = -1; fx('🫧', x, WALL - 250, G.f, 4); tone(900, 0.15, 'sine', 0.05); tone(1100, 0.15, 'sine', 0.05, 0.2);
-  setTimeout(() => { lgStar(); lgToast('Saubere Hände! Super! +1 ⭐'); }, 900);
+  setTimeout(() => { if (typeof jobPay !== 'function' || jobPay('hands')) { lgStar(); lgToast('Saubere Hände! Super! +1 ⭐'); } else lgToast('Saubere Hände! Super!'); }, 900);
 }) : t0(x)); }
 
 // 6 Kuchen nur, wenn vorher gebacken wurde

@@ -118,8 +118,8 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
     else if (p === 2 && L.t > 1.4) go(3, 'r');
     else if (p === 3 && L.t > 1.0 && zebraFree(c)) { go(4, 'r', 'g'); if (Math.abs(G.x - c.mid) < 900) { bell(523, 0.03, 0.5); bell(659, 0.03, 0.6, 0.14); } }
     else if (p === 4 && L.t > 8) go(5, 'r', 'b');
-    else if (p === 5 && L.t > 2.6 && !CR && !DR && !PC) go(6, 'r', 'r');
-    else if (p === 6 && L.t > 1.6 && !CR && !DR) go(7, 'ry');
+    else if (p === 5 && L.t > 2.6 && !CR && !DR && !KR && !PC) go(6, 'r', 'r');
+    else if (p === 6 && L.t > 1.6 && !CR && !DR && !KR) go(7, 'ry');
     else if (p === 7 && L.t > 0.9) go(0, 'g');
   }
 
@@ -152,10 +152,10 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
       });
     }
     c.x = x === undefined ? (ln.dir > 0 ? -w - 30 : WORLD + 30) : x;
-    CARS.push(c); if (!kdF) { ln.last = c; ln.gap = 760 + Math.random() * 1500; } return c;
+    CARS.push(c); if (!kdF) { ln.last = c; ln.gap = 1500 + Math.random() * 2600; /* ruhiger Verkehr (Daniel 10.12.: vorher 760 + 0..1500 war zu viel) */ } return c;
   }
-  for (let x = 300; x < WORLD - 400; x += 1250 + Math.random() * 900) spawn(0, x);
-  for (let x = 900; x < WORLD - 400; x += 1250 + Math.random() * 900) spawn(1, x);
+  for (let x = 300; x < WORLD - 400; x += 2300 + Math.random() * 1800) spawn(0, x);
+  for (let x = 1500; x < WORLD - 400; x += 2300 + Math.random() * 1800) spawn(1, x);
   const ACC = 380;
   function carStep(dt) {
     const onRoad = G.f === F && G.y > 449 && G.y < 606, v0 = camX - 420, v1 = camX + 1024 + 420;
@@ -183,6 +183,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
         }
         if (onRoad) { const dG = (G.x - front) * ln.dir - 80; if (dG > -120 && dG < 600) dist = Math.min(dist, Math.max(0, dG)); }   // nie auf sie zufahren
         if (DR) { const dG = (D.x - front) * ln.dir - 80; if (dG > -120 && dG < 600) dist = Math.min(dist, Math.max(0, dG)); }      // und nie auf den Hund
+        if (KR) { const dG = (ST.KID.x - front) * ln.dir - 80; if (dG > -120 && dG < 600) dist = Math.min(dist, Math.max(0, dG)); }   // und nie auf das Kind, das mitkommt (extra39.js)
         const want = dist <= 1 ? 0 : Math.min(c.vm, Math.sqrt(2 * ACC * dist));
         c.v += clamp(want - c.v, -ACC * 1.7 * dt, ACC * 0.55 * dt); if (dist <= 1) c.v = 0;
         const st = c.v * dt; c.x += ln.dir * st; c.ph += dt * (4 + c.v / 40);
@@ -245,7 +246,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   }
 
   // ----- Laufen: zwei Trottoirs, hinüber nur am Streifen
-  let tapPt = null, W = null, CR = false, wT = 0, DR = false, hT = 0, PC = null, CT = null, hPose = 0, KT = null, IS = null, ENT = 1, ENTB = false;   // W wartet bei Rot, PC stellt sich mit dem Hund bereit, CR quert (CT = wohin)
+  let tapPt = null, W = null, CR = false, wT = 0, DR = false, KR = false, hT = 0, PC = null, CT = null, hPose = 0, KT = null, IS = null, ENT = 1, ENTB = false;   // W wartet bei Rot, PC stellt sich mit dem Hund bereit, CR quert (CT = wohin)
   const inRoad = (y) => y > 448 && y < 607;
   // ----- Blick von vorne und von hinten: über die Strasse geht sie gerade, auf uns zu (cf0..3) oder von uns weg (cb0..3), der Hund ebenso (dcf / dcb).
   // Am vorderen Rand wartet sie mit dem Rücken zu uns und schaut zur Ampel hinüber. Bilder gibt es für den Sommer-Grundlook und den Wintermantel;
@@ -432,7 +433,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
           const lag = gx - D.x, far = Math.abs(lag) - 70 * k; if (far > 0 && !dOn && !dogRoad(gy)) D.x += Math.sign(lag) * Math.min(far, 150 * dt);   // auf langen Wegen holt er auf (sie geht etwas schneller als er)
         }
       }
-      DR = D.f === F && dogRoad(D.y);
+      DR = D.f === F && dogRoad(D.y); KR = !!(ST.KID && ST.KID.on && dogRoad(ST.KID.y));   // KR: der Freund, der mitkommt, ist noch auf der Strasse
       dogScale(dkk);
       // Leine von ihrer Hand zum Halsband
       if (D.f === F && dog.style.opacity !== '0') {
@@ -449,7 +450,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
         leadP.setAttribute('stroke-width', Math.max(2, 3.6 * s).toFixed(1)); leadC.setAttribute('cx', hx); leadC.setAttribute('cy', hy); leadC.setAttribute('r', back && !gv ? 0 : (3.4 * s).toFixed(1));
       } else lead.style.display = 'none';
       // Warten am Rand
-      XS.forEach((c) => { if (!c.L) c.want = !!((W && W.c === c) || (PC && PC.T.c === c) || (CT && CT.c === c) || (KT && KT.c === c && Math.abs(G.x - G.tx) < 260)); });
+      XS.forEach((c) => { if (!c.L) c.want = !!((W && W.c === c) || (PC && PC.T.c === c) || (CT && CT.c === c) || (KT && KT.c === c && Math.abs(G.x - G.tx) < 260) || (KR && nearX(ST.KID.x) === c)); });
       if (W && W.c.L) {
         const c = W.c, L = c.L; wT += dt; setBub(L.ph === 4 ? 'g' : 'r');
         if (L.ph === 4 && L.t > 0.7 && L.t < 5 && !G.busy) { PC = { T: W, t: 0 }; W = null; }
@@ -483,6 +484,8 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
     dest: () => { const T = KT || W || (PC && PC.T) || CT; return T ? { x: T.x, y: T.y, then: T.then } : { x: G.tx, y: G.ty, then: G.then }; },   // ihr eigentliches Ziel (auch wenn sie erst zu einem Übergang geht)
     backView: (on) => { window.BACKV = false; if (!on || !xvMade || !xvOK()) return false; const sg = OUT + '|' + (MKS.hair || 0); if (sg !== xvSig) { xvSig = sg; xvSkin(); } window.BACKV = true; return true; },
     snap: () => { const k = KT, x = G.tx, y = G.ty, th = G.then; return () => { if (k) toKerb(k); else stGoTo(x, y, th); }; },   // merkt sich, wohin sie wollte; der Aufruf schickt sie wieder dorthin
+    heel: () => { const H = W || (PC && PC.T) || CT; return H ? { dir: H.dir, c: H.c, cr: CR, v: CR && CRV, up: CRup, look: xvMade && xvOK() } : null; },   // am Rand und auf dem Streifen: wohin es geht (für den Freund, extra39.js)
+    KID: null,
     halt: () => { KT = null; W = null; PC = null; CR = false; CT = null; IS = null; G.tx = G.x; G.ty = G.y; G.then = null; } };   // für die Erlebnisse (extra29.js)
   requestAnimationFrame(tick);
   { const c = XS[1]; window.__x28 = { L: c.L, XS, CARS, PPL, DOOR, DOORS, BSEG, request: () => request(c), stGoTo, state: () => ({ ph: c.L.ph, car: c.L.car, ped: c.L.ped, W: !!W, PC: !!PC, CR, CRV, IS: !!IS, shown, dv: dvShown, side: sideOf(G.y), bub: bubS, hint: c.hint, cars: CARS.length, want: XS.map((x) => x.want) }), PF: c.PF, PB: c.PB, ZX0: c.x0, ZX1: c.x1 }; }

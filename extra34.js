@@ -30,8 +30,8 @@
   };
   // hinten: Pfosten mit Brettern (x, Seite); vorne: Tafeln flach auf dem Trottoir, damit sie nichts verdecken (wie aufgemalte Wegzeichen)
   // Die Bretter nehmen keine Tipps an: was dahinter steht (Baum, Vogel, Türe, Boden), bleibt antippbar. 'L' = alle Bretter links vom Pfosten.
-  const POSTS = [[915, 'b', 'L'], [1590, 'b'], [3256, 'b'], [5062, 'b'], [7128, 'b'], [9850, 'b'],
-    [1780, 'f'], [3100, 'f'], [4780, 'f'], [6100, 'f'], [7270, 'f'], [8400, 'f'], [9680, 'f'], [10850, 'f'], [12050, 'f']];
+  const POSTS = [[915, 'b', 'L'], [1590, 'b'], [3256, 'b'], [5062, 'b'], [7128, 'b'], [9850, 'b']
+    ];   // vorne keine Tafeln mehr (Daniel 10.12.: sie sahen aus wie am Boden klebende Schilder; die Wegweiser hinten sieht man auch von vorne). Vorher: 1780, 3100, 4780, 6100, 7270, 8400, 9680, 10850, 12050 mit 'f'
   const ARROW = { r: '<path d="M2 12h15M11 5l7 7-7 7"/>', l: '<path d="M22 12H7M13 5l-7 7 7 7"/>' };
   const made = [];
   POSTS.forEach(([x, side, opt]) => {

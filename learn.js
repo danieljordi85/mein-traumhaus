@@ -25,14 +25,28 @@ function numPad(host, right, onOk, onNo) {
   window.__np = pad; return pad;
 }
 const GAMES = {
-  read: { ic: '📖', name: 'Lesen', hint: 'Lies das Wort. Welches Bild passt?', make: () => { const i = rnd(W_DE.length), o = pick3(W_DE, i); return { q: W_DE[i][0], qc: 'word', opts: o.map((w) => w[1]), oc: 'pic', ok: o.indexOf(W_DE[i]) }; } },
+  read: { ic: '📖', name: 'Lesen', hint: 'Lies das Wort. Welches Bild passt?', make: () => { const i = rnd(W_DE.length), o = pick3(W_DE, i); return { q: W_DE[i][0], qc: 'word', opts: o.map((w) => w[1]), oc: 'pic', ok: o.indexOf(W_DE[i]), mean: o.map((w) => w[0]) }; } },
   math: { ic: '🔢', name: 'Rechnen', hint: 'Rechne. Tippe die Zahl ein und dann den grünen Haken.', make: () => {
     let a, b, r, op; if (Math.random() < 0.55) { a = 2 + rnd(17); b = 1 + rnd(20 - a); r = a + b; op = '+'; } else { a = 5 + rnd(16); b = 1 + rnd(a - 1); r = a - b; op = '−'; }   // Zahlenraum bis 20
     const s = new Set([r]); while (s.size < 3) { const c = r + rnd(7) - 3; if (c >= 0 && c <= 20) s.add(c); }
     const o = shuf([...s]); return { q: `${a} ${op} ${b} = ?`, qc: 'calc', dots: op === '+' ? [a, b] : null, opts: o.map(String), oc: 'num', ok: o.indexOf(r), num: r };
   } },
-  eng: { ic: '🇬🇧', name: 'Englisch', hint: 'Wie heisst das auf Englisch?', make: () => { const i = rnd(W_EN.length), o = pick3(W_EN, i); return { q: W_EN[i][1], qc: 'bigpic', opts: o.map((w) => w[0]), oc: 'word', ok: o.indexOf(W_EN[i]), say: W_EN[i][0] }; } },
+  eng: { ic: '🇬🇧', name: 'Englisch', hint: 'Wie heisst das auf Englisch?', make: () => { const i = rnd(W_EN.length), o = pick3(W_EN, i); return { q: W_EN[i][1], qc: 'bigpic', opts: o.map((w) => w[0]), oc: 'word', ok: o.indexOf(W_EN[i]), say: W_EN[i][0], mean: o.map((w) => w[1]) }; } },
 };
+// Auswählen und bestätigen (Daniel 10.12.2026): ein Tipp wählt nur aus (englische Wörter werden dabei gesprochen), erst der grüne Knopf prüft.
+// Falsch: kein Fehlerton, die gewählte Karte zeigt, was sie bedeutet (wenn bekannt), dann holt der Aufrufer eine NEUE Aufgabe. So bringt blosses Herumtippen nichts.
+// o = { opts, ok, cls, oc, mean (Liste oder null), speak (englisch: beim Antippen sprechen), busy(), right(karte), wrong(karte) }
+function pickOk(host, o) {
+  let sel = -1, lock = false; const cards = [], okB = document.createElement('div'); okB.className = 'pk-ok'; okB.textContent = '✓';
+  o.opts.forEach((v, i) => { const b = $('div', o.cls + ' ' + o.oc + ' pk', host); b.innerHTML = '<span>' + v + '</span>'; cards.push(b);
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (lock || o.busy()) return; sel = i; cards.forEach((c) => c.classList.toggle('pksel', c === b)); okB.classList.add('on'); if (o.speak) say(String(v)); else tone(880, 0.08, 'sine', 0.07); }); });
+  host.appendChild(okB);
+  okB.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (lock || o.busy() || sel < 0) return; lock = true; okB.classList.remove('on'); const b = cards[sel];
+    if (o.mean && o.mean[sel]) b.innerHTML = '<span>' + o.opts[sel] + '</span><small>' + o.mean[sel] + '</small>';
+    if (sel === o.ok) return o.right(b);
+    b.classList.add('pkwas'); tone(440, 0.14, 'sine', 0.05); o.wrong(b); });
+  return { cards, okB, pick: (i) => cards[i].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), sel: () => sel };
+}
 const ln = $('div', '', stage); ln.id = 'ln';
 ln.innerHTML = '<div class="ln-top"><img class="ln-girl" src="img/u_desk.webp"><div class="ln-card"><div class="ln-q"></div><div class="ln-dots"></div></div><div class="ln-prog"></div></div><div class="ln-work"><div class="ln-hint"></div><div class="ln-opts"></div></div><div class="ln-bar"></div><div class="cstars ln-stars"></div>';
 const lnQ = (s) => ln.querySelector(s), lnBar = lnQ('.ln-bar'), lnOpts = lnQ('.ln-opts');
@@ -52,7 +66,8 @@ function nextTask() {
   let pr = ''; for (let i = 0; i < ROUNDS; i++) pr += `<i class="${i < LN.n ? 'on' : ''}"></i>`; lnQ('.ln-prog').innerHTML = pr;
   lnOpts.innerHTML = ''; LN.pad = null;
   if (t.num !== undefined) { LN.pad = numPad(lnOpts, t.num, (b) => { lnQ('.ln-hint').textContent = 'Richtig!'; answer(t.ok, b); }, () => { tone(220, 0.2, 'triangle', 0.08); lnQ('.ln-hint').textContent = 'Fast! Rechne nochmal.'; }); return; }
-  t.opts.forEach((o, i) => { const b = $('div', 'ln-opt ' + t.oc, lnOpts); b.textContent = o; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); answer(i, b); }); });
+  pickOk(lnOpts, { opts: t.opts, ok: t.ok, cls: 'ln-opt', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => !LN || LN.lock || LN.t !== t, right: (b) => answer(t.ok, b),
+    wrong: () => { const c = LN; lnQ('.ln-hint').textContent = 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LN === c && LN.t === t && !LN.lock) nextTask(); }, 2300); } });
 }
 function answer(i, b) {
   if (!LN || LN.lock) return; const t = LN.t;

@@ -222,7 +222,8 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
         }
         const i = HELD, e = bk[i]; BUSY = true; HELD = -1; e.classList.remove('held', 'lap'); e.classList.add('fly'); e.style.zIndex = 998;
         if (inside >= 0 || BOOKS[i][1] !== SLOT[j]) {                 // besetzt oder anderer Anfangsbuchstabe: das Buch passt hier nicht, es bleibt in der Hand
-          setB(i, CX[j] - 30, INY - 16, 58); await wait(430); pop(tags[j]);
+          setB(i, CX[j] - 30, INY - 16, 58); await wait(430); pop(tags[j]); tags[j].classList.add('no'); setTimeout(() => tags[j].classList.remove('no'), 2600);
+          if (here()) say(F, SAYX, SAYY, inside >= 0 ? 'Hier steht schon ein Buch.' : 'Dieses Fach ist für ' + SLOT[j] + '.');   /* Blindtest 3: das Buch sprang ohne Zeichen zurück. Die Bibliothekarin sagt, was an diesem Fach steht (das verrät das richtige Fach nicht). */
           const [hx, hy, hh] = hand(); setB(i, hx, hy, hh); word(i, hx + 86, hy - 34); await wait(440); e.classList.remove('fly'); e.classList.add('held'); HELD = i;
         } else {
           LB.at[i] = j; tnSave(); home(i); e.style.zIndex = 998; bell(523, 0.03, 0.3); await wait(440); e.classList.remove('fly'); e.style.zIndex = ''; showLets(); pop(tags[j]); if (then) { BUSY = false; then(); return; }
@@ -432,7 +433,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (V.w) { pop(bs); return; }
       BUSY = true; hush();
       if (SPOT === 'table') { SPOT = null; await jumpTo(470, 640, 520, 60); }
-      if (SPOT !== 'scale') { if (!(await dogGo(262, 612))) { BUSY = false; return; } await jumpTo(POS.scale[0], POS.scale[1], 460, 60); SPOT = 'scale'; }
+      if (SPOT !== 'scale') { if (!(await dogGo(262, 612))) { BUSY = false; return; } await jumpTo(POS.scale[0], POS.scale[1], 460, 60); SPOT = 'scale'; await wait(700); }   /* kurz stehen lassen: man soll im Raum sehen, dass er auf der Waage steht, bevor das Nah-Bild kommt (Blindtest 3) */
       BUSY = false; if (!here() || XO || Math.abs(G.x - 300) > 40) return;   // ist sie inzwischen weggegangen, wartet er auf der Waage
       openView('scale');
     });
@@ -442,7 +443,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (V.c) { pop(bt); say(F, SAYX, SAYY, 'Dein Hund ist gesund.'); return; }
       BUSY = true; hush();
       if (SPOT === 'scale') { SPOT = null; await jumpTo(262, 612, 420, 50); }
-      if (SPOT !== 'table') { if (!(await dogGo(470, 640))) { BUSY = false; return; } await jumpTo(POS.table[0], POS.table[1], 620, 90); SPOT = 'table'; }
+      if (SPOT !== 'table') { if (!(await dogGo(470, 640))) { BUSY = false; return; } await jumpTo(POS.table[0], POS.table[1], 620, 90); SPOT = 'table'; await wait(700); }
       BUSY = false; if (!here() || XO || Math.abs(G.x - 250) > 40) return;
       openView('table');
     });

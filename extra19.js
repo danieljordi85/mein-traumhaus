@@ -140,7 +140,12 @@ HP_POS.forEach(([c, r], k) => {
   const d = $('div', 'hp-f', hpB); d.textContent = k + 1; d.style.left = 20 + c * 122 + 'px'; d.style.top = 26 + r * 61 + 'px';
   d.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); if (!HP || HP.lock) return;
-    if (k + 1 !== HP.want) { d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); return; }
+    if (k + 1 !== HP.want) {   /* falsch gehüpft (Blindtest 3: es passierte fast nichts): der Schuh landet sichtbar dort, das Feld wird grau und der Satz sagt, welche Zahl das ist. Dann kommt eine neue Aufgabe. Kein Fehlerton, Raten lohnt sich nicht. */
+      HP.lock = true; hpShoe.style.left = 20 + c * 122 + 28 + 'px'; hpShoe.style.top = 26 + r * 61 + 4 + 'px'; hpShoe.classList.remove('hop'); void hpShoe.offsetWidth; hpShoe.classList.add('hop');
+      d.classList.add('was'); hpv.querySelector('.hp-title').textContent = 'Das ist die ' + (k + 1) + '.'; tone(330, 0.12, 'sine', 0.05);
+      if (HP.n > 0) { HP.n--; hpProg(); }   /* wie am Pult: falsch = ein Punkt zurück, sonst füllt blindes Herumtippen die fünf Sprünge */
+      const w0 = HP; setTimeout(() => { if (HP !== w0) return; d.classList.remove('was'); hpNext(); }, 1900); return;
+    }
     HP.lock = true; hpShoe.style.left = 20 + c * 122 + 28 + 'px'; hpShoe.style.top = 26 + r * 61 + 4 + 'px'; hpShoe.classList.remove('hop'); void hpShoe.offsetWidth; hpShoe.classList.add('hop');
     d.classList.add('yes'); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); HP.n++; hpProg();
     const c0 = HP;

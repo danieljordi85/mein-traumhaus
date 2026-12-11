@@ -12,7 +12,7 @@
   FL.querySelectorAll('.st-board').forEach((b) => { const x = parseFloat(b.style.left); b.remove(); const sh = S.add('tn_shelter', x, 408, 218, { z: 401 }); $('div', 'st-shmap', sh); });
   FL.querySelectorAll('.st-shmap').forEach((f) => {
     const sh = f.parentNode, x = Math.round(parseFloat(sh.style.left) + parseFloat(sh.style.width) / 2);
-    f.className = 'st-shmap bus-sign'; f.dataset.act = 'stbus'; f.dataset.x = x; f.innerHTML = '<b>🚌</b><i></i>'; STOPS.push({ x, el: f });
+    f.className = 'st-shmap bus-sign'; f.dataset.act = 'stbus'; f.dataset.x = x; f.innerHTML = '<b>🚌</b><u>⭐' + PRICE + '</u><i></i>';   /* der Preis steht schon an der Haltestelle (Blindtest 3) */ STOPS.push({ x, el: f });
     const z = $('div', 'bus-zone', sh); z.dataset.act = 'stbus'; z.dataset.x = x;                           // das ganze Häuschen ruft den Bus (der Hund steht oft vor dem Schild)
   });
   if (!STOPS.length) return;
@@ -79,7 +79,12 @@
   };
   ACT.stbus = (x) => {
     const st = STOPS.find((s) => s.x === x) || STOPS[0]; if (G.busy || window.EVON) return;
-    S.stGoTo(st.x + 66, 436, () => { if (G.busy || window.EVON || G.f !== F || Math.abs(G.x - st.x - 66) > 30) return; X.run('bus', Object.assign(X.ctx(), { stop: st })); });
+    S.stGoTo(st.x + 66, 436, () => {
+      if (G.busy || window.EVON || G.f !== F || Math.abs(G.x - st.x - 66) > 30) return;
+      /* zu wenig Sterne: das zeigt schon die Haltestelle, der Bus kommt gar nicht erst (Blindtest 3: sie stieg ein, wählte ein Ziel und erfuhr es erst dann) */
+      if (starCount < PRICE) { G.face = 1; st.el.classList.remove('boing'); void st.el.offsetWidth; st.el.classList.add('boing'); S.bell(294, 0.03, 0.25); if (typeof lgToast === 'function') lgToast('Eine Busfahrt kostet ⭐ ' + PRICE + '. Du hast ⭐ ' + starCount + '.', 3600); return; }
+      X.run('bus', Object.assign(X.ctx(), { stop: st }));
+    });
   };
   window.__x35 = { STOPS, DEST, dropX, PRICE, open, pick: (k) => { const b = k ? grid.querySelector('.bus-stop[data-k="' + k + '"]') : q('.bus-out'); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }, on: () => view.classList.contains('on') };
 })();

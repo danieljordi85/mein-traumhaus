@@ -76,7 +76,7 @@ const shLinesHtml = () => SS.list.map((x) => '<div>• ' + shLine(x) + '</div>')
 function shNote(x, fresh) {
   if (!SS.list) return;
   xOpen('shnote', snv, x, () => {
-    snv.querySelector('.sn-sub').textContent = fresh ? 'Dein Einkaufszettel von zu Hause:' : 'Das steht auf deinem Zettel:'   /* nicht mehr "Mama sagt": Mama ruft vielleicht gerade etwas anderes (Bäcker), der Zettel ist von zu Hause */;
+    snv.querySelector('.sn-sub').textContent = fresh ? 'Das kaufst du heute ein:' : 'Das steht auf deinem Zettel:'   /* nicht mehr "Mama sagt": Mama ruft vielleicht gerade etwas anderes (Bäcker), Blindtest 3: "von zu Hause" stimmte nicht, wenn zu Hause niemand einen Zettel gab */;
     snv.querySelector('.sn-lines').innerHTML = shLinesHtml(); tone(880, 0.1, 'sine', 0.06);
   });
 }

@@ -32,3 +32,15 @@ if (WINTER) {
   if (typeof NPC !== 'undefined' && NPC.dad) { const n = NPC.dad; npcPut(n, 3900); n.home = 3900; NWR.dad = [3780, 4230]; }
   if (typeof nzSleep === 'function') { const z0 = nzSleep; nzSleep = (k) => { if (k !== 'dad') z0(k); }; }
 }
+/* Sommer: der Kamin brennt nicht (Blindtest 3: Feuer im Hochsommer). Eigenes Raumbild ohne Feuer, die gemalten Flammen und der Schein sind aus. */
+if (!WINTER) { document.querySelectorAll('.panel img').forEach((im) => { if (im.getAttribute('src') === 'img/p_fire.jpg') im.src = 'img/p_fire_s.jpg'; }); stage.classList.add('nofire'); }
+/* Nacht: im Wohnzimmer und im Schlafzimmer zeigt die Glastüre nachts den Nachthimmel (Blindtest 3: nachts war draussen heller Tag).
+   Ein Bild nur von den Scheiben liegt über dem Raumbild und blendet mit der Nacht ein. Zahlen: Ort und Grösse im Raumbild (1536 x 1024). */
+{
+  const NW = { 'img/p_window.jpg': ['p_window_n', 577, 152, 379, 612], 'img/p_window_w.jpg': ['p_window_w_n', 577, 149, 379, 615] };
+  document.querySelectorAll('.panel > img').forEach((im) => {
+    const w = NW[im.getAttribute('src')]; if (!w) return;
+    const k = 1153 / 1536, o = $('img', 'nwin', im.parentNode); o.src = 'img/' + w[0] + '.webp';
+    o.style.cssText = `left:${w[1] * k}px;top:${w[2] * 0.75}px;width:${w[3] * k}px;height:${w[4] * 0.75}px`;
+  });
+}

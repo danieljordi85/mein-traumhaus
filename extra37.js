@@ -81,28 +81,19 @@
     for (let x = WX + dir * 150; (sp.gx - x) * dir > 40; x += dir * 118) { const e = $('div', 'q-paw', FL); e.textContent = '🐾'; e.style.cssText = `left:${x}px;top:${425 + (paws.length % 2) * 7}px;transform:rotate(${dir > 0 ? 90 : -90}deg)`; paws.push(e); }
     hid = S.add('st_cat', sp.x, sp.y, sp.h, { z: sp.z, act: 'qcat', cls: 'q-hid' }); hid.dataset.x = sp.gx;
   };
-  const catShow = () => { if (!hasCat) return; if (cat) cat.style.visibility = Q.cat.st === 0 || Q.cat.st === 1 || Q.cat.st === 2 ? 'hidden' : ''; if (woman) woman.style.display = Q.cat.st === 3 && !woman.stay ? 'none' : ''; if (wbang) wbang.textContent = Q.cat.st === 0 ? '❗' : Q.cat.st === 2 ? '💗' : '🐾'; };
+  const catShow = () => { if (!hasCat) return; if (cat) cat.style.visibility = Q.cat.st === 0 || Q.cat.st === 1 || Q.cat.st === 2 ? 'hidden' : ''; if (woman) woman.style.display = ''; if (wbang) { wbang.textContent = Q.cat.st === 0 ? '❗' : Q.cat.st === 2 ? '💗' : '🐾'; wbang.style.display = Q.cat.st === 3 ? 'none' : ''; } };
   if (hasCat) {
     const wh = 335 * S.SC(438) * 1.24;
     woman = S.add('tn_ev_woman', WX, 439, wh, { z: 439, act: 'qwoman', cls: 'q-woman' }); wbang = $('div', 'q-bang', woman);
-    /* Nach dem Dank geht sie zu ihrer Haustüre und hinein (Blindtest 2: Frau und Katze waren später einfach weg). Die Katze bleibt auf ihrer Bank. */
-    const goHome = () => {
-      const w = woman, l0 = w.style.left, hx = HN.length ? HN.reduce((a, b) => (Math.abs(b.x - WX) < Math.abs(a.x - WX) ? b : a)).x : WX - 270, ms = Math.round(Math.abs(hx - WX) / 0.15);
-      setTimeout(() => {
-        if (!w.stay || Q.cat.st !== 3) return;
-        if (wbang) wbang.style.display = 'none';
-        w.style.transition = 'left ' + ms + 'ms linear, opacity .45s linear ' + ms + 'ms'; w.style.left = parseFloat(l0) + (hx - WX) + 'px'; w.style.opacity = 0;
-        setTimeout(() => { w.stay = false; w.style.transition = 'none'; w.style.left = l0; w.style.opacity = 1; if (wbang) wbang.style.display = ''; catShow(); }, ms + 560);
-      }, 3800);
-    };
+    /* Nach dem Dank bleibt sie bei der Bank bei ihrer Katze (Runde 24: sie ging allein heim und liess die Katze zurück). Am nächsten Spieltag ist die Katze wieder weg. */
     ACT.qwoman = () => S.stGoTo(WX - 84, 437, () => {
       G.face = 1; const C = Q.cat, sy = 439 - wh - 8;
       if (C.st === 0) { C.st = 1; C.at = R(SPOT.length); keep(); trail(); catShow(); paint(); pop(note); say(F, WX, sy, 'Meine Katze ist weg. Hilfst du mir suchen?'); S.bell(587, 0.03, 0.4); S.bell(494, 0.03, 0.5, 0.18); }
       else if (C.st === 1) { say(F, WX, sy, 'Folge den Pfoten.'); pop(note); }
       else if (C.st === 2) {                                         // sie bringt die Katze: die Katze springt auf ihre Bank
-        C.st = 3; keep(); woman.stay = true; catShow(); paint();
+        C.st = 3; keep(); catShow(); paint();
         if (cat) { cat.classList.remove('st-cathop'); void cat.offsetWidth; cat.classList.add('st-cathop'); }
-        say(F, WX, sy, 'Danke! Da ist sie ja.'); thanks(CATX - 40, 300, F); goHome();
+        say(F, WX, sy, 'Danke! Da ist sie ja.'); thanks(CATX - 40, 300, F);
       } else say(F, WX, sy, 'Danke fürs Helfen!');
     });
     ACT.qcat = (x) => S.stGoTo(x, 436, () => {
@@ -120,7 +111,7 @@
     par.style.display = pOn ? 'block' : 'none'; if (pOn) { par.lastChild.textContent = Q.par.to; par.classList.toggle('walk', wk); }
     arm.style.display = cOn ? 'block' : 'none'; if (cOn) arm.classList.toggle('walk', wk); arm.classList.toggle('up', pOn && cOn);
     if (pbang) pbang.style.display = Q.par.st === 0 ? '' : 'none'; if (dbang) dbang.style.display = Q.par.st === 0 ? '' : 'none';
-    const t = today(); if (t !== dayKey) { dayKey = t; const a = fresh('par', 2), b = fresh('cat', 3); if (a || b) { keep(); if (woman) woman.stay = false; trail(); catShow(); paint(); } }
+    const t = today(); if (t !== dayKey) { dayKey = t; const a = fresh('par', 2), b = fresh('cat', 3); if (a || b) { keep(); trail(); catShow(); paint(); } }
   };
   trail(); catShow(); paint(); sync(); setInterval(sync, 250);
   window.__x37 = { Q, HN, BELL, SPOT, numOf, today, hid: () => hid, woman: () => woman, WX, re: () => { trail(); catShow(); paint(); sync(); } };

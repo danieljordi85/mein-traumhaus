@@ -8,7 +8,7 @@
 // Die Sätze stehen wortgleich in voice.js (die Stimme liest vor, sobald ein Element genau diesen Text zeigt).
 if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
   const S = window.ST, FL = S.FL, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const NOFR = ['buche'];   /* Fruchtbild fehlt oder ist falsch: dann nur das Blatt zeigen */
+  const NOFR = [];   /* Fruchtbild fehlt oder ist falsch: dann nur das Blatt zeigen */
   const tr = (k, name, s, q, spr) => ({ k, name, s, q, spr, kind: 't', img: 'nb_leaf_' + k, fr: NOFR.includes(k) ? '' : 'nb_fr_' + k });
   const sm = (k, kind, img, name, s, at) => ({ k, name, s, kind, img, at });   // at = [x, Unterkante, Höhe, auch im Winter, z]
   const ALL = [

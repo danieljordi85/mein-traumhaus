@@ -466,6 +466,10 @@ function closePiano() { if (!CU) return; const c = CU; stopMusic(); CU = null; c
 let camX = 100, camY = 0, camYT = 0, camSpeed = 2.6, follow = true, down = null, drag = false;
 function pt(e) { const r = stage.getBoundingClientRect(), s = r.width / 1024; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
 stage.addEventListener('pointerdown', (e) => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} loadSnd(); } down = pt(e); down.t = e.tapThrough || e.target; down.cx = e.clientX; down.cy = e.clientY; drag = false; });
+/* Runde 24 (Blindtest 3, A1): ein alter, hängen gebliebener Tipp darf nie beim nächsten Loslassen auslösen (z. B. Zurück-Knopf schliesst, alter Tipp öffnet das Regal wieder).
+   Jeder neue Fingerdruck irgendwo löscht zuerst den alten; bricht der Browser eine Berührung ab, ist sie auch weg. */
+addEventListener('pointerdown', () => { down = null; }, true);
+addEventListener('pointercancel', () => { down = null; drag = false; });
 stage.addEventListener('pointermove', (e) => {
   if (!down) return; const p = pt(e);
   if (drag || Math.abs(p.x - down.x) > 14) { drag = true; follow = false; camX = Math.max(0, Math.min(maxX(G.f) - 1024, camX - (p.x - down.x))); down.x = p.x; }

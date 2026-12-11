@@ -42,9 +42,23 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
   const mz = $('div', 'po-zone', FL); mz.style.cssText = `left:${FX - 80}px;top:${FY - 420}px;width:160px;height:420px`; mz.dataset.act = 'fiman'; mz.dataset.x = FX;
   const hint = $('div', 'fi-hint', FL); hint.style.cssText = `left:${FX}px;top:${FY - 452}px`;
   const hand = $('div', 'fi-hand', gin);
-  const manHome = () => { man.style.transition = 'none'; man.style.left = FX - mw / 2 + 'px'; man.style.top = FY - 430 + 'px'; man.style.opacity = 1; man.style.zIndex = FY; };
+  const manHome = () => { man.style.transition = 'none'; man.style.transform = 'none'; man.style.left = FX - mw / 2 + 'px'; man.style.top = FY - 430 + 'px'; man.style.opacity = 1; man.style.zIndex = FY; };
+  /* Einsteigen (Blindtest 3: er war einfach weg): er geht zum Auto, dann seitlich am Auto vorbei nach vorne zur Kabine. Hinter dem Auto sieht man ihn nicht mehr. */
+  const SIDE = TXC - TW / 2 - 34, DEEP = 'scale(.6)', DTOP = FY - 430 - 52, IN = TXC - TW / 2 + 110;   /* klein und weiter hinten passt er ganz hinter die rote Rückwand (Kopf und Schuhe schauen nirgends heraus) */
+  const manIn = async (id) => {
+    man.style.transformOrigin = '50% 100%'; man.style.transition = 'left .9s linear'; man.style.left = SIDE - mw / 2 + 'px'; await W(920); if (!live(id)) return false;
+    man.style.zIndex = 600; man.style.transition = 'top .7s linear, transform .7s linear'; man.style.top = DTOP + 'px'; man.style.transform = DEEP; await W(730); if (!live(id)) return false;
+    man.style.transition = 'left .55s linear'; man.style.left = IN - mw / 2 + 'px'; await W(580); if (!live(id)) return false;
+    man.style.opacity = 0; bell(165, 0.03, 0.16); return true;
+  };
+  const manOut = async (id) => {
+    man.style.transition = 'none'; man.style.opacity = 1; void man.offsetWidth; await W(60); if (!live(id)) return false;
+    man.style.transition = 'left .55s linear'; man.style.left = SIDE - mw / 2 + 'px'; await W(580); if (!live(id)) return false;
+    man.style.transition = 'top .7s linear, transform .7s linear'; man.style.top = FY - 430 + 'px'; man.style.transform = 'none'; await W(730); if (!live(id)) return false;
+    man.style.zIndex = FY; man.style.transition = 'left .9s linear'; man.style.left = FX - mw / 2 + 'px'; await W(950); return live(id);
+  };
   function paint() {
-    crates.forEach((c, r) => { c.querySelector('i').style.backgroundImage = `url(img/${KIND[P.list[r][0]][0]}.webp)`; });
+    crates.forEach((c, r) => { c.querySelector('i').style.backgroundImage = `url(img/${KIND[P.list[r][0]][0]}.webp)`; c.classList.toggle('empty', P.ph >= 1); });   /* alles eingeladen: die Kisten sind leer (Blindtest 3: die Sachen standen nach dem Alarm noch da) */
     list.innerHTML = P.list.map(([k, n], r) => `<div class="fi-row${P.ph >= 1 ? ' ok' : ''}${HELP[r] ? ' help' : ''}" data-r="${r}"><i style="background-image:url(img/${KIND[k][0]}.webp)"></i><b>${n}</b><span>${HELP[r] ? '<s></s>'.repeat(n) : ''}</span><u>✓</u></div>`).join('') + '<div class="fi-118">🔥 Notruf <b>118</b></div>';
     list.classList.toggle('done', P.ph >= 3);
     load.innerHTML = P.list.map(([k], r) => `<div class="fi-lrow" data-act="fiback" data-x="${LX}" data-r="${r}">${`<i style="background-image:url(img/${KIND[k][0]}.webp)${TM ? ';width:' + Math.min(48, Math.floor((LW - 6 - 2 * (P.got[r] - 1)) / Math.max(1, P.got[r]))) + 'px' : ''}"></i>`.repeat(P.got[r])}</div>`).join('');
@@ -118,14 +132,14 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
     if (SCENE || P.ph !== 1) return; const id = ++RID; SCENE = true; paint();
     lamps.classList.add('on'); for (let i = 0; i < 5; i++) { bell(587, 0.03, 0.4, i * 0.6); bell(440, 0.03, 0.4, i * 0.6 + 0.3); }
     say(ALARM, 2300); await W(1500);   /* die Blase geht weg, wenn er einsteigt (sonst hing sie über dem leeren Platz) */ if (!live(id)) return;
-    man.style.transition = 'left .9s linear, opacity .35s'; man.style.left = LX + 40 - mw / 2 + 'px'; await W(900); if (!live(id)) return; man.style.opacity = 0; await W(400); if (!live(id)) return;
+    if (!(await manIn(id))) return; await W(350); if (!live(id)) return;
     door.classList.add('up'); bell(196, 0.03, 1.4); await W(1700); if (!live(id)) return;
     truck.classList.add('go'); for (let i = 0; i < 3; i++) { bell(494, 0.022, 0.5, i * 0.9); bell(370, 0.022, 0.5, i * 0.9 + 0.45); }
     await W(2300); if (!live(id)) return; truck.classList.add('away'); lamps.classList.remove('on'); P.ph = 3; tnSave();   // erst jetzt gilt der Einsatz als gefahren: wer vorher hinausgeht, darf noch einmal anrufen
     await W(9000); if (!live(id)) return;
     truck.classList.remove('away'); await W(350); if (!live(id)) return; truck.classList.remove('go'); await W(2400); if (!live(id)) return;
     door.classList.remove('up'); await W(1700); if (!live(id)) return;
-    man.style.transition = 'left .9s linear, opacity .35s'; man.style.opacity = 1; await W(400); if (!live(id)) return; man.style.left = FX - mw / 2 + 'px'; await W(950); if (!live(id)) return;
+    if (!(await manOut(id))) return;
     SCENE = false; paint(); say(DONE); bell(523, 0.03, 0.35); bell(659, 0.03, 0.45, 0.14);
   }
   // ----- Begrüssung: er rutscht die Stange herunter

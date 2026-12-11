@@ -64,8 +64,9 @@
     if (M.bub.textContent !== want) M.bub.textContent = want; M.bub.classList.toggle('day', mineN && (DY.heard !== DY.ph || (DY.ph === 1 && complete())));
     // Mama ruft: einmal, wenn etwas Neues ansteht und das Kind im Haus ist (oder nach Hause kommt)
     const fresh = DY.heard !== DY.ph && calledPh !== DY.ph, back = !wasHouse && !(DY.ph === 1 && DY.q);               // neu, oder sie kommt nach Hause und es steht noch an
-    if (h && act && (fresh || back) && !G.busy && !(typeof XO !== 'undefined' && XO) && now > quiet && now - lastCall > (fresh ? 6000 : 60000)) { lastCall = now; calledPh = DY.ph; const ph = DY.ph; setTimeout(() => { if (typeof XO !== 'undefined' && XO) { calledPh = -1; lastCall = now - 60000; return; }   /* inzwischen ist ein Nah-Bild offen: Mama ruft erst danach (die Blase lag sonst über der Aufgabe) */ if (inHouse() && pending() && DY.ph === ph) callOut(SAY[ph]); }, 1300); }
-    if (typeof XO !== 'undefined' && XO && call.classList.contains('on')) call.classList.remove('on');   // ein Nah-Bild geht auf: die Blase macht Platz
+    const view = () => (typeof XO !== 'undefined' && !!XO) || !!(window.__x41 && window.__x41.open && window.__x41.open());   /* ein Nah-Bild oder eine Frage (Bett, Schrank) ist offen */
+    if (h && act && (fresh || back) && !G.busy && !view() && now > quiet && now - lastCall > (fresh ? 6000 : 60000)) { lastCall = now; calledPh = DY.ph; const ph = DY.ph; setTimeout(() => { if (view()) { calledPh = -1; lastCall = now - 60000; return; }   /* inzwischen ist ein Nah-Bild offen: Mama ruft erst danach (die Blase lag sonst über der Aufgabe) */ if (inHouse() && pending() && DY.ph === ph) callOut(SAY[ph]); }, 1300); }
+    if ((view() || !h) && call.classList.contains('on')) call.classList.remove('on');   /* ein Nah-Bild oder eine Frage geht auf: die Blase macht Platz (Blindtest 2: Mamas Ruf und die Bett-Frage standen gleichzeitig da) */
     wasNight = n; wasMeal = m; wasHouse = h; paint(); arrow();
   }, 500);
   // ----- Pfeil am Bildrand: draussen zeigt er, wo das Ziel liegt

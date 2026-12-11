@@ -34,7 +34,7 @@ function hsNewWish() {
 if (!HH.w) hsNewWish();
 
 // ===== Raum =====
-const hsSign = $('div', 'pl-door l', floors[7]); hsSign.style.cssText = 'left:-6px;top:244px;width:232px;height:460px'; hsSign.innerHTML = '<img src="img/gdoor.webp" draggable="false">'; hsSign.dataset.act = 'town2'; hsSign.dataset.x = 166;   // echte Türe statt Strassenschild (Runde 22)
+const hsSign = plExit(7, false, 0, 'town2', 76);   /* Türe in der Seitenwand (extra21.js plExit) */
 sp(7, 'salon_seat', 560, WALL + 112, 430, { act: 'hcust' }).dataset.x = 760;
 sp(7, 'salon_basin', 1150, WALL + 100, 300, { act: 'hbasin' });
 const hsSeat2 = sp(7, 'salon_seat', 1600, WALL + 112, 430, { act: 'hfree', flip: true }); hsSeat2.dataset.x = 1400;

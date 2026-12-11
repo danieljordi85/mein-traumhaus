@@ -22,14 +22,25 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
   const onIn = {};
   // Hinaus geht es durch eine echte Türe am Raumrand (Tester Runde 22: ein Strassenschild "Stadt" mitten im Laden ist komisch).
   // Sie kommt auch durch diese Türe herein und geht dann ein paar Schritte in den Raum. Steht rechts jemand, ist die Türe links, und umgekehrt.
-  const DSIDE = { 14: 'r', 15: 'r', 16: 'r' }, DW = 232, DH = 460, DB = 704;
-  function plDoor(f, right, cam) {                                  // cam: linker Bildrand bei fester Kamera
-    const dl = right ? 1152 - DW + 6 : (cam || 0) - 6, dx = right ? 1152 - 150 : dl + 172;
-    const sg = $('div', 'pl-door' + (right ? '' : ' l'), floors[f]); sg.style.cssText = 'left:' + dl + 'px;top:' + (DB - DH) + 'px;width:' + DW + 'px;height:' + DH + 'px';
-    sg.innerHTML = '<img src="img/gdoor.webp" draggable="false">'; sg.dataset.act = 'town2'; sg.dataset.x = dx; return dx;
+  const DSIDE = { 14: 'r', 15: 'r', 16: 'r' };
+  function plDoor(f, right, cam) {                                  /* cam: linker Bildrand bei fester Kamera. Türe in der Seitenwand: extra21.js plExit */
+    const dx = right ? maxX(f) - 76 : (cam || 0) + 76, t = plExit(f, right, cam, 'town2', dx, f === 18);
+    if (!cam && maxX(f) > 1024 && maxX(f) < 1400) { const o = { f, right, el: t.parentNode, tap: t }; FOLLOW.push(o); plFit(o); }
+    return dx;
   }
+  /* Runde 24: In den Räumen mit freier Kamera (1152 breit, Bild 1024) rutschte die Türe aus dem Bild, sobald sie auf der anderen Seite stand.
+     Jetzt bleibt die Seitenwand am Bildrand: steht sie nahe, ist die Wand voll breit an der Raumkante; fährt die Kamera weg, wird die Wand schmaler (wie schräg gesehen), die Türe bleibt sichtbar und tippbar. */
+  const FOLLOW = [], PW = 132;
+  function plFit(o) {
+    const span = maxX(o.f) - 1024, c = Math.max(0, Math.min(span, G.f === o.f ? camX : (o.right ? span : 0))), far = o.right ? 1 - c / span : c / span, k = Math.round((1 - 0.58 * far) * 1000) / 1000;
+    if (o.k === k && o.c === c) return; o.k = k; o.c = c;
+    o.el.style.transformOrigin = '0 0'; o.el.style.left = (o.right ? c + 1024 - PW * k : c) + 'px';
+    o.el.style.transform = o.right ? `translateX(${PW * k}px) scaleX(${-k})` : `scaleX(${k})`;
+    o.tap.style.width = Math.round(Math.max(118, 80 / k)) + 'px';
+  }
+  (function fol() { FOLLOW.forEach((o) => { if (G.f === o.f) plFit(o); }); requestAnimationFrame(fol); })();
   function place(key, f, x0, sl = 22) {                             // sl: früher der Platz des Schilds, wird nicht mehr gebraucht
-    const right = DSIDE[f] === 'r', dx = plDoor(f, right, f >= 19 ? 64 : 0);
+    const right = DSIDE[f] === 'r', dx = plDoor(f, right, f >= 18 ? 64 : 0);   /* Feuerwehr und Freunde: feste Kamera bei 64 */
     S.BACK[f] = key; S.PLACE[key] = () => tnGo(f, dx, () => { G.face = right ? -1 : 1; if (Math.abs(x0 - dx) > 40) walkTo(x0, G.y); if (onIn[key]) onIn[key](); });
     const d = [...S.FL.querySelectorAll('.st-door')].find((e) => e.dataset.k === key);
     if (d) { d.dataset.act = 'stin'; const s = d.querySelector('.st-soon'); if (s) s.remove(); }
@@ -42,7 +53,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     D.x = (S.DOOR[k] || 5320) - 96; D.y = 440; D.goal = { x: D.x, y: D.y };   // er bleibt dort sitzen, bis sie wieder herauskommt
   };
   if (KEYS[G.f]) window.plDog();                 // neu geladen mitten in einem Ort
-  window.addEventListener('load', () => { if (G.f >= 13 && !(typeof XO !== 'undefined' && XO)) window.plDog(); });   /* Polizei, Feuerwehr und die Freunde-Zimmer melden sich erst in späteren Skripten an: nach dem Laden noch einmal (sonst stand der Hund nach Neuladen im Raum) */
+  window.addEventListener('load', () => { if (G.f >= 13 && G.f <= 18 && !(typeof XO !== 'undefined' && XO)) window.plDog(); });   /* nur bis zur Feuerwehr (18): in die Zimmer der Freunde (19 bis 21) kommt der Hund mit hinein (extra40.js), Runde 24 */   /* Polizei, Feuerwehr und die Freunde-Zimmer melden sich erst in späteren Skripten an: nach dem Laden noch einmal (sonst stand der Hund nach Neuladen im Raum) */
 
   // ===================== Bäckerei =====================
   const F = 13, FL = floors[F], C = MAN.bk_counter;

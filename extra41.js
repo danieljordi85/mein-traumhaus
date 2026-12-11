@@ -27,11 +27,16 @@
     if (el.dataset.fx !== 'sleep' || G.use === el) return use0(x, el);
     return walkTo(x + (+el.dataset.off), 660, () => {
       G.face = 1;
-      ask({ pic: '🛏️', q: 'Möchtest du schlafen gehen?', yes: ['🌙', 'Ja'], no: ['✕', 'Nein'], ms: 12000, then: (v) => { if (v) use0(x, el); } });
+      ask({ pic: '🛏️', q: 'Möchtest du schlafen gehen?', yes: ['🌙', 'Ja'], no: ['✕', 'Nein'], ms: 12000, then: (v) => {
+        if (!v) return;
+        const X = window.__x20;                                   /* zuerst der Pyjama (extra20.js), dann legt sie sich hin */
+        if (X && X.pyj && X.pyj(true)) setTimeout(() => { if (!G.use && !(typeof XO !== 'undefined' && XO)) use0(x, el); }, 600); else use0(x, el);
+      } });
     });
   };
 
   // ----- Kleiderschrank
+  { const out0 = ACT.outfit; if (out0) ACT.outfit = (x) => walkTo(x + 150, 700, () => { const X = window.__x20; if (X && X.pyjOn && X.pyjOn()) X.pyj(false); out0(x); }); }   /* nachts am Schrank: der Pyjama von der Nacht ist wieder aus, sie sieht ihr gewähltes Kleid */
   const wd = document.getElementById('wdv');
   if (wd) wd.addEventListener('pointerdown', (e) => {
     if (!e.target.closest || !e.target.closest('.xv-x') || XO !== 'outfit') return;
@@ -95,7 +100,7 @@
 // so zählt auch die Luft IN einer Schaukel oder Leiter). Liegt er daneben, gilt er dem Ding dahinter oder dem Boden.
 // Kleine Dinge (Blume, Biene, Knopf), reine Tipp-Zonen und alles ohne Bild bleiben grosszügig wie bisher. Bei jedem Fehler gilt das alte Verhalten.
 (() => {
-  const MASK = {}, MW = 96, TOL = 22, SMALL = 14000;
+  const MASK = {}, MW = 96, TOL = 22, SMALL = 14000, EDGE = 110;
   const maskOf = (im) => {
     const k = im.currentSrc || im.src; if (!k) return null; if (k in MASK) return MASK[k];
     if (!im.complete || !im.naturalWidth) return null;   // noch nicht geladen: nicht merken, alt verhalten
@@ -135,6 +140,12 @@
     const first = t && t.closest ? t.closest('[data-act]') : null;
     try {
       if (!first || cx === undefined) return first;
+      /* Strasse und Park: ganz am Bildrand heisst ein Tipp "dorthin laufen", auch wenn dort ein Baum, eine Blume oder ein Haus steht
+         (Blindtest Runde 2: Gehen-Tipps am Rand öffneten ungewollt Linde, Gänseblümchen, Laden). Am Ende der Welt gilt das nicht, dort kommt nichts mehr näher. */
+      if ((G.f === 11 || G.f === 12) && !(typeof XO !== 'undefined' && XO) && floors[G.f].contains(first)) {
+        const r = stage.getBoundingClientRect(), u = (cx - r.left) / r.width * 1024, mx = typeof maxX === 'function' ? maxX(G.f) : 0;
+        if ((u > 1024 - EDGE && camX < mx - 1024 - 8) || (u < EDGE && camX > 8)) return null;
+      }
       let a = first; const skip = [];
       for (let i = 0; a && i < 6; i++) {
         if (solid(a, cx, cy)) return a;

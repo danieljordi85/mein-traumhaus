@@ -62,9 +62,14 @@ function pkDogHouse(x, el) {
   const s0 = npcSay;
   npcSay = function (n, text, head) {
     s0(n, text, head); if (!sayEl) return;
-    const lo = Math.max(camX + 190, 190), hi = Math.min(camX + 1024 - 190, maxX(n.f) - 190);
-    const x = Math.max(lo, Math.min(hi, parseFloat(sayEl.style.left)));
-    sayEl.style.left = x + 'px'; if (parseFloat(sayEl.style.top) < 8) sayEl.style.top = '8px';
+    /* Runde 24: die Blase bleibt auch im Bild, wenn die Kamera danach weiterfährt (Ladenfrau: sie geht nach dem Satz weg, die Blase war rechts abgeschnitten) */
+    const el = sayEl, x0 = parseFloat(el.style.left);
+    const fit = () => {
+      if (sayEl !== el || !el.isConnected) return;
+      const lo = Math.max(camX + 190, 190), hi = Math.min(camX + 1024 - 190, maxX(n.f) - 190);
+      el.style.left = Math.max(lo, Math.min(hi, x0)) + 'px'; requestAnimationFrame(fit);
+    };
+    fit(); if (parseFloat(el.style.top) < 8) el.style.top = '8px';
   };
 }
 

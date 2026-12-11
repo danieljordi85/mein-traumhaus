@@ -86,7 +86,7 @@ function sp(f, n, x, y, h, o = {}) {
   (SPR[n] = SPR[n] || []).push(d); d.im = im; d.base = { l: x - w / 2, t: y - h, h };
   if (o.act) { d.dataset.act = o.act; d.dataset.x = x; if (o.poke) d.dataset.poke = o.poke; } else d.style.pointerEvents = 'none';
   if (o.use) {
-    im.className = 'baseimg'; d.frames = [];
+    im.className = 'baseimg'; d.frames = []; d.useO = { n: [o.use].concat(o.frames || []), ku: o.ku, m, w, h };   /* für den Look-Wechsel zur Laufzeit (extra20.js useLook) */
     const u0 = MAN[ON(o.use)], k = o.ku || h / (m.box[3] - m.box[1]), l0 = (w - (u0.box[2] - u0.box[0]) * k) / 2, t0 = h - (u0.box[3] - u0.box[1]) * k;
     [o.use].concat(o.frames || []).forEach((un, i) => {
       const u = MAN[ON(un)], uw = (u.box[2] - u.box[0]) * k, uh = (u.box[3] - u.box[1]) * k, i2 = $('img', 'usedimg' + (i ? '' : ' cur'), d);

@@ -29,7 +29,14 @@ const shCount = () => Object.values(SS.bk).reduce((a, b) => a + b, 0);
 // ===== Raum =====
 tnHot(6, 30, 20, 1090, 525, 'shelf', 600);
 tnHot(6, 1182, 20, 1090, 525, 'shelf', 1400);
-const shSign = $('div', 'pl-door l', floors[6]); shSign.style.cssText = 'left:-6px;top:244px;width:232px;height:460px'; shSign.innerHTML = '<img src="img/gdoor.webp" draggable="false">'; shSign.dataset.act = 'town2'; shSign.dataset.x = 166;   // echte Türe statt Strassenschild (Runde 22)
+/* Ausgang als Türe in der Seitenwand am Raumrand (Tester Runde 23: eine frei stehende Glastüre vor Bett, Fenster oder Vitrine wirkt falsch).
+   Am Rand liegt ein Streifen Seitenwand im Schatten, darin ein Türrahmen mit hellem Blick nach draussen. Antippbar ist nur die Türöffnung. */
+function plExit(f, right, cam, act, dx, slim) {   /* slim: schmal, wenn gleich daneben etwas Wichtiges steht (Feuerwehr: die Rutschstange) */
+  const W = 132, w = $('div', 'pl-exit' + (right ? ' r' : '') + (slim ? ' slim' : ''), floors[f]); w.style.left = (right ? maxX(f) - W : (cam || 0)) + 'px';
+  w.innerHTML = '<i class="pe-wall"></i><i class="pe-light"></i><i class="pe-frame"></i><i class="pe-out"></i><i class="pe-step"></i>';
+  const t = $('div', 'pl-door pe-tap', w); t.dataset.act = act || 'town2'; t.dataset.x = dx; return t;
+}
+const shSign = plExit(6, false, 0, 'town2', 76);
 const shBasket = sp(6, 'shop_basket', 420, WALL + 118, 150, { act: 'shelf' }); shBasket.dataset.x = 600;
 const shBadge = $('div', 'sh-badge', shBasket);
 const SHL = { f: 6, x: 1800, h: 400 };
@@ -69,7 +76,7 @@ const shLinesHtml = () => SS.list.map((x) => '<div>• ' + shLine(x) + '</div>')
 function shNote(x, fresh) {
   if (!SS.list) return;
   xOpen('shnote', snv, x, () => {
-    snv.querySelector('.sn-sub').textContent = fresh ? 'Mama sagt: Bring bitte das mit.' : 'Das möchte Mama haben:';
+    snv.querySelector('.sn-sub').textContent = fresh ? 'Dein Einkaufszettel von zu Hause:' : 'Das steht auf deinem Zettel:'   /* nicht mehr "Mama sagt": Mama ruft vielleicht gerade etwas anderes (Bäcker), der Zettel ist von zu Hause */;
     snv.querySelector('.sn-lines').innerHTML = shLinesHtml(); tone(880, 0.1, 'sine', 0.06);
   });
 }

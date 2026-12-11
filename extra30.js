@@ -8,7 +8,8 @@
 // Die Sätze stehen wortgleich in voice.js (die Stimme liest vor, sobald ein Element genau diesen Text zeigt).
 if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
   const S = window.ST, FL = S.FL, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const tr = (k, name, s, q, spr) => ({ k, name, s, q, spr, kind: 't', img: 'nb_leaf_' + k, fr: 'nb_fr_' + k });
+  const NOFR = ['buche'];   /* Fruchtbild fehlt oder ist falsch: dann nur das Blatt zeigen */
+  const tr = (k, name, s, q, spr) => ({ k, name, s, q, spr, kind: 't', img: 'nb_leaf_' + k, fr: NOFR.includes(k) ? '' : 'nb_fr_' + k });
   const sm = (k, kind, img, name, s, at) => ({ k, name, s, kind, img, at });   // at = [x, Unterkante, Höhe, auch im Winter, z]
   const ALL = [
     tr('linde', 'Linde', 'Das ist eine Linde. Ihr Blatt sieht aus wie ein Herz.', 'Welches Blatt gehört zur Linde?', 'st_tree1'),
@@ -63,9 +64,9 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
   }
   // Schritt 1: benennen. Blatt und Frucht kommen nacheinander ins Bild.
   async function naming(it, id) {
-    cardsEl.innerHTML = card(it.img) + card(it.fr);
+    cardsEl.innerHTML = card(it.img) + (it.fr ? card(it.fr) : '');
     await wait(650); if (!alive(id)) return; say(it.s); cardsEl.children[0].classList.add('in'); const neu = mark(it, 1);
-    await wait(1700); if (!alive(id)) return; cardsEl.children[1].classList.add('in');
+    await wait(1700); if (!alive(id)) return; if (cardsEl.children[1]) cardsEl.children[1].classList.add('in');
     await spoken(it.s); if (neu && alive(id)) collect(it, id, cardsEl.children[0]);
   }
   // Schritt 2: wiedererkennen. Drei Blätter, das richtige wandert zum Baum.
@@ -81,7 +82,7 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
       const a = mid(c), b = mid(q('.nb-tree img')); c.style.transform = `translate(${Math.round(b.x - a.x + 120)}px,${Math.round(b.y - a.y - 60)}px) scale(.72)`; c.classList.add('hit');
       S.bell(523, 0.03, 0.5); S.bell(659, 0.03, 0.6, 0.14);
       await wait(950); if (!alive(id)) return; say(it.s);
-      const f = $('div', 'nb-card fr', cardsEl); f.innerHTML = pic(it.fr); void f.offsetWidth; f.classList.add('in');
+      if (it.fr) { const f = $('div', 'nb-card fr', cardsEl); f.innerHTML = pic(it.fr); void f.offsetWidth; f.classList.add('in'); }
       await spoken(it.s); if (neu && alive(id)) collect(it, id, c);
     }));
     await wait(650); if (!alive(id)) return; say(it.q); cs.forEach((c, i) => setTimeout(() => { if (alive(id)) c.classList.add('in'); }, 300 + i * 180));
@@ -127,7 +128,7 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
       const row = $('div', 'nb-row', grid);
       ALL.filter((o) => ks.includes(o.kind)).forEach((o) => {
         const got = NB[o.k] || 0, c = $('div', 'nb-cell' + (got ? ' got' : '') + (got > 1 ? ' gold' : ''), row);
-        c.innerHTML = pic(S.nm(o.img)) + (got > 1 ? `<img class="fr" src="img/${o.fr}.webp" alt="">` : '') + `<small>${got ? o.name : ''}</small>`;
+        c.innerHTML = pic(S.nm(o.img)) + (got > 1 && o.fr ? `<img class="fr" src="img/${o.fr}.webp" alt="">` : '') + `<small>${got ? o.name : ''}</small>`;
         if (got) c.addEventListener('pointerdown', (e) => { e.stopPropagation(); cap.textContent = ''; cap.textContent = o.s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
       });
     });

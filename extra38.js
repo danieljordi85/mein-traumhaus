@@ -52,7 +52,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
     hand.style.display = CARRY >= 0 ? 'block' : 'none'; if (CARRY >= 0) hand.style.backgroundImage = `url(img/${KIND[P.list[CARRY][0]][0]}.webp)`;
     const h = SCENE || P.ph >= 3 ? '' : P.ph === 1 ? '📞' : sum() > 0 ? '📋' : ''; hint.textContent = h; hint.style.display = h ? 'block' : 'none';
   }
-  const say = (t) => FW.say(F, FX - 106, FY - 436, t);
+  const say = (t, ms) => FW.say(F, FX - 106, FY - 436, t, false, ms);
   // ----- Tragen: Kiste -> Auto, oder vom Auto zurück in die Kiste. Ein Tipp woandershin bricht nur den Weg ab; was sie hält, bleibt in der Hand.
   const atTruck = () => { G.face = 1; if (CARRY < 0 || P.ph !== 0 || !here()) return; const r = CARRY; CARRY = -1; BACK = false; P.got[r] = Math.min(MAXN, P.got[r] + 1); HELP = [false, false, false]; tnSave(); paint(); bell(392, 0.025, 0.25); FW.pop(load.children[r]); };
   ACT.fipile = (x, el) => {
@@ -117,7 +117,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
   async function alarm() {
     if (SCENE || P.ph !== 1) return; const id = ++RID; SCENE = true; paint();
     lamps.classList.add('on'); for (let i = 0; i < 5; i++) { bell(587, 0.03, 0.4, i * 0.6); bell(440, 0.03, 0.4, i * 0.6 + 0.3); }
-    say(ALARM); await W(1500); if (!live(id)) return;
+    say(ALARM, 2300); await W(1500);   /* die Blase geht weg, wenn er einsteigt (sonst hing sie über dem leeren Platz) */ if (!live(id)) return;
     man.style.transition = 'left .9s linear, opacity .35s'; man.style.left = LX + 40 - mw / 2 + 'px'; await W(900); if (!live(id)) return; man.style.opacity = 0; await W(400); if (!live(id)) return;
     door.classList.add('up'); bell(196, 0.03, 1.4); await W(1700); if (!live(id)) return;
     truck.classList.add('go'); for (let i = 0; i < 3; i++) { bell(494, 0.022, 0.5, i * 0.9); bell(370, 0.022, 0.5, i * 0.9 + 0.45); }

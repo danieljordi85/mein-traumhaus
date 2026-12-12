@@ -82,7 +82,7 @@ function frNext() {
   frv.querySelector('.fr-ok').classList.remove('on'); if (set) mEl.textContent = FR_MSG;
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < FR.n ? 'on' : ''}"></i>`; frv.querySelector('.fr-prog').innerHTML = pr;
 }
-const FR_MSG = 'Find the food! Tippe das richtige Essen an.';
+const FR_MSG = 'Find the food!';
 function voWill(T) { return typeof VO !== 'undefined' && !!VO[T] && typeof voSeen !== 'undefined' && !(voSeen[T] && Date.now() - voSeen[T] < 90000); }   // spricht die Stimme diesen Satz jetzt (nicht in den letzten 90 s)?
 function frStart() {
   FR = { n: 0, cur: null, sel: null, items: FR_ALL.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, 8).map((x) => x[1]) };
@@ -100,7 +100,7 @@ function frCheck() {
   if (!FR || FR.lock || !FR.sel) return; FR.lock = true; const b = FR.sel, me = FR; frv.querySelector('.fr-ok').classList.remove('on'); b.classList.remove('sel');
   if (b.it !== FR.cur) {   // falsch: sie sieht und hört, wie ihr Essen auf Englisch heisst, danach kommt ein anderes Wort
     b.classList.add('was'); const sm = document.createElement('small'); sm.textContent = b.it[0]; b.appendChild(sm); tone(440, 0.14, 'sine', 0.05);
-    const T = 'Schau, wie dein Essen heisst.', name = () => { if (FR !== me || XO !== 'fridge') return; say(b.it[0]); setTimeout(() => { if (FR === me && XO === 'fridge') frNext(); }, 2250); };
+    const T = 'Look and listen.', name = () => { if (FR !== me || XO !== 'fridge') return; say(b.it[0]); setTimeout(() => { if (FR === me && XO === 'fridge') frNext(); }, 2250); };
     if (voWill(T) && typeof voAfter === 'function') voAfter(name, 800); else setTimeout(name, 350);   /* wird der Satz gesprochen, kommt das Wort erst danach (sonst schneidet der Satz das Wort ab) */
     frv.querySelector('.fr-msg').textContent = T; return;
   }
@@ -109,7 +109,7 @@ function frCheck() {
   setTimeout(() => {
     if (FR !== me || XO !== 'fridge') return;
     if (me.n < 5) return frNext();
-    frv.querySelector('.fr-msg').textContent = 'Alle fünf Wörter gefunden.'; frv.querySelector('.fr-word').textContent = '✓'; doneCalm(frv); setTimeout(() => { if (FR === me && XO === 'fridge') frStart(); }, 3000);
+    frv.querySelector('.fr-msg').textContent = 'You found all five words.'; frv.querySelector('.fr-word').textContent = '✓'; doneCalm(frv); setTimeout(() => { if (FR === me && XO === 'fridge') frStart(); }, 3000);
   }, 1500);
 }
 { const k = document.createElement('div'); k.className = 'fr-ok'; k.textContent = '✓'; frv.appendChild(k); k.addEventListener('pointerdown', (e) => { e.stopPropagation(); frCheck(); }); }

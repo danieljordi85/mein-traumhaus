@@ -208,7 +208,7 @@ function xcAsk(d, att = 0) {
   xcCur = d; const box = xcv.querySelector('.xc-task'), q = box.querySelector('.xc-q'), an = box.querySelector('.xc-ans'), r = (k, m) => (d * k + 3) % m; let opts, right;
   if (d % 3 === 0) { const a = 4 + r(7, 9), b = 2 + r(5, 7); if (d % 2) { q.innerHTML = `Rechne! <b>${a + b} − ${b} = ?</b>`; right = a; } else { q.innerHTML = `Rechne! <b>${a} + ${b} = ?</b>`; right = a + b; } opts = [right, right + 1 + (d % 2), right - 1 - (d % 4 ? 0 : 1)]; }
   else if (d % 3 === 1) { const i = (r(1, XCW.length) + att * 2) % XCW.length; q.innerHTML = `Lies das Wort! <b>${XCW[i][0]}</b>`; right = XCW[i][1]; opts = [right, XCW[(i + 2) % XCW.length][1], XCW[(i + 5) % XCW.length][1]]; }
-  else { const i = (r(1, XCE.length) + att * 3) % XCE.length; q.innerHTML = `Wie heisst das auf Englisch? <b class="xc-big">${XCE[i][1]}</b>`; right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
+  else { const i = (r(1, XCE.length) + att * 3) % XCE.length; q.innerHTML = `What is this? <b class="xc-big">${XCE[i][1]}</b>`; if (typeof say === 'function') setTimeout(() => { if (xcCur === d && XO === 'xcal') say('What is this?'); }, 500); right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
   for (let k = 0; k < (d + att) % 3; k++) opts.push(opts.shift());
   const xcOk = () => { xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); doneCalm(xcv); xcv.querySelector('.xc-title').textContent = 'Richtig! ' + XC_GIFT[d - 1] + ' ist für dich!'; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); };
   if (d % 3 === 0) {   // Rechnen: die Zahl selber eintippen

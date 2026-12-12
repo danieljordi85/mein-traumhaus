@@ -213,13 +213,13 @@ function lsNext() {
   if (t.num !== undefined) { numPad(o, t.num, () => { if (LS !== c || c.lock) return; c.lock = true; lsQ('.ls-head').textContent = 'Richtig!'; lsRight(); }, () => { tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
   pickOk(o, { opts: t.opts, ok: t.ok, cls: 'ls-o', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => LS !== c || c.lock || c.t !== t,
     right: (b) => { c.lock = true; b.classList.add('yes'); if (t.say) say(t.say); lsRight(); },
-    wrong: () => { lsQ('.ls-head').textContent = 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LS === c && c.t === t && !c.lock) lsNext(); }, 2300); } });
+    wrong: () => { lsQ('.ls-head').textContent = c.k === 'eng' ? 'Look at your card.' : 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LS === c && c.t === t && !c.lock) lsNext(); }, 2300); } });
 }
 function lsRight() {
   const c = LS; tone(784, 0.15, 'sine', 0.12, 0.35); tone(1047, 0.25, 'sine', 0.12, 0.47); c.n++; lsProg();
   if (c.n < 5) { setTimeout(() => { if (LS === c) lsNext(); }, c.k === 'mus' ? 1300 : 950); return; }
   setTimeout(() => {
-    if (LS !== c) return; doneCalm(lsv); lsQ('.ls-head').textContent = 'Die Stunde ist fertig. Jetzt ist Pause.';
+    if (LS !== c) return; doneCalm(lsv); lsQ('.ls-head').textContent = c.k === 'eng' ? 'All done.' : 'Die Stunde ist fertig. Jetzt ist Pause.';
     setTimeout(() => { if (LS !== c || XO !== 'lesson') return; closeX(); tnBell(); lgToast('Es klingelt! Pause! Alle gehen nach draussen.', 4600); setTimeout(() => tnGo(5, 430), 1300); }, 2600);
   }, 800);
 }

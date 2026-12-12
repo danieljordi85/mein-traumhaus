@@ -31,7 +31,7 @@ const GAMES = {
     const s = new Set([r]); while (s.size < 3) { const c = r + rnd(7) - 3; if (c >= 0 && c <= 20) s.add(c); }
     const o = shuf([...s]); return { q: `${a} ${op} ${b} = ?`, qc: 'calc', dots: op === '+' ? [a, b] : null, opts: o.map(String), oc: 'num', ok: o.indexOf(r), num: r };
   } },
-  eng: { ic: '🇬🇧', name: 'Englisch', hint: 'Wie heisst das auf Englisch?', make: () => { const i = rnd(W_EN.length), o = pick3(W_EN, i); return { q: W_EN[i][1], qc: 'bigpic', opts: o.map((w) => w[0]), oc: 'word', ok: o.indexOf(W_EN[i]), say: W_EN[i][0], mean: o.map((w) => w[1]) }; } },
+  eng: { ic: '🇬🇧', name: 'Englisch', hint: 'What is this?', make: () => { const i = rnd(W_EN.length), o = pick3(W_EN, i); return { q: W_EN[i][1], qc: 'bigpic', opts: o.map((w) => w[0]), oc: 'word', ok: o.indexOf(W_EN[i]), say: W_EN[i][0], mean: o.map((w) => w[1]) }; } },
 };
 // Auswählen und bestätigen (Daniel 10.12.2026): ein Tipp wählt nur aus (englische Wörter werden dabei gesprochen), erst der grüne Knopf prüft.
 // Falsch: kein Fehlerton, die gewählte Karte zeigt, was sie bedeutet (wenn bekannt), dann holt der Aufrufer eine NEUE Aufgabe. So bringt blosses Herumtippen nichts.
@@ -68,7 +68,7 @@ function nextTask() {
   if (t.num !== undefined) { LN.pad = numPad(lnOpts, t.num, (b) => { lnQ('.ln-hint').textContent = 'Richtig!'; answer(t.ok, b); }, () => { tone(220, 0.2, 'triangle', 0.08); lnQ('.ln-hint').textContent = 'Fast! Rechne nochmal.'; }); return; }
   pickOk(lnOpts, { opts: t.opts, ok: t.ok, cls: 'ln-opt', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => !LN || LN.lock || LN.t !== t, right: (b) => answer(t.ok, b),
     wrong: () => { const c = LN; if (LN.n > 0) { LN.n--; const d = lnQ('.ln-prog').children[LN.n]; if (d) d.classList.remove('on'); }   /* Raten lohnt nicht: falsch = ein Punkt zurück */
-      lnQ('.ln-hint').textContent = 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LN === c && LN.t === t && !LN.lock) nextTask(); }, 2300); } });
+      lnQ('.ln-hint').textContent = LN.game === 'eng' ? 'Look at your card.' : 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LN === c && LN.t === t && !LN.lock) nextTask(); }, 2300); } });
 }
 function answer(i, b) {
   if (!LN || LN.lock) return; const t = LN.t;
@@ -78,7 +78,7 @@ function answer(i, b) {
   const c = LN;
   if (LN.n < ROUNDS) { setTimeout(() => { if (LN === c) nextTask(); }, 900); return; }
   setTimeout(() => {
-    if (LN !== c) return; lnQ('.ln-hint').textContent = 'Alle Aufgaben sind gelöst.'; doneCalm(ln);   // Lernen: kein Stern, kein Jubel
+    if (LN !== c) return; lnQ('.ln-hint').textContent = LN.game === 'eng' ? 'All done.' : 'Alle Aufgaben sind gelöst.'; doneCalm(ln);   // Lernen: kein Stern, kein Jubel
     setTimeout(() => { if (LN === c) { c.n = 0; nextTask(); } }, 2400);
   }, 700);
 }

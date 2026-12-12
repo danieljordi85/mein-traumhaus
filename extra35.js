@@ -18,8 +18,8 @@
   if (!STOPS.length) return;
   // ----- Ziele: jeder offene Ort. Der Bus hält nie auf einem Fussgängerstreifen: sonst hält er ein Stück davor oder danach, den Rest geht sie.
   const DEST = [['home', 'Zuhause', 'st_home'], ['shop', 'Laden', 'tn_h_shop'], ['hair', 'Coiffeur', 'tn_h_salon'], ['bakery', 'Bäckerei', 'tn_h_bakery'], ['post', 'Post', 'tn_h_post'],
-    ['vet', 'Tierarzt', 'tn_h_vet'], ['library', 'Bibliothek', 'tn_h_library'], ['park', 'Park', 'tn_pgate'], ['police', 'Polizei', 'tn_h_police'], ['fire', 'Feuerwehr', 'tn_h_fire'], ['school', 'Schule', 'tn_h_school']];
-  const open = (k) => { if (S.DOOR[k] == null) return false; const d = [...FL.querySelectorAll('.st-door')].find((e) => e.dataset.k === k); return !d || d.dataset.act !== 'stshut'; };
+    ['vet', 'Tierarzt', 'tn_h_vet'], ['library', 'Bibliothek', 'tn_h_library'], ['park', 'Park', 'tn_pgate'], ['police', 'Polizei', 'tn_h_police'], ['fire', 'Feuerwehr', 'tn_h_fire'], ['school', 'Schule', 'tn_h_school'], ['farm', 'Bauernhof', 'fm_icon']];   /* der Bauernhof liegt ausserhalb der Stadt (extra42.js): der Bus fährt hin, zurück geht es von der Haltestelle auf dem Hof */
+  const open = (k) => { if (k === 'farm') return !!(window.__farm && MAN.fm_icon); if (S.DOOR[k] == null) return false; const d = [...FL.querySelectorAll('.st-door')].find((e) => e.dataset.k === k); return !d || d.dataset.act !== 'stshut'; };
   const bw = () => 900 * S.LANES[1].k;
   const dropX = (dx) => {                                            // wo die Bustüre hält, damit der Bus keinen Streifen verdeckt
     const w = bw(), sg = S.BSEG[S.segOf(dx)], lo = sg[0] + 40, hi = sg[1] - 40, hit = (d) => S.XS.find((c) => d - w * DOORF < c.x1 + 40 && d + w * (1 - DOORF) > c.x0 - 14);
@@ -38,7 +38,7 @@
       grid.innerHTML = ''; q('.bus-mine').textContent = '⭐ ' + starCount; let lock = false, paid = false;   // paid: das Ziel ist gewählt und bezahlt; bis die Tafel zu ist, zählt kein weiterer Tipp (Runde 17: sonst gingen bei jedem Tipp nochmals Sterne weg)
       const fin = (v) => { if (lock) return; lock = true; PICK = null; view.classList.remove('on', 'paid'); res(v); };
       DEST.filter(([k]) => open(k)).forEach(([k, word, img]) => {
-        const b = $('button', 'bus-stop', grid), here = Math.abs(S.DOOR[k] - from) < 520; b.dataset.k = k; if (here) b.classList.add('here');
+        const b = $('button', 'bus-stop', grid), here = k !== 'farm' && Math.abs(S.DOOR[k] - from) < 520; b.dataset.k = k; if (here) b.classList.add('here');
         b.innerHTML = `<img src="img/${S.nm(img)}.webp"><u>${word}</u>`;
         b.addEventListener('pointerdown', (e) => {
           e.stopPropagation(); if (lock || paid) return;
@@ -64,6 +64,10 @@
       await K.walk(clamp(bus.x + bus.w * DOORF, S.BSEG[S.segOf(G.x)][0] + 20, S.BSEG[S.segOf(G.x)][1] - 20), S.BY1); G.busy = true; await hide(true);
       const k = await picker(G.x);
       if (!k) { await hide(false); G.busy = false; bus.evStop = null; await wait(600); return; }            // sie steigt wieder aus, das kostet nichts
+      if (k === 'farm') {                                               /* der Bus fährt aus der Stadt hinaus: sie kommt auf dem Hof an */
+        bus.evStop = null; await wait(1700); fade.classList.add('on'); await wait(500); delete TN.busPend; tnSave();
+        girl.style.opacity = dog.style.opacity = ''; girl.style.transition = dog.style.transition = ''; G.busy = false; window.__farm.arrive(); await wait(900); return;
+      }
       bus.evStop = null; await wait(1700); fade.classList.add('on'); await wait(500);
       const dx = dropX(S.DOOR[k]), cx = dx - bus.w * DOORF;
       S.CARS.forEach((v) => { if (v !== bus && v.li === 1 && v.x < cx + bus.w + 900 && v.x + v.w > cx - 200) v.x = -9999; });

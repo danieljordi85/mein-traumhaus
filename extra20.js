@@ -4,10 +4,10 @@
 // Nacht: sagt sie beim Bett "Ja", zieht sie den Pyjama an (Outfit 0), bevor sie sich hinlegt. Steht sie nachts auf, ist sie im Pyjama.
 // Am Morgen (oder am Kleiderschrank) zieht sie wieder ihr gewähltes Kleid an. Der Kopf bleibt frei, so passen Haarfarbe, Mützen und Schmuck weiter.
 {
-  const COAT = !!(WINTER && MAN.girl_1_o9 && MAN.w8__o9), PYJ = !!(MAN.girl_1_o0 && MAN.w8__o0);
+  const COAT = !!(WINTER && MAN.girl_1_o9 && MAN.w8__o9), PYJ = !!(MAN.girl_1_o0 && MAN.w8__o0), FARM = !!(MAN.girl_1_of && MAN.w8__of);   /* FARM: auf dem Bauernhof (Etage 22) trägt sie von selbst Latzhose und Gummistiefel (Outfit f), im Winter den Mantel */
   const LOOK_IN = OUT;                    /* ihr gewähltes Kleid (aus dem Schrank) */
   let pyj = false, pyjT = 0;
-  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f === 6 || (G.f >= 11 && G.f < 19);   /* auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an */
+  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f === 6 || (G.f >= 11 && G.f < 19) || G.f === 22;   /* auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an */
   /* Sitz- und Spielbilder (Sessel, Klavier, WC ...) auf den Look umstellen, den sie gerade trägt. Im Mantel bleibt alles, wie es war. */
   const useLook = () => {
     if (OUT === '9') return;
@@ -30,7 +30,7 @@
   const setLook = (o, quiet) => {
     if (OUT === o || (o !== '1' && !MAN['girl_1_o' + o])) return; OUT = o;
     ['girl_1', 'w_sit'].forEach((n) => {
-      const nm = ON(n), mm = MAN[nm], b = mm.box, h = (b[3] - b[1]) * K, w = h * mm.w / mm.h, im = gi[n], hl = gh[n];
+      const nm = ON(n), mm = MAN[nm]; if (!mm || (OUT !== '1' && nm === n)) return; const b = mm.box, h = (b[3] - b[1]) * K, w = h * mm.w / mm.h, im = gi[n], hl = gh[n];
       im.src = 'img/' + nm + '.webp'; [im, hl].forEach((e) => { e.style.width = w + 'px'; e.style.height = h + 'px'; e.style.left = -w / 2 + 'px'; });
       hl.dataset.h = 'img/h/' + nm + '.webp'; hl.removeAttribute('src');
       const c = typeof gc !== 'undefined' && gc[n]; if (c) { c.dataset.c = 'img/c/' + nm + '.webp'; c.removeAttribute('src'); delete c.dataset.bad; c.style.width = w + 'px'; c.style.height = h + 'px'; c.style.left = -w / 2 + 'px'; }
@@ -56,9 +56,9 @@
     hairApply();
   }
   const night = () => typeof NIGHT !== 'undefined' && NIGHT;
-  const want = () => ((COAT && isOut()) ? '9' : (pyj ? '0' : LOOK_IN));
+  const want = () => ((COAT && isOut()) ? '9' : (FARM && G.f === 22) ? 'f' : (pyj ? '0' : LOOK_IN));
   let first = true;
-  if (COAT || PYJ) setInterval(() => {
+  if (COAT || PYJ || FARM) setInterval(() => {
     if (G.use || G.busy && !first) return;
     if (pyj && !night() && performance.now() - pyjT > 2500) pyj = false;   /* es ist Morgen (oder sie ist gar nicht eingeschlafen): sie zieht sich wieder an */
     setLook(want(), first); first = false;

@@ -16,7 +16,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
   const T = {
     hello: 'Schön, dass du da bist! Holst du die Eier aus dem Hühnerhaus?', thanks: 'Danke! Daraus backen wir einen Kuchen.', tomorrow: 'Morgen legen die Hühner wieder Eier.',
     hen: 'Ein Huhn legt fast jeden Tag ein Ei.', cow: 'Unsere Kuh gibt Milch, weil sie ein Kalb bekommen hat.',
-    first: 'Zuerst bringe ich Oma die Eier.', have: 'Die Eier habe ich schon.',
+    home: 'Möchtest du nach Hause?', first: 'Zuerst bringe ich Oma die Eier.', have: 'Die Eier habe ich schon.',
     collect: 'Sammle alle Eier ein.', under: 'Schau auch unter den Hühnern nach.', count: 'Wie viele Eier hast du gesammelt?', miss: 'Wie viele Eier fehlen, bis die Schachtel voll ist?', full: 'Die Schachtel ist voll!', bring: 'Bring die Eier zu Oma.',
   };
   // ----- Zustand: jeden Spieltag liegen neue Eier in den Nestern. st: 0 = Eier holen, 1 = Schachtel in der Hand, 2 = bei Oma abgegeben
@@ -90,8 +90,14 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
   ACT.fmbus = () => walkTo(128, 664, () => {
     if (!free() || Math.abs(G.x - 128) > 40) return;
     if (FM.st === 1) { G.face = 1; meSay(T.first); pop(oma); return; }     // die Eier bleiben auf dem Hof
-    hush(); const st = window.__x35 && window.__x35.STOPS[0]; window.stEnter(st ? st.x + 66 : undefined);     // die Rückfahrt gehört zur Fahrkarte: sie steigt bei der Haltestelle beim Haus aus
+    /* Daniel 13.12.2026: das Schild fragt zuerst. Die Rückfahrt gehört zur Fahrkarte: sie steigt bei der Haltestelle beim Haus aus. */
+    const A = window.__x41 && window.__x41.ask; if (!A) { busHome(); return; }
+    G.face = -1; A({ pic: '🚌', q: T.home, yes: ['🚌', 'Ja'], no: ['✕', 'Nein'], ms: 12000, then: (v) => { if (v && here() && free()) busHome(); } });
   });
+  function busHome() { hush(); const st = window.__x35 && window.__x35.STOPS[0]; window.stEnter(st ? st.x + 66 : undefined); }
+  /* Haus-Knopf (extra47.js): die Frage ist dort schon gestellt. Sie geht zum Schild und fährt heim. */
+  const homeWhy = () => { FM = fresh(); return FM.st === 1 ? T.first : ''; };
+  const homeGo = () => walkTo(128, 664, () => { if (!free() || Math.abs(G.x - 128) > 40) return; if (FM.st === 1) { G.face = 1; meSay(T.first); pop(oma); return; } busHome(); });
 
   // ----- Die Schachtel in ihrer Hand (hängt an der Figur wie die Tüte vom Bäcker)
   const hand = $('div', 'fm-carry', gin); let handN = -1;
@@ -182,5 +188,5 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
   }
   (function watch() { if (V && XO !== 'hen') { V = null; RUN++; } if (XO === 'hen' && !here()) closeX(); requestAnimationFrame(watch); })();
 
-  window.__farm = { F, arrive, T, fm: () => (FM = fresh()), fresh, view: () => V, HENS, oma, opa, cow, PAIR, sync, wide: WIDE, free, meSay, omaSay, opaSay, OMX, OMY, OMH, OPX, OPY, OPH, hG };
+  window.__farm = { homeWhy, homeGo, F, arrive, T, fm: () => (FM = fresh()), fresh, view: () => V, HENS, oma, opa, cow, PAIR, sync, wide: WIDE, free, meSay, omaSay, opaSay, OMX, OMY, OMH, OPX, OPY, OPH, hG };
 })();

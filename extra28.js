@@ -412,7 +412,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (G.f === F) {
       on = true; const s = SC(G.y);
-      G.scale = (G.y >= FY0 ? 1 : s / (0.9 + (G.y - 640) / 110 * 0.14)) * ENT; G.strd = clamp(s / 0.9, 0.5, 1); G.spd = clamp(s / 0.9 * 1.32, 0.6, 1) * (CR ? (CRV ? 0.42 : 0.8) : 1);   // hinten etwas flotter, die Beine gehen passend schneller
+      G.scale = (G.y >= FY0 ? 1 : s / (0.9 + (G.y - 640) / 110 * 0.14)) * ENT; G.strd = clamp(s / 0.9, 0.5, 1); G.spd = clamp(s / 0.9 * 1.32, 0.6, 1) * (CR ? (CRV ? 0.42 : 0.8) : (window.__fast || 1));   // hinten etwas flotter, die Beine gehen passend schneller
       if (xvMade) {
         const sg = OUT + '|' + (MKS.hair || 0); if (sg !== xvSig && xvOK()) { xvSig = sg; xvSkin(); Object.keys(DX).forEach((k) => { if (!DX[k].getAttribute('src')) DX[k].src = DX[k].dataset.s; }); }
         if (XR.test(shown)) gin.style.scale = `${s} ${s}`;         // von vorne und hinten wird sie nie gespiegelt

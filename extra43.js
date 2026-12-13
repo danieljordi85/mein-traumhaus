@@ -23,7 +23,8 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
     const xo = 'f_' + name; V.xo = xo;
     V.live = (me) => V.run === me && XO === xo;
     V.later = (me, ms, fn) => setTimeout(() => { if (V.live(me)) fn(); }, ms);
-    V.say = (t, who) => { const b = q('.fv-say'), sp2 = b.querySelector('span'); b.className = 'fv-say' + (who ? ' who ' + who : ''); sp2.textContent = ''; sp2.textContent = t || ''; b.style.visibility = t ? 'visible' : 'hidden'; };
+    V.after = (me, ms, fn) => setTimeout(() => { const go = () => { if (V.live(me)) fn(); }; if (typeof voAfter === 'function') voAfter(go, 0); else go(); }, ms);   /* wie later, wartet aber, bis die Stimme fertig gesprochen hat */
+    V.say = (t, who) => { const b = q('.fv-say'), sp2 = b.querySelector('span'); try { if (t && /\?$/.test(t)) voSeen[t] = 0; } catch (_) {} /* eine Frage wird immer gesprochen, auch wenn sie nach kurzer Zeit wieder kommt */ b.className = 'fv-say' + (who ? ' who ' + who : ''); sp2.textContent = ''; sp2.textContent = t || ''; b.style.visibility = t ? 'visible' : 'hidden'; };
     V.reset = () => { V.st.innerHTML = ''; if (V.front) V.front.innerHTML = ''; v.querySelectorAll('.fv-star').forEach((e) => e.remove()); V.opts.innerHTML = ''; V.opts.style.display = 'none'; V.ok.classList.remove('on'); V.okFn = null; V.say(''); return ++V.run; };
     V.pad = (right, onOk, onNo) => { V.opts.style.display = 'flex'; return numPad(V.opts, right, onOk, onNo); };
     V.padOff = () => { V.opts.style.display = 'none'; V.opts.innerHTML = ''; };
@@ -60,19 +61,47 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
     }
     return { off: () => { lock = true; V.setOk(null); } };
   };
-  // Legen: Karten antippen legt sie in den nächsten freien Platz (oder zuerst einen Platz antippen); ein belegter Platz gibt die Karte zurück.
+  // Legen: Karten mit dem Finger in einen Platz ziehen; aus dem Platz herausziehen gibt die Karte zurück; auf einen belegten Platz ziehen tauscht.
   // Sind alle Plätze belegt, erscheint der Haken. Falsch: alle falschen Karten gehen zurück, die richtigen bleiben liegen.
   K.place = function (V, me, slots, cards, onOk, onNo) {
     let lock = false, want = -1; const at = slots.map(() => null);
     const home = (c) => { c.classList.remove('in'); c.style.left = c.hx + 'px'; c.style.top = c.hy + 'px'; };
     const put = (c, i) => { at[i] = c; c.classList.add('in'); const s = slots[i]; c.style.left = s.sx + 'px'; c.style.top = s.sy + 'px'; bell(620 + i * 30, 0.02, 0.18); };
     const refresh = () => { slots.forEach((s, i) => s.classList.toggle('want', i === want)); V.setOk(at.every(Boolean) ? check : null); };
-    cards.forEach((c) => K.tap(c, () => {
-      if (lock || !V.live(me)) return; const cur = at.indexOf(c);
-      if (cur >= 0) { if (slots[cur].fix) return; at[cur] = null; home(c); refresh(); return; }
-      let i = want >= 0 && !at[want] ? want : at.findIndex((x) => !x); if (i < 0) return; want = -1; put(c, i); refresh();
-    }));
-    slots.forEach((s, i) => K.tap(s, () => { if (lock || !V.live(me) || s.fix) return; if (at[i]) { home(at[i]); at[i] = null; } want = i; refresh(); }));
+    /* Ziehen (Daniel 13.12.2026): die Karte folgt dem Finger und rastet im Platz ein, über dem sie losgelassen wird. Antippen allein legt nichts. */
+    const over = (c) => {
+      const cl = parseFloat(c.style.left), ct = parseFloat(c.style.top), cw = c.offsetWidth, ch = c.offsetHeight; let best = -1, area = 0;
+      slots.forEach((s, i) => {
+        if (s.fix) return; const m = 34, w = Math.min(cl + cw, s.sx + s.offsetWidth + m) - Math.max(cl, s.sx - m), h = Math.min(ct + ch, s.sy + s.offsetHeight + m) - Math.max(ct, s.sy - m);
+        if (w > 0 && h > 0 && w * h > area) { area = w * h; best = i; }
+      });
+      return best;
+    };
+    cards.forEach((c) => {
+      c.classList.add('tap', 'drg'); let d = null;
+      c.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); if (lock || d || !V.live(me)) return; const cur = at.indexOf(c); if (cur >= 0 && slots[cur].fix) return;
+        const hr = c.parentElement.getBoundingClientRect(), sc = hr.width / (c.parentElement.offsetWidth || 1) || 1;
+        d = { id: e.pointerId, x: e.clientX, y: e.clientY, l: parseFloat(c.style.left), t: parseFloat(c.style.top), sc, cur, moved: false };
+        try { c.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (!d || e.pointerId !== d.id) return; const dx = (e.clientX - d.x) / d.sc, dy = (e.clientY - d.y) / d.sc;
+        if (!d.moved) { if (Math.abs(dx) + Math.abs(dy) < 8) return; d.moved = true; c.classList.add('drag'); if (d.cur >= 0) { at[d.cur] = null; c.classList.remove('in'); V.setOk(null); } }
+        c.style.left = d.l + dx + 'px'; c.style.top = d.t + dy + 'px'; const w = over(c); if (w !== want) { want = w; slots.forEach((s, i) => s.classList.toggle('want', i === want)); }
+      });
+      const drop = (e) => {
+        if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { c.releasePointerCapture(e.pointerId); } catch (_) {}
+        c.classList.remove('drag'); want = -1;
+        if (!o.moved) { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); refresh(); return; }
+        if (lock || !V.live(me)) { home(c); refresh(); return; }
+        const i = e.type === 'pointercancel' ? -1 : over(c);
+        if (i < 0) { home(c); refresh(); return; }
+        if (at[i] && at[i] !== c) { const old = at[i]; at[i] = null; if (o.cur >= 0 && !slots[o.cur].fix) put(old, o.cur); else home(old); }
+        put(c, i); refresh();
+      };
+      c.addEventListener('pointerup', drop); c.addEventListener('pointercancel', drop);
+    });
     function check() {
       if (lock || !V.live(me)) return; const wrong = slots.map((s, i) => at[i].k !== s.k);
       if (!wrong.some(Boolean)) { lock = true; V.setOk(null); good(); onOk(); return; }
@@ -215,8 +244,8 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
       const cs = shuf(FEED).map((f, i) => K.card(V.st, f[1], f[2], 196 + i * 162, 592, 146, f[0]));
       K.choose(V, me, cs, (i) => a.ok.indexOf(cs[i].k) >= 0, (i, c) => {
         cs.forEach((x) => { if (x !== c) x.remove(); }); c.classList.add('fd-in'); c.style.left = '439px'; c.style.top = '470px'; ani.classList.add('eat');
-        V.say(a.f, 'opa'); V.later(me, Math.max(4200, a.f.length * 75), next);
-      }, () => { ani.classList.add('away'); V.say(T.fno); queue.push(cur); V.later(me, 2600, next); });
+        V.say(a.f, 'opa'); V.after(me, Math.max(4200, a.f.length * 75), next);
+      }, () => { ani.classList.add('away'); V.say(T.fno); queue.push(cur); V.after(me, 2600, next); });
     }
     K.feedStation = { V, start };
   })();

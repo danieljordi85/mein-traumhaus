@@ -1,0 +1,42 @@
+'use strict';
+// ---------- Familie im Haus: Mama, Papa, Bruder. Antippen = kleiner Wunsch zum Lesen. Erfüllt = die Person freut sich (Herzen), kein Stern mehr (Mittelweg, 9.12.2026). ----------
+const NPC = {
+  mom: { name: 'Mama', img: 'n_mom', f: 0, x: 1740, h: 400, q: [['Upieczesz dla nas ciasto?', 'cook', '🍰'], ['Nakarmisz rybki?', 'aqua', '🐠'], ['Posprzątasz komodę?', 'drawer', '🧦'], ['Umyjesz zęby?', 'teeth', '🪥']] },
+  dad: { name: 'Tata', img: 'n_dad', f: 0, x: 6900, h: 415, q: [['Posłuchasz bajki przy regale z książkami?', 'books', '📖'], ['Przyniesiesz coś z lodówki?', 'fridge', '🧃'], ['Pomożesz przy praniu?', 'wash', '👕']] },
+  boy: { name: 'Twój brat', img: 'n_boy', f: 2, x: 2400, h: 350, q: [['Zagrasz piosenkę na pianinie?', 'piano', '🎹'], ['Zagramy w szukanie par?', 'toys', '🧸'], ['Rozwiążesz zagadki w domku na drzewie?', 'logic', '🧩'], ['Pouczysz się przy biurku?', 'learn', '✏️']] },
+};
+let QS = {}; try { QS = JSON.parse(localStorage.getItem('thpl_quests') || '{}'); } catch (_) {}
+const qSave = () => { try { localStorage.setItem('thpl_quests', JSON.stringify(QS)); } catch (_) {} };
+const qToast = $('div', '', stage); qToast.id = 'qtoast';
+let sayEl = null, sayT = 0;
+function npcSay(n, text, head) {
+  if (sayEl) sayEl.remove(); clearTimeout(sayT);
+  sayEl = $('div', 'npc-say', floors[n.f]); sayEl.innerHTML = '<small>' + head + '</small>' + text;
+  sayEl.style.left = n.x + 'px'; sayEl.style.top = WALL + 40 - n.h - 150 + 'px';
+  sayT = setTimeout(() => { if (sayEl) { sayEl.remove(); sayEl = null; } }, 6000);
+}
+Object.keys(NPC).forEach((k) => {
+  const n = NPC[k]; n.el = sp(n.f, n.img, n.x, WALL + 40, n.h, { act: 'npc', cls: 'npc' }); n.el.dataset.npc = k;
+  n.bub = $('div', 'npc-b', n.el); n.i = (QS[k] && QS[k].i) || 0; n.on = !!(QS[k] && QS[k].on);
+  n.bub.textContent = n.on ? n.q[n.i % n.q.length][2] : '💬';
+});
+ACT.npc = (x, el) => {
+  const k = el.dataset.npc, n = NPC[k], q = n.q[n.i % n.q.length];
+  walkTo(x - 150, 690, () => {
+    G.face = 1; n.on = true; QS[k] = { i: n.i, on: true }; qSave(); n.bub.textContent = q[2];
+    npcSay(n, q[0], n.name + ' pyta:'); setTimeout(() => voPlay(q[0]), 350); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11); fx('💗', x, WALL - n.h + 60, n.f, 1);
+  });
+};
+// Stern dazugekommen? Dann schauen, in welcher Nahansicht, und passende Wünsche erfüllen.
+let qLast = doneCount;
+setInterval(() => {
+  if (doneCount <= qLast) { qLast = doneCount; return; }
+  const where = CK ? 'cook' : LN ? 'learn' : CU ? 'piano' : TY ? 'toys' : XO; qLast = doneCount; if (!where) return;
+  Object.keys(NPC).forEach((k) => {
+    const n = NPC[k], q = n.q[n.i % n.q.length]; if (!n.on || q[1] !== where) return;
+    n.on = false; n.i++; QS[k] = { i: n.i, on: false }; qSave(); n.bub.textContent = '💬';
+    fx('💗', n.x, WALL - n.h + 60, n.f, 3);   // kein Stern mehr: die Freude ist der Lohn
+    setTimeout(() => { qToast.textContent = n.name + ' się cieszy!'; qToast.classList.add('on'); calmTone(); setTimeout(() => qToast.classList.remove('on'), 3200); }, 1600);
+  });
+}, 400);
+window.__x5 = { NPC };

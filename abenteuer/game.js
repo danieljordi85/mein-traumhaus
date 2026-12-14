@@ -13,10 +13,10 @@ let OUT = (() => {
   } catch (_) { return BASE_OUT; }
 })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 28;
-const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW, PW, PW, PW, MAN.fm_bg ? MAN.fm_bg.w : PW, PW, PW * 2, PW, PW, PW]; // 22 Bauernhof bei Opa und Oma (extra42.js); 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 31;
+const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW, PW, PW, PW, MAN.fm_bg ? MAN.fm_bg.w : PW, PW, PW * 2, PW, PW, PW, PW, PW * 2, PW]; // 22 Bauernhof bei Opa und Oma (extra42.js); 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
 const maxX = (f) => MAXW[f];
-const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr', '💛 Bei der Freundin', '💜 Bei der Freundin', '💙 Beim Freund', '🚜 Bauernhof', '🔭 Planetarium', '🔭 Planetarium', '🕯️ Hinter der Wand · 1', '🕯️ Hinter der Wand · 2', '🕯️ Hinter der Wand · 3'];
+const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr', '💛 Bei der Freundin', '💜 Bei der Freundin', '💙 Beim Freund', '🚜 Bauernhof', '🔭 Planetarium', '🔭 Planetarium', '🕯️ Hinter der Wand · 1', '🕯️ Hinter der Wand · 2', '🕯️ Hinter der Wand · 3', '🕯️ Hinter der Wand · Keller', '🧺 Keller', '🍄 Geheimer Tunnel'];
 const stage = document.getElementById('stage'), world = document.getElementById('world'), fore = document.getElementById('fore');
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 function fit() { const s = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -60,9 +60,9 @@ const LAY = [
   // Planetarium (extra51.js, nur Abenteuer-Fassung): 23 der Vorplatz, 24 die Halle mit den Stationen
   ['pl_aussen'], ['pl_halle0', 'pl_halle1'],
   // Geheimgang hinter der Wand (extra53.js, nur Abenteuer-Fassung): 25 Erdgeschoss, 26 erster Stock, 27 zweiter Stock
-  ['gh_gang0'], ['gh_gang1'], ['gh_gang2'],
+  ['gh_gang0'], ['gh_gang1'], ['gh_gang2'], ['ke_gang'], ['ke_bg0', 'ke_bg1'], ['ke_tunnel'],
 ];
-const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
+const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
 LAY.forEach((row, f) => {
   const fl = $('div', 'floor f' + f, world); fl.style.top = -f * PH + 'px'; fl.style.width = maxX(f) + 'px'; floors.push(fl);
   WALLS[f].forEach((x) => { const w = $('div', 'divwall' + (x === WW ? ' outer' : ''), fl); w.style.left = x + 'px'; });
@@ -552,7 +552,7 @@ function loop(now) {
   gin.style.scale = `${sc * (G.sit ? (G.sit.sf || 1) : shown === 'girl_1' ? 1 : G.face)} ${sc}`;
   // Hund läuft hinterher und hüpft
   if (!G.busy) {
-    const hx = D.goal ? D.goal.x : G.x - G.face * 170, ddx = hx - D.x, ddy = (D.goal ? D.goal.y : Math.min(750, G.y + 12)) - D.y, dd = Math.hypot(ddx, ddy);
+    const hx0 = G.x - G.face * 170, hx = D.goal ? D.goal.x : (window.__dogX ? window.__dogX(hx0) : hx0), ddx = hx - D.x, ddy = (D.goal ? D.goal.y : Math.min(750, G.y + 12)) - D.y, dd = Math.hypot(ddx, ddy);
     if (dd > 60 * (G.spd || 1) || (D.mov && dd > 8)) { const sp1 = G.spd || 1, st = Math.min(dd, 250 * sp1 * dt); D.x += ddx / dd * st; D.y += ddy / dd * st; if (Math.abs(ddx) > 4) D.face = ddx > 0 ? 1 : -1; D.dist = (D.dist || 0) + st / (G.strd || sp1); D.mov = true; dogPose(Math.floor(D.dist / 24) % 8); }
     else { D.mov = false; dogPose(-1); if (D.goal && D.goal.hide) { dog.style.opacity = 0; if (D.goal.x === 5990 && dhDog.style.opacity !== '1') { dhDog.style.opacity = 1; bark(); } } }
   }

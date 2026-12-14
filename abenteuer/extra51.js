@@ -37,7 +37,7 @@
   }
 
   // ----- Schulzimmer: der Zettel an der Wandtafel
-  const note = sp(FC, 'ks_zettel', 806, 268, 156, { act: 'plnote', z: 2 }); note.classList.add('pl-note');
+  const note = sp(FC, 'ks_zettel', 806, 268, 156, { act: 'plnote', z: 6 });   /* über der Tipp-Fläche der Wandtafel (z 5), sonst fängt die Tafel den Finger (Testrunde 1, A1) */ note.classList.add('pl-note');
   const teachSay = (t, ms) => { say(FC, 1010, WALL + 52 - 404 - 16, t, false, ms || 4200); speak(t); };
   function goTrip() { PL.day = dayN(); PL.n = (PL.n || 0) + 1; keep(); ride(false, FO, 520, () => { G.face = 1; }); }
   ACT.plnote = (x) => {
@@ -108,4 +108,9 @@
   show(); setInterval(show, 1000);
 
   window.__pl = { PL, T, STN, FO, FH, reg, done, marks, open, ride, free, say: (t, ms) => { say(FH, TX, TY, t, false, ms || 4600); speak(t); }, speak, goTrip };
+  // der Hund fährt nicht mit auf den Schulausflug: er wartet zu Hause in seiner Hütte (Testrunde 1, B3)
+  { const pd0 = window.plDog; window.plDog = function () {
+    if (G.f !== FO && G.f !== FH) return pd0 ? pd0.apply(this, arguments) : undefined;
+    if (D.f !== 0 || dog.parentNode !== floors[0]) { floors[0].appendChild(dog); D.f = 0; D.x = 5900; D.y = 660; } D.goal = { x: 5990, y: 652, hide: true };
+  }; if (G.f === FO || G.f === FH) window.plDog(); }
 })();

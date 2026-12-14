@@ -10,7 +10,7 @@
 (function () {
   if (typeof TN === 'undefined' || !MAN.gh_regal || !MAN.gh_treppe || !floors[27] || !window.__x32 || !window.__x32.FW) return;
   const FW = window.__x32.FW, pop = FW.pop, hush = FW.hush;
-  const F0 = 25, F1 = 26, F2 = 27, inGh = () => G.f >= F0 && G.f <= F2;
+  const F0 = 25, F1 = 26, F2 = 27, FK = 28, inGh = () => G.f >= F0 && G.f <= 30;   /* 28 bis 30: Kellerstufe, Keller, Tunnel (extra54.js) */
   if (!TN.gh || typeof TN.gh !== 'object') TN.gh = {};
   const GH = TN.gh, keep = () => tnSave();
   const view = () => typeof XO !== 'undefined' && !!XO, piano = () => typeof CU !== 'undefined' && !!CU;
@@ -87,11 +87,11 @@
   { const p = $('div', 'gh-pin gh-need', FL0); p.style.cssText = 'left:420px;top:262px'; p.innerHTML = '<img src="img/gh_foto.jpg" alt="" draggable="false">'; p.dataset.act = 'ghfoto'; p.dataset.x = 466; }
 
   /* ----- die Leiter: unten (25) nur mit Licht, im ersten Stock (26) hinauf und hinunter, oben (27) nur hinunter */
-  const LX = { [F0]: 257, [F1]: 267, [F2]: 300 };
-  [[F0, 176, 40, 164, 590, F1, 'gh-need'], [F1, 190, 44, 156, 286, F2, ''], [F1, 150, 334, 220, 300, F0, ''], [F2, 214, 190, 176, 470, F1, '']]
+  const LX = { [F0]: 257, [F1]: 267, [F2]: 300, [FK]: 252 };
+  [[F0, 176, 40, 164, 380, F1, 'gh-need'], [F0, 150, 424, 216, 216, FK, 'gh-need'], [F1, 190, 44, 156, 286, F2, ''], [F1, 150, 334, 220, 300, F0, ''], [F2, 214, 190, 176, 470, F1, ''], [FK, 170, 30, 180, 600, F0, '']].filter((z) => z[0] !== FK && z[5] !== FK || floors[FK])
     .forEach(([f, l, t, w, h, to, cls]) => { const z = zone(f, l, t, w, h, 'ghlad', LX[f], cls); z.dataset.to = to; });
   ACT.ghlad = (x, el) => walkTo(x + 78, 648, () => {
-    if (!free() || !el || Math.abs(G.x - x - 78) > 40) return; const to = +el.dataset.to, up = to > G.f;
+    if (!free() || !el || Math.abs(G.x - x - 78) > 40) return; const to = +el.dataset.to, up = to === FK ? false : G.f === FK ? true : to > G.f;
     if (G.f === F0 && !GH.lamp) return;
     G.busy = true; G.face = -1; steps(up); girl.style.transition = 'opacity .35s'; const t0 = performance.now();
     (function climb() { const k = Math.min(1, (performance.now() - t0) / 420); G.x = G.tx = x + 78 - 70 * k; G.y = G.ty = 648 - (up ? 110 : -24) * k; if (k < 1) return requestAnimationFrame(climb); girl.style.opacity = 0; })();
@@ -194,12 +194,12 @@
       if (lock || !WV.live(me)) return;
       if (freeFrac() < 0.6) { els.forEach((o, j) => { if (Math.abs(xs[j] - (dl + dm.w / 2)) < 190) o.r = j % 2 ? 5 : -5; }); put(); setTimeout(() => { els.forEach((o) => { o.r = 0; }); put(); }, 220); tone(1400, 0.05, 'sine', 0.02); return; }   // die Kleider hängen noch davor
       if (!GH.bolt) { door.classList.remove('no'); void door.offsetWidth; door.classList.add('no'); tone(140, 0.08, 'triangle', 0.09); tone(120, 0.1, 'triangle', 0.08, 0.14); tone(2100, 0.05, 'square', 0.015, 0.2); return; }   // von hinten verriegelt: sie wackelt nur, der Riegel klirrt
-      lock = true; door.classList.add('open'); creak();
+      lock = true; door.classList.add('auf'); creak();
       WV.later(me, 750, () => { closeX(); setTimeout(() => { if (!G.busy && G.f === 1) tnGo(F1, 700, () => { G.face = -1; }); }, 520); });
     });
     put();
     if (out) {                                                            // sie kommt von hinten: die Türe steht offen, die Kleider gehen auseinander
-      door.classList.add('open');
+      door.classList.add('auf');
       WV.later(me, 500, () => { els.forEach((e) => e.classList.add('auto')); [158, 206, 254, 820, 868].forEach((x, i) => { xs[i] = x; }); put(); [0, 0.1, 0.2, 0.32].forEach((w) => tone(1500 + w * 900, 0.04, 'sine', 0.014, w)); });
       WV.later(me, 2300, () => closeX());
     }
@@ -217,13 +217,13 @@
     };
   }
 
-  /* ----- die Mäuse: bei jedem Besuch traut sich eine mehr heraus */
+  /* ----- die Mäuse: eine nach der andern traut sich heraus, immer drei (das Zahlenschloss im Keller fragt nach ihnen) */
   const MV = GV('maus', 'gh_c_maus');
   function mausStart() {
-    const me = MV.reset(), st = MV.st, n = Math.min(3, (GH.mice || 0) + 1);
+    const me = MV.reset(), st = MV.st, n = 3;
     [['gh_maus2', 792, 610, 170], ['gh_maus1', 452, 592, 250], ['gh_maus0', 628, 600, 262]].slice(0, n).forEach(([im, x, y, h], i) => {
       const e = vimg(st, im, x, y, h, 'gh-mouse'); e.style.opacity = 0; const sq = () => { pop(e); [0, 0.1].forEach((w) => tone(2300 - i * 260 + w * 800, 0.06, 'sine', 0.05, w)); };
-      MV.later(me, 900 + i * 1000, () => { e.style.opacity = 1; sq(); }); tap(e, () => { if (+e.style.opacity) sq(); });
+      MV.later(me, 900 + i * 1300, () => { e.style.opacity = 1; sq(); }); tap(e, () => { if (+e.style.opacity) sq(); });
     });
     if (n !== GH.mice) { GH.mice = n; keep(); }
   }
@@ -302,5 +302,6 @@
   { const pd0 = window.plDog; window.plDog = function () { if (inGh()) return dogHome(); return pd0 ? pd0.apply(this, arguments) : undefined; }; }
   if (inGh()) { dogHome(); stage.classList.add('intown'); window.addEventListener('load', () => { if (inGh()) dogHome(); }); }
 
-  window.__gh = { GH, F0, F1, F2, TUNE, COL, LETTER, shelfSet, isOpen: () => isOpen, lampSet, stairSet, boltPut, BMAX, DX0, free };
+  window.__gh = { GH, F0, F1, F2, TUNE, COL, LETTER, shelfSet, isOpen: () => isOpen, lampSet, stairSet, boltPut, BMAX, DX0, free, LX,
+    kit: { GV, vimg, tap, zone, creak, clack, rattle, steps, note, stageSc, keep, pop, hush, dogHome, view, piano } };
 })();

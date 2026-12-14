@@ -40,7 +40,7 @@
   };
   const PLACES = [6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];        // Laden, Coiffeur, Park, Bäckerei, Bibliothek, Post, Tierarzt, Polizei, Feuerwehr, Freunde
   const SKIP = { lift: 1, town: 1, npc: 1, dog: 1, poke: 1, gdoor: 1, treeout: 1, kal: 1, season: 1, shop: 1, album: 1, hatch: 1, ladder: 1, atdown: 1, pasback: 1 };   // zählt nicht als "etwas gemacht"
-  const inHouse = () => (G.f >= 0 && G.f <= 3) || (G.f >= 8 && G.f <= 10) || (G.f >= 25 && G.f <= 27), night = () => typeof NIGHT !== 'undefined' && NIGHT, view = () => typeof XO !== 'undefined' && !!XO;
+  const inHouse = () => (G.f >= 0 && G.f <= 3) || (G.f >= 8 && G.f <= 10) || (G.f >= 25 && G.f <= 30), night = () => typeof NIGHT !== 'undefined' && NIGHT, view = () => typeof XO !== 'undefined' && !!XO;
   const speak = (t) => (typeof voAfter === 'function' ? voAfter : setTimeout)(() => { if (typeof voPlay === 'function') voPlay(t); }, 350);
   const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 
@@ -84,9 +84,15 @@
   }
   const pop = (el) => { el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); };
   ACT.kskey = (x) => walkTo(x + 60, 672, () => { G.face = -1; pop(keyEl); fx('✨', x, 330, 0, 2); tone(1319, 0.12, 'sine', 0.05); });
+  const thHand = $('div', 'ks-hand', gin); thHand.style.backgroundImage = 'url(img/ks_thek.webp)';
+  setInterval(() => {                                                    // der Thek in ihrer Hand (Masse der Hand wie bei der Einkaufstasche, extra21.js)
+    const hd = !OFF && KS.st === 3 && KS.esc === 'sch' && !G.sit; thHand.style.display = hd ? 'block' : 'none';
+    if (hd) thHand.style.left = (typeof shown !== 'undefined' && shown !== 'girl_1' ? 82 : 67) - 31 + 'px';
+  }, 120);
   ACT.ksthek = (x) => walkTo(x - 112, 686, () => { G.face = 1; pop(thek); if (inv()) tell(); else if (!KS.esc) mama(X49.free((DY.n || 1) + 1) || X49.free() ? T.sch2 : T.sch1); });
   function deco() {
-    const th = !OFF && KS.st === 3 && !(KS.esc && !inHouse()); thek.style.display = th ? '' : 'none';
+    const th = !OFF && KS.st === 3 && KS.esc !== 'sch'; thek.style.display = th ? '' : 'none';   /* geht sie mit Mama los, nimmt sie den Thek in die Hand (Testrunde 1, B2) */
+
     const ky = !OFF && KS.st >= 2; keyEl.classList.toggle('on', ky); keyEl.style.pointerEvents = ky ? '' : 'none';
   }
   deco();
@@ -117,6 +123,7 @@
   if (typeof ACT.stin === 'function' && window.ST && window.ST.stGoTo) {
     const stin0 = ACT.stin, S = window.ST;
     ACT.stin = function (x, el) {
+      if (el && el.dataset.k === 'shop' && !OFF && KS.st === 1) { S.stGoTo(x, 430, () => { G.face = 1; mama(T.bak); }); return; }   /* mit Mama auf dem Weg zum Bäcker: kein Einkaufszettel im Laden (Testrunde 1, B4) */
       if (el && el.dataset.k === 'school' && !open('school')) { S.stGoTo(x, 430, () => { G.face = 1; lgToast(T.sch0, 3400); speak(T.sch0); }); return; }
       if (el && el.dataset.k === 'school' && !OFF && KS.st === 3 && KS.esc === 'sch' && X39 && X39.K.n === 4 && !byeSaid) {   // erster Schultag: Mama verabschiedet sich vor der Türe
         S.stGoTo(x, 430, () => {
@@ -190,7 +197,7 @@
       }
     }
     // Stufe 3: bleibt die Einladung zum ersten Schultag den ganzen Morgen liegen, geht der Tag trotzdem weiter
-    if (KS.st === 3 && !KS.esc && inv() && idle >= NEED.wait * 2 && !busy) { X36.next(1); idle = 0; mama(T.sch3); }
+    if (KS.st === 3 && !KS.esc && inv() && idle >= NEED.wait * 2 && !busy) { X36.next(1); idle = 0; mama(X49.free((DY.n || 1) + 1) ? T.sch2 : T.sch3); }   /* am Freitag ist morgen keine Schule (Testrunde 1, B1) */
     // Mama ist nicht mehr dabei
     if (X39 && X39.K.n === 4 && !KS.esc) X39.leave();
     if (mOut && !KS.esc) mBack(false);                                     // nach dem Abschied bei der Schule ist sie wieder zu Hause

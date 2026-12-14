@@ -220,7 +220,7 @@ function lsRight() {
   if (c.n < 5) { setTimeout(() => { if (LS === c) lsNext(); }, c.k === 'mus' ? 1300 : 950); return; }
   setTimeout(() => {
     if (LS !== c) return; doneCalm(lsv); lsQ('.ls-head').textContent = c.k === 'eng' ? 'All done.' : 'Die Stunde ist fertig. Jetzt ist Pause.';
-    setTimeout(() => { if (LS !== c || XO !== 'lesson') return; closeX(); tnBell(); lgToast('Es klingelt! Pause! Alle gehen nach draussen.', 4600); setTimeout(() => tnGo(5, 430), 1300); }, 2600);
+    setTimeout(() => { if (LS !== c || XO !== 'lesson') return; closeX(); tnBell(); if (window.__ks) window.__ks.lesson(); lgToast('Es klingelt! Pause! Alle gehen nach draussen.', 4600); setTimeout(() => tnGo(5, 430), 1300); }, 2600);
   }, 800);
 }
 const lsOpen = () => xOpen('lesson', lsv, 580, () => { LS = null; lsQ('.ls-head').textContent = 'Welche Stunde möchtest du? Tippe eine an.'; lsShow(); });

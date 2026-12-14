@@ -19,7 +19,7 @@
   // ----- Ziele: jeder offene Ort. Der Bus hält nie auf einem Fussgängerstreifen: sonst hält er ein Stück davor oder danach, den Rest geht sie.
   const DEST = [['home', 'Zuhause', 'st_home'], ['shop', 'Laden', 'tn_h_shop'], ['hair', 'Coiffeur', 'tn_h_salon'], ['bakery', 'Bäckerei', 'tn_h_bakery'], ['post', 'Post', 'tn_h_post'],
     ['vet', 'Tierarzt', 'tn_h_vet'], ['library', 'Bibliothek', 'tn_h_library'], ['park', 'Park', 'tn_pgate'], ['police', 'Polizei', 'tn_h_police'], ['fire', 'Feuerwehr', 'tn_h_fire'], ['school', 'Schule', 'tn_h_school'], ['farm', 'Bauernhof', 'fm_icon']];   /* der Bauernhof liegt ausserhalb der Stadt (extra42.js): der Bus fährt hin, zurück geht es von der Haltestelle auf dem Hof */
-  const open = (k) => { if (k === 'farm') return !!(window.__farm && MAN.fm_icon); if (S.DOOR[k] == null) return false; const d = [...FL.querySelectorAll('.st-door')].find((e) => e.dataset.k === k); return !d || d.dataset.act !== 'stshut'; };
+  const open = (k) => { if (window.__ks && !window.__ks.open(k === 'farm' || k === 'school' ? k : 'street')) return false;   /* klein starten (extra50.js): noch nicht offen */ if (k === 'farm') return !!(window.__farm && MAN.fm_icon); if (S.DOOR[k] == null) return false; const d = [...FL.querySelectorAll('.st-door')].find((e) => e.dataset.k === k); return !d || d.dataset.act !== 'stshut'; };
   const bw = () => 900 * S.LANES[1].k;
   const dropX = (dx) => {                                            // wo die Bustüre hält, damit der Bus keinen Streifen verdeckt
     const w = bw(), sg = S.BSEG[S.segOf(dx)], lo = sg[0] + 40, hi = sg[1] - 40, hit = (d) => S.XS.find((c) => d - w * DOORF < c.x1 + 40 && d + w * (1 - DOORF) > c.x0 - 14);

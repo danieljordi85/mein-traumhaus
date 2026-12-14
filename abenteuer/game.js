@@ -13,10 +13,10 @@ let OUT = (() => {
   } catch (_) { return BASE_OUT; }
 })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 23;
-const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW, PW, PW, PW, MAN.fm_bg ? MAN.fm_bg.w : PW]; // 22 Bauernhof bei Opa und Oma (extra42.js); 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 25;
+const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW, PW, PW, PW, MAN.fm_bg ? MAN.fm_bg.w : PW, PW, PW * 2]; // 22 Bauernhof bei Opa und Oma (extra42.js); 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
 const maxX = (f) => MAXW[f];
-const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr', '💛 Bei der Freundin', '💜 Bei der Freundin', '💙 Beim Freund', '🚜 Bauernhof'];
+const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr', '💛 Bei der Freundin', '💜 Bei der Freundin', '💙 Beim Freund', '🚜 Bauernhof', '🔭 Planetarium', '🔭 Planetarium'];
 const stage = document.getElementById('stage'), world = document.getElementById('world'), fore = document.getElementById('fore');
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 function fit() { const s = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
@@ -57,8 +57,10 @@ const LAY = [
   ['in_fr1'], ['in_fr3'], ['in_fr2'],
   // Bauernhof bei Opa und Oma (extra42.js): 22 der Hof
   MAN.fm_bg ? Array.from({ length: MAN.fm_bg.n }, (_, i) => 'fm_bg' + i) : ['in_farm'],
+  // Planetarium (extra51.js, nur Abenteuer-Fassung): 23 der Vorplatz, 24 die Halle mit den Stationen
+  ['pl_aussen'], ['pl_halle0', 'pl_halle1'],
 ];
-const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
+const WALLS = [[3456, 5760], [3456], [2304, 3456], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
 LAY.forEach((row, f) => {
   const fl = $('div', 'floor f' + f, world); fl.style.top = -f * PH + 'px'; fl.style.width = maxX(f) + 'px'; floors.push(fl);
   WALLS[f].forEach((x) => { const w = $('div', 'divwall' + (x === WW ? ' outer' : ''), fl); w.style.left = x + 'px'; });
@@ -479,7 +481,7 @@ stage.addEventListener('pointermove', (e) => {
 addEventListener('pointerup', (e) => {
   if (!down) return; const d = down; down = null; if (drag || G.busy || CU || CK || LN || XO || window.EVON) return;   // während eines Erlebnisses auf der Strasse führt nur das Erlebnis sie
   const a = window.tapAct ? window.tapAct(d.t, d.cx, d.cy) : (d.t.closest && d.t.closest('[data-act]'));   /* tapAct (extra41.js): bei grossen Bildern zählt nur der Umriss, nicht das Rechteck */
-  if (a) return ACT[a.dataset.act](+a.dataset.x, a);
+  if (a) { if (window.__ks) window.__ks.act(a.dataset.act, a); return ACT[a.dataset.act](+a.dataset.x, a); }
   const wx = d.x + camX, wy = Math.max(640, d.y);
   const r = $('div', 'ring', floors[G.f]); r.style.left = wx + 'px'; r.style.top = Math.max(650, Math.min(750, wy)) + 'px'; setTimeout(() => r.remove(), 700);
   walkTo(wx, wy);

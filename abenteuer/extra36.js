@@ -29,7 +29,8 @@
     if (G.f === M.f && Math.abs(G.x - M.x) < 820 && M.el.style.opacity !== '0') { say(text, 'Mama ruft:'); return; }
     call.innerHTML = '<small>Mama ruft:</small>' + text; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200); (typeof voAfter === 'function' ? voAfter : setTimeout)(() => voPlay(text), 350); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11);
   };
-  const pending = () => !night() && !M.task;
+  const gate = () => !window.__ks || window.__ks.day(DY.ph), kinv = () => (window.__ks ? window.__ks.inv() : null);   /* klein starten (extra50.js) */
+  const pending = () => !night() && !M.task && gate();
   // Schule und Bett gelten, bis sie getan sind: ein Tipp auf Mama wiederholt den Ruf (Runde 18: sonst rief sie "Zeit für die Schule!" und fragte beim Antippen nach einem Kuchen)
   const mine = () => DY.ph === 0 || DY.ph === 1 || DY.ph === 3 || DY.heard !== DY.ph || (typeof meal === 'undefined' || !meal);   // Phase 2: bis der Tisch gedeckt ist, wiederholt Mama den Ruf zum Abendessen
   function tell() {
@@ -47,6 +48,7 @@
   }
   const npc0 = ACT.npc;
   ACT.npc = (x, el) => {
+    if (el.dataset.npc === 'mom' && kinv()) { walkTo(x - 150, 690, () => { G.face = 1; window.__ks.tell(); }); return; }
     if (el.dataset.npc !== 'mom' || !pending() || !mine()) return npc0(x, el);   // nur vor dem Abendessen (schon gehört) hat Mama wieder ihre kleinen Wünsche
     walkTo(x - 150, 690, () => { G.face = 1; tell(); });
   };
@@ -61,7 +63,8 @@
     if (DY.ph === 3 && n && DY.heard !== 3) { DY.heard = 3; keep(); }
     // Mamas Blase
     const act = pending() && !(DY.ph === 3 && n), reg = M.on ? M.q[M.i % M.q.length][2] : '💬', mineN = act && mine(), want = mineN ? (DY.ph === 1 && DY.q && complete() ? '🧺' : IC[DY.ph]) : reg;   // die Blase zeigt immer das, was ein Tipp auf Mama bringt
-    if (M.bub.textContent !== want) M.bub.textContent = want; M.bub.classList.toggle('day', mineN && (DY.heard !== DY.ph || (DY.ph === 1 && complete())));
+    const ki = kinv(), want2 = ki ? ki.ic : want;
+    if (M.bub.textContent !== want2) M.bub.textContent = want2; M.bub.classList.toggle('day', !!ki || (mineN && (DY.heard !== DY.ph || (DY.ph === 1 && complete()))));
     // Mama ruft: einmal, wenn etwas Neues ansteht und das Kind im Haus ist (oder nach Hause kommt)
     const fresh = DY.heard !== DY.ph && calledPh !== DY.ph, back = !wasHouse && !(DY.ph === 1 && DY.q);               // neu, oder sie kommt nach Hause und es steht noch an
     const view = () => (typeof XO !== 'undefined' && !!XO) || !!(window.__x41 && window.__x41.open && window.__x41.open());   /* ein Nah-Bild oder eine Frage (Bett, Schrank) ist offen */
@@ -71,7 +74,7 @@
   }, 500);
   // ----- Pfeil am Bildrand: draussen zeigt er, wo das Ziel liegt
   const ar = $('div', 'day-arrow', stage);
-  const goal = () => (DY.ph === 0 ? 'school' : DY.ph === 1 ? (DY.q ? (complete() ? 'home' : 'bakery') : null) : DY.heard === DY.ph ? 'home' : null);
+  const goal = () => (!gate() ? null : DY.ph === 0 ? 'school' : DY.ph === 1 ? (DY.q ? (complete() ? 'home' : 'bakery') : null) : DY.heard === DY.ph ? 'home' : null);
   const PIC = { school: 'tn_h_school', bakery: 'tn_h_bakery', home: 'st_home' };
   function arrow() {
     const k = goal(); let dir = '';

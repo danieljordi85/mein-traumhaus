@@ -17,8 +17,9 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
 
   // ===================== 1. Wochentage =====================
   const WN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'], WS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-  const dayN = () => (TN.day && TN.day.n) || 1, WD = (n) => (((n == null ? dayN() : n) + 3) % 7 + 7) % 7;   /* 0 = Montag; Spieltag 1 ist ein Freitag */
-  const free = (n) => WD(n) >= 5, opaDay = (n) => WD(n) === 5;
+  const dayN = () => (TN.day && TN.day.n) || 1, wd0 = () => (TN.ks && TN.ks.wd) || 0, WD = (n) => (((n == null ? dayN() : n) + 3 + wd0()) % 7 + 7) % 7;   /* 0 = Montag; Spieltag 1 ist ein Freitag (klein starten, extra50.js: TN.ks.wd verschiebt den Anfang auf einen Montag) */
+  const KSX = () => window.__ks || null;   /* klein starten (extra50.js): der Hof und die Schule gehen erst durchs Spielen auf */
+  const free = (n) => WD(n) >= 5, opaDay = (n) => { const k = KSX(), sat = WD(n) === 5; return k ? k.opa(n == null ? dayN() : n, sat) : sat; };
   window.__opaDay = () => opaDay();   /* extra45.js fragt hier: ruft Oma heute an? */
   Object.assign(T, { fr5: 'Heute ist Samstag. Du hast frei!', fr6: 'Heute ist Sonntag. Du hast frei!', sc5: 'Heute ist Samstag. Die Schule ist zu.', sc6: 'Heute ist Sonntag. Die Schule ist zu.' });
   const call = $('div', 'day-call', stage); let callT = 0;
@@ -26,11 +27,11 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
   const RANK = { haus: 0, stadt: 1, schule: 2, freund: 3, hof: 4 };
   const kindOf = (f) => (f === 22 ? 'hof' : f >= 19 && f <= 21 ? 'freund' : f === 4 || f === 5 ? 'schule' : f === 6 || f === 7 || (f >= 12 && f <= 18) ? 'stadt' : 'haus');
   const CAL = () => TN.cal || (TN.cal = {});
-  const plan = (d) => (opaDay(d) ? 'hof' : free(d) ? 'haus' : 'schule');
+  const plan = (d) => (opaDay(d) ? 'hof' : free(d) || (KSX() && !KSX().sch()) ? 'haus' : 'schule');
   setInterval(() => {
     if (!TN.day) return; const n = dayN();
     if (free() && TN.day.ph === 0 && !night()) { X36.next(1); TN.day.heard = 1; tnSave(); }   /* kein Schultag: Mama ruft nicht zur Schule */
-    if (free() && !night() && TN.frSaid !== n && inHouse() && !G.busy && !window.EVON && !open() && !document.querySelector('.day-call.on') && !(typeof CK !== 'undefined' && CK)) {
+    if (free() && (!KSX() || KSX().sch(1)) && !night() && TN.frSaid !== n && inHouse() && !G.busy && !window.EVON && !open() && !document.querySelector('.day-call.on') && !(typeof CK !== 'undefined' && CK)) {
       TN.frSaid = n; tnSave(); const t = T['fr' + WD()]; call.innerHTML = '<small>Mama ruft:</small>' + t; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200);
       speak(t); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11);
     }
@@ -252,8 +253,8 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
   }
 
   // ===================== 5. Erinnerungsbuch =====================
-  Object.assign(T, { b0: 'Das ist dein Erinnerungsbuch. Hier kommen deine Fotos hinein.', b_new: 'Ein neues Foto! Zieh es auf einen freien Platz.', b_swing: 'Opa und ich haben eine Schaukel gebaut.' });
-  const PHK = { swing: 'schaukel' }, BP = [[346, 172, -3], [128, 350, -4], [330, 528, 2], [677, 176, 3], [893, 354, 3], [688, 531, -2]];   /* die sechs Plätze im Buch: Mitte x, Mitte y, Drehung */
+  Object.assign(T, { b0: 'Das ist dein Erinnerungsbuch. Hier kommen deine Fotos hinein.', b_new: 'Ein neues Foto! Zieh es auf einen freien Platz.', b_swing: 'Opa und ich haben eine Schaukel gebaut.', b_planet: 'Wir waren mit der Klasse im Planetarium.' });
+  const PHK = { swing: 'schaukel', planet: 'planetarium' }, BP = [[346, 172, -3], [128, 350, -4], [330, 528, 2], [677, 176, 3], [893, 354, 3], [688, 531, -2]];   /* die sechs Plätze im Buch: Mitte x, Mitte y, Drehung */
   const MEM = () => (Array.isArray(TN.mem) ? TN.mem : (TN.mem = [])).filter((m) => PHK[m.k]);
   const BV = HV('buch', 'op_c_buch'); let bme = 0;
   function bookStart() {

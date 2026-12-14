@@ -14,7 +14,7 @@
   if (!TN.fr || typeof TN.fr.on !== 'number') TN.fr = { on: 0 };
   const FR = TN.fr, keep = () => tnSave();
   const pre = (n) => 'fk' + n + (WIN ? 'w' : '') + '_', POSES = ['wk_0', 'wk_1', 'wk_2', 'wk_3', 'cf_0', 'cf_1', 'cf_2', 'cf_3', 'cb_0', 'cb_1', 'cb_2', 'cb_3', 'sit'];
-  const SIZE = 0.96;                                                 // ein wenig kleiner als sie
+  const SZ = () => (K.n === 4 ? 1.19 : 0.96);                        // ein Freund ist ein wenig kleiner als sie, Mama (4, extra50.js) ist grösser
 
   // ----- die Figur
   const el = $('div', 'fr-k', null), IM = {}, bub = $('div', 'ev-say fr-b', null);
@@ -33,7 +33,7 @@
   const ground = (f, y) => (f === F ? (S.sideOf(y) === 'b' ? clampN(y, S.BY0, S.BY1) : clampN(y, S.FY0, S.FY1)) : clampN(y, 640, 750));
   const road = (y) => y > 456 && y < 602;
   const nearX = (x) => { let b = null, bd = 1e9; S.XS.forEach((c) => { const d = Math.abs(x - (c.x0 + c.x1) / 2); if (d < bd) { bd = d; b = c; } }); return b; };
-  const hOf = (f, y) => (f === F ? S.hAt(y) : 335 * (0.9 + (y - 640) / 110 * 0.14)) * SIZE;
+  const hOf = (f, y) => (f === F ? S.hAt(y) : 335 * (0.9 + (y - 640) / 110 * 0.14)) * SZ();
 
   function join(n, x, y) {
     K.n = n; K.seat = false; K.bye = null; K.fade = false; K.dist = 0; K.still = 1; dress(n);
@@ -48,16 +48,16 @@
     const st = f === F, k = st ? Math.min(1, S.SC(G.y) / 0.9) : 1, heel = st && !K.bye ? S.heel() : null;
     let gx, gy, vmax, pose = '';
     if (K.bye) { gx = K.bye.x; gy = K.bye.y; vmax = 250; }
-    else if (!st && X31 && X31.SEE.on) {                             // Wippe: er setzt sich gegenüber
-      if (K.seat) { const r = X31.seat(1, X31.SEE.a); K.x = r.x + 14; K.y = r.y + 80; K.face = 1; K.h = 335 * SIZE * 0.66; show('sit'); return; }
+    else if (!st && X31 && X31.SEE.on && K.n !== 4) {                             // Wippe: er setzt sich gegenüber
+      if (K.seat) { const r = X31.seat(1, X31.SEE.a); K.x = r.x + 14; K.y = r.y + 80; K.face = 1; K.h = 335 * SZ() * 0.66; show('sit'); return; }
       gx = X31.SX + 122; gy = 744; vmax = 330;
       if (Math.hypot(gx - K.x, gy - K.y) < 10) { K.seat = true; return; }
     } else if (heel) {                                               // am Rand und auf dem Streifen: dicht neben ihr, auf der anderen Seite als der Hund
-      gx = clampN(G.x + heel.dir * 70 * k, heel.c.x0 + 34, heel.c.x1 - 34); gy = G.y - 2;
+      gx = clampN(G.x + heel.dir * (K.n === 4 ? 84 : 70) * k, heel.c.x0 + 34, heel.c.x1 - 34); gy = G.y - 2;
       if (Math.abs(gx - G.x) < 44 * k) gy = G.y - 9;                 // kein Platz daneben: einen halben Schritt dahinter
       vmax = 340 * (G.spd || 1);
     } else {
-      gx = G.x + G.face * 104 * k; gy = ground(f, G.y - 4 * k);
+      gx = G.x + G.face * (K.n === 4 ? 126 : 104) * k; gy = ground(f, G.y - 4 * k);
       if (st) {
         gx = clampN(gx, 50, S.WORLD - 50);
         if (S.sideOf(gy) === 'b') { const sg = S.BSEG[S.segOf(G.x)]; gx = clampN(gx, sg[0], sg[1]); }   // hinten gibt es nicht überall ein Trottoir
@@ -105,7 +105,7 @@
     prevF = f; requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
-  if (X31 && X31.SEE) X31.SEE.fr = () => !!K.n && K.f === PF && !K.bye;
+  if (X31 && X31.SEE) X31.SEE.fr = () => !!K.n && K.n !== 4 && K.f === PF && !K.bye;
 
   // ----- klingeln
   const DY = () => TN.day || { ph: 1 }, night = () => typeof NIGHT !== 'undefined' && NIGHT;
@@ -153,7 +153,7 @@
   };
   // nach Hause: er sagt Tschüss (im Haus ist er dann nicht mehr dabei)
   const home0 = ACT.sthome;
-  ACT.sthome = (x, d) => { if (K.n && K.on && !K.bye) { say('Tschüss!', 2200); fx('👋', K.x, K.y - K.h - 30, F, 1); } return home0(x, d); };
+  ACT.sthome = (x, d) => { if (K.n && K.n !== 4 && K.on && !K.bye) { say('Tschüss!', 2200); fx('👋', K.x, K.y - K.h - 30, F, 1); } return home0(x, d); };
 
-  window.__x39 = { K, FR, DOORS, join, leave, pick: () => PICK, pose: () => K.pose, ring: (n) => ACT.stbell(+DOORS[n - 1].dataset.x, DOORS[n - 1]) };
+  window.__x39 = { K, FR, DOORS, join, leave, say, hush, pick: () => PICK, pose: () => K.pose, ring: (n) => ACT.stbell(+DOORS[n - 1].dataset.x, DOORS[n - 1]) };
 })();

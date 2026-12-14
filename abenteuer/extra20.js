@@ -7,7 +7,7 @@
   const COAT = !!(WINTER && MAN.girl_1_o9 && MAN.w8__o9), PYJ = !!(MAN.girl_1_o0 && MAN.w8__o0), FARM = !!(MAN.girl_1_of && MAN.w8__of);   /* FARM: auf dem Bauernhof (Etage 22) trägt sie von selbst Latzhose und Gummistiefel (Outfit f), im Winter den Mantel */
   const LOOK_IN = OUT;                    /* ihr gewähltes Kleid (aus dem Schrank) */
   let pyj = false, pyjT = 0;
-  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f === 6 || (G.f >= 11 && G.f < 19) || G.f === 22;   /* auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an */
+  const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f === 6 || (G.f >= 11 && G.f < 19) || G.f === 22 || G.f === 23 || G.f === 24;   /* auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an */
   /* Sitz- und Spielbilder (Sessel, Klavier, WC ...) auf den Look umstellen, den sie gerade trägt. Im Mantel bleibt alles, wie es war. */
   const useLook = () => {
     if (OUT === '9') return;

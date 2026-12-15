@@ -10,7 +10,7 @@
 (function () {
   if (typeof TN === 'undefined' || !MAN.gh_regal || !MAN.gh_treppe || !floors[27] || !window.__x32 || !window.__x32.FW) return;
   const FW = window.__x32.FW, pop = FW.pop, hush = FW.hush;
-  const F0 = 25, F1 = 26, F2 = 27, FK = 28, inGh = () => G.f >= F0 && G.f <= 30;   /* 28 bis 30: Kellerstufe, Keller, Tunnel (extra54.js) */
+  const F0 = 25, F1 = 26, F2 = 27, FK = 28, inGh = () => G.f >= F0 && G.f <= 31;   /* 28 bis 30: Kellerstufe, Keller, Tunnel (extra54.js); 31: Sternenkammer (extra55.js) */
   if (!TN.gh || typeof TN.gh !== 'object') TN.gh = {};
   const GH = TN.gh, keep = () => tnSave();
   const view = () => typeof XO !== 'undefined' && !!XO, piano = () => typeof CU !== 'undefined' && !!CU;

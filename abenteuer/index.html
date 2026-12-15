@@ -1788,6 +1788,53 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;touch-action:n
 .ke-fframe{position:absolute;left:236px;top:198px;width:680px;height:350px;clip-path:polygon(7% 0,93% 0,100% 100%,0 100%);background:linear-gradient(#2c1a10,#4a2d1a);box-shadow:inset 0 0 40px #000}
 .ke-carve .c{fill:rgba(46,104,190,.82);stroke:none}
 .ke-dialbox .ke-carve .c{fill:rgba(40,98,186,.9)}
+/* Sternenkammer (extra55.js) */
+.sk-karte{position:relative}
+.sk-karte img{display:block;width:100%;-webkit-user-drag:none}
+.sk-karte svg{position:absolute;inset:0;width:100%;height:100%}
+.sk-karte svg line{stroke:#9fd0ff;stroke-width:2;stroke-linecap:round}
+.sk-karte svg circle{fill:#fff}
+.sk-karte svg circle.s{fill:#cfe0ff;opacity:.85}
+.sk-karte .sk-mark ellipse,.sk-karte .sk-mark path{fill:none;stroke:#e8493c;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sk-pin{position:absolute;width:92px;height:92px;z-index:6;rotate:-5deg;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.sk-pin i{position:absolute;left:50%;top:1px;width:11px;height:11px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffa596,#c22a1e)}
+.ghv-karte .fv-bg{background:radial-gradient(ellipse at 50% 45%,#6d4b2c,#2a180c)}
+.sk-karte.sk-gross{position:absolute;left:272px;top:144px;width:480px;rotate:-2deg;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.ghv-fern .fv-bg{background:radial-gradient(circle at 50% 50%,#15100c,#040406 70%)}
+.ghv-fern .fv-st::before{content:"";position:absolute;left:182px;top:54px;width:660px;height:660px;border-radius:50%;background:radial-gradient(circle closest-side,#000 0 90%,#2a1c0d 90% 92.5%,#c79a45 92.5% 97%,#6a4819 97% 100%);box-shadow:0 0 50px 20px #000}
+.sk-eye{position:absolute;left:212px;top:84px;width:600px;height:600px;clip-path:circle(50%);background:radial-gradient(circle at 50% 50%,#10205a,#070c26 85%);touch-action:none}
+.sk-eye::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 70px 24px rgba(0,0,0,.85);pointer-events:none;z-index:40}
+.sk-sky{position:absolute;left:0;top:0;will-change:transform}
+.sk-dust{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%}
+.sk-karte.sk-hand{position:absolute;left:14px;top:560px;width:180px;rotate:-7deg;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7));pointer-events:none}
+.sc-door.sk{background:radial-gradient(ellipse at 50% 55%,#4a67b5,#16214f 60%,#080c22 90%)}
+.sk-tag{position:absolute;left:0;top:0;width:1152px;height:768px;background:url(img/sk_bg_tag.jpg) 0 0/100% 100% no-repeat;transition:opacity 1.5s;pointer-events:none;z-index:1}
+.nacht>.sk-tag{opacity:0}
+.sk-stars{position:absolute;left:0;top:0;width:1152px;height:300px;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.5s}
+.nacht>.sk-stars{opacity:1}
+.sk-stars i{position:absolute;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px rgba(255,255,255,.75);animation:pltw 2.6s ease-in-out infinite alternate}
+.sk-stars i.g{width:6px;height:6px;margin:-3px;box-shadow:0 0 8px 2px rgba(255,244,200,.9)}
+.sk-dome{pointer-events:none}
+.nacht>.sk-dome{pointer-events:auto}
+.sp.sk-it{touch-action:none;transition:top .3s cubic-bezier(.5,0,.9,.6)}
+.sp.sk-it img{transition:filter .35s}
+.sp.sk-it.zieh{transition:none;z-index:3000!important}
+.sp.sk-it.zieh img{filter:drop-shadow(0 14px 10px rgba(0,0,0,.35))}
+.sp.sk-mobile.lieg img{position:absolute;left:50%;top:50%;width:var(--w)!important;height:var(--h)!important;translate:-50% -50%;rotate:90deg}
+.sp.sk-lichter:not(.zieh) img{filter:brightness(.86) saturate(.8)}
+.sp.sk-lichter.an:not(.zieh) img{filter:brightness(1.2) drop-shadow(0 0 9px #ffd978) drop-shadow(0 0 22px rgba(255,200,90,.65))}
+.sp.sk-laterne:not(.zieh) img{filter:brightness(.7) saturate(.6)}
+.sp.sk-laterne.an:not(.zieh) img{filter:brightness(1.12) drop-shadow(0 0 14px #ffc45a) drop-shadow(0 0 36px rgba(255,180,70,.6))}
+.sk-hop{animation:skhop .6s ease-out}
+.sk-squ{animation:sksqu .45s ease-out}
+.sk-sway img{animation:sksway 2.4s ease-in-out;transform-origin:50% 0}
+@keyframes skhop{0%,100%{translate:0 0}30%{translate:0 -46px}55%{translate:0 0}72%{translate:0 -14px}}
+@keyframes sksqu{0%,100%{scale:1 1}35%{scale:1.07 .88}70%{scale:.97 1.04}}
+@keyframes sksway{0%,100%{rotate:0deg}15%{rotate:5deg}35%{rotate:-4deg}55%{rotate:3deg}75%{rotate:-2deg}}
+.sk-schatz{position:absolute;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+img.sk-schatz.key{rotate:78deg}
+.sk-glow{position:absolute;z-index:2100;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,140,.62),rgba(255,190,95,.26) 55%,rgba(255,180,80,0));mix-blend-mode:screen;opacity:0;transition:opacity .5s}
+.nacht>.sk-glow.an{opacity:1}
 #stage #seasonbtn{left:190px}
 .xt-btns{display:flex;gap:8px}.xt-btns>div{flex:1}.xt-house{height:50px;border-radius:16px;background:linear-gradient(#fff3b8,#ffd24a);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#7a1e55;box-shadow:0 3px 8px rgba(120,20,70,.22)}
 .tdsign{position:absolute;width:184px;height:74px;z-index:4;animation:tdbob 2.4s ease-in-out infinite}
@@ -2074,4 +2121,5 @@ img.dr-l{pointer-events:none}
 <script src="extra52.js"></script>
 <script src="extra53.js"></script>
 <script src="extra54.js"></script>
+<script src="extra55.js"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update();});setInterval(function(){r.update();},1800000);});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)setTimeout(function(){location.reload();},4000);});}if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>

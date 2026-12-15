@@ -40,7 +40,7 @@
   };
   const PLACES = [6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];        // Laden, Coiffeur, Park, Bäckerei, Bibliothek, Post, Tierarzt, Polizei, Feuerwehr, Freunde
   const SKIP = { lift: 1, town: 1, npc: 1, dog: 1, poke: 1, gdoor: 1, treeout: 1, kal: 1, season: 1, shop: 1, album: 1, hatch: 1, ladder: 1, atdown: 1, pasback: 1 };   // zählt nicht als "etwas gemacht"
-  const inHouse = () => (G.f >= 0 && G.f <= 3) || (G.f >= 8 && G.f <= 10) || (G.f >= 25 && G.f <= 30), night = () => typeof NIGHT !== 'undefined' && NIGHT, view = () => typeof XO !== 'undefined' && !!XO;
+  const inHouse = () => (G.f >= 0 && G.f <= 3) || (G.f >= 8 && G.f <= 10) || (G.f >= 25 && G.f <= 31), night = () => typeof NIGHT !== 'undefined' && NIGHT, view = () => typeof XO !== 'undefined' && !!XO;
   const speak = (t) => (typeof voAfter === 'function' ? voAfter : setTimeout)(() => { if (typeof voPlay === 'function') voPlay(t); }, 350);
   const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 

@@ -10,7 +10,8 @@
    - Tipp auf Wand oder Türflügel = sie geht durch die Türe. Die Öffnung ist frei: dort trifft der Tipp, was man dahinter sieht.
    Test-Schalter: localStorage th_twoff = 1 oder window.TWOFF: keine Wände, alles wie bisher. Haken: window.__tw. */
 (function () {
-  let OFF = !!window.TWOFF; try { if (localStorage.getItem('tha_twoff')) OFF = true; } catch (_) {}
+  /* Daniel 15.12.2026: die Wände mit Türen gefallen so nicht (Wand bewegt sich, sie läuft hinter dem Flügel durch). Darum AUS, ausser th_twon = 1 oder window.TWON (nur für Tests). */
+  let OFF = !window.TWON; try { if (localStorage.getItem('tha_twon')) OFF = false; if (localStorage.getItem('tha_twoff')) OFF = true; } catch (_) {}
   if (OFF || !MAN.tw_a_l || !MAN.tw_b_l) return;
   const F = 0, TOP = -6, H = 680, LY = 656, Z0 = 600, Z1 = 800, NAME = ['1 · Wohnzimmer', '1 · Eingang', '1 · Küche'];
   /* lf: auf welcher Seite der Türflügel hängt (1 rechts, -1 links). xl: Platz der Wand, wenn man im linken Zimmer steht. xe: Platz vom rechten Zimmer aus. */

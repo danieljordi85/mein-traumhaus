@@ -472,6 +472,8 @@ function closePiano() { if (!CU) return; const c = CU; stopMusic(); CU = null; c
 
 // ---------- Eingabe ----------
 let camX = 100, camY = 0, camYT = 0, camSpeed = 2.6, follow = true, down = null, drag = false;
+/* Grenzen für das Bild: sonst das ganze Stockwerk, mit Zimmern (extra56.js) nur das Zimmer, in dem sie steht */
+function camLim() { return (window.__camLim && window.__camLim()) || [0, maxX(G.f) - 1024]; }
 function pt(e) { const r = stage.getBoundingClientRect(), s = r.width / 1024; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
 stage.addEventListener('pointerdown', (e) => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} loadSnd(); } down = pt(e); down.t = e.tapThrough || e.target; down.cx = e.clientX; down.cy = e.clientY; drag = false; });
 /* Runde 24 (Blindtest 3, A1): ein alter, hängen gebliebener Tipp darf nie beim nächsten Loslassen auslösen (z. B. Zurück-Knopf schliesst, alter Tipp öffnet das Regal wieder).
@@ -480,7 +482,7 @@ addEventListener('pointerdown', () => { down = null; }, true);
 addEventListener('pointercancel', () => { down = null; drag = false; });
 stage.addEventListener('pointermove', (e) => {
   if (!down) return; const p = pt(e);
-  if (drag || Math.abs(p.x - down.x) > 14) { drag = true; follow = false; camX = Math.max(0, Math.min(maxX(G.f) - 1024, camX - (p.x - down.x))); down.x = p.x; }
+  if (drag || Math.abs(p.x - down.x) > 14) { drag = true; follow = false; const cl = camLim(); camX = Math.max(cl[0], Math.min(cl[1], camX - (p.x - down.x))); down.x = p.x; }
 });
 addEventListener('pointerup', (e) => {
   if (!down) return; const d = down; down = null; if (drag || G.busy || CU || CK || LN || XO || window.EVON) return;   // während eines Erlebnisses auf der Strasse führt nur das Erlebnis sie
@@ -548,6 +550,7 @@ function loop(now) {
     pose('girl_1'); const c = discoOn && (G.f === 2 || G.f === 10) ? (window.DMOVE || 'dance') : 'idle'; if (girl.className !== c) girl.className = c;
     if (G.then) { const f = G.then; G.then = null; f(); }
   }
+  if (window.__walkFix) window.__walkFix();   /* extra56.js: durch eine Türe geht man hinten an der Wand, nicht vorne durch die Luft */
   const sc = G.sit ? (G.sit.ss || 0.86) : (G.scale || 1) * (0.9 + (G.y - 640) / 110 * 0.14);
   const gy = G.sit ? (G.sit.sy !== undefined ? G.sit.sy : WALL + 34) : G.y, gx = G.sit ? (G.sit.sx !== undefined ? G.sit.sx : +G.sit.dataset.x) : G.x;   // sx, sy, ss, sf: eigener Sitzplatz (extra31.js)
   girl.style.transform = `translate(${gx}px,${gy}px)`; girl.style.zIndex = Math.round(gy);
@@ -562,7 +565,8 @@ function loop(now) {
   const hop = Math.abs(Math.sin(D.hop * 9)) * 30 * D.hop;
   dog.style.transform = `translate(${D.x - dw / 2}px,${D.y - 165 - hop}px) scaleX(${D.face})`; dog.style.zIndex = Math.round(D.y);
   // Kamera
-  if (follow) { const cx = Math.max(0, Math.min(maxX(G.f) - 1024, G.x - 512 + G.face * 90)); camX += (cx - camX) * Math.min(1, dt * 3); }
+  if (follow) { const cl = camLim(), cx = Math.max(cl[0], Math.min(cl[1], G.x - 512 + G.face * 90)); camX += (cx - camX) * Math.min(1, dt * 3); }
+  if (window.__camTick) camX = window.__camTick(camX);   /* Zimmer mit Türen (extra56.js): Bild hält an der Wand an, die Wand wandert mit */
   camY += (camYT - camY) * Math.min(1, dt * camSpeed);
   Z += (ZT - Z) * Math.min(1, dt * 5); if (Math.abs(Z - ZT) < 0.002) Z = ZT;
   world.style.transform = `translate(${-camX}px,${camY}px) scale(${Z})`;

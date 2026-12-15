@@ -38,7 +38,7 @@ setInterval(() => {
   if (nBed === 3) { if (!NIGHT) setNight(true); lampSet(false); tvSet(true); nUp = false; }
   if (!NIGHT) return;
   nP += 1 / (inBed ? N_BED : N_UP);
-  if (!inBed && !nUp && nP < 0.85) { nUp = true; lgToast('Es ist noch Nacht. Alle schlafen.', 3000); nClock.classList.remove('pop'); void nClock.offsetWidth; nClock.classList.add('pop'); }
+  if (!inBed && !nUp && nP < 0.85 && G.f !== 31) { nUp = true; lgToast('Es ist noch Nacht. Alle schlafen.', 3000); nClock.classList.remove('pop'); void nClock.offsetWidth; nClock.classList.add('pop'); }
   nPaint();
   if (nP >= 1) {
     setNight(false); lampSet(true); tvSet(false);

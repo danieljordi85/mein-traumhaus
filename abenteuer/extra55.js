@@ -56,6 +56,14 @@
     FIG.forEach((f) => f.forEach((p) => mk(p[0], p[1], -1, true)));
     { let tries = 0, n = 0; while (n < 30 && tries++ < 900) { const x = 90 + rnd() * (SW - 180), y = 90 + rnd() * (SH - 180); if (stars.every((s) => Math.hypot(s.x - x, s.y - y) > 135)) { mk(Math.round(x), Math.round(y), -1, n % 3 === 0); n++; } } }
     { const h = $('div', 'sk-karte sk-hand', st); h.innerHTML = chart(); }
+    let moved = false; const wink = $('i', 'sk-wink', eye);
+    const hint = () => {                                                          /* nach 20 Sekunden ohne Wischen funkelt es am Rand, in der Richtung vom Grossen Wagen */
+      if (!FV.live(me) || done || moved) return;
+      const cx = DP.reduce((a, p) => a + p[0], 0) / DP.length, cy = DP.reduce((a, p) => a + p[1], 0) / DP.length, a = Math.atan2(cy - (pan[1] + ER), cx - (pan[0] + ER));
+      wink.style.left = ER + Math.cos(a) * (ER - 64) + 'px'; wink.style.top = ER + Math.sin(a) * (ER - 64) + 'px'; wig(wink, 'wk', 2700); chime(1320, 0.1);
+      FV.later(me, 12000, hint);
+    };
+    FV.later(me, 20000, hint);
     const put = () => { pan[0] = Math.max(0, Math.min(SW - 2 * ER, pan[0])); pan[1] = Math.max(0, Math.min(SH - 2 * ER, pan[1])); sky.style.transform = `translate(${-pan[0]}px,${-pan[1]}px)`; };
     put();
     const pt = (e) => { const r = eye.getBoundingClientRect(), sc = r.width / (2 * ER) || 1; return [(e.clientX - r.left) / sc + pan[0], (e.clientY - r.top) / sc + pan[1], sc]; };
@@ -82,6 +90,7 @@
     eye.addEventListener('pointermove', (e) => {
       if (!d || e.pointerId !== d.id || done) return;
       if (cur) { const p = pt(e); step(p[0], p[1]); return; }
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) moved = true;
       pan[0] = d.px - (e.clientX - d.x) / d.sc; pan[1] = d.py - (e.clientY - d.y) / d.sc; put();
     });
     const up = (e) => { if (!d || e.pointerId !== d.id) return; d = null; cur = null; rub.style.display = 'none'; try { eye.releasePointerCapture(e.pointerId); } catch (_) {} };

@@ -87,7 +87,8 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     if (!here() || G.busy) return; const j = ON.findIndex((o) => o.e === el); if (j < 0) return;
     const o = ON.splice(j, 1)[0]; o.e.dataset.act = ''; o.e.style.left = BX(o.i) - o.e.w / 2 + 'px'; o.e.style.top = 349 - 44 + 'px'; o.e.style.opacity = '0'; setTimeout(() => o.e.remove(), 450); lay(); bell(294, 0.025, 0.25);
   });
-  onIn.bakery = () => { setTimeout(() => { if (here() && !XO && !ON.length) say(F, 716, 92, 'Guten Tag! Was darf es sein?'); }, 500); };
+  const hello = () => { say(F, 600, 92, 'Guten Tag! Was darf es sein?'); if (sayEl) sayEl.classList.add('tr'); };   /* die Blase steht links neben dem Raumschild, die Spitze zeigt zur Bäckerin */
+  onIn.bakery = () => { setTimeout(() => { if (here() && !XO && !ON.length) hello(); }, 500); };
 
   // ----- Kasse: zusammenzählen, bezahlen, Rückgeld
   const bav = xView('bav', '<img class="ka-lady" src="img/tn_w_baker.webp"><div class="ka-say"></div><div class="ka-bill bk-bill"></div><div class="ka-opts"></div>');
@@ -121,7 +122,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
   }
   ACT.bkpay = () => walkTo(842, 652, () => {
     if (!here() || G.busy) return; G.face = -1;
-    if (!ON.length) { say(F, 716, 92, 'Guten Tag! Was darf es sein?'); FL.querySelectorAll('.bk-tag').forEach(pop); return; }
+    if (!ON.length) { hello(); FL.querySelectorAll('.bk-tag').forEach(pop); return; }
     hush(); q('.ka-bill').classList.remove('help'); xOpen('bak', bav, 760, payStart);
   });
 

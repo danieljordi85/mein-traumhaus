@@ -244,12 +244,12 @@
       d = { id: e.pointerId }; try { hand.setPointerCapture(e.pointerId); } catch (_) {} pr[0].classList.add('on'); tone(520, 0.12, 'sine', 0.05);
       hT = setTimeout(() => {                                                       // ihre Hand liegt auf: ist die Freundin da, legt sie ihre dazu
         on = true; tone(660, 0.2, 'sine', 0.06);
-        if (!friendThere()) return;
+        if (!friendThere()) { wig(pr[1], 'wait'); return; }
         setTimeout(() => { if (!on || GH.hand) return; pr[1].classList.add('on'); tone(784, 0.2, 'sine', 0.06); tone(988, 0.3, 'sine', 0.06, 0.16);
           setTimeout(() => { if (!on || GH.hand) return; GH.hand = 1; keep(); off(); pr[1].classList.remove('on'); clack(); creak(); handSet(); }, 700); }, 500);
       }, 700);
     });
-    const up = (e) => { if (!d || e.pointerId !== d.id) return; d = null; try { hand.releasePointerCapture(e.pointerId); } catch (_) {} if (!GH.hand) { off(); pr[1].classList.remove('on'); } };
+    const up = (e) => { if (!d || e.pointerId !== d.id) return; d = null; try { hand.releasePointerCapture(e.pointerId); } catch (_) {} if (!GH.hand) { off(); pr[1].classList.remove('on'); pr[1].classList.remove('wait'); } };
     hand.addEventListener('pointerup', up); hand.addEventListener('pointercancel', up);
   }
   ACT.kehand = (x) => { if (Math.abs(G.x - (x - 150)) > 60 || G.f !== FB) walkTo(x - 150, 668, () => { G.face = 1; }); };

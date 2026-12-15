@@ -48,7 +48,7 @@
   const call = $('div', 'day-call', stage); let callT = 0, mSay = -1e9;
   function mama(text, head) {
     if (X39 && X39.K.n === 4 && X39.K.on) X39.say(text, 3600);        // draussen neben ihr
-    else if (G.f === M.f && Math.abs(G.x - M.x) < 820 && M.el.style.opacity !== '0') { npcSay(M, text, head || 'Mama sagt:'); mSay = performance.now(); }
+    else if (G.f === M.f && M.x > camX + 30 && M.x < camX + 994 && M.el.style.opacity !== '0') { npcSay(M, text, head || 'Mama sagt:'); mSay = performance.now(); }
     else { call.innerHTML = '<small>' + (head || 'Mama ruft:') + '</small>' + text; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200); }
     speak(text); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11);
   }

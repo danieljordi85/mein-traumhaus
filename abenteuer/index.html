@@ -1839,6 +1839,24 @@ img.sk-schatz.key{rotate:78deg}
 .tw-seam{position:absolute;left:3449px;top:0;width:14px;height:600px;z-index:1;pointer-events:none;background:linear-gradient(90deg,#e7c3cf,#fff8f2 40%,#fff 50%,#f4f7ee 60%,#cfe0cf)}
 .tw-seam::after{content:"";position:absolute;left:1px;top:598px;width:12px;height:170px;background:linear-gradient(90deg,#b98a2e,#f6dc8a 30%,#fff3c4 50%,#e2bd5c 72%,#a97a24);box-shadow:0 0 5px rgba(90,50,10,.35)}
 .f0.tw-on>.divwall:not(.outer){display:none}
+/* Puppenhaus als Karte (extra57.js) */
+.dm-l{position:absolute;pointer-events:none;opacity:0;transition:opacity 1.2s;border-radius:45%;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,250,205,.98),rgba(255,226,130,.82) 55%,rgba(255,200,90,0) 100%);box-shadow:0 0 7px 3px rgba(255,214,110,.75)}
+.dm-l.on{opacity:1;animation:dmglow 3.4s ease-in-out infinite alternate}
+.dm-l.h{border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.98),rgba(255,170,215,.85) 55%,rgba(255,120,190,0) 100%);box-shadow:0 0 9px 4px rgba(255,150,205,.8)}
+.dm-l.k{box-shadow:0 0 6px 3px rgba(255,214,110,.85)}
+@keyframes dmglow{from{filter:brightness(.86)}to{filter:brightness(1.18)}}
+.sp.dm-new{animation:dmnew 1.3s ease-in-out 2}
+@keyframes dmnew{0%,100%{filter:none}50%{filter:brightness(1.16) drop-shadow(0 0 14px rgba(255,236,160,.9))}}
+.dm-night{position:absolute;z-index:2100;pointer-events:none;opacity:0;transition:opacity .35s}
+.dm-night.show{opacity:1}
+.dm-night .dm-l.on{opacity:.9}
+/* Kleinigkeiten aus den Testberichten (15.12.2026) */
+.ev-say.tr:after{left:76%}
+.ke-print.wait{animation:kewait 1.6s}
+@keyframes kewait{0%,100%{opacity:0}30%{opacity:.34}55%{opacity:.1}78%{opacity:.26}}
+.sk-wink{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:41;pointer-events:none;opacity:0;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,240,170,.9) 28%,rgba(255,230,130,0) 70%)}
+.sk-wink.wk{animation:skwink 2.7s}
+@keyframes skwink{0%,100%{opacity:0;transform:scale(.4)}14%{opacity:1;transform:scale(1.25)}30%{opacity:.25;transform:scale(.8)}46%{opacity:1;transform:scale(1.25)}62%{opacity:.25;transform:scale(.8)}78%{opacity:1;transform:scale(1.2)}}
 #stage #seasonbtn{left:190px}
 .xt-btns{display:flex;gap:8px}.xt-btns>div{flex:1}.xt-house{height:50px;border-radius:16px;background:linear-gradient(#fff3b8,#ffd24a);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#7a1e55;box-shadow:0 3px 8px rgba(120,20,70,.22)}
 .tdsign{position:absolute;width:184px;height:74px;z-index:4;animation:tdbob 2.4s ease-in-out infinite}
@@ -2127,4 +2145,5 @@ img.dr-l{pointer-events:none}
 <script src="extra54.js"></script>
 <script src="extra55.js"></script>
 <script src="extra56.js"></script>
+<script src="extra57.js"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update();});setInterval(function(){r.update();},1800000);});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)setTimeout(function(){location.reload();},4000);});}if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>

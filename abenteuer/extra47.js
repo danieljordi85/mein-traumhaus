@@ -41,9 +41,12 @@
     if ((leg === 1 || leg === 3) && G.f === ST && !G.busy) { leg = 2; ACT.sthome(); }   /* aus dem Park heraus oder nach der Busfahrt vom Hof: weiter zur Haustüre */
     if (leg === 3 && viewOpen()) stop();
   }, 200);
-  btn.addEventListener('pointerdown', (e) => {
-    e.stopPropagation(); if (!outside() || G.busy || viewOpen() || evRun()) return;
-    btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+  let waitT = 0;
+  btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); press(0); });
+  function press(n) {
+    clearTimeout(waitT); if (!outside() || viewOpen() || evRun()) return;
+    if (!n) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+    if (G.busy) { if (n < 16) waitT = setTimeout(() => press(n + 1), 250); return; }   /* sie läuft noch aus einem Laden: der Tipp gilt, sobald sie draussen steht (höchstens 4 Sekunden) */
     if (G.f === FARM) {                                             /* auf dem Hof: erst die Eier zu Oma, erst die Ziege zurück */
       const FA = window.__farm, K = window.__fk; if (!FA || !FA.free()) return; const m = FA.fm();
       if (m.dn && m.dn.goat && K && K.T && K.T.s8) { FA.meSay(K.T.s8); return; }
@@ -51,6 +54,6 @@
     }
     const A = window.__x41 && window.__x41.ask; if (!A) { go(); return; }
     A({ pic: G.f === FARM ? '🚌' : '🏠', q: Q, yes: [G.f === FARM ? '🚌' : '🏠', 'Ja'], no: ['✕', 'Nein'], ms: 12000, then: (v) => { if (v) go(); } });
-  });
+  }
   window.__x47 = { go, stop, fast: () => fast, btn, Q };
 })();

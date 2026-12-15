@@ -285,6 +285,7 @@
   if (typeof scHatch !== 'undefined') scHatch.style.display = 'none'; if (typeof scLad !== 'undefined') scLad.style.display = 'none';   // die runde Luke und die dicke Leiter von früher gibt es hier nicht mehr
   if (typeof scHole !== 'undefined') { scHole.style.display = 'none'; const h = zone(8, 232, 668, 196, 76, 'atdown', 200, 'gh-ahole'); h.innerHTML = '<i class="f"></i><i class="h"></i><b></b><b></b>'; }   // auf dem Dachboden: die offene Luke mit den Enden der Handläufe statt dem runden Deckel
   if (typeof SC !== 'undefined' && SC.lad && !GH.st) { GH.st = 1; keep(); }      // wer die alte Leiter schon hatte, hat die Treppe
+  { const d0 = ACT.atdown; ACT.atdown = function () { if (typeof qToast !== 'undefined' && qToast.textContent.indexOf('Der Dachboden!') === 0) qToast.classList.remove('on'); return d0.apply(this, arguments); }; }   /* der Begrüssungs-Text vom Dachboden geht nicht mit ins Musikzimmer */
   const stairSet = () => { stair.classList.toggle('out', !!GH.st); luke.style.visibility = GH.st ? 'hidden' : ''; }; stairSet();
   ACT.ghluke = (x) => walkTo(x - 150, 700, () => { if (!free()) return; G.face = 1; luke.classList.remove('scno'); void luke.offsetWidth; luke.classList.add('scno'); rattle(); });
   ACT.ghstair = (x) => walkTo(x, 668, () => {

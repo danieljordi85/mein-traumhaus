@@ -55,7 +55,7 @@ xdEl.sleigh = [xsp('x_sleigh', 8980, 752, 150, { ...P('🎁'), z: 760 })];
 // Schnee im Garten: Schneehaufen am Zaun und fallende Flocken
 xdEl.snow = [];
 const xSnowF = $('div', 'xsnow', floors[0]); xSnowF.style.cssText = `left:${WW}px;width:${GW}px`; xdEl.snow.push(xSnowF);
-for (let i = 0; i < 156; i++) { const s = $('div', 'xflake', xSnowF), z = 5 + (i % 5) * 2; s.style.cssText = `left:${(i * 73.7) % GW}px;width:${z}px;height:${z}px;animation-duration:${7 + (i % 6) * 1.3}s;animation-delay:${-((i * 1.9) % 13)}s`; }
+for (let i = 0; i < 188; i++) { const s = $('div', 'xflake', xSnowF), z = 5 + (i % 5) * 2; s.style.cssText = `left:${(i * 73.7) % GW}px;width:${z}px;height:${z}px;animation-duration:${7 + (i % 6) * 1.3}s;animation-delay:${-((i * 1.9) % 13)}s`; }
 const XD = [['garland', 'Girlanda', 3, 0, 1728, 400], ['stockings', 'Skarpety', 3, 0, 1728, 450], ['wreath', 'Wieniec', 2, 0, 1340, 200], ['gifts', 'Prezenty', 4, 0, 318, 560], ['advent', 'Wieniec adwentowy', 2, 0, 1728, 320], ['nutcracker', 'Dziadek do orzechów', 3, 0, 1466, 500], ['starwin', 'Gwiazda w oknie', 2, 0, 576, 260],
   ['snowman', 'Bałwan', 4, 1, 15128, 540], ['reindeer', 'Renifer', 5, 1, 14200, 640], ['canes', 'Laski cukrowe', 3, 1, 6330, 590], ['sleigh', 'Sanki', 6, 1, 8955, 680], ['snow', 'Śnieżynki', 3, 1, 12340, 300]];
 const XD_IMG = { stockings: 'x_stockings' };

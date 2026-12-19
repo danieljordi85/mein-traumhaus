@@ -13,7 +13,7 @@ let OUT = (() => {
   } catch (_) { return BASE_OUT; }
 })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 10, NF = 32;
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 12, NF = 32;
 const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW, PW, PW, PW, MAN.fm_bg ? MAN.fm_bg.w : PW, PW, PW * 2, PW, PW, PW, PW, PW * 2, PW, PW]; // 22 Bauernhof bei Opa und Oma (extra42.js); 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
 const maxX = (f) => MAXW[f];
 const FNAME = ['1 · Salon i kuchnia', '2 · Sypialnia i łazienka', '3 · Zabawa i muzyka', '🌳 Domek na drzewie', '🏫 Klasa', '🏫 Boisko szkolne', '🛒 Sklep', '💇 Fryzjer', '🕸️ Strych', '🗝️ Tajne przejście', '🪩 Dyskoteka', '🏙️ Ulica', '🌳 Park', '🥨 Piekarnia', '📚 Biblioteka', '📮 Poczta', '🐾 Weterynarz', '👮 Policja', '🚒 Straż pożarna', '💛 U koleżanki', '💜 U koleżanki', '💙 U kolegi', '🚜 Gospodarstwo', '🔭 Planetarium', '🔭 Planetarium', '🕯️ Za ścianą · 1', '🕯️ Za ścianą · 2', '🕯️ Za ścianą · 3', '🕯️ Za ścianą · Piwnica', '🧺 Piwnica', '🍄 Tajny tunel', '🌟 Gwiezdna komnata'];
@@ -36,7 +36,7 @@ const melody = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 
 // ---------- Welt bauen ----------
 const floors = [];
 const LAY = [
-  ['p_window', 'p_fire', 'p_lift0', 'p_kitchen', 'p_kitchen', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip'],
+  ['p_window', 'p_fire', 'p_lift0', 'p_kitchen', 'p_kitchen', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip'],
   ['p_wall hb', 'p_window hb', 'p_lift0 hb', 'p_bath', 'p_bath'],
   ['p_play', 'p_play', 'p_lift0 hb', 'p_play', 'p_play'],
   ['p_tree', 'p_tree flip'],

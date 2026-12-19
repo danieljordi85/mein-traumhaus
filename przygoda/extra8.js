@@ -14,9 +14,9 @@ nLight(2, PW * 3 + 700, 330, 260, 'rgba(255,225,170,.22)');
 nLight(3, 700, 380, 280, 'rgba(255,220,150,.35)');
 // Himmel im Garten
 const GX0 = WW, sky = $('div', 'nsky', floors[0]); sky.style.cssText = `left:${GX0}px;width:${GW}px`;
-for (let i = 0; i < 200; i++) { const s = $('div', 'nstar', sky); const z = 3 + Math.random() * 5; s.style.cssText = `left:${Math.random() * GW}px;top:${8 + Math.random() * 300}px;width:${z}px;height:${z}px;animation-delay:${-Math.random() * 3}s`; }
+for (let i = 0; i < 240; i++) { const s = $('div', 'nstar', sky); const z = 3 + Math.random() * 5; s.style.cssText = `left:${Math.random() * GW}px;top:${8 + Math.random() * 300}px;width:${z}px;height:${z}px;animation-delay:${-Math.random() * 3}s`; }
 const moon = $('div', 'nmoon', sky); moon.textContent = '🌙'; moon.style.left = '760px';
-for (let i = 0; i < 54; i++) { const b = $('div', 'nfly', sky); b.style.cssText = `left:${120 + Math.random() * (GW - 240)}px;top:${380 + Math.random() * 280}px;animation-delay:${-Math.random() * 8}s,${-Math.random() * 2}s;animation-duration:${7 + Math.random() * 6}s,${1.4 + Math.random()}s`; }
+for (let i = 0; i < 65; i++) { const b = $('div', 'nfly', sky); b.style.cssText = `left:${120 + Math.random() * (GW - 240)}px;top:${380 + Math.random() * 280}px;animation-delay:${-Math.random() * 8}s,${-Math.random() * 2}s;animation-duration:${7 + Math.random() * 6}s,${1.4 + Math.random()}s`; }
 // Regel: Nacht wird es im Bett. Die Nacht geht immer von selbst vorbei: im Bett nach etwa 10 Sekunden,
 // ist sie nachts auf, nach etwa einer Minute. Oben wandert der Mond zur Sonne, solange es Nacht ist.
 let nP = 0, nUp = false;

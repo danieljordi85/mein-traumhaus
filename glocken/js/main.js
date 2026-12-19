@@ -363,6 +363,8 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
+loaded.then(() => document.body.classList.remove('loading'));
+
 // Für Tests
 window.__g = {
   get hero() { return hero; }, get stage() { return stage; }, get got() { return got; }, get hearts() { return hearts; }, get bellMode() { return bellMode; },

@@ -127,6 +127,9 @@ body.bellmode #bellpanel { opacity: 1; visibility: visible; transform: translate
 #turn { display: none; font-weight: 700; color: var(--rose); }
 @media (orientation: portrait) { #turn { display: block; } .keys { grid-template-columns: 1fr; } #objective { max-width: 60vw; top: 64px; } #obj-tasks { grid-template-columns: 1fr; } #bubble { top: 170px; } }
 @media (max-height: 480px) { #obj-tasks { display: none; } #bubble { top: 62px; } .keys { display: none; } }
+#loading { display: none; font-weight: 700; color: var(--brass-d); }
+body.loading #loading { display: block; }
+body.loading .picks { opacity: .45; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -173,6 +176,7 @@ body.bellmode #bellpanel { opacity: 1; visibility: visible; transform: translate
     <h1>Das Lied der fünf Glocken</h1>
     <p>Ein Morgen in Glockenau. Lauf herum, üb an den Strohpuppen und weck den Steinwächter am Tor.</p>
     <p id="turn">📱 Dreh das Gerät quer, dann hast du mehr Platz.</p>
+    <p id="loading">⏳ Die Welt wird aufgebaut ...</p>
     <div class="picks">
       <button class="pick" id="pick-flurin" type="button">Flurin<small>mit blonden Haaren</small></button>
       <button class="pick" id="pick-ladina" type="button">Ladina<small>mit langen Haaren</small></button>
@@ -196,6 +200,12 @@ body.bellmode #bellpanel { opacity: 1; visibility: visible; transform: translate
   </div>
 </div>
 
+<script>
+// Solange die Welt lädt, sind die Start-Knöpfe gesperrt. Geht etwas schief, steht es da.
+document.body.classList.add('loading');
+function loadFail() { const l = document.getElementById('loading'); if (l && document.body.classList.contains('loading')) l.textContent = '😕 Das Spiel konnte nicht geladen werden. Bitte die Seite neu laden.'; }
+addEventListener('error', loadFail); addEventListener('unhandledrejection', loadFail);
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

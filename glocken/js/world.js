@@ -3,8 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 import { rng, clamp, TAU } from './util.js';
-import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
-import { tex, NOISE, U, SUN_DIR, heightAt, HEIGHT_GLSL, texBox, manager } from './look.js';
+import { tex, NOISE, U, SUN_DIR, heightAt, HEIGHT_GLSL, texBox, loadModel } from './look.js';
 
 export const STEP = 0.45;   // so hoch darf eine Stufe sein
 export const CLIMB = 1.25;  // so hoch zieht sich der Held von selbst hoch
@@ -22,8 +21,7 @@ export function prop(name, cast = true) {
   return g;
 }
 export async function loadNature() {
-  const L = new GLTFLoader(manager);
-  const files = await Promise.all([L.loadAsync('assets/nat/natur.glb'), L.loadAsync('assets/nat/dinge.glb')]);   // dinge.glb: Fantasy Props MegaKit (Quaternius, CC0)
+  const files = await Promise.all([loadModel('assets/nat/natur'), loadModel('assets/nat/dinge')]);   // dinge.glb: Fantasy Props MegaKit (Quaternius, CC0)
   for (const gl of files) for (const o of gl.scene.children) { const set = NAT[o.name] = {}; for (const m of (o.isMesh ? [o] : o.children)) {
       const g = m.geometry; set[m.material.name] = g;
       if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true));

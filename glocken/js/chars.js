@@ -2,18 +2,17 @@
 // für unser Abenteuer neu eingekleidet: Sennenhemd, Filzhut, Hirtenstab, Holzschild und Glöckchen.
 // Die Figur schaut nach +Z. Ihre rechte Seite liegt bei -X.
 import * as THREE from '../vendor/three.module.min.js';
-import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
 import { clone as cloneRig } from '../vendor/addons/utils/SkeletonUtils.js';
-import { manager, toon } from './look.js';
+import { manager, toon, loadModel } from './look.js';
 import { prop } from './world.js';
 
 const src = {}, maps = {};
 let clips = [];
 
 export async function loadChars() {
-  const gl = new GLTFLoader(manager), tl = new THREE.TextureLoader(manager);
+  const tl = new THREE.TextureLoader(manager);
   const names = ['rogue', 'knight', 'barbarian', 'mage'];
-  const res = await Promise.all(names.map((n) => gl.loadAsync('assets/chars/' + n + '.glb')));
+  const res = await Promise.all(names.map((n) => loadModel('assets/chars/' + n)));
   names.forEach((n, i) => { src[n] = res[i].scene; });
   clips = res[0].animations;
   for (const n of ['rogue_blau', 'rogue_rot', 'knight', 'barbarian', 'mage_loden']) {

@@ -1,5 +1,6 @@
 // Das Aussehen: Bild-Aufbereitung (Leuchten, Farbstimmung), gemalte Texturen, weiche Trickfilm-Schattierung.
 import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from '../vendor/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -12,6 +13,23 @@ export const U = { time: { value: 0 }, sunDir: { value: SUN_DIR }, center: { val
 
 export const manager = new THREE.LoadingManager();
 export const loaded = new Promise((res) => { manager.onLoad = res; });
+
+// Modelle liegen als glTF in einer JSON-Datei (Puffer als Base64). Hier wird daraus wieder ein Modell.
+export async function loadModel(url) {
+  manager.itemStart(url);
+  try {
+    const j = await (await fetch(url + '.gltf.json')).json();
+    const bin = Uint8Array.from(atob(j.buffers[0].uri.split(',')[1]), (c) => c.charCodeAt(0));
+    delete j.buffers[0].uri;
+    let js = JSON.stringify(j); while (js.length % 4) js += ' ';
+    const head = new TextEncoder().encode(js), pad = (4 - bin.length % 4) % 4;
+    const glb = new Uint8Array(12 + 8 + head.length + 8 + bin.length + pad), dv = new DataView(glb.buffer);
+    dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true);
+    dv.setUint32(12, head.length, true); dv.setUint32(16, 0x4e4f534a, true); glb.set(head, 20);
+    dv.setUint32(20 + head.length, bin.length + pad, true); dv.setUint32(24 + head.length, 0x004e4942, true); glb.set(bin, 28 + head.length);
+    return await new Promise((res, rej) => new GLTFLoader().parse(glb.buffer, '', res, rej));
+  } finally { manager.itemEnd(url); }
+}
 const loader = new THREE.TextureLoader(manager);
 const cache = {};
 

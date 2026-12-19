@@ -1,6 +1,6 @@
 // Das Lied der fünf Glocken: Gefühls-Probe. Hier laufen alle Teile zusammen.
 import * as THREE from '../vendor/three.module.min.js';
-import { World } from './world.js';
+import { loadNature, World } from './world.js';
 import { makeLook, loaded } from './look.js';
 import { loadChars } from './chars.js';
 import { Hero } from './hero.js';
@@ -14,22 +14,25 @@ import { angDiff } from './util.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
-const look = makeLook(canvas), renderer = look.renderer;
+// ?lite=1: sparsames Bild ohne Schatten und Effekte (für die automatischen Tests)
+const LITE = new URLSearchParams(location.search).has('lite');
+const PIN = +new URLSearchParams(location.search).get('q') || 0;   // ?q=2: Schärfe fest einstellen (für Bilder)
+const look = makeLook(canvas, LITE), renderer = look.renderer;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 1800);
 
 let world = null;
-let quality = 2;   // höchstes Pixelverhältnis. Sinkt von selbst, wenn das Gerät nicht nachkommt.
+let quality = LITE ? 0.3 : PIN || 1.5;   // höchstes Pixelverhältnis. Sinkt von selbst, wenn das Gerät nicht nachkommt.
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
-  look.setSize(w, h, Math.min(window.devicePixelRatio || 1, quality));
-  if (world) { world.pollen.uniforms.uPx.value = h * Math.min(window.devicePixelRatio || 1, quality) / 800; world.grassMesh.geometry.instanceCount = Math.round(world.grassN * (quality >= 1.5 ? 1 : 0.6)); }
+  look.setSize(w, h, LITE ? 0.3 : Math.min(window.devicePixelRatio || 1, quality));
+  if (world) { world.pollen.uniforms.uPx.value = h * Math.min(window.devicePixelRatio || 1, quality) / 800; world.grassMesh.geometry.instanceCount = Math.round(world.grassN * (LITE ? 0.04 : quality >= 1.5 ? 1 : 0.6)); }
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 resize();
 
-await loadChars();
+await Promise.all([loadChars(), loadNature()]);
 world = new World(scene);
 resize();
 const fx = new Fx(scene, camera, renderer);
@@ -258,7 +261,7 @@ function frame(now) {
   perfT += dt; perfN++;
   if (perfT > 2.5) {
     const avg = perfT / perfN; perfT = 0; perfN = 0;
-    if (avg > 0.026 && quality > 1 && !document.hidden) { quality = Math.max(1, quality - 0.25); resize(); }
+    if (avg > 0.026 && quality > 1 && !document.hidden && !PIN) { quality = Math.max(1, quality - 0.25); resize(); }
   }
   input.frame(dt);
   for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; timers.splice(i, 1); f(); } }

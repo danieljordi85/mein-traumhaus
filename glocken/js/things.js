@@ -3,18 +3,20 @@ import * as THREE from '../vendor/three.module.min.js';
 import { clamp, damp, dampAng, smooth, easeOut, TAU } from './util.js';
 import { mat, part } from './people.js';
 import { makeChar } from './chars.js';
-import { rockGeo, worldMats } from './world.js';
+import { rockGeo, worldMats, prop } from './world.js';
 import { audio } from './audio.js';
 
-function faceTexture(angry) {
+function faceTexture(angry, bg = true) {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
   const x = cv.getContext('2d');
-  x.fillStyle = '#c9a56a'; x.fillRect(0, 0, 256, 128);
-  x.strokeStyle = 'rgba(120,90,50,0.35)'; x.lineWidth = 1;
-  for (let i = 0; i < 256; i += 5) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 128); x.stroke(); }
-  for (let i = 0; i < 128; i += 5) { x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
+  if (bg) {
+    x.fillStyle = '#c9a56a'; x.fillRect(0, 0, 256, 128);
+    x.strokeStyle = 'rgba(120,90,50,0.35)'; x.lineWidth = 1;
+    for (let i = 0; i < 256; i += 5) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 128); x.stroke(); }
+    for (let i = 0; i < 128; i += 5) { x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
+  }
   x.strokeStyle = '#3a2a1c'; x.lineWidth = 4; x.lineCap = 'round';
-  const cx = 64, cy = 60;
+  const cx = bg ? 64 : 128, cy = bg ? 60 : 56;
   for (const s of [-1, 1]) {
     const ex = cx + s * 14;
     x.beginPath(); x.moveTo(ex - 5, cy - 9); x.lineTo(ex + 5, cy + 1); x.moveTo(ex + 5, cy - 9); x.lineTo(ex - 5, cy + 1); x.stroke();
@@ -38,35 +40,17 @@ export class Dummy {
     this.alive = true; this.hp = 6; this.respawn = 0; this.grow = 1;
     this.tx = 0; this.tz = 0; this.vx = 0; this.vz = 0;
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g); this.g = g;
-    part(g, new THREE.CylinderGeometry(0.07, 0.08, 0.5, 8), 0x6b4426, 0, 0.25, 0);
-    const w = new THREE.Group(); w.position.y = 0.2; g.add(w); this.w = w;
-    part(w, new THREE.CylinderGeometry(0.06, 0.07, 1.3, 8), 0x6b4426, 0, 0.6, 0);
-    part(w, new THREE.CylinderGeometry(0.2, 0.3, 0.8, 12), STRAW, 0, 0.72, 0);
-    part(w, new THREE.CylinderGeometry(0.31, 0.26, 0.12, 12), 0xd0a84a, 0, 0.3, 0);
-    part(w, new THREE.CylinderGeometry(0.215, 0.215, 0.06, 12), 0x8a5a33, 0, 0.82, 0);
-    const bar = part(w, new THREE.CylinderGeometry(0.045, 0.045, 1.3, 8), 0x6b4426, 0, 1.02, 0); bar.rotation.z = Math.PI / 2;
-    for (const s of [-1, 1]) part(w, new THREE.SphereGeometry(0.11, 8, 6), STRAW, s * 0.66, 1.02, 0);
-    const head = part(w, new THREE.SphereGeometry(0.25, 16, 12), new THREE.MeshLambertMaterial({ map: faceTexture(false) }), 0, 1.36, 0);
-    head.scale.y = 1.08;
-    const hat = part(w, new THREE.ConeGeometry(0.3, 0.3, 10), 0x7a6248, 0, 1.68, 0); hat.rotation.z = 0.12;
-    // Zielscheibe auf der Brust, Flicken, Seil und herausstehendes Stroh
-    for (const [rr, col, zz] of [[0.15, 0xf6f1e4, 0.236], [0.1, 0xc23b3b, 0.243], [0.05, 0xf6f1e4, 0.25]]) {
-      const d = part(w, new THREE.CylinderGeometry(rr, rr, 0.012, 20), col, 0, 0.78, zz, false); d.rotation.x = Math.PI / 2 - 0.12;
+    // Übungspuppe aus Sackleinen (fertig modelliert), dazu unser Gesicht, Zielscheibe und Strohhut
+    const w = new THREE.Group(); w.position.y = 0.05; g.add(w); this.w = w;
+    const body = prop('Dummy'); body.scale.setScalar(0.98); body.position.y = -0.05; w.add(body);
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 12, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.22, Math.PI * 0.5), new THREE.MeshLambertMaterial({ map: faceTexture(false, false), transparent: true }));
+    face.position.set(0, 1.7, 0.0); w.add(face);
+    for (const [rr, col, zz] of [[0.14, 0xf6f1e4, 0.2], [0.095, 0xc23b3b, 0.207], [0.045, 0xf6f1e4, 0.214]]) {
+      const d = part(w, new THREE.CylinderGeometry(rr, rr, 0.012, 20), col, 0, 1.3, zz, false); d.rotation.x = Math.PI / 2;
     }
-    const pa = part(w, new THREE.BoxGeometry(0.13, 0.11, 0.02), 0x4a7fc0, -0.16, 0.5, 0.235, false); pa.rotation.set(-0.12, -0.5, 0.2);
-    const pb = part(w, new THREE.BoxGeometry(0.1, 0.1, 0.02), 0xb8453c, 0.19, 0.95, 0.12, false); pb.rotation.set(0, 0.9, -0.2);
-    part(w, new THREE.TorusGeometry(0.2, 0.022, 6, 18), 0x8a6a3c, 0, 1.13, 0, false).rotation.x = Math.PI / 2;
-    const tuft = new THREE.ConeGeometry(0.035, 0.2, 5);
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * TAU;
-      const t1 = part(w, tuft, i % 2 ? STRAW : 0xd0a84a, Math.cos(a) * 0.3, 0.27, Math.sin(a) * 0.3, false); t1.rotation.set(Math.sin(a) * 2.4, 0, -Math.cos(a) * 2.4);
-      if (i % 2) { const t2 = part(w, tuft, STRAW, Math.cos(a) * 0.2, 1.17, Math.sin(a) * 0.2, false); t2.rotation.set(Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2); }
-    }
-    for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) {
-      const t3 = part(w, tuft, STRAW, sd * (0.74 + (i % 2) * 0.03), 1.02 + (i - 1.5) * 0.045, (i % 2 - 0.5) * 0.08, false); t3.rotation.z = -sd * (Math.PI / 2 + (i - 1.5) * 0.3);
-    }
-    part(w, new THREE.BoxGeometry(0.1, 0.08, 0.02), 0xb8453c, 0.16, 1.66, 0.2, false).rotation.set(-0.5, 0.6, 0.1);
-    part(w, new THREE.CylinderGeometry(0.36, 0.36, 0.03, 12), 0x7a6248, 0, 1.55, 0).rotation.z = 0.12;
+    const hat = part(w, new THREE.ConeGeometry(0.22, 0.22, 10), 0x7a6248, 0, 1.92, 0); hat.rotation.z = 0.12;
+    part(w, new THREE.CylinderGeometry(0.3, 0.3, 0.025, 14), 0x7a6248, 0, 1.82, 0).rotation.z = 0.12;
+    part(w, new THREE.BoxGeometry(0.09, 0.07, 0.02), 0xb8453c, 0.12, 1.9, 0.17, false).rotation.set(-0.5, 0.6, 0.1);
     this.col = world.addCircle(x, z, this.r);
   }
   hit(nx, nz, power, fx) {
@@ -110,22 +94,21 @@ export class Thresher {
     this.state = 'idle'; this.t = 1.5; this.spin = 0; this.spin0 = 0; this.checked = false;
     this.reach = 2.55; this.wob = 0; this.wv = 0;
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); this.g = g;
-    part(g, new THREE.CylinderGeometry(0.5, 0.6, 0.25, 12), 0x8f8e88, 0, 0.125, 0);
-    part(g, new THREE.CylinderGeometry(0.15, 0.18, 2.0, 10), 0x6b4426, 0, 1.0, 0);
-    part(g, new THREE.CylinderGeometry(0.33, 0.38, 0.85, 12), STRAW, 0, 0.95, 0);
-    this.head = part(g, new THREE.SphereGeometry(0.29, 16, 12), new THREE.MeshLambertMaterial({ map: faceTexture(true), emissive: 0x000000 }), 0, 1.62, 0);
-    const top = new THREE.Group(); top.position.y = 2.05; g.add(top); this.top = top;
-    const beam = part(top, new THREE.BoxGeometry(2.9, 0.13, 0.13), 0x6b4426, 0.75, 0, 0);
-    part(top, new THREE.CylinderGeometry(0.2, 0.2, 0.22, 10), 0x4a3320, 0, 0, 0);
-    part(top, new THREE.BoxGeometry(0.35, 0.35, 0.35), 0x8f8e88, -0.6, 0, 0);
-    part(top, new THREE.CylinderGeometry(0.02, 0.02, 0.75, 5), 0x3a2a1c, 2.1, -0.38, 0);
-    const sack = part(top, new THREE.SphereGeometry(0.36, 12, 10), 0xb3894f, 2.1, -0.95, 0); sack.scale.y = 1.25;
-    part(top, new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10), 0x4a3320, 2.1, -0.56, 0);
-    for (const y of [0.6, 1.3]) part(g, new THREE.TorusGeometry(0.36, 0.025, 6, 20), 0x5c5e63, 0, y, 0, false).rotation.x = Math.PI / 2;
-    part(g, new THREE.ConeGeometry(0.34, 0.3, 12), 0x5c5e63, 0, 1.98, 0);
-    const fl = part(top, new THREE.BoxGeometry(0.5, 0.3, 0.02), 0xc23b3b, -0.95, 0.12, 0, false); fl.rotation.y = 0.2;
-    for (let i = 0; i < 3; i++) part(top, new THREE.TorusGeometry(0.075, 0.018, 6, 12), 0x5c5e63, 0.6 + i * 0.6, 0, 0, false).rotation.y = Math.PI / 2;
-    part(top, new THREE.BoxGeometry(0.16, 0.14, 0.02), 0x4a7fc0, 2.1, -0.95, 0.355, false);
+    const W = worldMats;
+    part(g, new THREE.CylinderGeometry(0.62, 0.72, 0.28, 14), W.stone, 0, 0.14, 0).receiveShadow = true;
+    part(g, new THREE.CylinderGeometry(0.1, 0.13, 2.2, 10), W.bark, 0, 1.1, 0);
+    // Rumpf: die grosse Übungspuppe aus Sackleinen, mit grimmigem Gesicht
+    const body = prop('Dummy'); body.scale.set(1.5, 1.22, 1.5); body.position.y = 0.05; g.add(body);
+    this.head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 12, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.22, Math.PI * 0.5), new THREE.MeshLambertMaterial({ map: faceTexture(true, false), transparent: true, emissive: 0x000000 }));
+    this.head.position.set(0, 2.12, 0.0); g.add(this.head);
+    const top = new THREE.Group(); top.position.y = 2.42; g.add(top); this.top = top;
+    const beam = part(top, new THREE.CylinderGeometry(0.07, 0.085, 2.9, 8), W.bark, 0.75, 0, 0); beam.rotation.z = Math.PI / 2;
+    part(top, new THREE.CylinderGeometry(0.2, 0.22, 0.24, 12), W.woodD, 0, 0, 0);
+    part(top, rockGeo(41, 2), W.rock, -0.62, -0.02, 0).scale.set(0.3, 0.3, 0.3);
+    part(top, new THREE.CylinderGeometry(0.02, 0.02, 0.5, 5), 0x3a2a1c, 2.1, -0.25, 0);
+    const sack = prop('Bag'); sack.scale.setScalar(1.15); sack.position.set(2.1, -1.4, 0); top.add(sack);
+    for (let i = 0; i < 3; i++) part(top, new THREE.TorusGeometry(0.095, 0.02, 6, 12), 0x5c5e63, 0.6 + i * 0.6, 0, 0, false).rotation.y = Math.PI / 2;
+    const fl = part(top, new THREE.BoxGeometry(0.5, 0.3, 0.02), 0xc23b3b, -0.95, 0.2, 0, false); fl.rotation.y = 0.2;
     this.col = world.addCircle(x, z, this.r);
     this.spin = Math.random() * TAU;
   }
@@ -175,17 +158,27 @@ export class Guardian {
     part(b, geo, stone, 0, 0, 0).receiveShadow = true;
     // Blümchen im Moos auf dem Rücken
     for (const [x2, z2] of [[0.5, 0.3], [-0.6, -0.2], [0.1, -0.6], [0.9, -0.4], [-0.2, 0.5]]) part(b, new THREE.SphereGeometry(0.08, 8, 6), 0xfdf6e0, x2, 1.95 - Math.abs(x2) * 0.2, z2);
-    // Gesicht zeigt ins Dorf (nach -Z)
+    // Gesicht zeigt ins Dorf (nach -Z): helle, glatte Steinplatte mit tiefen Augenhöhlen
+    const face = new THREE.Group(); face.position.set(0, 0.3, -1.72); face.rotation.y = Math.PI; b.add(face);
+    const PX = 1.3, PY = 0.8, PZ = 0.62, P0 = -0.4;
+    const zAt = (x, y) => P0 + PZ * Math.sqrt(Math.max(0.05, 1 - (x / PX) ** 2 - (y / PY) ** 2)) + 0.015;
+    const plate = part(face, new THREE.SphereGeometry(1, 32, 22), mat(0xcfc8b6), 0, 0, P0); plate.scale.set(PX, PY, PZ);
+    const dark = new THREE.MeshBasicMaterial({ color: 0x2a2c2e });
     this.eyes = [];
     for (const s of [-1, 1]) {
-      const lid = part(b, new THREE.BoxGeometry(0.56, 0.09, 0.14), 0x3a3c3a, s * 0.62, 0.35, -1.86, false);
-      lid.rotation.z = s * 0.12;
-      const eye = part(b, new THREE.SphereGeometry(0.22, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.2, 0.6), fog: false }), s * 0.62, 0.35, -1.8, false);
-      eye.scale.set(1, 0.01, 0.6);
-      this.eyes.push({ lid, eye });
+      const ex = s * 0.55, ey = 0.12, ez = zAt(ex, ey);
+      const socket = part(face, new THREE.CircleGeometry(0.27, 28), dark, ex, ey, ez, false); socket.rotation.y = s * 0.3;
+      const glow = part(face, new THREE.SphereGeometry(0.2, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, 2.4, 0.7), fog: false }), ex, ey, ez, false);
+      glow.scale.set(1, 0.01, 0.35);
+      const pupil = part(face, new THREE.CircleGeometry(0.07, 16), dark, ex, ey, ez + 0.085, false);
+      // geschlossenes Auge: ein heller, zufriedener Bogen
+      const arc = part(face, new THREE.TorusGeometry(0.16, 0.035, 8, 20, Math.PI), mat(0xe9e2cf), ex, ey + 0.05, ez + 0.02, false); arc.rotation.z = Math.PI;
+      this.eyes.push({ glow, pupil, arc });
     }
-    const brow = part(b, rockGeo(5, 2), stone, 0, 0.78, -1.62); brow.scale.set(1.25, 0.2, 0.34); brow.rotation.x = -0.25;
-    this.mouth = part(b, new THREE.BoxGeometry(0.7, 0.06, 0.1), 0x3a3c3a, 0, -0.35, -1.95, false);
+    const brow = part(b, rockGeo(5, 3), stone, 0, 1.0, -1.5); brow.scale.set(1.5, 0.3, 0.55); brow.rotation.x = -0.3;
+    const nose = part(face, rockGeo(3, 2), mat(0xb9b2a0), 0, -0.14, zAt(0, -0.14) - 0.02); nose.scale.set(0.17, 0.22, 0.17);
+    this.mouth = part(face, new THREE.TorusGeometry(0.26, 0.035, 8, 20, Math.PI * 0.7), dark, 0, -0.3, zAt(0, -0.3) + 0.01, false); this.mouth.rotation.z = Math.PI * 1.15;
+    for (const s of [-1, 1]) { const ch = part(face, new THREE.CircleGeometry(0.13, 16), new THREE.MeshBasicMaterial({ color: 0xd9a48a, transparent: true, opacity: 0.5 }), s * 0.92, -0.2, zAt(s * 0.92, -0.2), false); ch.rotation.y = s * 0.75; }
     // Arme und Füsse
     this.arms = [];
     for (const s of [-1, 1]) {
@@ -243,8 +236,8 @@ export class Guardian {
     }
     this.g.position.set(this.x, 0, this.z);
     this.b.position.y = 1.2 + rise * 0.55 + (this.state === 'moving' ? Math.abs(Math.sin(this.t * 7)) * 0.12 : 0);
-    for (const { lid, eye } of this.eyes) { eye.scale.y = Math.max(0.01, open); lid.position.y = 0.35 + open * 0.22; }
-    this.mouth.scale.y = 1 + open * 2;
+    for (const { glow, pupil, arc } of this.eyes) { glow.scale.y = Math.max(0.01, open); glow.visible = open > 0.03; pupil.visible = open > 0.5; arc.visible = open < 0.3; }
+    this.mouth.scale.setScalar(1 + open * 0.25);
     this.arms.forEach((a, i) => { a.position.y = -0.5 - rise * 0.15; });
   }
 }

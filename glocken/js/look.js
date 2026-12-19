@@ -17,7 +17,7 @@ const cache = {};
 
 // Gemalte Textur laden. Fehlt die Datei, bleibt eine ruhige Farbfläche stehen.
 export function tex(name, fallback = 0x999999, opts = {}) {
-  const key = name + (opts.clamp ? 'c' : '');
+  const key = name + (opts.clamp ? 'c' : '') + (opts.gltf ? 'g' : '');
   if (cache[key]) return cache[key];
   const cv = document.createElement('canvas'); cv.width = cv.height = 4;
   const x = cv.getContext('2d'); x.fillStyle = '#' + new THREE.Color(fallback).getHexString(); x.fillRect(0, 0, 4, 4);
@@ -25,6 +25,7 @@ export function tex(name, fallback = 0x999999, opts = {}) {
   t.colorSpace = THREE.SRGBColorSpace;
   if (!opts.clamp) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 8;
+  if (opts.gltf) t.flipY = false;   // Modelle aus glTF-Dateien erwarten das Bild ungespiegelt
   loader.load('assets/tex/' + name, (img) => { t.dispose(); t.image = img.image; t.needsUpdate = true; }, undefined, () => {});
   return (cache[key] = t);
 }
@@ -117,9 +118,9 @@ const GradeShader = {
     }`
 };
 
-export function makeLook(canvas) {
+export function makeLook(canvas, lite = false) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -132,6 +133,6 @@ export function makeLook(canvas) {
   return {
     renderer, composer, bloom, grade,
     setSize(w, h, pr) { renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); },
-    render(scene, camera) { rp.scene = scene; rp.camera = camera; composer.render(); }
+    render(scene, camera) { if (lite) { renderer.render(scene, camera); return; } rp.scene = scene; rp.camera = camera; composer.render(); }
   };
 }

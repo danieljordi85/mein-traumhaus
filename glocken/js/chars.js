@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
 import { clone as cloneRig } from '../vendor/addons/utils/SkeletonUtils.js';
 import { manager, toon } from './look.js';
+import { prop } from './world.js';
 
 const src = {}, maps = {};
 let clips = [];
@@ -96,8 +97,8 @@ export function makeChar(kind) {
   C.hat = feltHat(tm(K.hat)); C.hat.position.set(0, 1.0, 0.02); C.hat.rotation.set(-0.08, 0, 0.06); C.hat.scale.setScalar(0.86); bones.head.add(C.hat);
   if (K.hero) {
     C.staff = staff(); C.staff.rotation.y = Math.PI; bones.handslotr.add(C.staff);
-    let sh = null; src.barbarian.traverse((o) => { if (o.name === 'Barbarian_Round_Shield') sh = o; });
-    C.shield = sh.clone(); C.shield.material = maps.barbarian; C.shield.castShadow = true; bones.handslotl.add(C.shield);
+    // Holzschild mit Eisenrand (fertig modelliert)
+    C.shield = prop('Shield_Wooden'); C.shield.scale.setScalar(1.45); C.shield.position.set(0, 0.017, 0.1); bones.handslotl.add(C.shield);
     C.bell = bellMesh(1.5); C.bell.position.set(0, 0.2, 0); C.bell.rotation.z = Math.PI; C.bell.visible = false; bones.handslotl.add(C.bell);
     C.beltBell = bellMesh(0.9); C.beltBell.position.set(0.34, 0.12, 0.16); C.beltBell.visible = false; bones.hips.add(C.beltBell);
   }

@@ -3,13 +3,33 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 import { rng, clamp, TAU } from './util.js';
-import { tex, NOISE, U, SUN_DIR, heightAt, HEIGHT_GLSL, texBox } from './look.js';
+import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+import { tex, NOISE, U, SUN_DIR, heightAt, HEIGHT_GLSL, texBox, manager } from './look.js';
 
 export const STEP = 0.45;   // so hoch darf eine Stufe sein
 export const CLIMB = 1.25;  // so hoch zieht sich der Held von selbst hoch
 
 const lam = (o) => new THREE.MeshLambertMaterial(o);
 const M = {};
+
+// Bäume, Büsche, Blumen und Felsen: fertig modelliert (Stylized Nature MegaKit von Quaternius, frei nutzbar, CC0).
+// NAT[Modellname][Materialname] = Geometrie
+const NAT = {};
+// Ein fertiges Ding (Fass, Kiste, Puppe ...) als Gruppe. Die Materialien heissen wie in der Modelldatei.
+export function prop(name, cast = true) {
+  const g = new THREE.Group();
+  for (const [mn, geo] of Object.entries(NAT[name])) { const m = new THREE.Mesh(geo, M[mn]); m.castShadow = cast; m.receiveShadow = true; g.add(m); }
+  return g;
+}
+export async function loadNature() {
+  const L = new GLTFLoader(manager);
+  const files = await Promise.all([L.loadAsync('assets/nat/natur.glb'), L.loadAsync('assets/nat/dinge.glb')]);   // dinge.glb: Fantasy Props MegaKit (Quaternius, CC0)
+  for (const gl of files) for (const o of gl.scene.children) { const set = NAT[o.name] = {}; for (const m of (o.isMesh ? [o] : o.children)) {
+      const g = m.geometry; set[m.material.name] = g;
+      if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true));
+    }
+  }
+}
 export { M as worldMats };
 function materials() {
   M.wood = lam({ map: tex('holz_wand.jpg', 0x6b3a22) });
@@ -29,6 +49,17 @@ function materials() {
   M.window = lam({ map: tex('fenster.webp', 0x4a6a4a, { clamp: true }), alphaTest: 0.5 });
   M.door = lam({ map: tex('tuer.webp', 0x8a5a2a, { clamp: true }), alphaTest: 0.5 });
   M.glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.3, 1.0), fog: false });
+  const g = { gltf: true };
+  M.Bark_NormalTree = lam({ map: tex('n_rinde.jpg', 0x7a4a30, g), vertexColors: true });
+  M.Bark_TwistedTree = lam({ map: tex('n_rinde2.jpg', 0x5a5048, g), vertexColors: true });
+  M.Rocks = lam({ map: tex('n_fels.jpg', 0x8d8f8c, g), color: new THREE.Color(1.9, 1.82, 1.66) });
+  M.PathRocks = lam({ map: tex('n_kiesel.jpg', 0x9a9a98, g), color: new THREE.Color(1.5, 1.48, 1.4) });
+  M.Mushrooms = lam({ map: tex('n_pilze.jpg', 0xd9b08a, g) });
+  const wood = tex('d_holz.jpg', 0x9a5a2a, g), metal = tex('d_metall.jpg', 0x8a8a8a, g), cloth = tex('d_stoff.jpg', 0xc9a060, g), things = tex('d_dinge.jpg', 0xb08050, g);
+  M.MI_Trim_Furniture = lam({ map: wood, color: 0xe6dcd6 });
+  M.MI_Trim_Metal = lam({ map: metal }); M.MI_Trim_Metal_Vertex = lam({ map: metal, vertexColors: true });
+  M.MI_Trim_Cloth = lam({ map: cloth, side: THREE.DoubleSide }); M.MI_Banner = M.MI_Trim_Cloth;
+  M.MI_Trim_Props = lam({ map: things }); M.MI_Trim_Props_Vertex = lam({ map: things, vertexColors: true });
 }
 
 // Textur von drei Seiten aufgetragen (für Felsen und Blöcke), auf Wunsch mit Moos obenauf
@@ -157,8 +188,8 @@ function leafTree(seed) {
   return { leaves: cardsGeo(o), trunk: mergeGeometries(trunk) };
 }
 
-function leafMat(map, wind) {
-  const m = lam({ map, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true });
+function leafMat(map, wind, color = 0xffffff, cut = 0.42) {
+  const m = lam({ map, color, alphaTest: cut, side: THREE.DoubleSide, vertexColors: true });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = U.time;
     sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
@@ -171,7 +202,8 @@ function leafMat(map, wind) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
   m.customProgramCacheKey = () => 'leaf' + wind;
-  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.42 });
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: cut });
+  m.userData.depth = d;
   return [m, d];
 }
 
@@ -472,9 +504,8 @@ export class World {
     this.stoneBlock(-24, -20.5, 23.2, 26.5, 1.0);
     // Kisten beim Haus
     const crate = (x, z, s, top) => {
-      add(S, texBox(s, top, s, 1.3), M.pale, x, top / 2, z);
-      for (const y of [0.1, top - 0.1]) add(S, texBox(s + 0.06, 0.12, s + 0.06, 1.3), M.woodD, x, y, z, false);
-      for (const sx of [1, -1]) for (const sz of [1, -1]) add(S, texBox(0.12, top, 0.12, 1.3), M.woodD, x + sx * s / 2, top / 2, z + sz * s / 2, false);
+      const n = top > 1.5 ? 2 : 1;
+      for (let i = 0; i < n; i++) { const c = prop('Crate_Wooden'); c.scale.set(s / 1.1, top / n / 1.2, s / 1.16); c.position.set(x, 0.07 * top / n / 1.2 + i * top / n, z); c.rotation.y = i * Math.PI / 2; S.add(c); }
       this.addBox(x - s / 2, x + s / 2, z - s / 2, z + s / 2, top, true);
     };
     crate(-9.6, -12.4, 1.3, 1.05);
@@ -487,6 +518,12 @@ export class World {
     const logG = new THREE.CylinderGeometry(0.16, 0.16, 1.6, 10);
     for (let i = 0; i < 4; i++) for (let k = 0; k < 4 - i; k++) add(S, logG, i % 2 ? M.bark : M.wood, -18.6, 0.17 + i * 0.29, -3.1 + k * 0.34 + i * 0.17).rotation.z = Math.PI / 2;
     this.addBox(-19.5, -17.7, -3.4, -1.7, 99);
+    // Fässer, Säcke, Eimer und Körbe (fertig modelliert)
+    const put = (name, x, z, ry = 0, sc = 1, rad = 0) => { const o = prop(name); o.position.set(x, 0, z); o.rotation.y = ry; o.scale.setScalar(sc); S.add(o); if (rad) this.addCircle(x, z, rad); return o; };
+    put('Barrel', 8.6, -14.4, 0.4, 1.15, 0.5); put('Barrel_Apples', 9.5, -13.6, 1.3, 1.15, 0.5); put('Bag', 7.9, -7.9, 0.6, 1.1, 0.4); put('Bag', 8.5, -7.3, 2.1, 0.9, 0.35);
+    put('FarmCrate_Apple', 4.6, -4.6, -0.6, 1.5); put('FarmCrate_Carrot', 5.3, -4.0, -0.9, 1.5); put('Bucket_Wooden_1', -2.3, 1.1, 0.7, 1.3, 0.3);
+    put('Barrel', -7.9, 6.3, 0.2, 1.15, 0.5); put('Bag', -8.6, 7.0, 1.0, 1.0, 0.35); put('WeaponStand', 9.2, 11.9, 0.95, 1.2, 0.8);
+    put('Barrel', 20.6, 2.1, 1.1, 1.15, 0.5); put('Bucket_Wooden_1', 21.4, 1.5, 0.3, 1.3); put('Pot_1', -9.9, -4.2, 0, 1.6);
 
     // Laternen rund um den Dorfplatz
     for (const a of [0.55, 2.1, 3.7, 5.2]) {
@@ -612,15 +649,17 @@ export class World {
 
   plants() {
     const S = this.scene, r = this.r;
-    const con = [], leaf = [];
-    const tree = (x, z, s, solid = true) => { con.push([x, z, s]); if (solid) this.addCircle(x, z, 0.4 * s); };
-    for (let x = -36; x <= 36; x += 3.1) { tree(x + r() * 1.4, -31.5 - r() * 3, 1 + r() * 0.7, false); tree(x + r() * 1.4, -36 - r() * 4, 1.2 + r() * 0.8, false); }
+    const near = [], back = [], leaf = [];   // Arven vorn (fein modelliert), Arven hinten und fern (einfach), Laubbäume
+    let rowEnd = 0;
+    const tree = (x, z, s, solid = true, list = near) => { list.push([x, z, s]); if (solid) this.addCircle(x, z, 0.4 * s); };
+    for (let x = -36; x <= 36; x += 3.1) { tree(x + r() * 1.4, -31.5 - r() * 3, 1 + r() * 0.7, false); tree(x + r() * 1.4, -36 - r() * 4, 1.2 + r() * 0.8, false, back); }
     for (let z = -28; z <= 60; z += 3.2) {
       tree(-33 - r() * 3, z + r() * 1.5, 1 + r() * 0.8, false); tree(33 + r() * 3, z + r() * 1.5, 1 + r() * 0.8, false);
-      tree(-38 - r() * 4, z + r() * 2, 1.3 + r() * 0.8, false); tree(38 + r() * 4, z + r() * 2, 1.3 + r() * 0.8, false);
+      tree(-38 - r() * 4, z + r() * 2, 1.3 + r() * 0.8, false, back); tree(38 + r() * 4, z + r() * 2, 1.3 + r() * 0.8, false, back);
     }
     for (let x = -30; x <= 30; x += 3.3) { if (Math.abs(x) < 12.5) continue; tree(x + r(), 33.5 + r() * 2.5, 1 + r() * 0.8, false); }
     for (let z = 33; z <= 52; z += 2.7) { tree(-12.6 - r() * 2, z + r(), 0.9 + r() * 0.7, false); tree(12.6 + r() * 2, z + r(), 0.9 + r() * 0.7, false); }
+    rowEnd = near.length;
     for (const [x, z, s] of [[7, -13, 1.1], [22, -8, 1.3], [-26, 5, 1.4], [8.5, 25, 1.3], [-22, -13, 1.0], [26, 24, 1.3], [-27, 27.5, 1.1]]) tree(x, z, s);
     for (const [x, z, s] of [[-6, 13, 1.15], [-25, -8, 1.2], [25, 7, 1.1], [-8, 24, 1.2], [5, -9.5, 0.85]]) { leaf.push([x, z, s]); this.addCircle(x, z, 0.4 * s); }
     // Wälder an den Hängen und Baumgruppen auf der Matte
@@ -628,35 +667,64 @@ export class World {
       const a = r() * TAU, d = 48 + r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d - 1, h = heightAt(x, z);
       if (h < 1.5 && r() < 0.86) continue;
       if (h > 95) continue;
-      con.push([x, z, 1.3 + r() * 1.5]);
+      back.push([x, z, 1.3 + r() * 1.5]);
     }
-    for (let i = 0; i < 70; i++) { const a = 0.35 + r() * (Math.PI - 0.7), d = 75 + r() * 150; con.push([Math.cos(a) * d, Math.sin(a) * d, 1.2 + r() * 1.4]); }
+    for (let i = 0; i < 70; i++) { const a = 0.35 + r() * (Math.PI - 0.7), d = 75 + r() * 150; back.push([Math.cos(a) * d, Math.sin(a) * d, 1.2 + r() * 1.4]); }
     for (const [x, z] of [[-22, 70], [24, 78], [-30, 120], [38, 140], [-14, 160]]) for (let k = 0; k < 4; k++) leaf.push([x + r() * 9, z + r() * 9, 1.2 + r() * 0.8]);
 
     const Mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
     const inst = (geo, mat, list, tint, depth) => {
       const m = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach(([x, z, s, ry], i) => {
+      list.forEach(([x, z, s, ry, dy], i) => {
         e.set(0, ry ?? (x * 7.3 + z * 3.1), 0); q.setFromEuler(e);
-        Mx.compose(new THREE.Vector3(x, heightAt(x, z) - 0.05, z), q, new THREE.Vector3(s, s, s)); m.setMatrixAt(i, Mx);
+        Mx.compose(new THREE.Vector3(x, heightAt(x, z) - 0.05 + (dy || 0), z), q, new THREE.Vector3(s, s, s)); m.setMatrixAt(i, Mx);
         if (tint) { const k = 0.5 + 0.5 * Math.sin(x * 12.9 + z * 78.2); col.setRGB((0.86 + k * 0.2) * tint[0], (0.92 + k * 0.1) * tint[1], (0.84 + k * 0.14) * tint[2]); m.setColorAt(i, col); }
       });
       m.castShadow = true; m.receiveShadow = !tint; m.frustumCulled = false; if (depth) m.customDepthMaterial = depth; S.add(m); return m;
     };
+    // Fertige Modelle setzen. Die Liste wird in Himmelsrichtungen geteilt, damit nur gezeichnet wird, was im Bild ist.
+    const mats = {
+      ...M,
+      Leaves_Pine: leafMat(tex('n_arve.webp', 0x2f6b20, { gltf: true, clamp: true }), 0.004, new THREE.Color(1.5, 1.42, 1.3), 0.3)[0],
+      Leaves_NormalTree: leafMat(tex('n_laub.webp', 0x6a9a20, { gltf: true, clamp: true }), 0.008, new THREE.Color(1.12, 1.1, 0.95), 0.3)[0],
+      Leaves_TwistedTree: leafMat(tex('n_laub2.webp', 0xffffff, { gltf: true, clamp: true }), 0.006, 0x5f9a3a, 0.3)[0],
+      Leaves: leafMat(tex('n_blatt.webp', 0x5a9a3a, { gltf: true, clamp: true }), 0.03, 0xffffff, 0.35)[0],
+      Flowers: leafMat(tex('n_blueten.webp', 0xffffff, { gltf: true, clamp: true }), 0.03, 0xffffff, 0.35)[0],
+      Grass: leafMat(tex('n_gras.webp', 0x7ab040, { gltf: true }), 0.05, 0xffffff, 0)[0]
+    };
+    const place = (models, list, o = {}) => {
+      const groups = new Map();
+      for (const it of list) {
+        const [x, z] = it, sec = o.split === false ? 0 : Math.floor((Math.atan2(z - 4, x) + Math.PI) / TAU * 8) % 8;
+        const name = models[Math.floor(Math.abs(Math.sin(x * 91.7 + z * 47.3) * 4373.1)) % models.length], key = name + '|' + sec;
+        if (!groups.has(key)) groups.set(key, { name, items: [] });
+        groups.get(key).items.push(it);
+      }
+      for (const { name, items } of groups.values()) for (const [mn, geo] of Object.entries(NAT[name])) {
+        const mat = (o.mats && o.mats[mn]) || mats[mn], leafy = !!mat.userData.depth;
+        const m = inst(geo, mat, items, leafy && o.tint !== false ? (o.tint || [1, 1, 1]) : false, mat.userData.depth);
+        m.receiveShadow = true; m.frustumCulled = true; m.computeBoundingSphere();
+        if (o.shadow === false) m.castShadow = false;
+      }
+    };
+    const sc = ([x, z, s]) => [x, z, s * 0.95];
+    place(['Pine_5', 'Pine_4', 'Pine_5'], near.slice(0, rowEnd).map(sc), { tint: [1, 1, 1] });   // Reihen am Rand: sparsame Modelle
+    place(['Pine_1', 'Pine_2', 'Pine_4', 'Pine_5'], near.slice(rowEnd).map(sc), { tint: [1, 1, 1] });
+    place(['CommonTree_3', 'CommonTree_5', 'CommonTree_3', 'CommonTree_2'], leaf.map(([x, z, s]) => [x, z, s * 0.9]), { tint: [1.0, 1.0, 0.9] });
+    // Die uralte Goldlärche auf der Weiten Matte
+    const gold = leafMat(tex('n_laub2.webp', 0xffffff, { gltf: true, clamp: true }), 0.004, new THREE.Color(0.98, 0.66, 0.2), 0.3)[0];
+    place(['TwistedTree_1'], [[-24, 84, 1.15, 0.5]], { mats: { Leaves_TwistedTree: gold }, split: false });
+    // Ferne Wälder: einfache Arven aus gemalten Zweigen
     const [cm, cd] = leafMat(tex('arve_zweig.webp', 0x2f6b46, { clamp: true }), 0.006);
-    inst(new THREE.CylinderGeometry(0.1, 0.3, 6.6, 8).translate(0, 3.3, 0), M.bark, con, false);
-    inst(new THREE.ConeGeometry(1.25, 5.6, 9).translate(0, 4.3, 0), lam({ color: 0x1c3a22 }), con, false);
-    inst(coniferLeaves(3), cm, con, [1, 1, 1], cd);
-    const lt = leafTree(5), [lm, ld] = leafMat(tex('laub_zweig.webp', 0x6aa83a, { clamp: true }), 0.012);
-    inst(lt.trunk, M.bark, leaf, false);
-    inst(lt.leaves, lm, leaf, [0.72, 0.9, 0.62], ld);
-    // Büsche aus Laubbüscheln
-    const bush = { v: [], n: [], uv: [], c: [], i: [] };
-    for (let j = 0; j < 9; j++) { const yy = 1 - (j + 0.5) / 9 * 1.2, rr = Math.sqrt(1 - yy * yy), a = j * 2.4; card(bush, Math.cos(a) * rr * 0.45, 0.45 + yy * 0.4, Math.sin(a) * rr * 0.45, Math.cos(a) * rr, yy, Math.sin(a) * rr, 1.15, j, 0.8 + yy * 0.3, [0, 0, 0]); }
+    inst(new THREE.CylinderGeometry(0.1, 0.3, 6.6, 8).translate(0, 3.3, 0), M.bark, back, false);
+    inst(new THREE.ConeGeometry(1.25, 5.6, 9).translate(0, 4.3, 0), lam({ color: 0x1c3a22 }), back, false);
+    inst(coniferLeaves(3), cm, back, [1, 1, 1], cd);
+
+    // Büsche
     const bushes = [];
-    for (let i = 0; i < 90; i++) { const x = (r() - 0.5) * 60, z = -27 + r() * 77; if (!this.freeGrass(x, z) || (Math.abs(x) < 27 && z > -24 && z < 27 && r() < 0.8)) continue; bushes.push([x, z, 0.8 + r() * 0.9]); }
-    for (const [x, z] of [[-12.6, 9.2], [-9.5, 9], [11.2, -1.5], [-11.5, -5], [3.5, -19.6], [-3.6, -19.6], [18.3, -6.6], [-4.6, 29.2], [4.7, 29.3], [-19.5, 11.3], [21.5, 5.6]]) bushes.push([x, z, 0.9 + r() * 0.5]);
-    inst(cardsGeo(bush), lm, bushes, [0.66, 0.86, 0.6], ld);
+    for (let i = 0; i < 90; i++) { const x = (r() - 0.5) * 60, z = -27 + r() * 77; if (!this.freeGrass(x, z) || (Math.abs(x) < 27 && z > -24 && z < 27 && r() < 0.8)) continue; bushes.push([x, z, 0.55 + r() * 0.5]); }
+    for (const [x, z] of [[-12.6, 9.2], [-9.5, 9], [11.2, -1.5], [-11.5, -5], [3.5, -19.6], [-3.6, -19.6], [18.3, -6.6], [-4.6, 29.2], [4.7, 29.3], [-19.5, 11.3], [21.5, 5.6]]) bushes.push([x, z, 0.6 + r() * 0.3]);
+    place(['Bush_Common', 'Bush_Common_Flowers', 'Bush_Common_Flowers'], bushes, { tint: [1, 1, 1] });
 
     // Felsbrocken
     const rocks = [];
@@ -669,13 +737,8 @@ export class World {
     for (const sx of [-1, 1]) for (let z = 33; z < 50; z += 2.2) rocks.push([sx * (9.6 + r()), z + r(), 0.6 + r() * 0.9]);
     rocks.push([-4, 21, 0.7], [20, -3, 0.6], [-19, 5, 0.55], [9, 21.5, 0.5]);
     for (let i = 0; i < 60; i++) { const a = r() * TAU, d = 55 + r() * 200; rocks.push([Math.cos(a) * d, Math.sin(a) * d, 1 + r() * 3.5]); }
-    const rm = new THREE.InstancedMesh(this.rockG[1], M.rock, rocks.length);
-    rocks.forEach(([x, z, s], i) => {
-      e.set((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5); q.setFromEuler(e);
-      Mx.compose(new THREE.Vector3(x, heightAt(x, z) + s * 0.25, z), q, new THREE.Vector3(s, s * 0.8, s)); rm.setMatrixAt(i, Mx);
-      if (Math.abs(x) < 28 && z < 29 && z > -26) this.addCircle(x, z, s * 0.8);
-    });
-    rm.castShadow = true; rm.receiveShadow = true; rm.frustumCulled = false; S.add(rm);
+    for (const [x, z, s] of rocks) if (Math.abs(x) < 28 && z < 29 && z > -26) this.addCircle(x, z, s * 0.8);
+    place(['Rock_Medium_1', 'Rock_Medium_2', 'Rock_Medium_3'], rocks.map(([x, z, s]) => [x, z, s * 0.62, r() * 6, -0.05 * s]));
 
     // Blumen: Edelweiss, Enzian, Alpenrose, Hahnenfuss
     const fm = lam({ map: tex('blumen.webp', 0xffffff, { clamp: true }), alphaTest: 0.5, side: THREE.DoubleSide });
@@ -696,6 +759,32 @@ export class World {
       }
       const m = inst(mergeGeometries(geos), fm, list, false); m.castShadow = false;
     }
+    // Grosse Blumen, Farne, Kräuter, Pilze und hohes Gras in kleinen Gruppen
+    const scatter = (n, size, spread = 1.6, ok = () => true) => {
+      const list = [];
+      for (let tries = 0; tries < n * 8 && list.length < n; tries++) {
+        const cl = r() < 0.6 && list.length ? list[Math.floor(r() * list.length)] : null;
+        const x = cl ? cl[0] + (r() - 0.5) * spread : (r() - 0.5) * 58, z = cl ? cl[1] + (r() - 0.5) * spread : -27 + r() * 78;
+        if (!this.freeGrass(x, z) || (z > 30 && Math.abs(x) > 9.5) || !ok(x, z)) continue;
+        list.push([x, z, size * (0.75 + r() * 0.5), r() * 6]);
+      }
+      return list;
+    };
+    place(['Flower_3_Group', 'Flower_3_Single'], scatter(46, 0.36), { shadow: false, tint: false });
+    place(['Flower_4_Group'], scatter(22, 0.3), { shadow: false, tint: false });
+    place(['Fern_1'], scatter(40, 0.42, 2.2, (x, z) => Math.abs(x) > 17 || z < -15 || z > 22), { shadow: false, tint: false });
+    place(['Plant_1_Big', 'Plant_7_Big'], scatter(36, 0.4), { shadow: false, tint: false });
+    place(['Clover_2'], scatter(50, 0.45, 1.2), { shadow: false, tint: false });
+    place(['Mushroom_Common'], scatter(16, 0.9, 1.0, (x, z) => Math.abs(x) > 20 || z < -18 || z > 24), { shadow: false });
+    place(['Grass_Common_Tall', 'Grass_Wispy_Tall', 'Grass_Common_Tall'], scatter(90, 0.5, 1.4), { shadow: false, tint: false });
+    // Kiesel am Wegrand
+    const peb = [];
+    for (let tries = 0; tries < 6000 && peb.length < 220; tries++) {
+      const x = (r() - 0.5) * 56, z = -27 + r() * 78;
+      if (Math.hypot(x - 16, z - 15) < 9 || Math.hypot(x, z) < 10.5) continue;   // nicht auf dem Schwingplatz und dem Dorfplatz
+      if (this.onPath(x, z, 0.45) && !this.onPath(x, z, 0.05)) peb.push([x, z, 0.45 + r() * 0.75, r() * 6, 0.03]);
+    }
+    place(['Pebble_Round_1', 'Pebble_Round_3', 'Pebble_Square_1', 'Pebble_Square_5'], peb, { shadow: false });
   }
 
   // Dichte Wiese rund um die Kamera, die sich im Wind wiegt

@@ -2,7 +2,7 @@
 // ---------- Familie im Haus: Mama, Papa, Bruder. Antippen = kleiner Wunsch zum Lesen. Erfüllt = die Person freut sich (Herzen), kein Stern mehr (Mittelweg, 9.12.2026). ----------
 const NPC = {
   mom: { name: 'Mama', img: 'n_mom', f: 0, x: 1740, h: 400, q: [['Upieczesz dla nas ciasto?', 'cook', '🍰'], ['Nakarmisz rybki?', 'aqua', '🐠'], ['Posprzątasz komodę?', 'drawer', '🧦'], ['Umyjesz zęby?', 'teeth', '🪥']] },
-  dad: { name: 'Tata', img: 'n_dad', f: 0, x: 6900, h: 415, q: [['Posłuchasz bajki przy regale z książkami?', 'books', '📖'], ['Przyniesiesz coś z lodówki?', 'fridge', '🧃'], ['Pomożesz przy praniu?', 'wash', '👕']] },
+  dad: { name: 'Tata', img: 'n_dad', f: 0, x: 8720, h: 415, q: [['Posłuchasz bajki przy regale z książkami?', 'books', '📖'], ['Przyniesiesz coś z lodówki?', 'fridge', '🧃'], ['Pomożesz przy praniu?', 'wash', '👕']] },
   boy: { name: 'Twój brat', img: 'n_boy', f: 2, x: 2400, h: 350, q: [['Zagrasz piosenkę na pianinie?', 'piano', '🎹'], ['Zagramy w szukanie par?', 'toys', '🧸'], ['Rozwiążesz zagadki w domku na drzewie?', 'logic', '🧩'], ['Pouczysz się przy biurku?', 'learn', '✏️']] },
 };
 let QS = {}; try { QS = JSON.parse(localStorage.getItem('thpa_quests') || '{}'); } catch (_) {}

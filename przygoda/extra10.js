@@ -1,6 +1,6 @@
 'use strict';
 // ---------- Familie bewegt sich: Mama, Papa und Bruder gehen ab und zu ein Stück (echte Lauf-Bilder) ----------
-const NWR = { mom: [1590, 1880], dad: [6790, 7080], boy: [2380, 2610] };   // freie Stellen: nicht vor Aquarium, Lift, Haustüre, Disco-Schalter
+const NWR = { mom: [1590, 1880], dad: [8610, 8900], boy: [2380, 2610] };   // freie Stellen: nicht vor Aquarium, Lift, Haustüre, Disco-Schalter
 Object.keys(NPC).forEach((k) => {
   const n = NPC[k], m = MAN['nw_' + k], hh = n.h * m.h / m.body * 1.02, ww = hh * m.w / m.h;
   n.wk = $('div', 'nwk', n.el); n.wk.style.cssText = `width:${ww}px;height:${hh}px;margin-left:${-ww / 2}px`;

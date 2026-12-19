@@ -26,7 +26,7 @@ function lampSet(on) { lampOn = on; lampGlow.style.opacity = on ? 1 : 0; }
 // 2 Familie schläft in der Nacht
 const NZ = {
   mom: { spr: SPR.armchair[0], base: 'armchair', img: 'n_mom_sleep', x: 2090, f: 0, who: 'Mama' },
-  dad: { spr: SPR.lounger[0], base: 'lounger', img: 'n_dad_sleep', x: 6330, f: 0, who: 'Tata' },
+  dad: { spr: SPR.lounger[0], base: 'lounger', img: 'n_dad_sleep', x: 7900, f: 0, who: 'Tata' },
   boy: { spr: SPR.beanbag.find((d) => d.parentElement === floors[2]), base: 'beanbag', img: 'n_boy_sleep', x: 1900, f: 2, who: 'Twój brat' },
 };
 Object.keys(NZ).forEach((k) => { const z = NZ[k]; z.im = lgOver(z.spr, z.base, z.img, 'nz'); z.act0 = z.spr.dataset.act; z.on = false; });

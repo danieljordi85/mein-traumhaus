@@ -534,14 +534,13 @@ export class World {
     }
     // Marktstand mit Äpfeln, Käse und Brot
     const st = new THREE.Group(); st.position.set(6.2, 0, -6.4); st.rotation.y = -0.75; S.add(st);
-    add(st, texBox(2.6, 0.12, 1.2, 1.6), M.pale, 0, 0.9, 0);
-    for (const sx of [-1.2, 1.2]) for (const sz of [-0.5, 0.5]) add(st, texBox(0.1, sz < 0 ? 2.3 : 0.9, 0.1, 1.6), M.woodD, sx, sz < 0 ? 1.15 : 0.45, sz);
-    for (let i = 0; i < 6; i++) add(st, new THREE.BoxGeometry(0.46, 0.05, 1.5), lam({ color: i % 2 ? 0xf6f1e4 : 0xc8443c }), -1.15 + i * 0.46, 2.22, 0.1).rotation.x = 0.28;
+    const kst = prop('Stall_Empty'); kst.scale.setScalar(1.3); st.add(kst);
+    const food = new THREE.Group(); food.position.y = 0.1; st.add(food);
     const fr = new THREE.SphereGeometry(0.09, 10, 8);
-    for (let i = 0; i < 9; i++) add(st, fr, lam({ color: i % 3 ? 0xd9413c : 0x9fcf4a }), -0.95 + (i % 3) * 0.2, 1.04, -0.25 + Math.floor(i / 3) * 0.2, false);
-    add(st, new THREE.CylinderGeometry(0.26, 0.26, 0.16, 20), lam({ color: 0xf2c33d }), 0.1, 1.04, 0.05, false);
-    add(st, new THREE.CylinderGeometry(0.18, 0.18, 0.14, 20), lam({ color: 0xf6d77a }), 0.15, 1.19, 0.05, false);
-    for (let i = 0; i < 3; i++) add(st, new THREE.CapsuleGeometry(0.09, 0.22, 4, 10), lam({ color: 0xc98d4a }), 0.75 + i * 0.05, 1.05, -0.3 + i * 0.26, false).rotation.z = Math.PI / 2;
+    for (let i = 0; i < 9; i++) add(food, fr, lam({ color: i % 3 ? 0xd9413c : 0x9fcf4a }), -0.95 + (i % 3) * 0.2, 1.04, -0.25 + Math.floor(i / 3) * 0.2, false);
+    add(food, new THREE.CylinderGeometry(0.26, 0.26, 0.16, 20), lam({ color: 0xf2c33d }), 0.1, 1.04, 0.05, false);
+    add(food, new THREE.CylinderGeometry(0.18, 0.18, 0.14, 20), lam({ color: 0xf6d77a }), 0.15, 1.19, 0.05, false);
+    for (let i = 0; i < 3; i++) add(food, new THREE.CapsuleGeometry(0.09, 0.22, 4, 10), lam({ color: 0xc98d4a }), 0.75 + i * 0.05, 1.05, -0.3 + i * 0.26, false).rotation.z = Math.PI / 2;
     this.addCircle(6.2, -6.4, 1.15); this.addCircle(5.5, -5.7, 0.8); this.addCircle(6.9, -7.1, 0.8);
 
     // Zaun um den Schwingplatz, offen zum Dorfplatz hin

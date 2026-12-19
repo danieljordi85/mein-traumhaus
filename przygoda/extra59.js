@@ -143,14 +143,14 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
 
   /* ===================== 3. Laternen und Feentür (Garten) ===================== */
   {
-    const FX = 7012, FY = 612, FH = 104;
+    const FX = 9542, FY = 612, FH = 104;
     const door = sp(0, 'ez_feentuer', FX, FY, FH, { act: 'ezfee', z: 640 }); door.classList.add('ez-fdoor');
     const DW = FH * MAN.ez_feentuer.w / MAN.ez_feentuer.h, FR = [FX - DW / 2, FY - FH, DW, FH];
-    const LC = [['#e5354a', 2, 6880, 236], ['#2f7de1', 5, 7010, 196], ['#f2c81c', 1, 7146, 244]];
+    const LC = [['#e5354a', 2, 9410, 236], ['#2f7de1', 5, 9540, 196], ['#f2c81c', 1, 9676, 244]];
     const lan = (c) => `<svg viewBox="0 0 50 92"><path d="M25 0v14" stroke="#6b4a2a" stroke-width="2"/><path d="M14 16h22l-3 8H17z" fill="#b98a2f"/><path d="M12 26h26c4 0 6 3 6 7v34c0 4-2 7-6 7H12c-4 0-6-3-6-7V33c0-4 2-7 6-7z" fill="${c}"/><path d="M12 30h26v38H12z" fill="#fff" opacity=".35" class="gl"/><path d="M14 76h22l-3 8H17z" fill="#b98a2f"/><circle cx="25" cy="49" r="7" fill="#fff8d0" class="fl"/></svg>`;
     const LR_ = [];
     const lans = LC.map(([c, n, x, y], i) => { const d = el(0, 'ez-lan', x - 22, y - 80, 44, 82, 660, 'ezlan', x); d.dataset.i = i; d.innerHTML = lan(c); d.style.setProperty('--c', c); LR_.push([x - 30, y - 86, 60, 94]); return d; });
-    const LA = [6846, 106, 330, 150];
+    const LA = [9376, 106, 330, 150];
     let busy = false;
     ACT.ezlan = (x, e) => walkTo(x - 50, 700, () => {
       if (!free() || G.f !== 0 || busy || !e) return; const i = +e.dataset.i, [, n] = LC[i], d = lans[i]; busy = true; seen('fel'); E.focus('fe');
@@ -415,7 +415,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
 
   /* ===================== 9. Briefkasten mit Rätsel (Garten) ===================== */
   {
-    const BX = 6420, BY = 668, BH = 150;
+    const BX = 7250, BY = 668, BH = 150;
     const bk = sp(0, 'ez_briefkasten', BX, BY, BH, { act: 'ezbrief', z: 680 });
     const BW = BH * MAN.ez_briefkasten.w / MAN.ez_briefkasten.h, BKR = [BX - BW / 2, BY - BH, BW, BH];
     const WL = [['H', 'P', 'B', 'T', 'S'], ['U', 'I', 'O', 'E', 'A'], ['Ł', 'N', 'L', 'R', 'S'], ['T', 'A', 'E', 'N', 'L']], ANS = [1, 1, 0, 1];

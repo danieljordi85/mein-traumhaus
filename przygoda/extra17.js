@@ -48,16 +48,16 @@ const xAdv = xsp('x_advent', 1728, 356, 78, { act: 'xadv', z: 612 }); xdEl.adven
 const xFl = [0.171, 0.39, 0.612, 0.831].map((x) => { const f = $('div', 'xflame', xAdv); f.style.left = x * 100 + '%'; return f; });
 xdEl.nutcracker = [xsp('x_nutcracker', 1466, WALL + 8, 178, P('🎶'))];
 const xStarW = xsp('x_starwin', 576, 300, 135, { cls: 'hang', z: 600 }); const xStarG = $('div', 'glow xstarg', floors[0]); xStarG.style.cssText = 'left:446px;top:105px;width:260px;height:260px;z-index:599'; xdEl.starwin = [xStarW, xStarG];
-xdEl.snowman = [xsp('x_snowman', 8712, WALL + 62, 235, P('⛄'))];
-xdEl.reindeer = [xsp('x_reindeer', 8215, 750, 190, { ...P('✨'), z: 758 })];
-xdEl.canes = [xsp('x_canes', 6135, WALL + 44, 96, P('🍭'))];
-xdEl.sleigh = [xsp('x_sleigh', 9075, 752, 150, { ...P('🎁'), z: 760 })];
+xdEl.snowman = [xsp('x_snowman', 15150, WALL + 62, 235, P('⛄'))];
+xdEl.reindeer = [xsp('x_reindeer', 14200, 750, 190, { ...P('✨'), z: 758 })];
+xdEl.canes = [xsp('x_canes', 6330, WALL + 44, 96, P('🍭'))];
+xdEl.sleigh = [xsp('x_sleigh', 8980, 752, 150, { ...P('🎁'), z: 760 })];
 // Schnee im Garten: Schneehaufen am Zaun und fallende Flocken
 xdEl.snow = [];
 const xSnowF = $('div', 'xsnow', floors[0]); xSnowF.style.cssText = `left:${WW}px;width:${GW}px`; xdEl.snow.push(xSnowF);
-for (let i = 0; i < 46; i++) { const s = $('div', 'xflake', xSnowF), z = 5 + (i % 5) * 2; s.style.cssText = `left:${(i * 73.7) % GW}px;width:${z}px;height:${z}px;animation-duration:${7 + (i % 6) * 1.3}s;animation-delay:${-((i * 1.9) % 13)}s`; }
+for (let i = 0; i < 156; i++) { const s = $('div', 'xflake', xSnowF), z = 5 + (i % 5) * 2; s.style.cssText = `left:${(i * 73.7) % GW}px;width:${z}px;height:${z}px;animation-duration:${7 + (i % 6) * 1.3}s;animation-delay:${-((i * 1.9) % 13)}s`; }
 const XD = [['garland', 'Girlanda', 3, 0, 1728, 400], ['stockings', 'Skarpety', 3, 0, 1728, 450], ['wreath', 'Wieniec', 2, 0, 1340, 200], ['gifts', 'Prezenty', 4, 0, 318, 560], ['advent', 'Wieniec adwentowy', 2, 0, 1728, 320], ['nutcracker', 'Dziadek do orzechów', 3, 0, 1466, 500], ['starwin', 'Gwiazda w oknie', 2, 0, 576, 260],
-  ['snowman', 'Bałwan', 4, 1, 8690, 540], ['reindeer', 'Renifer', 5, 1, 8215, 640], ['canes', 'Laski cukrowe', 3, 1, 6135, 590], ['sleigh', 'Sanki', 6, 1, 9050, 680], ['snow', 'Śnieżynki', 3, 1, 7600, 300]];
+  ['snowman', 'Bałwan', 4, 1, 15128, 540], ['reindeer', 'Renifer', 5, 1, 14200, 640], ['canes', 'Laski cukrowe', 3, 1, 6330, 590], ['sleigh', 'Sanki', 6, 1, 8955, 680], ['snow', 'Śnieżynki', 3, 1, 12340, 300]];
 const XD_IMG = { stockings: 'x_stockings' };
 const xdTab = {}; XD.forEach((d) => { xdTab[d[0]] = d[3]; });
 function xdApply(k) { const on = XM.deco[k] && WINTER; xdEl[k].forEach((e) => { e.style.display = on ? '' : 'none'; }); }   // Schneemann und Co. nur im Winter

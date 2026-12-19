@@ -122,6 +122,7 @@
 .gk-seeds{position:absolute;left:0;right:0;top:86px;display:flex;justify-content:center;gap:12px;z-index:33}
 .gk-seeds.in{animation:gkcard .3s ease-out 1}
 .gk-seed{width:138px;height:168px}
+.gk-seed small{font-size:19px}
 .gk-seed img{display:block;height:112px;margin:8px auto 0;pointer-events:none}
 .gk-can{position:absolute;left:880px;top:560px;width:150px;z-index:34;filter:drop-shadow(0 8px 8px rgba(40,80,40,.3));pointer-events:none;opacity:0;transition:left .4s ease-out,top .4s ease-out,opacity .3s,transform .3s;transform-origin:30% 60%}
 .gk-can.on{opacity:1}

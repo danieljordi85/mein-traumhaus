@@ -216,7 +216,7 @@
   });
 
   /* ===================== Garten: der alte Brunnen ===================== */
-  const WX = 6136, well = sp(0, 'ke_brunnen' + (WIN ? '_w' : ''), WX, 618, 236, { act: 'kebrunnen', z: 4 }); well.classList.add('ke-well');
+  const WX = 6700, well = sp(0, 'ke_brunnen' + (WIN ? '_w' : ''), WX, 618, 236, { act: 'kebrunnen', z: 4 }); well.classList.add('ke-well');
   ACT.kebrunnen = (x) => walkTo(x + 120, 690, () => {
     if (!free() || G.f !== 0) return; G.face = -1;
     if (!GH.well) { wig(well, 'no'); tone(150, 0.12, 'triangle', 0.08); tone(110, 0.16, 'triangle', 0.07, 0.1); return; }      // der Deckel ist zu schwer

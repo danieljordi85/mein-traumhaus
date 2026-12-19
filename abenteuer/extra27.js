@@ -5,7 +5,7 @@
 // Die Posen hängen an der echten Figur (gi / gh), darum stimmen Haarfarbe, Hüte, Brillen und Schmuck von selbst.
 // Neustart oder Jahreszeit-Wechsel, während sie auf dem Eis war: sie steht neben dem Pool (im Winter und im Sommer), nie darin
 let wgSave = null; try { wgSave = JSON.parse(localStorage.getItem('tha_save') || 'null'); } catch (_) {}
-if (G.f === 0 && G.x > 7330 && G.x < 7790 && (G.y < 700 || (wgSave && wgSave.y < 634))) { G.x = G.tx = 7290; G.y = G.ty = 708; D.x = 7120; if (typeof camX === 'number') camX = Math.max(0, G.x - 512); }
+if (G.f === 0 && G.x > 12070 && G.x < 12530 && (G.y < 700 || (wgSave && wgSave.y < 634))) { G.x = G.tx = 12030; G.y = G.ty = 708; D.x = 11860; if (typeof camX === 'number') camX = Math.max(0, G.x - 512); }
 if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   // ----- neue Posen an die Figur hängen (vor dem Sitz-Bild, damit Hüte und Brillen darüber liegen)
   // Pirouette von allen Seiten (process40.py): gleiche Pose von schräg vorne, Seite, schräg hinten, hinten. Fehlen die Bilder, bleibt nur das Bild von vorne.
@@ -40,7 +40,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   const sizeFix = () => { G.scale = G.y < 640 ? 0.9 / (0.9 + (G.y - 640) / 110 * 0.14) : 1; };   // auf dem Hügel nicht kleiner werden
 
   // ================= Eislaufen =================
-  const pool = SPR.pool[0], ICX = 7558, ICY = 584, IRX = 140, IRY = 30;   // Eisfläche (Mitte und Halbachsen für ihre Füsse)
+  const pool = SPR.pool[0], ICX = 12298, ICY = 584, IRX = 140, IRY = 30;   // Eisfläche (Mitte und Halbachsen für ihre Füsse)
   let SK = false, skS = false, skAuto = 0;
   pool.dataset.act = 'skate';
   const onIce = (x, y) => { let dx = x - ICX, dy = y - ICY; const k = Math.hypot(dx / IRX, dy / IRY); if (k > 1) { dx /= k; dy /= k; } return [ICX + dx, ICY + dy]; };
@@ -74,18 +74,18 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
     G.tx = tx; G.ty = ty; G.then = spin ? skSpin : null; follow = true; swoosh();
   }
   function skOn() {
-    if (!WINTER || G.f !== 0) return; SK = true; wgP = 'sk_glide'; D.goal = { x: 7286, y: 716 };
+    if (!WINTER || G.f !== 0) return; SK = true; wgP = 'sk_glide'; D.goal = { x: 12026, y: 716 };
     fx('⛸️', G.x, G.y - 290, 0, 2); bell(659, 0.035, 0.4); bell(784, 0.035, 0.5, 0.12);
     G.tx = ICX; G.ty = ICY + 6; G.then = skSpin; skAuto = performance.now();
   }
-  function skOff() { SK = false; if (D.goal && D.goal.x === 7286) D.goal = null; if (skS) skEnd(); }
+  function skOff() { SK = false; if (D.goal && D.goal.x === 12026) D.goal = null; if (skS) skEnd(); }
   ACT.skate = () => {
     if (G.busy || SL) return;
     if (!SK) { walkTo(ICX, 704, skOn); return; }
     skGo(wgT ? wgT.x + camX : ICX, wgT ? wgT.y : ICY, true);
   };
   { const w0 = walkTo; walkTo = function (x, y, then) { if (SK && !G.busy) skOff(); return w0(x, y, then); }; }
-  { const s0 = ACT.season; ACT.season = function () { if (SK && !G.busy) return walkTo(7290, 708, s0); if (SL) return; s0(); }; }   // erst vom Eis, dann wechselt die Jahreszeit
+  { const s0 = ACT.season; ACT.season = function () { if (SK && !G.busy) return walkTo(12030, 708, s0); if (SL) return; s0(); }; }   // erst vom Eis, dann wechselt die Jahreszeit
   // Steht sie eine Weile still, gleitet sie von selbst auf die andere Seite: die Eisbahn lebt
   setInterval(() => {
     if (!SK || skS || G.busy || XO || G.f !== 0 || performance.now() - skAuto < 2600 || Math.abs(G.tx - G.x) > 4) return;
@@ -95,7 +95,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   // ================= Schlitteln =================
   // Im Winter sind Liege und Grill weggeräumt. An ihrer Stelle liegt ein Schneehügel, daneben steht der Schlitten.
   ['lounger', 'bbq'].forEach((n) => (SPR[n] || []).forEach((d) => { d.style.display = 'none'; }));
-  const HM = MAN.snowhill, HW = 660, HH = HW * HM.h / HM.w, HX = 6170, HB = 654, PX = 6925, PY = 694;
+  const HM = MAN.snowhill, HW = 660, HH = HW * HM.h / HM.w, HX = 7800, HB = 654, PX = 8555, PY = 694;
   const hill = sp(0, 'snowhill', HX + HW / 2, HB, HH, { z: 4 });
   { // Tipp-Fläche genau in der Form des Hügels (nicht das ganze Rechteck)
     const t = $('div', 'wg-tap', hill); t.dataset.act = 'sled'; t.dataset.x = HX + HW / 2;
@@ -162,7 +162,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   ACT.sled = () => { if (G.busy || SL) return; const p = at(LEN - GAP); walkTo(p.x, Math.max(641, p.y), slStart); };
 
   // Neustart mitten in der Schlittenfahrt: sie steht beim Schlitten (der Pool ist ganz oben in dieser Datei geregelt)
-  if (wgSave && wgSave.f === 0 && wgSave.y < 634 && wgSave.x > 6150 && wgSave.x < 6960) { G.x = G.tx = PX; G.y = G.ty = PY + 36; D.x = PX - 170; }
+  if (wgSave && wgSave.f === 0 && wgSave.y < 634 && wgSave.x > 7780 && wgSave.x < 8590) { G.x = G.tx = PX; G.y = G.ty = PY + 36; D.x = PX - 170; }
   // ----- Takt: Posen zurückstellen, Schlittenfahrt bewegen
   let wgLast = performance.now(), wgHold = false;   // wgHold: nur für Tests (Fahrt anhalten)
   (function wgTick(now) {

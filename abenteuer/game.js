@@ -13,7 +13,7 @@ let OUT = (() => {
   } catch (_) { return BASE_OUT; }
 })();
 const ON = (n) => (OUT !== '1' && MAN[n + '_o' + OUT]) ? n + '_o' + OUT : n;
-const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 3, NF = 32;
+const PW = 1152, PH = 768, NP = 5, WW = PW * NP, WALL = 598, LIFTX = PW * 2 + PW / 2, GW = PW * 12, NF = 32;
 const MAXW = [WW + GW, WW, WW, PW * 2, PW * 2, PW, PW * 2, PW * 2, PW * 2, PW * 2, 1024, PW * 11, MAN.pk_bg ? MAN.pk_bg.w : PW * 4, PW, PW, PW, PW, PW, PW, PW, PW, PW, MAN.fm_bg ? MAN.fm_bg.w : PW, PW, PW * 2, PW, PW, PW, PW, PW * 2, PW, PW]; // 22 Bauernhof bei Opa und Oma (extra42.js); 4 Schulzimmer, 5 Pausenplatz, 6 Laden, 7 Coiffeur, 8 Dachboden, 9 Geheimgang, 10 Disco, 11 Strasse vor dem Haus (extra28.js), 12 Park mit Weiher, Waldrand und Spielplatz (extra31.js)
 const maxX = (f) => MAXW[f];
 const FNAME = ['1 · Wohnen und Küche', '2 · Schlafen und Bad', '3 · Spielen und Musik', '🌳 Baumhaus', '🏫 Schulzimmer', '🏫 Pausenplatz', '🛒 Laden', '💇 Coiffeur', '🕸️ Dachboden', '🗝️ Geheimgang', '🪩 Disco', '🏙️ Strasse', '🌳 Park', '🥨 Bäckerei', '📚 Bibliothek', '📮 Post', '🐾 Tierarzt', '👮 Polizei', '🚒 Feuerwehr', '💛 Bei der Freundin', '💜 Bei der Freundin', '💙 Beim Freund', '🚜 Bauernhof', '🔭 Planetarium', '🔭 Planetarium', '🕯️ Hinter der Wand · 1', '🕯️ Hinter der Wand · 2', '🕯️ Hinter der Wand · 3', '🕯️ Hinter der Wand · Keller', '🧺 Keller', '🍄 Geheimer Tunnel', '🌟 Sternenkammer'];
@@ -36,7 +36,7 @@ const melody = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 
 // ---------- Welt bauen ----------
 const floors = [];
 const LAY = [
-  ['p_window', 'p_fire', 'p_lift0', 'p_kitchen', 'p_kitchen', 'g_lawn', 'g_lawn flip', 'g_lawn'],
+  ['p_window', 'p_fire', 'p_lift0', 'p_kitchen', 'p_kitchen', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip', 'g_lawn', 'g_lawn flip'],
   ['p_wall hb', 'p_window hb', 'p_lift0 hb', 'p_bath', 'p_bath'],
   ['p_play', 'p_play', 'p_lift0 hb', 'p_play', 'p_play'],
   ['p_tree', 'p_tree flip'],
@@ -139,14 +139,14 @@ stars(0, 3700, 120, 900, 200, 5);
 // Garten
 const dhEl = sp(0, 'doghouse', 5990, WALL + 40, 230, P('🦴'));
 const dhDog = (() => { const m = MAN.doghouse, u = MAN.doghouse_dog, k = 230 / (m.box[3] - m.box[1]), i = $('img', '', dhEl); i.src = 'img/doghouse_dog.webp'; i.style.cssText = `position:absolute;left:${(u.box[0] - m.box[0]) * k}px;top:${(u.box[1] - m.box[1]) * k}px;width:${(u.box[2] - u.box[0]) * k}px;height:${(u.box[3] - u.box[1]) * k}px;opacity:0;transition:opacity .35s`; return i; })();
-sp(0, 'lounger', 6330, WALL + 60, 0, { k: 0.38, act: 'use', use: 'u_lounger', fx: 'sun' });
-sp(0, 'bbq', 6680, WALL + 40, 290, { act: 'grill' });
-sp(0, 'tree', 7020, WALL + 10, 520, { cls: 'sway' });
-const pool = sp(0, 'pool', 7560, 688, 0, { k: 0.42, z: 3, act: 'use', use: 'u_pool', fx: 'splash' });
-sp(0, 'picnic', 8010, 742, 120, { z: 4, ...P('🍓') });
-sp(0, 'slide', 8040, WALL + 40, 0, { k: 0.36, act: 'use', use: 'u_slide', fx: 'party' });
-sp(0, 'swing', 8450, WALL + 50, 0, { k: 0.36, act: 'use', use: 'u_swing', fx: 'heart' });
-sp(0, 'treehouse', 8930, WALL + 40, 0, { k: 0.6, act: 'use', use: 'u_treehouse', fx: 'door', inst: 'tree' });
+sp(0, 'lounger', 7900, WALL + 60, 0, { k: 0.38, act: 'use', use: 'u_lounger', fx: 'sun' });
+sp(0, 'bbq', 8500, WALL + 40, 290, { act: 'grill' });
+sp(0, 'tree', 9550, WALL + 10, 520, { cls: 'sway' });
+const pool = sp(0, 'pool', 12300, 688, 0, { k: 0.42, z: 3, act: 'use', use: 'u_pool', fx: 'splash' });
+sp(0, 'picnic', 9050, 742, 120, { z: 4, ...P('🍓') });
+sp(0, 'slide', 13800, WALL + 40, 0, { k: 0.36, act: 'use', use: 'u_slide', fx: 'party' });
+sp(0, 'swing', 14600, WALL + 50, 0, { k: 0.36, act: 'use', use: 'u_swing', fx: 'heart' });
+sp(0, 'treehouse', 15650, WALL + 40, 0, { k: 0.6, act: 'use', use: 'u_treehouse', fx: 'door', inst: 'tree' });
 // Spielplatz im Park (Stockwerk 12, extra31.js): dieselbe Rutsche und Schaukel wie im Garten
 if (MAN.pk_bg) { sp(12, 'slide', 3960, WALL + 40, 0, { k: 0.36, act: 'use', use: 'u_slide', fx: 'party' }); sp(12, 'swing', 4225, WALL + 50, 0, { k: 0.36, act: 'use', use: 'u_swing', fx: 'heart' }); }
 // Stock 2: Schlafen und Bad
@@ -214,11 +214,12 @@ for (let i = 0; i < 8; i++) { const m = MAN.d8_, kk = 165 / m.body, im = $('img'
 let dShown = -1; function dogPose(i) { if (i === dShown) return; if (dShown >= 0) dfr[dShown].style.display = 'none'; else dIdle.style.visibility = 'hidden'; if (i >= 0) dfr[i].style.display = 'block'; else dIdle.style.visibility = 'visible'; dShown = i; }
 
 function fx(ch, x, y, f = G.f, n = 3) { for (let i = 0; i < n; i++) setTimeout(() => { const e = $('div', 'fx', floors[f]); e.textContent = ch; e.style.left = x - 17 + (Math.random() * 80 - 40) + 'px'; e.style.top = y + 'px'; setTimeout(() => e.remove(), 1400); }, i * 180); }
+const GLOWY = [[11790, 12810]];   /* Garten: hier geht sie vorne durch (Pool; extra65.js hängt den Teich an) */
 function walkTo(x, y, then) {
   if (G.busy) return;
   if (G.sit) { G.sit = null; G.y = G.sy; }
   if (G.use) { G.use.classList.remove('used'); G.use = null; girl.style.visibility = 'visible'; D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; clearInterval(useTimer); stopMusic(); }
-  G.tx = Math.max(60, Math.min(maxX(G.f) - 60, x)); G.ty = Math.max(G.f === 0 && G.tx > 7050 && G.tx < 8070 ? 700 : 640, Math.min(750, y)); G.then = then || null; follow = true;
+  G.tx = Math.max(60, Math.min(maxX(G.f) - 60, x)); G.ty = Math.max(G.f === 0 && GLOWY.some(([a, b]) => G.tx > a && G.tx < b) ? 700 : 640, Math.min(750, y)); G.then = then || null; follow = true;
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const liftSel = $('div', '', stage); liftSel.id = 'liftsel'; let liftPick = null;
@@ -300,7 +301,7 @@ const ACT = {
     fx('🔥', x, WALL - 250, 0, 2); tone(300, 0.4, 'sawtooth', 0.02); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing');
     setTimeout(() => { const w = $('div', 'treat', floors[0]); w.textContent = '🌭'; w.style.left = x - 20 + 'px'; w.style.top = WALL - 120 + 'px'; requestAnimationFrame(() => { w.style.left = D.x - 20 + 'px'; w.style.top = D.y - 130 + 'px'; }); setTimeout(() => { w.remove(); bark(); D.hop = 1; fx('💗', D.x, D.y - 190, 0, 3); }, 750); }, 900);
   }),
-  treeout: () => walkTo(170, 690, () => goRoom(0, 8640)),
+  treeout: () => walkTo(170, 690, () => goRoom(0, 15360)),
   dog: () => { bark(); D.hop = 1; fx('💗', D.x, D.y - 190, D.f, 3); },
 };
 

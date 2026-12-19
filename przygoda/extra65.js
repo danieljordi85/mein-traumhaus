@@ -38,7 +38,8 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
   K.view = (name, bg) => {
     const V = GV(name, bg);
     V.begin = () => { const me = V.reset(); V.msg = $('div', 'gk-msg', V.st); V.bar = $('div', 'gk-bar', V.st); return me; };
-    V.tell = (t) => { if (!V.msg) return; if (V.msg.textContent === t) { K.say(t); return; } V.msg.textContent = t; K.wig(V.msg, 'in'); };
+    V.fit = () => { const m = V.msg; if (!m) return; m.classList.remove('two'); m.style.fontSize = ''; let f = 27; while (m.offsetHeight > 66 && f > 22) { f--; m.style.fontSize = f + 'px'; } m.classList.toggle('two', m.offsetHeight > 66); };   /* lange Sätze: kleinere Schrift, sonst verdecken die Karten die zweite Zeile */
+    V.tell = (t) => { if (!V.msg) return; if (V.msg.textContent === t) { K.say(t); return; } V.msg.textContent = t; V.fit(); K.wig(V.msg, 'in'); };
     V.btn = (ic, fn, cls) => { const b = $('div', 'gk-btn ' + (cls || ''), V.bar); b.textContent = ic; tap(b, () => fn(b)); return b; };
     V.img = (n, x, y, h, cls) => { const m = MAN[n], w = h * m.w / m.h, e = $('img', 'gk-i ' + (cls || ''), V.st); e.src = 'img/' + n + '.webp'; e.alt = ''; e.draggable = false; e.style.cssText = `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`; e.w = w; e.h = h; e.cx = x; e.by = y; return e; };
     V.put = (e, x, y) => { e.cx = x; e.by = y; e.style.left = x - e.w / 2 + 'px'; e.style.top = y - e.h + 'px'; };
@@ -115,6 +116,7 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
   K.css(`
 .gk-msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:800px;width:max-content;z-index:30;background:#fff8e2;border:4px solid #e9b949;border-radius:28px;padding:10px 24px;font-size:27px;font-weight:700;color:#7a1e55;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
 .gk-msg:empty{display:none}
+.gk-msg.two{top:4px;padding:5px 24px;line-height:1.14}
 .gk-msg.in{animation:gkin .35s ease-out 1}
 @keyframes gkin{from{transform:translateX(-50%) scale(.9);opacity:.3}to{transform:translateX(-50%) scale(1);opacity:1}}
 .gk-bar{position:absolute;right:108px;bottom:16px;display:flex;gap:14px;z-index:31}

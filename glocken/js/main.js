@@ -1,6 +1,8 @@
 // Das Lied der fünf Glocken: Gefühls-Probe. Hier laufen alle Teile zusammen.
 import * as THREE from '../vendor/three.module.min.js';
 import { World } from './world.js';
+import { makeLook, loaded } from './look.js';
+import { loadChars } from './chars.js';
 import { Hero } from './hero.js';
 import { CamRig } from './camera.js';
 import { Input } from './input.js';
@@ -12,23 +14,24 @@ import { angDiff } from './util.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const look = makeLook(canvas), renderer = look.renderer;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 1800);
 
+let world = null;
 let quality = 2;   // höchstes Pixelverhältnis. Sinkt von selbst, wenn das Gerät nicht nachkommt.
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality));
-  renderer.setSize(w, h, false);
+  look.setSize(w, h, Math.min(window.devicePixelRatio || 1, quality));
+  if (world) { world.pollen.uniforms.uPx.value = h * Math.min(window.devicePixelRatio || 1, quality) / 800; world.grassMesh.geometry.instanceCount = Math.round(world.grassN * (quality >= 1.5 ? 1 : 0.6)); }
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 resize();
 
-const world = new World(scene);
+await loadChars();
+world = new World(scene);
+resize();
 const fx = new Fx(scene, camera, renderer);
 const cam = new CamRig(camera);
 const input = new Input();
@@ -142,7 +145,7 @@ function toggleTarget() {
 }
 
 async function talk() {
-  hero.frozen = 'talk'; G.faceTo = npc; G.lock = null; ui.lock(false);
+  hero.frozen = 'talk'; G.faceTo = npc; G.lock = null; ui.lock(false); npc.talking = true;
   const N = 'Alban, der Glöckner';
   if (stage === 0) {
     await ui.dialog(N, ['Ah, da bist du ja! Guten Morgen.', 'Heute lernst du, dich zu wehren. Geh zum Schwingplatz, dort stehen die Strohpuppen.', 'Tipp auf Ziel, dann behältst du eine Puppe im Blick. Und pass auf die Dreschpuppe auf. Die schlägt zurück!']);
@@ -163,7 +166,7 @@ async function talk() {
   } else {
     await ui.dialog(N, ['Hörst du das? Draussen auf der Weiten Matte wartet das Abenteuer auf dich.']);
   }
-  hero.frozen = null; G.faceTo = null;
+  hero.frozen = null; G.faceTo = null; npc.talking = false;
 }
 
 function enterBell() {
@@ -265,7 +268,7 @@ function frame(now) {
     // Titelbild: die Kamera kreist langsam um den Dorfplatz
     cam.cine = { x: 0, y: 2, z: 3, dist: 27, yaw: time * 0.1 + 0.5, pitch: 0.3 };
     hero.animate(dt, null);
-    world.update(dt, hero.pos);
+    world.update(dt, cam.focus, camera);
     for (const d of dummies) d.update(dt, fx);
     guardian.update(dt, fx, cam);
     for (const f of flowers) f.update(dt);
@@ -273,7 +276,7 @@ function frame(now) {
     bird.update(dt, hero, null);
     cam.update(dt, hero, fake, null, world);
     fx.update(dt);
-    renderer.render(scene, camera);
+    look.render(scene, camera);
     input.endFrame();
     return;
   }
@@ -349,10 +352,10 @@ function frame(now) {
     arrow.scale.setScalar(near ? (stage === 1 ? 0.001 : 0.55) : 1);
   }
 
-  world.update(gdt, hero.pos);
+  world.update(gdt, cam.focus, camera);
   cam.update(dt, hero, input, cam.cine ? null : G.lock, world);
   fx.update(gdt);
-  renderer.render(scene, camera);
+  look.render(scene, camera);
   input.endFrame();
 }
 requestAnimationFrame(frame);
@@ -361,5 +364,5 @@ requestAnimationFrame(frame);
 window.__g = {
   get hero() { return hero; }, get stage() { return stage; }, get got() { return got; }, get hearts() { return hearts; }, get bellMode() { return bellMode; },
   get quality() { return quality; }, G, cam, input, ui, world, npc, dummies, thresher, guardian, flowers, crystals, tasks, bird, fx,
-  start, setStage, talk, enterBell, exitBell, ringBell, weckruf, toggleTarget, renderer, scene, camera
+  look, loaded, start, setStage, talk, enterBell, exitBell, ringBell, weckruf, toggleTarget, renderer, scene, camera
 };

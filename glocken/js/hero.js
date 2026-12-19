@@ -1,7 +1,7 @@
 // Der Held: Laufen, Rolle, Schild, Schlag-Kombo, Springen an Kanten, Hochziehen an Stufen.
 import * as THREE from '../vendor/three.module.min.js';
 import { clamp, damp, dampAng, angDiff, lerp, smooth, easeOut, TAU } from './util.js';
-import { makePerson } from './people.js';
+import { makeChar } from './chars.js';
 import { audio } from './audio.js';
 
 const R = 0.34;
@@ -18,9 +18,7 @@ const ATT = [
 
 export class Hero {
   constructor(scene, variant) {
-    this.m = makePerson(variant === 'ladina'
-      ? { hair: 0x8a4a22, braids: true, hat: 0x7a6248, hatBand: 0x3f74c4, shirt: 0x3f74c4 }
-      : { hair: 0x4a3220, hat: 0x7a6248, hatBand: 0xc23b3b, shirt: 0x3f74c4 });
+    this.m = makeChar(variant === 'ladina' ? 'ladina' : 'flurin');
     scene.add(this.m.root);
     this.pos = new THREE.Vector3(0, 0, -16);
     this.vel = new THREE.Vector3();
@@ -198,69 +196,37 @@ export class Hero {
 
   animate(dt, tgt) {
     const m = this.m, run = clamp(this.speed / RUN, 0, 1);
-    this.phase += this.speed * dt * 2.15;
-    const sw = Math.sin(this.phase) * run;
-    // Zielhaltung für diesen Moment
-    let legL = sw * 0.95, legR = -sw * 0.95;
-    let aLx = -sw * 0.8, aLz = 0.08, aRx = sw * 0.3 - 0.1, aRz = -0.08;
-    let torsoY = 0, torsoX = 0, bodyY = 0.55 + Math.abs(Math.sin(this.phase)) * 0.045 * run, bodyRX = 0, lean = run * 0.13, staffA = 0;
-    let headX = 0, rate = 18;
-    const breathe = Math.sin(this.time * 2.2) * 0.012;
-    let shieldK = 0;
-
-    if (!this.grounded && this.state !== 'climb') {
-      legL = 0.55; legR = -0.35; aLz = 0.9; aRz = -0.7; aLx = -0.3; aRx = -0.3; lean = 0.1;
-    }
-    if (this.shielding) {
-      aLx = -1.35; aLz = -0.25; shieldK = 1; bodyY -= 0.06; torsoY = -0.35; aRx = 0.2; lean = 0.05;
-    }
+    const sY = Math.sin(this.yaw), cY = Math.cos(this.yaw);
+    // Bewegung relativ zur Blickrichtung: vorwärts und seitwärts (links ist +)
+    const local = (x, z) => [x * sY + z * cY, x * cY - z * sY];
+    let name = 'Idle', o = { fade: 0.14 };
     if (this.state === 'attack') {
-      const a = ATT[this.combo], k = clamp(this.t / a.dur, 0, 1);
-      rate = 45; staffA = Math.PI * 0.94;
-      if (this.combo < 3) {
-        const dir = this.combo === 1 ? 1 : -1;
-        const sweep = k < 0.18 ? -1 : lerp(-1, 1, easeOut(clamp((k - 0.18) / 0.4, 0, 1)));
-        torsoY = dir * sweep * 1.15; aRx = -1.45; aRz = -0.15; aLz = 0.5; aLx = 0.3;
-        lean = 0.16; legL = 0.45; legR = -0.35;
-      } else {
-        const up = k < 0.3 ? smooth(k / 0.3) : 1 - easeOut(clamp((k - 0.3) / 0.22, 0, 1));
-        aRx = lerp(-0.75, -2.9, up); aLx = lerp(-0.5, -2.3, up); aLz = 0.2;
-        torsoX = lerp(0.5, -0.25, up); lean = lerp(0.3, -0.05, up); bodyY -= (1 - up) * 0.1; legL = 0.6; legR = -0.5;
-      }
+      name = [null, '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop'][this.combo];
+      o = { once: true, fade: 0.04, speed: m.duration(name) / (ATT[this.combo].dur * 1.25), at: 0.12 };
     } else if (this.state === 'roll') {
-      const k = clamp(this.t / ROLL_T, 0, 1);
-      bodyRX = smooth(k) * TAU; bodyY = 0.36 + Math.sin(k * Math.PI) * 0.05; rate = 40;
-      legL = -1.3; legR = -1.3; aLx = -1.0; aRx = -1.0; lean = 0;
-    } else if (this.state === 'hurt') {
-      lean = -0.4; aLz = 1.0; aRz = -1.0; aLx = -0.5; aRx = -0.5; headX = -0.3;
-    } else if (this.state === 'climb') {
-      const k = clamp(this.t / 0.42, 0, 1);
-      aLx = aRx = lerp(-2.9, -0.6, k); legL = lerp(-0.2, -1.0, Math.sin(k * Math.PI)); legR = lerp(0.2, 0.3, k); lean = 0.25;
+      const [f, s] = local(this.rollDir.x, this.rollDir.z);
+      name = Math.abs(s) > Math.abs(f) ? (s > 0 ? 'Dodge_Left' : 'Dodge_Right') : (f < 0 ? 'Dodge_Backward' : 'Dodge_Forward');
+      o = { once: true, fade: 0.04, speed: 0.4 / ROLL_T };
+    } else if (this.state === 'hurt') { name = 'Hit_A'; o = { once: true, fade: 0.05, speed: 1.4 }; }
+    else if (this.frozen === 'bell') { name = 'Spellcasting'; o = { fade: 0.2, speed: 0.6 + this.bellJig * 1.2 }; }
+    else if (this.frozen === 'item') { name = 'Cheer'; o = { fade: 0.15 }; }
+    else if (this.state === 'climb' || !this.grounded) { name = 'Jump_Idle'; o = { fade: 0.1 }; }
+    else if (this.shielding) { name = 'Blocking'; o = { fade: 0.1 }; }
+    else if (this.speed > 0.5) {
+      const [f, s] = local(this.vel.x, this.vel.z);
+      if (tgt && Math.abs(s) > Math.abs(f)) { name = s > 0 ? 'Running_Strafe_Left' : 'Running_Strafe_Right'; o.speed = clamp(this.speed / STRAFE, 0.6, 1.3); }
+      else if (tgt && f < -0.3) { name = 'Walking_Backwards'; o.speed = 1.7; }
+      else if (this.speed < 2.2) { name = 'Walking_A'; o.speed = clamp(this.speed / 1.5, 0.7, 1.6); }
+      else { name = 'Running_A'; o.speed = 0.55 + run * 0.7; }
     }
-    if (this.frozen === 'bell') {
-      aLx = -1.9 + Math.sin(this.time * 40) * 0.25 * this.bellJig; aLz = 0.15; headX = -0.12; torsoY = 0.15;
-    }
+    m.play(name, o);
+    m.mixer.update(dt);
+    this.shieldK = damp(this.shieldK, this.shielding ? 1 : 0, 22, dt);
     m.bell.visible = this.frozen === 'bell' || this.frozen === 'item';
+    m.shield.visible = !m.bell.visible;
     m.beltBell.visible = this.hasBell && !m.bell.visible;
-    if (this.frozen === 'item') { aLx = -1.5; aLz = -0.3; aRx = -1.2; aRz = 0.35; headX = 0.15; }
-
-    const p = this.pose, d = (key, v, r = rate) => { p[key] = damp(p[key] ?? v, v, r, dt); return p[key]; };
-    m.legL.rotation.x = d('legL', legL); m.legR.rotation.x = d('legR', legR);
-    m.armL.rotation.x = d('aLx', aLx); m.armL.rotation.z = d('aLz', aLz);
-    m.armR.rotation.x = d('aRx', aRx); m.armR.rotation.z = d('aRz', aRz);
-    m.torso.rotation.y = d('torsoY', torsoY); m.torso.rotation.x = d('torsoX', torsoX);
-    m.torso.scale.y = 1 + breathe;
-    m.head.rotation.x = d('headX', headX, 10);
-    m.body.position.y = d('bodyY', bodyY, 30);
-    m.body.rotation.x = this.state === 'roll' ? bodyRX : 0;
-    m.tilt.rotation.x = d('lean', lean, 12);
-    if (m.staff) m.staff.rotation.x = d('staff', staffA, 40);
-    this.shieldK = d('shieldK', shieldK, 22);
-    if (m.shield) {
-      m.shield.rotation.z = lerp(Math.PI / 2, 0, this.shieldK);
-      m.shield.position.set(lerp(0.08, 0, this.shieldK), lerp(-0.2, -0.36, this.shieldK), 0);
-    }
-    for (const b of m.braids) b.rotation.x = d('braid', clamp(-run * 0.6 - (this.grounded ? 0 : 0.5), -1, 0), 8);
+    // leichte Neigung in die Laufrichtung
+    m.inner.rotation.x = damp(m.inner.rotation.x, this.state === 'free' && this.grounded ? run * 0.07 : 0, 10, dt);
 
     // Schlagspur ausblenden
     if (this.arc.visible) {

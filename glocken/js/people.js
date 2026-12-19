@@ -1,11 +1,12 @@
 // Figuren aus einfachen Formen: der Held und die Dorfleute.
 // Die Figur schaut nach +Z. Ihre rechte Seite liegt bei -X.
 import * as THREE from '../vendor/three.module.min.js';
+import { toon } from './look.js';
 
 const cache = new Map();
 export function mat(color, extra) {
-  if (extra) return new THREE.MeshLambertMaterial({ color, ...extra });
-  if (!cache.has(color)) cache.set(color, new THREE.MeshLambertMaterial({ color }));
+  if (extra) return toon({ color, ...extra });
+  if (!cache.has(color)) cache.set(color, toon({ color }));
   return cache.get(color);
 }
 

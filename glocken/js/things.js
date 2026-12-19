@@ -1,7 +1,9 @@
 // Alles, was im Dorf steht und lebt: Strohpuppen, Dreschpuppe, Steinwächter, Glöckner, Schlafblumen, Kristalle, die Dohle Pfiff.
 import * as THREE from '../vendor/three.module.min.js';
 import { clamp, damp, dampAng, smooth, easeOut, TAU } from './util.js';
-import { mat, part, makePerson } from './people.js';
+import { mat, part } from './people.js';
+import { makeChar } from './chars.js';
+import { rockGeo, worldMats } from './world.js';
 import { audio } from './audio.js';
 
 function faceTexture(angry) {
@@ -167,38 +169,29 @@ export class Guardian {
     this.x = x; this.z = z; this.state = 'sleep'; this.t = 0; this.time = 0;
     this.col = world.addCircle(x, z, 2.5);
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); this.g = g;
-    const geo = new THREE.IcosahedronGeometry(1.9, 1);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const k = 1 + Math.sin(p.getX(i) * 3.1 + p.getY(i) * 2.3) * 0.06 + Math.cos(p.getZ(i) * 2.7) * 0.05;
-      p.setXYZ(i, p.getX(i) * k * 1.15, p.getY(i) * k * 0.82, p.getZ(i) * k);
-    }
-    geo.computeVertexNormals();
-    const stone = new THREE.MeshLambertMaterial({ color: 0x9a9c97, flatShading: true });
+    const geo = rockGeo(71, 4); geo.scale(2.2, 2.0, 1.95); geo.translate(0, 0.35, 0);
+    const stone = worldMats.rock;
     const b = new THREE.Group(); b.position.y = 1.2; g.add(b); this.b = b;
     part(b, geo, stone, 0, 0, 0).receiveShadow = true;
-    // Moos auf dem Rücken
-    for (const [x2, y2, z2, s] of [[0.2, 1.35, 0.1, 1.0], [-0.8, 1.15, -0.3, 0.7], [0.9, 1.1, -0.5, 0.6], [-0.2, 1.25, -0.9, 0.8]]) {
-      const m = part(b, new THREE.SphereGeometry(1, 10, 8), 0x6f9e4a, x2, y2, z2); m.scale.set(s, 0.28, s);
-    }
-    for (const [x2, z2] of [[0.5, 0.3], [-0.6, -0.2], [0.1, -0.6]]) part(b, new THREE.SphereGeometry(0.09, 6, 5), 0xf6f1df, x2, 1.68, z2);
+    // Blümchen im Moos auf dem Rücken
+    for (const [x2, z2] of [[0.5, 0.3], [-0.6, -0.2], [0.1, -0.6], [0.9, -0.4], [-0.2, 0.5]]) part(b, new THREE.SphereGeometry(0.08, 8, 6), 0xfdf6e0, x2, 1.95 - Math.abs(x2) * 0.2, z2);
     // Gesicht zeigt ins Dorf (nach -Z)
     this.eyes = [];
     for (const s of [-1, 1]) {
-      const lid = part(b, new THREE.BoxGeometry(0.5, 0.07, 0.1), 0x4a4c49, s * 0.62, 0.35, -1.78, false);
+      const lid = part(b, new THREE.BoxGeometry(0.56, 0.09, 0.14), 0x3a3c3a, s * 0.62, 0.35, -1.86, false);
       lid.rotation.z = s * 0.12;
-      const eye = part(b, new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshLambertMaterial({ color: 0xffc94a, emissive: 0xb57a10 }), s * 0.62, 0.35, -1.72, false);
+      const eye = part(b, new THREE.SphereGeometry(0.22, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.2, 0.6), fog: false }), s * 0.62, 0.35, -1.8, false);
       eye.scale.set(1, 0.01, 0.6);
       this.eyes.push({ lid, eye });
     }
-    const brow = part(b, new THREE.BoxGeometry(2.1, 0.22, 0.4), stone, 0, 0.72, -1.62); brow.rotation.x = -0.25;
-    this.mouth = part(b, new THREE.BoxGeometry(0.7, 0.06, 0.1), 0x4a4c49, 0, -0.35, -1.86, false);
+    const brow = part(b, rockGeo(5, 2), stone, 0, 0.78, -1.62); brow.scale.set(1.25, 0.2, 0.34); brow.rotation.x = -0.25;
+    this.mouth = part(b, new THREE.BoxGeometry(0.7, 0.06, 0.1), 0x3a3c3a, 0, -0.35, -1.95, false);
     // Arme und Füsse
     this.arms = [];
     for (const s of [-1, 1]) {
-      const a = part(b, new THREE.DodecahedronGeometry(0.62, 0), stone, s * 2.15, -0.5, -0.5); a.scale.set(0.9, 1.1, 0.9);
+      const a = part(b, rockGeo(9 + s, 3), stone, s * 2.3, -0.5, -0.5); a.scale.set(0.62, 0.85, 0.62);
       this.arms.push(a);
-      part(g, new THREE.DodecahedronGeometry(0.55, 0), stone, s * 0.95, 0.3, -0.4).scale.set(1, 0.6, 1.2);
+      part(g, rockGeo(15 + s, 3), stone, s * 0.95, 0.3, -0.5).scale.set(0.6, 0.45, 0.75);
     }
     // Zzz
     this.zzz = [];
@@ -260,8 +253,8 @@ export class Guardian {
 export class Npc {
   constructor(scene, world, x, z, yaw) {
     this.x = x; this.z = z; this.yaw = yaw; this.time = 0;
-    this.m = makePerson({ shirt: 0x4b3a5c, pants: 0x3c3a3a, hair: 0xdedede, hat: 0x2f3a45, hatBand: 0xd9b25a, pack: false, staff: false, shield: false, beard: true, coat: true });
-    this.m.root.position.set(x, 0, z); this.m.root.rotation.y = yaw; this.m.root.scale.setScalar(1.22);
+    this.m = makeChar('alban');
+    this.m.root.position.set(x, 0, z); this.m.root.rotation.y = yaw;
     scene.add(this.m.root);
     world.addCircle(x, z, 0.42);
   }
@@ -270,9 +263,8 @@ export class Npc {
     const dx = hero.pos.x - this.x, dz = hero.pos.z - this.z, d = Math.hypot(dx, dz);
     if (d < 7) this.yaw = dampAng(this.yaw, Math.atan2(dx, dz), 5, dt);
     this.m.root.rotation.y = this.yaw;
-    this.m.torso.scale.y = 1 + Math.sin(this.time * 1.7) * 0.015;
-    this.m.armL.rotation.x = Math.sin(this.time * 1.1) * 0.06; this.m.armR.rotation.x = -Math.sin(this.time * 1.1) * 0.06;
-    this.m.head.rotation.x = Math.sin(this.time * 0.7) * 0.05;
+    this.m.play(this.talking ? 'Interact' : 'Idle', { fade: 0.3, speed: this.talking ? 0.7 : 0.8 });
+    this.m.mixer.update(dt);
     this.near = d < 2.4;
   }
 }

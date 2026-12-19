@@ -98,7 +98,7 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
         J.n = j; J.c++; K.boing(160, 380 + Math.min(4, j) * 28, 0.22); cnt.textContent = J.c; K.wig(cnt, 'pop');
         if (J.flip) { J.fs = j; J.flip = false; fx('🤸', G.x, 150, 0, 1); }
         if (j % 3 === 2) D.hop = 1;
-        if (J.c === 20) { fx('🎉', G.x, 160, 0, 3); if (typeof doneCalm === 'function') doneCalm(); }
+        if (J.c === 20) { fx('🎉', G.x, 160, 0, 3); if (K.note) K.note('tramp'); if (typeof doneCalm === 'function') doneCalm(); }
       }
       const amp = Math.min(170, 80 + j * 20) * (J.fs === j ? 1.3 : 1), s = Math.sin(ph * Math.PI);
       const fl = J.fs === j, a = fl ? ph * 6.2832 : 0, hh = 168 * (parseFloat(gin.style.scale) || 1);      /* Salto um die Körpermitte, nicht um die Füsse: Drehung plus Ausgleich im Versatz (transform selbst gehört der Atem-Animation) */

@@ -137,7 +137,7 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
         lock = true; K.good(); zs[want].forEach((z) => { z.classList.remove('show'); z.classList.add('ok'); }); V.fx('✨', x, y - 30, 3); V.tell(T.parts[want][1]);
         V.later(me, 4300, () => {
           if (!ok()) return; qi++; if (qi < order.length) { ask(); return; }
-          zs.forEach((a) => a.forEach((z) => z.classList.remove('show', 'ok'))); V.tell(T.partsDone); if (typeof doneCalm === 'function') doneCalm(V.st); K.wig(pony, 'happy', 1100);
+          zs.forEach((a) => a.forEach((z) => z.classList.remove('show', 'ok'))); V.tell(T.partsDone); if (K.note) K.note('czesci'); if (typeof doneCalm === 'function') doneCalm(V.st); K.wig(pony, 'happy', 1100);
         });
       }
       ask();

@@ -169,7 +169,7 @@ Object.assign(MAN, /*MAN70*/{"gk_karmnik":{"w":269,"h":640,"box":[0,0,269,640]},
             V.later(me, dur(B[k].say), () => {
               if (!ok()) return; qi++; if (qi < qs.length) { ask(); return; }
               [...layer.querySelectorAll('.gk-bird')].forEach((b, i) => leave(b, i % 2 ? 1 : -1));
-              V.tell(T.quizDone); if (typeof doneCalm === 'function') doneCalm(V.st);
+              V.tell(T.quizDone); if (K.note) K.note('quiz'); if (typeof doneCalm === 'function') doneCalm(V.st);
             });
           });
         });

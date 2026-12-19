@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Garten: Blumen giessen (zählen, Zahlwörter, kleine Plus-Aufgaben) ----------
 const GW_WORD = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs'], GW_FL = ['🌷', '🌻', '🌹', '🌼', '🌸'];
-sp(0, 'flowerbed', 7300, WALL + 34, 150, { act: 'water', z: 2 });
+sp(0, 'flowerbed', 10500, WALL + 34, 150, { act: 'water', z: 2 });
 const gwv = xView('gwv', '<div class="gw-msg"></div><div class="gw-row"></div><img class="gw-can" src="img/wcan.webp">');
 let GWS = null, gwLv = +(localStorage.getItem('tha_gw') || 0);
 function gwSign(n, lv) { if (lv === 0) return '' + n; if (lv === 1) return GW_WORD[n]; if (Math.random() < 0.5) { const b = 4 + Math.floor(Math.random() * (17 - n)); return (n + b) + ' − ' + b; } if (n < 2) return GW_WORD[n]; const a = 1 + Math.floor(Math.random() * (n - 1)); return a + ' + ' + (n - a); }   // Minus-Aufgaben bis 20
@@ -43,14 +43,14 @@ gwOk.addEventListener('pointerdown', (e) => {
 ACT.water = (x) => walkTo(x - 150, 690, () => xOpen('water', gwv, x, gwStart));
 
 // ---------- Garten: Ball werfen, der Hund holt ihn ----------
-const BALL0 = { x: 7120, y: 744 }, ballEl = sp(0, 'ball', BALL0.x, BALL0.y, 62, { act: 'ball' });
+const BALL0 = { x: 9950, y: 744 }, ballEl = sp(0, 'ball', BALL0.x, BALL0.y, 62, { act: 'ball' });
 const BL = { st: 0, x: BALL0.x, y: BALL0.y, n: +(localStorage.getItem('tha_ball') || 0) };
 function ballPut(x, y, lift = 0) { BL.x = x; BL.y = y; ballEl.style.left = x - 31 + 'px'; ballEl.style.top = y - 62 - lift + 'px'; ballEl.style.zIndex = Math.round(y) + 1; ballEl.dataset.x = x; }
 ACT.ball = () => {
   if (BL.st || G.f !== 0) return;
   walkTo(BL.x + (G.x < BL.x ? -70 : 70), Math.min(750, BL.y + 4), () => {
-    if (BL.st) return; const dir = BL.x < 6500 ? 1 : BL.x > 8700 ? -1 : (G.x < BL.x ? 1 : -1);
-    BL.st = 1; BL.t = 0; BL.x0 = BL.x; BL.y0 = BL.y; BL.tx = Math.max(5950, Math.min(9050, BL.x + dir * (380 + Math.random() * 260))); BL.ty = 700 + Math.random() * 45;
+    if (BL.st) return; const dir = BL.x < 6500 ? 1 : BL.x > 16700 ? -1 : (G.x < BL.x ? 1 : -1);
+    BL.st = 1; BL.t = 0; BL.x0 = BL.x; BL.y0 = BL.y; BL.tx = Math.max(5950, Math.min(17100, BL.x + dir * (380 + Math.random() * 260))); BL.ty = 700 + Math.random() * 45;
     tone(520, 0.1, 'sine', 0.08); tone(780, 0.18, 'sine', 0.08, 0.08); D.goal = { x: BL.tx - dir * 20, y: BL.ty }; bark();
   });
 };
@@ -67,7 +67,7 @@ setInterval(() => {
     const side = D.x < G.x ? -1 : 1; D.goal = { x: G.x + side * 120, y: Math.min(750, G.y + 14) };
     ballPut(D.x + D.face * 62, D.y, 58);
     if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 75) {
-      BL.st = 0; D.goal = null; ballPut(Math.max(5950, Math.min(9050, D.x + D.face * 70)), Math.min(748, D.y + 6)); bark(); D.hop = 1; fx('💗', D.x, D.y - 190, 0, 3);
+      BL.st = 0; D.goal = null; ballPut(Math.max(5950, Math.min(17100, D.x + D.face * 70)), Math.min(748, D.y + 6)); bark(); D.hop = 1; fx('💗', D.x, D.y - 190, 0, 3);
       BL.n++; try { localStorage.setItem('tha_ball', BL.n); } catch (_) {}
       if (BL.n % 3 === 0) {
         setTimeout(() => { qToast.textContent = 'Der Hund freut sich!'; qToast.classList.add('on'); calmTone(); setTimeout(() => qToast.classList.remove('on'), 3000); }, 500);

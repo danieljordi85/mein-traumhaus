@@ -61,7 +61,7 @@
   function crumbSet() { const on = !!EZ.done.dk1 && !EZ.done.dk3; crumbs.forEach((c) => { c.style.display = on ? '' : 'none'; }); }
   crumbSet();
   const SL = one('slide', 0), BQ = one('bbq', 0);
-  const EARS = [[DCX, DH.base.t - 10, 'knusper'], [BQ ? BQ.base.l + ew(BQ) / 2 : 6680, (BQ ? BQ.base.t : 348) - 10, 'wind'], [SL ? SL.base.l + ew(SL) / 2 : 8040, (SL ? SL.base.t : 277) - 10, 'vogel']];
+  const EARS = [[DCX, DH.base.t - 10, 'knusper'], [6700, 372, 'wind'], [7250, 508, 'vogel']];
   const ears = EARS.map(([x, y], i) => { const e = $('div', 'ez-o ez-ear2', floors[0]); e.style.cssText = `left:${x - 30}px;top:${y - 60}px;width:60px;height:60px;z-index:950`; e.textContent = '👂'; e.dataset.act = 'ezohr'; e.dataset.x = x; e.dataset.i = i; return e; });
   const earSet = () => { const on = !!EZ.done.dk1 && !EZ.done.dk2; ears.forEach((e) => { e.style.display = on ? '' : 'none'; }); };
   earSet();

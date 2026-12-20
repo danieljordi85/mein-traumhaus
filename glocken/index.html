@@ -125,8 +125,14 @@ body.bellmode #bellpanel { opacity: 1; visibility: visible; transform: translate
 .pick small { display: block; font-weight: 600; font-size: 13px; }
 .keys { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; text-align: left; font-size: 15px; }
 #turn { display: none; font-weight: 700; color: var(--rose); }
-@media (orientation: portrait) { #turn { display: block; } .keys { grid-template-columns: 1fr; } #objective { max-width: 60vw; top: 64px; } #obj-tasks { grid-template-columns: 1fr; } #bubble { top: 170px; } }
-@media (max-height: 480px) { #obj-tasks { display: none; } #bubble { top: 62px; } .keys { display: none; } }
+#talk { position: absolute; left: 0; top: 0; display: none; padding: 0; background: none; border: 0; font: inherit; }
+#talk span { display: block; padding: 8px 14px; border-radius: 18px; border: 3px solid var(--ink); background: #fffdf5; color: var(--ink); font-weight: 800; font-size: 18px; white-space: nowrap; box-shadow: 0 3px 0 rgba(22,48,43,.55), 0 6px 14px rgba(0,0,0,.2); animation: talkbob .6s ease-in-out infinite alternate; }
+body.cantalk #talk { display: block; }
+body.cantalk #btn-action { animation: talkpulse .6s ease-in-out infinite alternate; }
+@keyframes talkbob { to { transform: translateY(-6px); } }
+@keyframes talkpulse { to { box-shadow: 0 0 0 12px rgba(255,210,60,.6), 0 3px 0 rgba(22,48,43,.55); } }
+@media (orientation: portrait) { #turn { display: block; } .keys { grid-template-columns: 1fr; } #objective { max-width: 60vw; top: 64px; } #title { top: 34%; } #obj-tasks { grid-template-columns: 1fr; } #bubble { top: 170px; } }
+@media (max-height: 480px) { #obj-tasks { display: none; } #bubble { top: 62px; } .keys { display: none; } #title { top: 42%; } #obj-text { font-size: 14px; } }
 #loading { display: none; font-weight: 700; color: var(--brass-d); }
 body.loading #loading { display: block; }
 body.loading .picks { opacity: .45; pointer-events: none; }
@@ -149,6 +155,7 @@ body.loading .picks { opacity: .45; pointer-events: none; }
   <div id="toast"></div>
   <div id="title"></div>
   <div id="item"></div>
+  <button id="talk" data-btn="action" type="button"><span>💬 Reden</span></button>
   <div id="joy-hint">Laufen</div>
   <div id="joy"><div id="joy-knob"></div></div>
   <div id="pad">

@@ -259,7 +259,7 @@ export class Npc {
     this.m.root.rotation.y = this.yaw;
     this.m.play(this.talking ? 'Talk' : 'Idle', { fade: 0.3, speed: this.talking ? 0.9 : 0.8 });
     this.m.update(dt);
-    this.near = d < 2.4;
+    this.near = d < 3.1;
   }
 }
 

@@ -11,7 +11,7 @@ import { Fx } from './fx.js';
 import { UI } from './ui.js';
 import { audio } from './audio.js';
 import { Dummy, Thresher, Guardian, Npc, SleepFlower, Crystal, Bird } from './things.js';
-import { angDiff } from './util.js';
+import { angDiff, clamp } from './util.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
@@ -23,19 +23,43 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 1800);
 
 let world = null;
-let quality = LITE ? 0.3 : PIN || 1.5;   // höchstes Pixelverhältnis. Sinkt von selbst, wenn das Gerät nicht nachkommt.
+// Bildstufen von schön (0) bis sparsam (5). Das Spiel fängt je nach Gerät oben oder in der Mitte an
+// und geht von selbst eine Stufe tiefer, wenn das Bild nicht flüssig läuft. Lieber etwas schlichter als ruckelig.
+const LEVELS = [
+  { pr: 1.5, grass: 1, msaa: 4, bloom: true, post: true, shadow: 2048 },
+  { pr: 1.25, grass: 0.6, msaa: 4, bloom: true, post: true, shadow: 2048 },
+  { pr: 1, grass: 0.6, msaa: 2, bloom: true, post: true, shadow: 1024 },
+  { pr: 1, grass: 0.4, msaa: 0, bloom: false, post: true, shadow: 1024 },
+  { pr: 0.85, grass: 0.3, msaa: 0, bloom: false, post: false, shadow: 0 },
+  { pr: 0.65, grass: 0.2, msaa: 0, bloom: false, post: false, shadow: 0 }];
+const PHONE = Math.min(screen.width, screen.height) < 520 && matchMedia('(pointer: coarse)').matches;
+const LV = +new URLSearchParams(location.search).get('lv');   // ?lv=1..6: Stufe fest einstellen (zum Ausprobieren)
+let level = LV ? LV - 1 : PHONE ? 2 : 0, settle = 4;
+let quality = LITE ? 0.3 : PIN || LEVELS[level].pr;   // höchstes Pixelverhältnis
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = window.innerWidth, h = window.innerHeight, L = LEVELS[level];
+  quality = LITE ? 0.3 : PIN || L.pr;
   look.setSize(w, h, LITE ? 0.3 : Math.min(window.devicePixelRatio || 1, quality));
-  if (world) { world.pollen.uniforms.uPx.value = h * Math.min(window.devicePixelRatio || 1, quality) / 800; world.grassMesh.geometry.instanceCount = Math.round(world.grassN * (LITE ? 0.04 : quality >= 1.5 ? 1 : 0.6)); }
+  if (world) { world.pollen.uniforms.uPx.value = h * Math.min(window.devicePixelRatio || 1, quality) / 800; world.grassMesh.geometry.instanceCount = Math.round(world.grassN * (LITE ? 0.04 : PIN ? 1 : L.grass)); }
   camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+function applyLevel() {
+  if (LITE || PIN) return;
+  const L = LEVELS[level];
+  look.setLevel(L);
+  if (world && world.sun) {
+    const sun = world.sun, on = L.shadow > 0;
+    if (sun.castShadow !== on) sun.castShadow = on;
+    if (on && sun.shadow.mapSize.x !== L.shadow) { sun.shadow.mapSize.set(L.shadow, L.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  }
+  settle = 3; resize();
 }
 window.addEventListener('resize', resize);
 resize();
 
 await Promise.all([loadChars(), loadNature(), loadCritters()]);
 world = new World(scene);
-resize();
+applyLevel(); resize();
 const fx = new Fx(scene, camera, renderer);
 const cam = new CamRig(camera);
 const input = new Input();
@@ -85,13 +109,13 @@ const G = {
 };
 
 function refreshObjective() {
-  if (stage === 0) ui.objective('Sprich mit dem Glöckner beim Glockenturm');
+  if (stage === 0) ui.objective('Lauf zum Glöckner beim Turm (gelber Pfeil) und tipp auf Reden');
   else if (stage === 1) ui.objective('Üb auf dem Schwingplatz', [
     { label: 'Ziel fixieren', done: tasks.lock },
     { label: `5 Treffer (${Math.min(5, tasks.hits)}/5)`, done: tasks.hits >= 5 },
     { label: 'Schlag blocken', done: tasks.block },
     { label: 'Mit Rolle ausweichen', done: tasks.dodge }]);
-  else if (stage === 2) ui.objective('Geh zurück zum Glöckner');
+  else if (stage === 2) ui.objective('Geh zurück zum Glöckner und tipp auf Reden');
   else if (stage === 3) ui.objective('Weck den Steinwächter am Nordtor');
   else if (stage === 4) ui.objective('Geh durch das Tor zum Aussichtspunkt');
   else if (stage === 5) ui.objective(got >= TOTAL ? 'Alle Bergkristalle gefunden!' : 'Finde alle Bergkristalle im Dorf');
@@ -254,17 +278,20 @@ $('bell-demo').addEventListener('click', () => { if (bellMode) bellDemo(); });
 $('bell-close').addEventListener('click', exitBell);
 
 const fake = { cam: { x: 0, y: 0 } };
-let perfT = 0, perfN = 0;
+let perfT = 0, perfN = 0, lastRaw = performance.now();
+let wasTalk = false, talkTip = false; const talkV = new THREE.Vector3(), talkEl = $('talk');
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
   time += dt;
   // Läuft das Bild zu langsam, wird es in kleinen Schritten etwas unschärfer statt ruckelig.
-  perfT += dt; perfN++;
-  if (perfT > 2.5) {
+  const raw = (now - lastRaw) / 1000; lastRaw = now;
+  if (settle > 0) { settle -= dt; perfT = 0; perfN = 0; }          // nach dem Start und nach einem Stufenwechsel kurz nicht messen
+  else if (!document.hidden) { perfT += Math.min(raw, 0.3); perfN++; }
+  if (perfT > 2) {
     const avg = perfT / perfN; perfT = 0; perfN = 0;
-    if (avg > 0.026 && quality > 1 && !document.hidden && !PIN) { quality = Math.max(1, quality - 0.25); resize(); }
+    if (avg > 0.026 && level < LEVELS.length - 1 && !PIN && !LITE && !LV) { level = Math.min(LEVELS.length - 1, level + (avg > 0.05 ? 2 : 1)); applyLevel(); }
   }
   input.frame(dt);
   for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; timers.splice(i, 1); f(); } }
@@ -310,6 +337,17 @@ function frame(now) {
   }
   G.actionIsAttack = !talkable && !ui.dialogOpen && !bellMode;
   ui.action(ui.dialogOpen ? 'Weiter' : bellMode ? 'Läuten' : talkable ? 'Reden' : 'Schlag');
+  // Sprechblase über dem Glöckner: antippen geht genauso wie der Knopf unten rechts
+  const canTalk = talkable && !ui.dialogOpen && !bellMode;
+  if (canTalk !== wasTalk) {
+    wasTalk = canTalk; document.body.classList.toggle('cantalk', canTalk);
+    if (canTalk && !talkTip) { talkTip = true; ui.tip('Tipp auf die Sprechblase beim Glöckner oder unten rechts auf Reden.', 6); }
+  }
+  if (canTalk) {
+    talkV.set(npc.x, 2.08, npc.z).project(camera);
+    const tx = clamp((talkV.x * 0.5 + 0.5) * window.innerWidth, 70, window.innerWidth - 70), ty = clamp((-talkV.y * 0.5 + 0.5) * window.innerHeight, 110, window.innerHeight - 60);
+    talkEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) translate(-50%, -100%)`;
+  }
 
   hero.update(gdt, input, G);
   if (!moved && hero.speed > 1) { moved = true; document.body.classList.add('moved'); }
@@ -372,6 +410,6 @@ loaded.then(() => document.body.classList.remove('loading'));
 // Für Tests
 window.__g = {
   get hero() { return hero; }, get stage() { return stage; }, get got() { return got; }, get hearts() { return hearts; }, get bellMode() { return bellMode; },
-  get quality() { return quality; }, G, cam, input, ui, world, npc, dummies, thresher, critters, guardian, flowers, crystals, tasks, bird, fx,
+  get quality() { return quality; }, get level() { return level; }, set level(v) { level = v; applyLevel(); }, G, cam, input, ui, world, npc, dummies, thresher, critters, guardian, flowers, crystals, tasks, bird, fx,
   look, loaded, start, setStage, talk, enterBell, exitBell, ringBell, weckruf, toggleTarget, renderer, scene, camera
 };

@@ -148,9 +148,15 @@ export function makeLook(canvas, lite = false) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.7, 0.92);
   const grade = new ShaderPass(GradeShader);
   composer.addPass(rp); composer.addPass(bloom); composer.addPass(grade); composer.addPass(new OutputPass());
+  let direct = false;
   return {
     renderer, composer, bloom, grade,
     setSize(w, h, pr) { renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); },
-    render(scene, camera) { if (lite) { renderer.render(scene, camera); return; } rp.scene = scene; rp.camera = camera; composer.render(); }
+    // Bildstufe: Kantenglättung, Leuchten und Farbstimmung lassen sich für schwächere Geräte abschalten
+    setLevel(L) {
+      bloom.enabled = !!L.bloom; direct = !L.post;
+      for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== L.msaa) { t.samples = L.msaa; t.dispose(); }
+    },
+    render(scene, camera) { if (lite || direct) { renderer.render(scene, camera); return; } rp.scene = scene; rp.camera = camera; composer.render(); }
   };
 }

@@ -199,31 +199,38 @@ export class Hero {
     const sY = Math.sin(this.yaw), cY = Math.cos(this.yaw);
     // Bewegung relativ zur Blickrichtung: vorwärts und seitwärts (links ist +)
     const local = (x, z) => [x * sY + z * cY, x * cY - z * sY];
-    let name = 'Idle', o = { fade: 0.14 };
+    let name = 'Idle', o = { fade: 0.14 }, turn = 0, twist = 0;
     if (this.state === 'attack') {
-      name = [null, '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop'][this.combo];
-      o = { once: true, fade: 0.04, speed: m.duration(name) / (ATT[this.combo].dur * 1.25), at: 0.12 };
+      // Schlag so abspielen, dass der Stab genau im Treffer-Moment vorne ist
+      const H = [null, { speed: 1.3, at: 0.03 }, { speed: 1.5, at: 0.05 }, { speed: 2.6, at: 0.18 }][this.combo];
+      name = 'Hit' + this.combo; o = { once: true, fade: 0.05, speed: H.speed, at: H.at };
     } else if (this.state === 'roll') {
       const [f, s] = local(this.rollDir.x, this.rollDir.z);
-      name = Math.abs(s) > Math.abs(f) ? (s > 0 ? 'Dodge_Left' : 'Dodge_Right') : (f < 0 ? 'Dodge_Backward' : 'Dodge_Forward');
-      o = { once: true, fade: 0.04, speed: 0.4 / ROLL_T };
-    } else if (this.state === 'hurt') { name = 'Hit_A'; o = { once: true, fade: 0.05, speed: 1.4 }; }
-    else if (this.frozen === 'bell') { name = 'Spellcasting'; o = { fade: 0.2, speed: 0.6 + this.bellJig * 1.2 }; }
+      name = 'Roll'; turn = Math.atan2(s, f);
+      o = { once: true, fade: 0.05, speed: m.duration('Roll') * 0.78 / ROLL_T, at: m.duration('Roll') * 0.08 };
+    } else if (this.state === 'hurt') { name = 'Hurt'; o = { once: true, fade: 0.05, speed: 0.9 }; }
+    else if (this.frozen === 'bell') { name = 'Bell'; o = { fade: 0.2, speed: 0.6 + this.bellJig * 1.2 }; }
     else if (this.frozen === 'item') { name = 'Cheer'; o = { fade: 0.15 }; }
-    else if (this.state === 'climb' || !this.grounded) { name = 'Jump_Idle'; o = { fade: 0.1 }; }
-    else if (this.shielding) { name = 'Blocking'; o = { fade: 0.1 }; }
+    else if (this.state === 'climb' || !this.grounded) { name = 'Air'; o = { fade: 0.1 }; }
+    else if (this.shielding) { name = 'Block'; o = { fade: 0.1 }; }
     else if (this.speed > 0.5) {
       const [f, s] = local(this.vel.x, this.vel.z);
-      if (tgt && Math.abs(s) > Math.abs(f)) { name = s > 0 ? 'Running_Strafe_Left' : 'Running_Strafe_Right'; o.speed = clamp(this.speed / STRAFE, 0.6, 1.3); }
-      else if (tgt && f < -0.3) { name = 'Walking_Backwards'; o.speed = 1.7; }
-      else if (this.speed < 2.2) { name = 'Walking_A'; o.speed = clamp(this.speed / 1.5, 0.7, 1.6); }
-      else { name = 'Running_A'; o.speed = 0.55 + run * 0.7; }
+      if (tgt && Math.abs(s) > Math.abs(f)) { name = 'Run'; turn = s > 0 ? 1.15 : -1.15; twist = 0.85; o.speed = clamp(this.speed / 2.9, 0.7, 1.7); }
+      else if (tgt && f < -0.3) { name = 'Run'; o.speed = -clamp(this.speed / 2.9, 0.7, 1.5); }
+      else if (this.speed < 2.2) { name = 'Walk'; o.speed = clamp(this.speed / 1.15, 0.7, 1.9); }
+      else if (this.speed < 4.2) { name = 'Run'; o.speed = clamp(this.speed / 2.9, 0.8, 1.6); }
+      else { name = 'Sprint'; o.speed = clamp(this.speed / 5.6, 0.75, 1.15); }
     }
+    m.turn = turn; m.twist = twist;
     m.play(name, o);
-    m.mixer.update(dt);
+    m.update(dt);
     this.shieldK = damp(this.shieldK, this.shielding ? 1 : 0, 22, dt);
     m.bell.visible = this.frozen === 'bell' || this.frozen === 'item';
-    m.shield.visible = !m.bell.visible;
+    // Stab und Schild: in der Hand beim Kämpfen und Zielen, sonst auf dem Rücken
+    this.armT = (this.state === 'attack' || this.shielding || tgt) ? 1.1 : Math.max(0, (this.armT || 0) - dt);
+    const inHand = this.armT > 0 && !m.bell.visible;
+    m.staff.visible = m.shield.visible = inHand;
+    m.staffBack.visible = m.shieldBack.visible = !inHand;
     m.beltBell.visible = this.hasBell && !m.bell.visible;
     // leichte Neigung in die Laufrichtung
     m.inner.rotation.x = damp(m.inner.rotation.x, this.state === 'free' && this.grounded ? run * 0.07 : 0, 10, dt);

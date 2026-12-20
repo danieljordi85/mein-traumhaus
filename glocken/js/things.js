@@ -256,8 +256,8 @@ export class Npc {
     const dx = hero.pos.x - this.x, dz = hero.pos.z - this.z, d = Math.hypot(dx, dz);
     if (d < 7) this.yaw = dampAng(this.yaw, Math.atan2(dx, dz), 5, dt);
     this.m.root.rotation.y = this.yaw;
-    this.m.play(this.talking ? 'Interact' : 'Idle', { fade: 0.3, speed: this.talking ? 0.7 : 0.8 });
-    this.m.mixer.update(dt);
+    this.m.play(this.talking ? 'Talk' : 'Idle', { fade: 0.3, speed: this.talking ? 0.9 : 0.8 });
+    this.m.update(dt);
     this.near = d < 2.4;
   }
 }

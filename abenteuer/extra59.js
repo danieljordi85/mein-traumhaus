@@ -50,7 +50,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
     const DUCKS = ['blau', 'gelb', 'rot', 'gruen'];
     const duck = (c) => `<svg viewBox="0 0 64 54"><path d="M8 32c0-9 8-14 17-12 0-9 7-15 15-14 9 1 13 9 11 16l9 0-6 7c2 13-10 21-25 21C15 50 8 44 8 32z" fill="${c}" stroke="rgba(0,0,0,.28)" stroke-width="2"/><circle cx="42" cy="15" r="3.2" fill="#222"/><path d="M51 18l11 2-10 5z" fill="#ff8a1c"/><path d="M17 33c7 6 15 6 21 0" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
     const DX = TUB.base.l + 30, DY = 642;
-    DUCKS.forEach((c, i) => { const d = el(1, 'ez-duck', DX + i * 62, DY, 54, 46, 720); d.innerHTML = duck(COL[c]); d.style.transform = `rotate(${[-4, 3, -2, 4][i]}deg)`; });
+    DUCKS.forEach((c, i) => { const d = el(1, 'ez-duck', DX + i * 62, DY, 54, 46, 720); d.innerHTML = '<img src="img/ez_o_ente_' + c + '.webp" draggable="false">'; d.style.transform = `rotate(${[-4, 3, -2, 4][i]}deg)`; });
     const DR = [DX - 6, DY - 6, 62 * 4 + 4, 58];
     const ww = ew(WSH), WR = [WSH.base.l + ww * 0.14, WSH.base.t + 4, ww * 0.72, 62];
     const dots = el(1, 'ez-wdots', WR[0] + WR[2] / 2 - 46, WR[1] + 14, 92, 26, 700, 'ezwasch', WSH.base.l + ww / 2);
@@ -60,7 +60,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
     function start() {
       const me = V.reset(), st = V.st; seen('wa'); E.focus('wa'); let seq = [], done = !!EZ.done.wa;
       const m = $('div', 'ez-wm', st);
-      m.innerHTML = '<div class="pan"><div class="dk">' + duck('#f2c81c') + '</div><div class="bt"></div></div><div class="sl"></div><div class="por"><div class="in"><span class="sock">🧦</span></div><div class="dr"><i></i></div></div>';
+      m.innerHTML = '<div class="pan"><div class="dk"><img src="img/ez_o_ente_gelb.webp" draggable="false"></div><div class="bt"></div></div><div class="sl"></div><div class="por"><div class="in"><span class="sock">🧦</span></div><div class="dr"><i></i></div></div>';
       const bt = m.querySelector('.bt'), sl = m.querySelector('.sl'), por = m.querySelector('.por');
       const slots = [0, 1, 2, 3].map(() => $('i', '', sl));
       const show = () => slots.forEach((s, i) => { s.style.background = seq[i] ? COL[seq[i]] : ''; s.classList.toggle('on', !!seq[i]); });
@@ -93,7 +93,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
     function mapSvg(big) {      // 5 x 4 Felder, Start beim Baum unten links
       const c = 100, x0 = 60, y0 = 50, cx = (i) => x0 + c * i + c / 2, cy = (j) => y0 + c * j + c / 2;
       let s = `<svg viewBox="0 0 620 500"><defs><filter id="ezrg${big ? 1 : 0}"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></defs>`
-        + `<rect x="14" y="10" width="592" height="480" rx="18" fill="#f6e3b4" stroke="#b98a4a" stroke-width="8" filter="url(#ezrg${big ? 1 : 0})"/>`;
+        + `<image href="img/ez_o_karte.webp" x="-8" y="-4" width="636" height="508" preserveAspectRatio="none"/>`;
       for (let i = 0; i <= 5; i++) s += `<line x1="${x0 + c * i}" y1="${y0}" x2="${x0 + c * i}" y2="${y0 + 4 * c}" stroke="#d9bb84" stroke-width="2" stroke-dasharray="6 8"/>`;
       for (let j = 0; j <= 4; j++) s += `<line x1="${x0}" y1="${y0 + c * j}" x2="${x0 + 5 * c}" y2="${y0 + c * j}" stroke="#d9bb84" stroke-width="2" stroke-dasharray="6 8"/>`;
       const deco = [[3, 0, '🏠'], [4, 1, '🌷'], [1, 0, '🌲'], [1, 3, '🪨'], [4, 3, '🌲'], [0, 0, '🌻'], [3, 1, '🦆']];
@@ -110,8 +110,8 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
       return s;
     }
     const mp = el(3, 'ez-map', MR[0], MR[1], MR[2], MR[3], 300, 'ezkarte'); mp.innerHTML = mapSvg(0);
-    const tw = ew(TB3), LR = [TB3.base.l + tw / 2 - 34, TB3.base.t + 92, 68, 50];
-    const lk = el(3, 'ez-alock', LR[0], LR[1], LR[2], LR[3], 900, 'ezpfeil', TB3.base.l + tw / 2); lk.innerHTML = '<b>⬆</b><b>➡</b><b>⬇</b><b>⬅</b>';
+    const tw = ew(TB3), LR = [TB3.base.l + tw / 2 - 24, TB3.base.t + 78, 48, 60];
+    const lk = el(3, 'ez-alock', LR[0], LR[1], LR[2], LR[3], 900, 'ezpfeil', TB3.base.l + tw / 2); lk.innerHTML = '<img src="img/ez_o_pfeilschloss.webp" draggable="false">';
     const MV = GV('ez_karte'), PV = GV('ez_pfeil');
     function mapStart() { const me = MV.reset(); seen('ka'); E.focus('ka'); const m = $('div', 'ez-bigmap', MV.st); m.innerHTML = mapSvg(1); MV.later(me, 500, () => { if (!EZ.seen.kat) { EZ.seen.kat = 1; keep(); say('Eine Schatzkarte! Der Weg fängt beim Baum an.'); } }); }
     function lockStart() {
@@ -149,7 +149,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
     const LC = [['#e5354a', 2, 9410, 236], ['#2f7de1', 5, 9540, 196], ['#f2c81c', 1, 9676, 244]];
     const lan = (c) => `<svg viewBox="0 0 50 92"><path d="M25 0v14" stroke="#6b4a2a" stroke-width="2"/><path d="M14 16h22l-3 8H17z" fill="#b98a2f"/><path d="M12 26h26c4 0 6 3 6 7v34c0 4-2 7-6 7H12c-4 0-6-3-6-7V33c0-4 2-7 6-7z" fill="${c}"/><path d="M12 30h26v38H12z" fill="#fff" opacity=".35" class="gl"/><path d="M14 76h22l-3 8H17z" fill="#b98a2f"/><circle cx="25" cy="49" r="7" fill="#fff8d0" class="fl"/></svg>`;
     const LR_ = [];
-    const lans = LC.map(([c, n, x, y], i) => { const d = el(0, 'ez-lan', x - 22, y - 80, 44, 82, 660, 'ezlan', x); d.dataset.i = i; d.innerHTML = lan(c); d.style.setProperty('--c', c); LR_.push([x - 30, y - 86, 60, 94]); return d; });
+    const lans = LC.map(([c, n, x, y], i) => { const d = el(0, 'ez-lan', x - 22, y - 80, 44, 82, 660, 'ezlan', x); d.dataset.i = i; d.innerHTML = '<img src="img/ez_o_lat_' + ['rot', 'blau', 'gelb'][i] + '.webp" draggable="false">'; d.style.setProperty('--c', c); { const T = one('tree', 0); if (T) { T.appendChild(d); d.style.left = (x - 22 - T.base.l) + 'px'; d.style.top = (y - 80 - T.base.t) + 'px'; d.style.zIndex = 5; d.style.pointerEvents = 'auto'; } } LR_.push([x - 30, y - 86, 60, 94]); return d; });
     const LA = [9376, 106, 330, 150];
     let busy = false;
     ACT.ezlan = (x, e) => walkTo(x - 50, 700, () => {
@@ -284,8 +284,8 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
   /* ===================== 6. Die goldene Waage (Küche) ===================== */
   const CNT = one('kitchen_counter', 0);
   if (CNT) {
-    const cw = ew(CNT), WX = CNT.base.l + cw * 0.3, WY = CNT.base.t + 30, WH = 100;
-    const wa = sp(0, 'ez_waage', WX, WY, WH, { act: 'ezwaage', z: 660 });
+    const cw = ew(CNT), WX = CNT.base.l + cw * 0.475, WY = CNT.base.t + CNT.base.h * 0.375, WH = 80;
+    const wa = sp(0, 'ez_waage', WX, WY, WH, { act: 'ezwaage', z: +CNT.style.zIndex + 1 });
     const WW = WH * MAN.ez_waage.w / MAN.ez_waage.h, WR = [WX - WW / 2, WY - WH, WW, WH];
     const V = GV('ez_waage'), FW = { '🍒': 1, '🍐': 3 }, APPLE = 6;
     function start() {
@@ -322,18 +322,18 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
   /* ===================== 7. Singende Gläser (Esstisch) ===================== */
   const TBL = one('dining_table', 0);
   if (TBL) {
-    const tw = ew(TBL), GR = [TBL.base.l + tw / 2 - 62, TBL.base.t + 14, 124, 52];
-    const GC = ['#e5354a', '#f2c81c', '#2fa84f', '#2f7de1'], GF = [523, 659, 784, 1047], LV = [0.82, 0.62, 0.44, 0.26];
+    const tw = ew(TBL), GR = [TBL.base.l + tw / 2 - 52, TBL.base.t + TBL.base.h * 0.43 - 32, 104, 33];
+    const GO = ['rot', 'gelb', 'gruen', 'blau'], GC = ['#e5354a', '#f2c81c', '#2fa84f', '#2f7de1'], GF = [523, 659, 784, 1047], LV = [0.82, 0.62, 0.44, 0.26];
     const glass = (c, lv, w, h) => { const y = 4 + 80 * (1 - lv), lx = 8 + 5 * (y - 4) / 80, rx = 52 - 5 * (y - 4) / 80;
       return `<svg viewBox="0 0 60 90" width="${w}" height="${h}"><path d="M8 4h44l-5 80H13z" fill="rgba(220,240,255,.45)" stroke="#9cc4dc" stroke-width="3"/><path d="M${lx} ${y}H${rx}L47 84H13z" fill="${c}" opacity=".75"/><path d="M14 10l3 60" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/></svg>`; };
-    const gg = el(0, 'ez-glsm', GR[0], GR[1], GR[2], GR[3], 700, 'ezglas', TBL.base.l + tw / 2); gg.innerHTML = GC.map((c, i) => glass(c, LV[i], 26, 40)).join('');
+    const gg = el(0, 'ez-glsm', GR[0], GR[1], GR[2], GR[3], +TBL.style.zIndex + 1, 'ezglas', TBL.base.l + tw / 2); gg.innerHTML = GO.map((k) => '<img src="img/ez_o_glas_' + k + '.webp" draggable="false">').join('');
     const V = GV('ez_glas'), RL = [3, 4, 5];
     function start() {
       const me = V.reset(), st = V.st; seen('gl'); E.focus('gl'); let done = !!EZ.done.gl, r = 0, inp = [], playing = false;
       const seq = []; for (let i = 0; i < 5; i++) { let k; do { k = Math.floor(Math.random() * 4); } while (i && k === seq[i - 1]); seq.push(k); }
       window.__glseq = seq;
       const tbl = $('div', 'ez-gtab', st);
-      const gs = GC.map((c, i) => { const d = $('div', 'ez-gl', st); d.style.left = 222 + i * 160 + 'px'; d.innerHTML = glass(c, LV[i], 140, 210); return d; });
+      const gs = GC.map((c, i) => { const d = $('div', 'ez-gl', st); d.style.left = 222 + i * 160 + 'px'; d.innerHTML = '<img src="img/ez_o_glas_' + GO[i] + '.webp" draggable="false">'; return d; });
       const ear = $('div', 'ez-ear', st); ear.textContent = '👂';
       const dots = $('div', 'ez-rnd', st); RL.forEach(() => $('i', '', dots));
       const rset = () => dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', done || i < r));
@@ -362,7 +362,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
   /* ===================== 8. Irrgarten (Dachboden) ===================== */
   {
     const AT = one('at_2', 8), LX = AT ? AT.base.l + ew(AT) / 2 - 46 : 1254, LY = AT ? AT.base.t - 6 : 460, LBR = [LX, LY, 92, 64];
-    const lp = el(8, 'ez-lbp', LX, LY, 92, 64, 900, 'ezlaby'); lp.innerHTML = '<svg viewBox="0 0 92 64"><rect x="2" y="2" width="88" height="60" rx="4" fill="#fffaf0" stroke="#c9a46a" stroke-width="3"/><path d="M10 12h30M50 12h30M10 12v40M80 12v40M10 52h40M60 52h20M24 12v26M38 26v26M52 12v26M66 24v28M24 38h14M52 38h14" stroke="#6a4b2a" stroke-width="3" fill="none"/></svg>';
+    const lp = el(8, 'ez-lbp', LX, LY, 92, 64, 900, 'ezlaby'); lp.innerHTML = '<svg viewBox="0 0 92 64"><image href="img/ez_o_zettel.webp" x="-2" y="-6" width="96" height="74" preserveAspectRatio="none"/><path d="M10 12h30M50 12h30M10 12v40M80 12v40M10 52h40M60 52h20M24 12v26M38 26v26M52 12v26M66 24v28M24 38h14M52 38h14" stroke="#6a4b2a" stroke-width="3" fill="none"/></svg>';
     const C = 9, RW = 6, CS = 78;
     // fester Irrgarten (Tiefensuche mit fester Startzahl), damit er immer gleich ist
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -452,7 +452,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
   {
     const KR = [140, 160, 170, 200];
     const z = zone(8, KR[0], KR[1], KR[2], KR[3], 'ezkatze', KR[0] + KR[2] / 2); z.style.zIndex = 900;
-    const mag = el(8, 'ez-mag', KR[0] + KR[2] - 26, KR[1] + KR[3] - 40, 50, 50, 901, 'ezkatze', KR[0] + KR[2] / 2); mag.textContent = '🔍';
+    const mag = el(8, 'ez-mag', KR[0] + KR[2] - 26, KR[1] + KR[3] - 40, 50, 50, 901, 'ezkatze', KR[0] + KR[2] / 2); mag.innerHTML = '<img src="img/ez_o_lupe.webp" draggable="false">';
     const D = [['bow', 190, 262], ['bell', 190, 300], ['wh', 262, 214], ['star', 318, 62], ['flw', 58, 392]];
     function cat(v) {
       let s = '<svg viewBox="0 0 380 440"><rect width="380" height="440" fill="#bfe3f2"/><rect y="330" width="380" height="110" fill="#a8d88a"/>';

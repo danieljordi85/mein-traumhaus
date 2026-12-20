@@ -75,8 +75,8 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
     cardsEl.innerHTML = [it, ...oth].sort(() => Math.random() - 0.5).map((o) => card(o.img, o.k)).join(''); v.classList.add('quiz');
     let lock = false; const cs = [...cardsEl.children];
     cs.forEach((c) => c.addEventListener('pointerdown', async (e) => {
-      e.stopPropagation(); if (lock || !alive(id) || !c.classList.contains('in') || c.classList.contains('off')) return;
-      if (c.dataset.k !== it.k) { c.classList.add('off'); return; }                  // falsch: das Blatt verblasst, sie darf weiter wählen
+      e.stopPropagation(); if (lock || !alive(id) || !c.classList.contains('in') || c.classList.contains('off') || c.dataset.no) return;
+      if (c.dataset.k !== it.k) { c.dataset.no = '1'; nope(c); return; }                  // falsch: das Blatt verblasst, sie darf weiter wählen
       lock = true; const neu = mark(it, 2); cs.forEach((o) => { if (o !== c) o.classList.add('gone'); });
       const a = mid(c), b = mid(q('.nb-tree img')); c.style.transform = `translate(${Math.round(b.x - a.x + 120)}px,${Math.round(b.y - a.y - 60)}px) scale(.72)`; c.classList.add('hit');
       S.bell(523, 0.03, 0.5); S.bell(659, 0.03, 0.6, 0.14);
@@ -142,8 +142,8 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
     v.querySelectorAll('.nb-fly,.nb-told').forEach((e) => e.remove()); q('.nb-tree img').src = 'img/' + o.pic + '.webp';
     cardsEl.innerHTML = o.cards.map((c) => card(c.img, c.k)).join(''); let lock = false; const cs = [...cardsEl.children];
     cs.forEach((c) => c.addEventListener('pointerdown', async (e) => {
-      e.stopPropagation(); if (lock || !alive(id) || !c.classList.contains('in') || c.classList.contains('off')) return;
-      if (c.dataset.k !== o.right) { c.classList.add('off'); return; }                 // falsch: die Karte verblasst, sie darf weiter wählen
+      e.stopPropagation(); if (lock || !alive(id) || !c.classList.contains('in') || c.classList.contains('off') || c.dataset.no) return;
+      if (c.dataset.k !== o.right) { c.dataset.no = '1'; nope(c); return; }                 // falsch: die Karte verblasst, sie darf weiter wählen
       lock = true; cs.forEach((x) => { if (x !== c) x.classList.add('gone'); }); c.classList.add('hit'); S.bell(523, 0.03, 0.5); S.bell(659, 0.03, 0.6, 0.14);
       if (o.done) o.done(); await wait(700); if (alive(id)) say(o.s);
     }));

@@ -38,7 +38,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         b.addEventListener('pointerdown', async (e) => {
           e.stopPropagation(); if (lock || b.classList.contains('off')) return;
           if (c.ok) { lock = true; cardsEl.classList.remove('on'); S.bell(523, 0.03, 0.5); S.bell(659, 0.03, 0.6, 0.14); res(i); return; }
-          lock = true; b.classList.add('off'); await say('g', c.no); lock = false;       // kein Fehlerton: sie sagt selber, warum nicht
+          lock = true; b.classList.add('off'); nope(b); await say('g', c.no); lock = false;       // kein Fehlerton: sie sagt selber, warum nicht
         });
       });
     });

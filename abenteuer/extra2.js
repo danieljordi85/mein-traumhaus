@@ -178,7 +178,7 @@ function lgNext() {
   if (t.num) { numPad(o, +t.ok, () => { if (LG && !LG.lock) lgRight(); }, () => tone(220, 0.2, 'triangle', 0.08)); return; }   // Zahlenreihe: die Zahl selber eintippen
   t.opts.forEach((v) => { const b = $('div', 'ln-opt ' + (t.num ? 'num' : 'pic'), o); b.textContent = v; if (t.opts.length > 3) b.style.width = '200px'; b.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); if (!LG || LG.lock) return;
-    if (v !== t.ok) { b.classList.add('no'); b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); tone(220, 0.2, 'triangle', 0.08); return; }
+    if (v !== t.ok) { b.classList.add('no'); nope(b); return; }
     LG.lock = true; b.classList.add('yes'); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); LG.n++; const me = LG;
     if (LG.n < 5) { setTimeout(() => { if (LG === me) lgNext(); }, 900); return; }
     setTimeout(() => { if (LG !== me) return; lgv.querySelector('.lg-msg').textContent = 'Alle Rätsel sind gelöst.'; doneCalm(lgv); setTimeout(() => { if (LG === me) { me.n = 0; lgNext(); } }, 2600); }, 600);

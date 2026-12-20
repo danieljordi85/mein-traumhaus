@@ -78,7 +78,7 @@ function frNext() {
   FR.cur = rest[Math.floor(Math.random() * rest.length)]; FR.sel = null; FR.lock = false; const w = frv.querySelector('.fr-word'); w.textContent = FR.cur[0]; w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
   const me = FR, cur = FR.cur, mEl = frv.querySelector('.fr-msg'), set = mEl.textContent !== FR_MSG, sayIt = () => { if (FR === me && me.cur === cur && XO === 'fridge') say(cur[0]); };
   if (set && voWill(FR_MSG) && typeof voAfter === 'function') voAfter(sayIt, 800); else setTimeout(sayIt, 0);   /* wird der Hinweis gesprochen, kommt das Wort danach */
-  frv.querySelectorAll('.fr-food').forEach((c) => { c.classList.remove('sel', 'was', 'yes'); const sm = c.querySelector('small'); if (sm) sm.remove(); });
+  frv.querySelectorAll('.fr-food').forEach((c) => { c.classList.remove('sel', 'was', 'yes', 'nope'); const sm = c.querySelector('small'); if (sm) sm.remove(); });
   frv.querySelector('.fr-ok').classList.remove('on'); if (set) mEl.textContent = FR_MSG;
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < FR.n ? 'on' : ''}"></i>`; frv.querySelector('.fr-prog').innerHTML = pr;
 }
@@ -90,7 +90,7 @@ function frStart() {
   FR.items.forEach((it) => {
     const b = $('div', 'fr-food', f); b.innerHTML = '<span>' + it[1] + '</span>'; b.it = it;
     b.addEventListener('pointerdown', (e) => {   // antippen = auswählen, erst der grüne Haken prüft (Raten durch Herumtippen bringt nichts)
-      e.stopPropagation(); if (!FR || FR.lock) return; FR.sel = b;
+      e.stopPropagation(); if (!FR || FR.lock || b.classList.contains('was')) return; FR.sel = b;
       frv.querySelectorAll('.fr-food').forEach((c) => c.classList.toggle('sel', c === b)); frv.querySelector('.fr-ok').classList.add('on'); tone(660, 0.08, 'sine', 0.05);
     });
   });
@@ -98,11 +98,11 @@ function frStart() {
 }
 function frCheck() {
   if (!FR || FR.lock || !FR.sel) return; FR.lock = true; const b = FR.sel, me = FR; frv.querySelector('.fr-ok').classList.remove('on'); b.classList.remove('sel');
-  if (b.it !== FR.cur) {   // falsch: sie sieht und hört, wie ihr Essen auf Englisch heisst, danach kommt ein anderes Wort
-    b.classList.add('was'); const sm = document.createElement('small'); sm.textContent = b.it[0]; b.appendChild(sm); tone(440, 0.14, 'sine', 0.05);
-    const T = 'Look and listen.', name = () => { if (FR !== me || XO !== 'fridge') return; say(b.it[0]); setTimeout(() => { if (FR === me && XO === 'fridge') frNext(); }, 2250); };
-    if (voWill(T) && typeof voAfter === 'function') voAfter(name, 800); else setTimeout(name, 350);   /* wird der Satz gesprochen, kommt das Wort erst danach (sonst schneidet der Satz das Wort ab) */
-    frv.querySelector('.fr-msg').textContent = T; return;
+  if (b.it !== FR.cur) {   // falsch (Daniel 20.12.2026): rot mit ✗, sie hört, wie ihr Essen heisst, dann nochmal das gesuchte Wort. Gleiches Wort, nochmal probieren.
+    b.classList.add('was'); const sm = document.createElement('small'); sm.textContent = b.it[0]; b.appendChild(sm); nope(b);
+    const T = 'Prawie! Spróbuj jeszcze raz.', cur = FR.cur, live = () => FR === me && me.cur === cur && !me.lock && XO === 'fridge', name = () => { if (!live()) return; say(b.it[0]); setTimeout(() => { if (live()) say(cur[0]); }, 1500); };
+    if (voWill(T) && typeof voAfter === 'function') voAfter(name, 800); else setTimeout(name, 350);   /* wird der Satz gesprochen, kommen die Wörter erst danach */
+    frv.querySelector('.fr-msg').textContent = T; FR.sel = null; FR.lock = false; return;
   }
   b.classList.add('yes'); const sm = document.createElement('small'); sm.textContent = b.it[0]; b.appendChild(sm); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); setTimeout(() => { if (FR === me && XO === 'fridge') say(b.it[0]); }, 400); FR.n++;
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < FR.n ? 'on' : ''}"></i>`; frv.querySelector('.fr-prog').innerHTML = pr;

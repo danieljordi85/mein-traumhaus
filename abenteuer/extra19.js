@@ -125,7 +125,7 @@ function fqOpen(i) {
       setTimeout(() => { if (XO !== 'fquiz') return; closeX(); setTimeout(() => { frSay(i, 5, ['Das war toll! Noch ein Rätsel?', 'Du reimst wie ein Profi!', 'Na gut, du hast gewonnen!'][i]); fx('⭐', f.yx, WALL - 250, 5, 3); }, 450); }, 1700); };
     if (t.num !== undefined) { numPad(c, t.num, (b) => { if (!fqLock) fqRight(b); }, () => { tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
     pickOk(c, { opts: t.o, ok: t.ok, cls: 'fq-o', oc: t.oc, mean: null, speak: false, busy: () => fqLock || XO !== 'fquiz', right: (b) => fqRight(b),
-      wrong: () => { fqv.querySelector('.fq-head').textContent = 'Das war es nicht. Ich habe noch eins!'; setTimeout(() => { if (XO === 'fquiz' && !fqLock) fqStart(); }, 2300); } });
+      wrong: () => { fqv.querySelector('.fq-head').textContent = 'Fast! Probier es nochmal.'; } });   /* falsch: gleiche Frage, nochmal probieren */
   };
   xOpen('fquiz', fqv, f.yx, fqStart);
 }
@@ -139,12 +139,11 @@ let HP = null;
 HP_POS.forEach(([c, r], k) => {
   const d = $('div', 'hp-f', hpB); d.textContent = k + 1; d.style.left = 20 + c * 122 + 'px'; d.style.top = 26 + r * 61 + 'px';
   d.addEventListener('pointerdown', (e) => {
-    e.stopPropagation(); if (!HP || HP.lock) return;
-    if (k + 1 !== HP.want) {   /* falsch gehüpft (Blindtest 3: es passierte fast nichts): der Schuh landet sichtbar dort, das Feld wird grau und der Satz sagt, welche Zahl das ist. Dann kommt eine neue Aufgabe. Kein Fehlerton, Raten lohnt sich nicht. */
+    e.stopPropagation(); if (!HP || HP.lock || d.classList.contains('was')) return;
+    if (k + 1 !== HP.want) {   /* falsch gehüpft (Daniel 20.12.2026): der Schuh landet dort, das Feld wird rot mit ✗, der Satz sagt, welche Zahl das ist. Dann gleiche Aufgabe nochmal. */
       HP.lock = true; hpShoe.style.left = 20 + c * 122 + 28 + 'px'; hpShoe.style.top = 26 + r * 61 + 4 + 'px'; hpShoe.classList.remove('hop'); void hpShoe.offsetWidth; hpShoe.classList.add('hop');
-      d.classList.add('was'); hpv.querySelector('.hp-title').textContent = 'Das ist die ' + (k + 1) + '.'; tone(330, 0.12, 'sine', 0.05);
-      if (HP.n > 0) { HP.n--; hpProg(); }   /* wie am Pult: falsch = ein Punkt zurück, sonst füllt blindes Herumtippen die fünf Sprünge */
-      const w0 = HP; setTimeout(() => { if (HP !== w0) return; d.classList.remove('was'); hpNext(); }, 1900); return;
+      d.classList.add('was'); nope(d); hpv.querySelector('.hp-title').textContent = 'Das ist die ' + (k + 1) + '.';
+      const w0 = HP, t0 = HP.t; setTimeout(() => { if (HP !== w0 || HP.t !== t0) return; HP.lock = false; hpv.querySelector('.hp-title').textContent = t0; }, 1900); return;
     }
     HP.lock = true; hpShoe.style.left = 20 + c * 122 + 28 + 'px'; hpShoe.style.top = 26 + r * 61 + 4 + 'px'; hpShoe.classList.remove('hop'); void hpShoe.offsetWidth; hpShoe.classList.add('hop');
     d.classList.add('yes'); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); HP.n++; hpProg();
@@ -164,7 +163,7 @@ function hpNext() {
   else if (k === 2 && n > 1 && Math.random() < 0.5) { const a = 1 + rnd(n - 1); t = 'Hüpfe auf ' + a + ' + ' + (n - a) + '.'; }
   else if (k === 2) { const b = 1 + rnd(20 - n); t = 'Hüpfe auf ' + (n + b) + ' − ' + b + '.'; }   // Zahlenraum bis 20
   else t = n > 1 ? 'Hüpfe auf die Zahl nach ' + (n - 1) + '.' : 'Hüpfe auf die Zahl vor 2.';
-  hpv.querySelector('.hp-title').textContent = t;
+  HP.t = t; hpB.querySelectorAll('.hp-f.was').forEach((x) => x.classList.remove('was', 'nope')); hpv.querySelector('.hp-title').textContent = t;
 }
 ACT.hop = (x) => walkTo(x - 150, 706, () => { G.face = 1; xOpen('hop', hpv, x, () => { HP = { n: 0, want: 0, lock: false }; hpShoe.style.left = '-70px'; hpShoe.style.top = '92px'; hpProg(); hpNext(); }); });
 
@@ -213,7 +212,7 @@ function lsNext() {
   if (t.num !== undefined) { numPad(o, t.num, () => { if (LS !== c || c.lock) return; c.lock = true; lsQ('.ls-head').textContent = 'Richtig!'; lsRight(); }, () => { tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
   pickOk(o, { opts: t.opts, ok: t.ok, cls: 'ls-o', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => LS !== c || c.lock || c.t !== t,
     right: (b) => { c.lock = true; b.classList.add('yes'); if (t.say) say(t.say); lsRight(); },
-    wrong: () => { lsQ('.ls-head').textContent = c.k === 'eng' ? 'Look at your card.' : 'Schau, was auf deiner Karte ist.'; setTimeout(() => { if (LS === c && c.t === t && !c.lock) lsNext(); }, 2300); } });
+    wrong: () => { lsQ('.ls-head').textContent = 'Fast! Probier es nochmal.'; } });   /* falsch: gleiche Aufgabe, nochmal probieren */
 }
 function lsRight() {
   const c = LS; tone(784, 0.15, 'sine', 0.12, 0.35); tone(1047, 0.25, 'sine', 0.12, 0.47); c.n++; lsProg();

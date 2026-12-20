@@ -2078,6 +2078,15 @@ img.dr-l{pointer-events:none}
 .fr-fridge{position:absolute;left:142px;top:258px;width:740px;padding:22px;box-sizing:border-box;border-radius:34px;background:linear-gradient(#e9fbff,#c6ecf7);box-shadow:0 10px 0 #ff9fc4,0 16px 26px rgba(90,20,60,.3),inset 0 0 0 8px #ffc4dc;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .fr-food{height:196px;border-radius:22px;background:rgba(255,255,255,.75);box-shadow:0 5px 0 #a9d8e6;font-size:110px;display:flex;align-items:center;justify-content:center}
 .fr-food.yes{background:linear-gradient(#e9ffe6,#a9efb0)}
+/* Falsche Antwort (Daniel 20.12.2026): rot, mit ✗, wackelt. Die Aufgabe bleibt, bis sie richtig gelöst ist. */
+.nope{animation:nopesh .5s;background:linear-gradient(#fff1f1,#ffd0d0)!important;border-color:#e66a6a!important;color:#9a2b2b!important}
+.nope::after{content:'✗';position:absolute;top:-12px;right:-12px;width:42px;height:42px;border-radius:50%;background:#e25c5c;color:#fff;font-size:28px;font-weight:900;line-height:42px;text-align:center;box-shadow:0 3px 6px rgba(0,0,0,.25);z-index:5;pointer-events:none}
+.ln-opt.nope,.bk-opt.nope,.fr-food.nope,.nb-card.nope,.fq-o.nope,.ls-o.nope{position:relative}
+.ln-opt.no.nope,.bk-opt.no.nope{opacity:.85}
+.ev-card.nope::after{top:8px;right:auto;left:8px}
+.ev-card.off.nope{opacity:.75}
+.hp-f.was.nope{background:rgba(226,92,92,.6)!important;border-color:#ffd0d0!important;color:#fff!important}
+@keyframes nopesh{0%,100%{translate:0 0}20%{translate:-10px 0}40%{translate:10px 0}60%{translate:-7px 0}80%{translate:5px 0}}
 </style></head><body>
 <div id="stage"><div id="world"></div><div id="fore"></div>
 <div id="floorno"></div><div id="credit">Gitarren-Töne: FluidR3_GM, CC BY 3.0 · Stimme: KI-erzeugt</div></div>

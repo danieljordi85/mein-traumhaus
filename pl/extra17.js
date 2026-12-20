@@ -216,16 +216,16 @@ function xcAsk(d, att = 0) {
     box.classList.add('on'); tone(880, 0.1, 'sine', 0.08); return;
   }
   // Lesen und Englisch (Daniel 10.12.): antippen = auswählen, ein englisches Wort wird dabei GESPROCHEN. Erst der grüne Knopf prüft.
-  // Falsch: die gewählte Karte zeigt, was sie bedeutet, dann kommt ein ANDERES Wort. So bringt blosses Herumtippen nichts.
+  // Falsch (Daniel 20.12.2026): die gewählte Karte wird rot mit ✗ und zeigt, was sie bedeutet. Die Frage bleibt, bis sie richtig beantwortet ist.
   const eng = d % 3 === 2, tab = eng ? XCE : XCW, mean = (o) => { const t = tab.find((w) => w[eng ? 0 : 1] === o); return t ? t[eng ? 1 : 0] : ''; };
   an.innerHTML = ''; let sel = null, lock = false; const okB = $('div', 'xc-ok', an); okB.innerHTML = '✓';
   opts.forEach((o) => { const b = $('div', 'xc-a' + (eng ? ' en' : ''), an); b.innerHTML = (eng ? '<i>🔊</i>' : '') + '<span>' + o + '</span>'; an.insertBefore(b, okB);
-    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d || lock) return;
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d || lock || b.dataset.no) return;
       sel = o; an.querySelectorAll('.xc-a').forEach((x) => x.classList.toggle('sel', x === b)); okB.classList.add('on'); if (eng && typeof say === 'function') say(o); else tone(880, 0.08, 'sine', 0.07); }); });
   okB.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xcCur !== d || lock || sel === null) return; lock = true; const b = an.querySelector('.xc-a.sel');
     if (sel === right) { if (eng && typeof say === 'function') say(right); b.classList.add('yes'); b.innerHTML = eng ? '<em>' + mean(right) + '</em><span>' + right + '</span>' : '<span>' + right + '</span><small>' + mean(right) + '</small>'; setTimeout(() => { if (xcCur === d) xcOk(); }, eng ? 1500 : 900); return; }
-    b.classList.add('was'); b.innerHTML = eng ? '<em>' + mean(sel) + '</em><span>' + sel + '</span>' : '<span>' + sel + '</span><small>' + mean(sel) + '</small>'; if (eng && typeof say === 'function') say(sel); else calmTone();   // kein Fehlerton: sie sieht, was ihre Karte bedeutet
-    setTimeout(() => { if (xcCur === d && XO === 'xcal') xcAsk(d, att + 1); }, 2200); });
+    b.classList.add('was'); b.innerHTML = eng ? '<em>' + mean(sel) + '</em><span>' + sel + '</span>' : '<span>' + sel + '</span><small>' + mean(sel) + '</small>'; nope(b); if (eng && typeof say === 'function') setTimeout(() => { if (xcCur === d) say(sel); }, 450);   // falsch (Daniel 20.12.2026): rot mit ✗, gleiche Frage, nochmal probieren
+    b.dataset.no = '1'; b.classList.remove('sel'); sel = null; okB.classList.remove('on'); lock = false; xcv.querySelector('.xc-title').textContent = 'Prawie! Spróbuj jeszcze raz.'; });
   box.classList.add('on'); tone(880, 0.1, 'sine', 0.08);
 }
 function xcStart() { xcCur = 0; xcv.querySelector('.xc-task').classList.remove('on'); xcTitle(); xcDraw(); }

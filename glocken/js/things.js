@@ -5,6 +5,7 @@ import { mat, part } from './people.js';
 import { makeChar } from './chars.js';
 import { rockGeo, worldMats, prop } from './world.js';
 import { audio } from './audio.js';
+import { makeMon, setFlap } from './critters.js';
 
 function faceTexture(angry, bg = true) {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
@@ -314,21 +315,10 @@ export class Crystal {
 // Pfiff, die Bergdohle. Fliegt neben dem Helden und kreist über dem fixierten Ziel.
 export class Bird {
   constructor(scene) {
-    const g = new THREE.Group(); g.scale.setScalar(0.72); scene.add(g); this.g = g;
-    const black = 0x1d1f26;
-    const b = part(g, new THREE.SphereGeometry(0.11, 10, 8), black, 0, 0, 0); b.scale.set(0.85, 0.8, 1.5);
-    part(g, new THREE.SphereGeometry(0.075, 10, 8), black, 0, 0.06, 0.15);
-    const beak = part(g, new THREE.ConeGeometry(0.025, 0.09, 6), 0xf2c33d, 0, 0.05, 0.25); beak.rotation.x = Math.PI / 2;
-    for (const s of [-1, 1]) part(g, new THREE.SphereGeometry(0.014, 6, 5), 0xffffff, s * 0.04, 0.085, 0.2, false);
-    const tail = part(g, new THREE.BoxGeometry(0.1, 0.015, 0.18), black, 0, 0.0, -0.22); tail.rotation.x = 0.15;
-    for (const s of [-1, 1]) part(g, new THREE.CylinderGeometry(0.008, 0.008, 0.07, 4), 0xd9413c, s * 0.03, -0.1, 0, false);
-    this.wings = [];
-    for (const s of [-1, 1]) {
-      const w = new THREE.Group(); w.position.set(s * 0.07, 0.03, 0); g.add(w);
-      part(w, new THREE.BoxGeometry(0.24, 0.012, 0.15), black, s * 0.12, 0, 0);
-      part(w, new THREE.BoxGeometry(0.12, 0.01, 0.1), black, s * 0.28, 0, -0.03).rotation.y = s * 0.5;
-      this.wings.push({ w, s });
-    }
+    // Pfiff, die Alpendohle: fertig modellierter kleiner Vogel, schwarz umgefärbt, mit gelbem Schnabel
+    const g = new THREE.Group(); scene.add(g); this.g = g;
+    this.m = makeMon('pfiff', 0.0021); this.m.root.position.y = -0.16; g.add(this.m.root);
+    this.m.play('Idle', { speed: 1.4 });
     this.pos = new THREE.Vector3(0, 2, 0); this.vel = new THREE.Vector3(); this.time = 0; this.yaw = 0;
     this.goal = new THREE.Vector3();
   }
@@ -351,7 +341,7 @@ export class Bird {
     this.yaw = dampAng(this.yaw, want, 8, dt);
     this.g.position.copy(this.pos);
     this.g.rotation.set(clamp(-this.vel.y * 0.12, -0.5, 0.5), this.yaw, 0);
-    const flap = Math.sin(this.time * (14 + sp * 2.5)) * 0.75;
-    for (const { w, s } of this.wings) w.rotation.z = s * flap;
+    setFlap(Math.sin(this.time * (15 + sp * 2.5)));
+    this.m.mixer.update(dt);
   }
 }

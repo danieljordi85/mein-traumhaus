@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { loadNature, World } from './world.js';
 import { makeLook, loaded } from './look.js';
 import { loadChars } from './chars.js';
+import { loadCritters, Critter } from './critters.js';
 import { Hero } from './hero.js';
 import { CamRig } from './camera.js';
 import { Input } from './input.js';
@@ -32,7 +33,7 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-await Promise.all([loadChars(), loadNature()]);
+await Promise.all([loadChars(), loadNature(), loadCritters()]);
 world = new World(scene);
 resize();
 const fx = new Fx(scene, camera, renderer);
@@ -44,7 +45,9 @@ const npc = new Npc(scene, world, -8, 5, Math.atan2(8, -5));
 const face = (x, z) => Math.atan2(-x, -z);
 const dummies = [new Dummy(scene, world, 13.6, 12.4, face(13.6, 12.4)), new Dummy(scene, world, 19.6, 12.2, face(19.6, 12.2)), new Dummy(scene, world, 12.4, 17.6, face(12.4, 17.6))];
 const thresher = new Thresher(scene, world, 18.8, 18.4);
-const targets = [...dummies, thresher];
+// Waldwesen auf der Weiten Matte hinter dem Nordtor
+const critters = [new Critter(scene, world, 'knorz', 8.5, 46), new Critter(scene, world, 'pilz', -9.5, 43.5), new Critter(scene, world, 'pilz', 11.5, 37.5)];
+const targets = [...dummies, thresher, ...critters];
 const guardian = new Guardian(scene, world, 0, 30.2);
 const flowers = [new SleepFlower(scene, -6.5, -13.5), new SleepFlower(scene, 6, 23.5), new SleepFlower(scene, -25, 1.5)];
 const crystals = [new Crystal(scene, -22, 2.1, 14), new Crystal(scene, -22.2, 1.0, 24.9), new Crystal(scene, -10.95, 2.0, -12.4)];
@@ -315,21 +318,22 @@ function frame(now) {
   if (G.lock && (!G.lock.alive || Math.hypot(G.lock.x - hero.pos.x, G.lock.z - hero.pos.z) > 17)) { G.lock = null; ui.lock(false); }
 
   for (const d of dummies) d.update(gdt, fx);
-  const ev = thresher.update(gdt, fx, hero);
-  if (ev === 'swing') {
-    const dx = thresher.x - hero.pos.x, dz = thresher.z - hero.pos.z, d = Math.hypot(dx, dz);
-    if (d < thresher.reach + 0.25 && hero.pos.y < 1.3 && hero.inv <= 0 && !hero.frozen) {
-      if (hero.dodging) {
-        slowmo = 0.35; ui.toast('Ausgewichen!'); audio.lock();
-        if (!tasks.dodge) { tasks.dodge = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
-      } else if (hero.shielding && Math.abs(angDiff(hero.yaw, Math.atan2(dx, dz))) < 1.45) {
-        audio.clang(); cam.shake = Math.max(cam.shake, 0.2); hitStop = 0.06; ui.toast('Geblockt!');
-        fx.burst('spark', hero.pos.x + (dx / d) * 0.5, hero.pos.y + 0.95, hero.pos.z + (dz / d) * 0.5, 14, -dx / d, -dz / d);
-        hero.vel.x -= (dx / d) * 4.5; hero.vel.z -= (dz / d) * 4.5;
-        if (!tasks.block) { tasks.block = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
-      } else hero.hurt(thresher.x, thresher.z, G);
-    }
-  }
+  // Ein Schlag trifft den Helden, ausser er rollt weg oder hält den Schild in die richtige Richtung
+  const struck = (from, reach) => {
+    const dx = from.x - hero.pos.x, dz = from.z - hero.pos.z, d = Math.hypot(dx, dz) || 1;
+    if (!(d < reach && hero.pos.y < 1.3 && hero.inv <= 0 && !hero.frozen)) return;
+    if (hero.dodging) {
+      slowmo = 0.35; ui.toast('Ausgewichen!'); audio.lock();
+      if (!tasks.dodge) { tasks.dodge = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
+    } else if (hero.shielding && Math.abs(angDiff(hero.yaw, Math.atan2(dx, dz))) < 1.45) {
+      audio.clang(); cam.shake = Math.max(cam.shake, 0.2); hitStop = 0.06; ui.toast('Geblockt!');
+      fx.burst('spark', hero.pos.x + (dx / d) * 0.5, hero.pos.y + 0.95, hero.pos.z + (dz / d) * 0.5, 14, -dx / d, -dz / d);
+      hero.vel.x -= (dx / d) * 4.5; hero.vel.z -= (dz / d) * 4.5;
+      if (!tasks.block) { tasks.block = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
+    } else hero.hurt(from.x, from.z, G);
+  };
+  if (thresher.update(gdt, fx, hero) === 'swing') struck(thresher, thresher.reach + 0.25);
+  for (const c of critters) if (c.update(gdt, fx, hero, stage >= 5 && !hero.frozen) === 'bite') struck(c, 1.75);
   guardian.update(gdt, fx, cam);
   npc.update(gdt, hero);
   for (const f of flowers) f.update(gdt);
@@ -368,6 +372,6 @@ loaded.then(() => document.body.classList.remove('loading'));
 // Für Tests
 window.__g = {
   get hero() { return hero; }, get stage() { return stage; }, get got() { return got; }, get hearts() { return hearts; }, get bellMode() { return bellMode; },
-  get quality() { return quality; }, G, cam, input, ui, world, npc, dummies, thresher, guardian, flowers, crystals, tasks, bird, fx,
+  get quality() { return quality; }, G, cam, input, ui, world, npc, dummies, thresher, critters, guardian, flowers, crystals, tasks, bird, fx,
   look, loaded, start, setStage, talk, enterBell, exitBell, ringBell, weckruf, toggleTarget, renderer, scene, camera
 };

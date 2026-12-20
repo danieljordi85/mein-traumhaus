@@ -26,17 +26,17 @@
   const paw = (k, c, s) => `<svg viewBox="0 0 100 92" width="${s}" height="${s}" fill="${c}" stroke="${c}">${PAW[k]}</svg>`;
 
   /* ===================== dk1: die leere Keksdose ===================== */
-  const cw = ew(CNT), JX = CNT.base.l + cw * 0.72, JY = CNT.base.t + 34;
-  const jar = $('div', 'ez-o ez-jar', floors[0]); jar.style.cssText = `left:${JX - 34}px;top:${JY - 62}px;width:68px;height:62px;z-index:665`; jar.dataset.act = 'ezdose'; jar.dataset.x = JX;
-  jar.innerHTML = '<svg viewBox="0 0 68 62"><g transform="rotate(-70 34 40)"><rect x="12" y="10" width="44" height="46" rx="10" fill="rgba(230,245,255,.75)" stroke="#9cc4dc" stroke-width="3"/><rect x="8" y="4" width="52" height="10" rx="5" fill="#e07aa8"/></g><circle cx="56" cy="56" r="3" fill="#c98a4a"/><circle cx="62" cy="58" r="2" fill="#c98a4a"/><circle cx="48" cy="59" r="2.4" fill="#c98a4a"/></svg>';
-  const JR = [JX - 40, JY - 70, 80, 74];
+  const cw = ew(CNT), JX = CNT.base.l + cw * 0.86, JY = WALL + 34;
+  const jar = $('div', 'ez-o ez-jar', floors[0]); jar.style.cssText = `left:${JX - 44}px;top:${JY - 49}px;width:88px;height:49px;z-index:${WALL + 26}`; jar.dataset.act = 'ezdose'; jar.dataset.x = JX;
+  jar.innerHTML = '<img src="img/ez_o_dose.webp" draggable="false">';
+  const JR = [JX - 44, JY - 48, 88, 54];
   const OPTS = ['katze', 'hund', 'vogel', 'hase'];
   const V1 = GV('ez_dose');
   const T1 = { start: 'Oh nein! Die Keksdose ist leer! Wer hat die Kekse geklaut? Schau dir die Spur auf der Theke an.', ok: 'Das ist eine Hundespur! Aber wo sind die Kekse jetzt? Folge den Krümeln!' };
   function doseStart() {
     const me = V1.reset(), st = V1.st; seen('dk'); E.focus('dk1');
     const top = $('div', 'ez-dk-top', st);
-    top.innerHTML = '<div class="jar">🫙</div><div class="cr">' + '<i></i>'.repeat(9) + '</div><div class="pr">' + paw('hund', '#7a5230', 150) + '</div>';
+    top.innerHTML = '<div class="jar"><img src="img/ez_o_dose.webp" draggable="false"></div><div class="cr">' + '<i></i>'.repeat(9) + '</div><div class="pr">' + paw('hund', '#7a5230', 150) + '</div>';
     const card = $('div', 'ez-dk-card', st); card.innerHTML = '<b>Spurenkarte</b>';
     const row = $('div', 'row', card);
     OPTS.forEach((k) => {

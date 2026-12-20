@@ -244,7 +244,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   /* ===================== ⭐ Die lila Taschenlampe und die unsichtbare Schrift ===================== */
   const BED = (SPR.bed_canopy || []).find((e) => e.parentNode === floors[1]);
   const LX_ = BED ? BED.base.l + parseFloat(BED.style.width) - 70 : 960, LY_ = WALL + 40;
-  const lamp = $('div', 'ez-lamp', floors[1]); lamp.style.cssText = `left:${LX_ - 40}px;top:${LY_ - 26}px;z-index:${WALL + 40}`; lamp.innerHTML = lampSvg(); lamp.dataset.act = 'ezlamp'; lamp.dataset.x = LX_;
+  const lamp = $('div', 'ez-lamp', floors[1]); lamp.style.cssText = `left:${LX_ - 40}px;top:${LY_ - 26}px;z-index:${WALL + 40}`; lamp.innerHTML = '<img src="img/ez_o_uvlampe.webp" draggable="false">'; lamp.dataset.act = 'ezlamp'; lamp.dataset.x = LX_;
   function lampSvg() { return '<svg viewBox="0 0 90 44"><rect x="4" y="12" width="52" height="20" rx="8" fill="#7a4bd0"/><rect x="10" y="15" width="6" height="14" rx="2" fill="#a988ef"/><path d="M56 8h14l10-4v36l-10-4H56z" fill="#5a2fa8"/><ellipse cx="80" cy="22" rx="5" ry="18" fill="#d8c4ff"/><rect x="24" y="16" width="14" height="12" rx="3" fill="#f2b51c"/></svg>'; }
   const lampSet = () => { lamp.style.display = EZ.uvl ? 'none' : ''; uvBtn.classList.toggle('have', !!EZ.uvl); };
   const uvBtn = $('div', '', stage); uvBtn.id = 'ez-uvbtn'; uvBtn.innerHTML = lampSvg();
@@ -294,7 +294,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
     [1, TED ? TED.base.l + parseFloat(TED.style.width) + 8 : 1910, WALL + 30, 640],
     [2, UNI ? UNI.base.l + parseFloat(UNI.style.width) - 60 : 1620, WALL + 46, 660]];
   const nPz = () => [0, 1, 2, 3].filter((i) => (EZ.pz || 0) & (1 << i)).length;
-  const scrap = (i) => `<svg viewBox="0 0 64 56"><path d="M4 8l14-4 10 5 12-6 20 4-3 16 5 10-6 18-18 2-10-4-14 4-8-6 3-14-5-12z" fill="#fff6dc" stroke="#d9b77a" stroke-width="2.5"/><g transform="translate(18 12) scale(.5)" fill="#2fa84f">${SYM.blatt[1]}</g></svg>`;
+  const scrap = (i) => `<svg viewBox="0 0 64 56"><image href="img/ez_o_fetzen.webp" x="0" y="0" width="64" height="56" preserveAspectRatio="none"/><g transform="translate(18 12) scale(.5)" fill="#2fa84f">${SYM.blatt[1]}</g></svg>`;
   const pEls = PIECES.map(([f, x, y, z], i) => {
     const e = $('div', 'ez-scrap', floors[f]); e.style.cssText = `left:${x - 26}px;top:${y - 44}px;z-index:${z}`; e.innerHTML = scrap(i); e.dataset.act = 'ezscrap'; e.dataset.x = x; e.dataset.i = i;
     e.style.transform = `rotate(${[-14, 9, -6, 16][i]}deg)`; return e; });

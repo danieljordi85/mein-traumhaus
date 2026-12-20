@@ -5,7 +5,7 @@
    2. Villa: gemalte Marmorsäulen decken die Kanten zwischen den Zimmerbildern ab.
    3. Startbildschirm mit grossem Titelbild (wie beim Element-Hund), sprachabhängig über den Ordnernamen. */
 (function () {
-  const PL = /przygoda/.test(location.pathname);
+  const PL = document.documentElement.lang === 'pl' || /przygoda/.test(location.pathname);
   const css = document.createElement('style');
   css.textContent = `
 .ez-glsm{gap:5px!important}

@@ -32,10 +32,12 @@ export async function loadCritters() {
   };
 }
 
-export function makeMon(name, size) {
+// Eigenes Material für ein besonderes Wesen (zum Beispiel den moosgrünen Brummbart)
+export const monMat = (name) => mats[name].clone();
+export function makeMon(name, size, mat) {
   const root = new THREE.Group(), rig = cloneRig(src[name]);
   rig.scale.setScalar(size); root.add(rig);
-  rig.traverse((o) => { if (o.isMesh) { o.material = mats[name]; o.castShadow = true; o.frustumCulled = false; } });
+  rig.traverse((o) => { if (o.isMesh) { o.material = mat || mats[name]; o.castShadow = true; o.frustumCulled = false; } });
   const mixer = new THREE.AnimationMixer(rig), acts = {}; let cur = null;
   // nur die Spuren behalten, deren Knochen dieses Wesen wirklich hat (der Knorz hat mehr Knochen als die anderen)
   if (!own[name]) {
@@ -68,7 +70,7 @@ function blobMat() {
     const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64); blobTex = new THREE.CanvasTexture(c);
   }
-  return new THREE.MeshBasicMaterial({ map: blobTex, color: 0x1a2416, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  return new THREE.MeshBasicMaterial({ map: blobTex, color: 0x1a2416, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
 }
 export class Critter {
   constructor(scene, world, kind, x, z) {
@@ -83,6 +85,11 @@ export class Critter {
     this.m.play('Idle'); this.m.mixer.update(Math.random() * 2);
     this.place();
   }
+  // Schlafende Helfer (für den Kampf gegen Brummbart): unsichtbar, bis sie gerufen werden
+  sleepNow() { this.dormant = true; this.alive = false; this.col.off = true; this.m.root.visible = false; this.blob.visible = false; }
+  wakeNow() { this.dormant = false; this.alive = true; this.hp = this.K.hp; this.state = 'idle'; this.t = 0.6; this.grow = 0; this.x = this.hx; this.z = this.hz; this.col.off = false; this.m.root.visible = true; this.m.play('Idle', { restart: true }); this.place(); }
+  // verpufft sofort und kommt nicht wieder
+  vanish(fx) { if (this.dormant) return; if (this.state !== 'gone') { fx.burst('sparkle', this.x, 0.5, this.z, 16); } this.sleepNow(); }
   place() {
     const y = Math.max(0, heightAt(this.x, this.z));
     this.m.root.position.set(this.x, y - 0.05, this.z); this.m.root.rotation.y = this.yaw; this.col.x = this.x; this.col.z = this.z;
@@ -103,6 +110,10 @@ export class Critter {
   // gibt 'bite' zurück, wenn das Wesen gerade zuschnappt
   update(dt, fx, hero, active) {
     const m = this.m; let event = null;
+    if (this.dormant) return null;
+    // weit weg: ausruhen und nichts zeichnen (spart Rechenzeit)
+    if (this.state === 'idle' && Math.hypot(hero.pos.x - this.x, hero.pos.z - this.z) > 46) { if (m.root.visible) { m.root.visible = false; this.blob.visible = false; } return null; }
+    if (this.state !== 'gone' && !m.root.visible) m.root.visible = true;
     this.t -= dt;
     if (this.state === 'gone') {
       const far = Math.hypot(hero.pos.x - this.hx, hero.pos.z - this.hz) > 14;

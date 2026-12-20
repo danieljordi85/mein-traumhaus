@@ -85,7 +85,7 @@ body.moved #joy-hint, body.nontouch #joy-hint { opacity: 0; }
 #btn-roll { right: calc(var(--b) * 1.42); bottom: calc(var(--b) * 1.12); }
 #btn-shield { right: calc(var(--b) * .22); bottom: calc(var(--b) * 1.52); }
 #btn-bell { right: calc(var(--b) * 2.4); bottom: calc(var(--b) * 1.75); width: calc(var(--b) * .86); height: calc(var(--b) * .86); background: #fff3cf; border-color: var(--brass-d); font-size: calc(var(--b) * .4); }
-#btn-bell[hidden] { display: none; }
+#btn-bell[hidden], .pick[hidden] { display: none; }
 body.locked #btn-target { background: var(--brass); }
 body.bellmode #pad, body.bellmode #joy-hint { opacity: .25; pointer-events: none; }
 body.bellmode #pad button { pointer-events: none; }
@@ -145,7 +145,7 @@ body.loading .picks { opacity: .45; pointer-events: none; }
 
 <div id="hud">
   <div class="bar top"></div><div class="bar bottom"></div>
-  <div id="stats"><div id="hearts"></div><div id="crystals">💎 0/6</div></div>
+  <div id="stats"><div id="hearts"></div><div id="crystals">💎 0/12</div></div>
   <div id="objective"><div id="obj-text"></div><ul id="obj-tasks"></ul></div>
   <div id="topright">
     <button class="chip" id="btn-tip" data-btn="tip" type="button">🐦 Tipp</button>
@@ -179,14 +179,15 @@ body.loading .picks { opacity: .45; pointer-events: none; }
 
 <div class="overlay" id="start">
   <div class="panel">
-    <p class="sub">Gefühls-Probe</p>
+    <p class="sub">Stufe 1 · Der verstummte Wald</p>
     <h1>Das Lied der fünf Glocken</h1>
-    <p>Ein Morgen in Glockenau. Lauf herum, üb an den Strohpuppen und weck den Steinwächter am Tor.</p>
+    <p>Die Stille hat den Flüsterwald eingeschläfert. Lern beim Glöckner das Kämpfen und Läuten, dann zieh los und weck die Waldglocke.</p>
     <p id="turn">📱 Dreh das Gerät quer, dann hast du mehr Platz.</p>
     <p id="loading">⏳ Die Welt wird aufgebaut ...</p>
     <div class="picks">
       <button class="pick" id="pick-flurin" type="button">Flurin<small>mit blonden Haaren</small></button>
       <button class="pick" id="pick-ladina" type="button">Ladina<small>mit langen Haaren</small></button>
+      <button class="pick" id="resume" type="button" hidden>▶️ Weiterspielen<small>dort, wo du aufgehört hast</small></button>
     </div>
     <ul class="keys">
       <li>👈 Linker Daumen: laufen</li>
@@ -200,10 +201,10 @@ body.loading .picks { opacity: .45; pointer-events: none; }
 <div class="overlay hide" id="end">
   <div class="panel">
     <p class="sub">Geschafft</p>
-    <h1>Das war die Gefühls-Probe</h1>
-    <p>Vor dir liegt die Weite Matte. Hier beginnt später das grosse Abenteuer.</p>
-    <p><b>Wie hat es sich angefühlt?</b> Laufen, Kamera, Zielfixierung, Rolle, Schild und Glöckchen. Sag es Claude, dann wird es noch besser.</p>
-    <div class="picks"><button class="pick" id="end-close" type="button">Weiter herumlaufen<small>Es gibt 6 Bergkristalle im Dorf</small></button></div>
+    <h1>Der Flüsterwald ist erwacht!</h1>
+    <p>Du hast Brummbart beruhigt und die erste der vier stummen Glocken geweckt. Die Vögel singen wieder.</p>
+    <p><b>Das war Stufe 1.</b> Als Nächstes geht es zum Spiegelsee. Sag Claude, was dir gefallen hat und was noch besser werden soll.</p>
+    <div class="picks"><button class="pick" id="end-close" type="button">Weiter herumlaufen<small>Es gibt 12 Bergkristalle</small></button></div>
   </div>
 </div>
 

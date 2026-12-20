@@ -198,6 +198,8 @@ export class Guardian {
     }
   }
   wake() { if (this.state === 'sleep') { this.state = 'waking'; this.t = 0; audio.rumble(); } }
+  // schon zur Seite gegangen (beim Weiterspielen)
+  skip() { if (this.state === 'rest') return; this.state = 'rest'; this.x += 7.4; this.z -= 3.2; this.col.x = this.x; this.col.z = this.z; this.g.rotation.y = -0.5; }
   moveAside() { this.state = 'moving'; this.t = 0; this.fromX = this.x; this.fromZ = this.z; this.stepT = 0; }
   update(dt, fx, cam) {
     this.time += dt; this.t += dt;

@@ -12,6 +12,7 @@ import { UI } from './ui.js';
 import { audio } from './audio.js';
 import { Dummy, Thresher, Guardian, Npc, SleepFlower, Crystal, Bird } from './things.js';
 import { angDiff, clamp } from './util.js';
+import { Stage1 } from './stage1.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
@@ -75,7 +76,7 @@ const targets = [...dummies, thresher, ...critters];
 const guardian = new Guardian(scene, world, 0, 30.2);
 const flowers = [new SleepFlower(scene, -6.5, -13.5), new SleepFlower(scene, 6, 23.5), new SleepFlower(scene, -25, 1.5)];
 const crystals = [new Crystal(scene, -22, 2.1, 14), new Crystal(scene, -22.2, 1.0, 24.9), new Crystal(scene, -10.95, 2.0, -12.4)];
-const TOTAL = 6;
+const TOTAL = 12;
 const bird = new Bird(scene);
 let hero = new Hero(scene, 'flurin');
 
@@ -108,7 +109,56 @@ const G = {
   }
 };
 
+// Ein Schlag trifft den Helden, ausser er rollt weg oder hält den Schild in die richtige Richtung
+function struck(from, reach) {
+  const dx = from.x - hero.pos.x, dz = from.z - hero.pos.z, d = Math.hypot(dx, dz) || 1;
+  if (!(d < reach && hero.pos.y < 1.3 && hero.inv <= 0 && !hero.frozen)) return;
+  if (hero.dodging) {
+    slowmo = 0.35; ui.toast('Ausgewichen!'); audio.lock();
+    if (!tasks.dodge) { tasks.dodge = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
+  } else if (hero.shielding && Math.abs(angDiff(hero.yaw, Math.atan2(dx, dz))) < 1.45) {
+    audio.clang(); cam.shake = Math.max(cam.shake, 0.2); hitStop = 0.06; ui.toast('Geblockt!');
+    fx.burst('spark', hero.pos.x + (dx / d) * 0.5, hero.pos.y + 0.95, hero.pos.z + (dz / d) * 0.5, 14, -dx / d, -dz / d);
+    hero.vel.x -= (dx / d) * 4.5; hero.vel.z -= (dz / d) * 4.5;
+    if (!tasks.block) { tasks.block = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
+  } else hero.hurt(from.x, from.z, G);
+}
+
+// Stufe 1: Weite Matte, Flüsterwald, Mooshalle
+const s1 = new Stage1({
+  scene, world, fx, ui, cam, bird, G, critters, targets, crystals, after, wait, struck, lite: LITE,
+  get hero() { return hero; }, get stage() { return stage; },
+  setStage: (n) => setStage(n), refresh: () => refreshObjective(), exitBell: () => exitBell(), done: () => finishStage1()
+});
+// Alles, wo der grosse Knopf etwas anderes macht als schlagen: reden, öffnen, anzünden
+const spots = [{ x: npc.x, z: npc.z, y: 2.08, r: 3.1, label: '💬 Reden', btn: 'Reden', ok: () => true, act: () => talk(), tip: 'Tipp auf die Sprechblase beim Glöckner oder unten rechts auf Reden.' }, ...s1.spots];
+let spot = null, spotLabel = '';
+
+// Spielstand: wird bei jedem Schritt der Geschichte gemerkt, damit man später weiterspielen kann
+const SAVE = 'glocken_v1';
+let who = 'flurin';
+const flw = [0, 0, 0];   // Schlafblumen: 0 schläft, 1 wach, 2 Kristall eingesammelt
+function save() {
+  if (stage < 1) return;
+  try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, who, stage, flw, taken: crystals.map((c, i) => (c.taken && c.flower === undefined ? i : -1)).filter((i) => i >= 0) })); } catch (e) { /* kein Speicher: dann eben ohne */ }
+}
+function loadSave() {
+  try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); return d && d.v === 1 && d.stage >= 1 ? d : null; } catch (e) { return null; }
+}
+
+function aim() {
+  const n = stage;
+  arrow.visible = n >= 0 && n < 13;
+  if (n === 0 || n === 2) arrowAt.set(npc.x, 2.75, npc.z);
+  else if (n === 1) arrowAt.set(16, 3.6, 15);
+  else if (n === 3) arrowAt.set(0, 5.3, 29.6);
+  else if (n === 4) arrowAt.set(0, 2.6, 45.5);
+  else if (n >= 5) { const a = s1.arrow(); arrow.visible = !!a; if (a) arrowAt.set(a[0], a[1], a[2]); }
+}
+
 function refreshObjective() {
+  aim();
+  if (stage >= 5) { const [t, list] = s1.objective(); ui.objective(t, list); return; }
   if (stage === 0) ui.objective('Lauf zum Glöckner beim Turm (gelber Pfeil) und tipp auf Reden');
   else if (stage === 1) ui.objective('Üb auf dem Schwingplatz', [
     { label: 'Ziel fixieren', done: tasks.lock },
@@ -118,17 +168,12 @@ function refreshObjective() {
   else if (stage === 2) ui.objective('Geh zurück zum Glöckner und tipp auf Reden');
   else if (stage === 3) ui.objective('Weck den Steinwächter am Nordtor');
   else if (stage === 4) ui.objective('Geh durch das Tor zum Aussichtspunkt');
-  else if (stage === 5) ui.objective(got >= TOTAL ? 'Alle Bergkristalle gefunden!' : 'Finde alle Bergkristalle im Dorf');
 }
 
 function setStage(n) {
   stage = n;
   refreshObjective();
-  arrow.visible = n >= 0 && n < 5;
-  if (n === 0 || n === 2) arrowAt.set(npc.x, 2.75, npc.z);
-  else if (n === 1) arrowAt.set(16, 3.6, 15);
-  else if (n === 3) arrowAt.set(0, 5.3, 29.6);
-  else if (n === 4) arrowAt.set(0, 2.6, 45.5);
+  save();
 }
 
 function checkTasks() {
@@ -149,7 +194,7 @@ function showTip() {
   } else if (stage === 2) t = 'Der Glöckner hat etwas für dich. Folge dem gelben Pfeil zum Turm.';
   else if (stage === 3) t = 'Der Steinwächter schläft im Nordtor. Stell dich vor ihn, tipp auf das Glöckchen und läute: zweimal schnell, kleine Pause, einmal.';
   else if (stage === 4) t = 'Das Tor ist frei! Lauf hindurch bis zum Aussichtspunkt.';
-  else t = got >= TOTAL ? 'Du hast alles gefunden. Stark!' : 'Es fehlen noch Bergkristalle. Schau auf der Steinterrasse, auf den Kisten und bei den lila Schlafblumen. Die Blumen weckst du mit dem Weckruf.';
+  else t = s1.tip();
   ui.tip(t);
 }
 
@@ -221,11 +266,13 @@ function weckruf() {
   ui.toast('✨ Weckruf!'); audio.success();
   fx.ring(P.x, P.y + 0.1, P.z, 0xfff3c4, 11, 1.4, 0.8);
   fx.ring(P.x, P.y + 0.1, P.z, 0xffd23c, 7, 1.1, 0.6);
-  for (const f of flowers) {
+  flowers.forEach((f, i) => {
     if (Math.hypot(f.x - P.x, f.z - P.z) < 11 && f.wake()) {
-      after(0.9, () => { crystals.push(new Crystal(scene, f.x, 0, f.z + 0.75)); fx.burst('sparkle', f.x, 0.6, f.z, 12); });
+      flw[i] = 1;
+      after(0.9, () => { const c = new Crystal(scene, f.x, 0, f.z + 0.75); c.flower = i; crystals.push(c); fx.burst('sparkle', f.x, 0.6, f.z, 12); });
     }
-  }
+  });
+  s1.weckruf(P.x, P.z);
   if (guardian.state === 'sleep' && Math.hypot(guardian.x - P.x, guardian.z - P.z) < 12) after(0.5, wakeGuardian);
 }
 async function wakeGuardian() {
@@ -250,17 +297,41 @@ async function finish() {
   ui.title('Die Weite Matte', 4); audio.success();
   await wait(4.4);
   cam.cine = null; hero.frozen = null;
-  $('end').classList.remove('hide');
+  ui.tip('Dort hinten liegt der Flüsterwald. Er ist ganz still geworden. Folge dem Weg über die Brücke!', 8);
+}
+function finishStage1() {
+  after(1.2, () => $('end').classList.remove('hide'));
 }
 
-function start(variant) {
-  audio.unlock(); audio.startMusic();
+// An eine Stelle der Geschichte springen (beim Weiterspielen und für die Tests)
+function jump(n, d = {}) {
+  if (n === 11) n = 10;                                   // mitten im Kampf: noch einmal vor der Glockenhalle anfangen
+  if (n >= 3) { hero.hasBell = true; ui.bellButton(true); }
+  if (n >= 4) guardian.skip();
+  (d.taken || []).forEach((i) => { const c = crystals[i]; if (c && !c.taken) { c.taken = true; c.m.visible = false; got++; } });
+  (d.flw || []).forEach((v, i) => {
+    flw[i] = v; if (!v) return;
+    flowers[i].wake();
+    if (v === 2) got++; else { const c = new Crystal(scene, flowers[i].x, 0, flowers[i].z + 0.75); c.flower = i; crystals.push(c); }
+  });
+  ui.crystals(got, TOTAL);
+  if (n >= 5) {
+    s1.restore(n);
+    const [x, z, yaw] = s1.spawn(n);
+    hero.pos.set(x, 0, z); hero.yaw = yaw; cam.yaw = yaw; cam.focus.set(x, 1.2, z); bird.pos.set(x + 1, 2, z - 1);
+  }
+  setStage(n);
+}
+
+function start(variant, resume) {
+  audio.unlock(); audio.startMusic(); who = variant;
   if (variant !== 'flurin') { scene.remove(hero.m.root); hero = new Hero(scene, variant); }
   $('start').classList.add('hide');
   ui.showHud(true); ui.hearts(3, 3); ui.crystals(0, TOTAL);
   cam.cine = null; cam.yaw = 0; cam.pitch = 0.34; cam.distCur = 5.8;
   cam.focus.set(hero.pos.x, 1.2, hero.pos.z);
   bird.pos.set(hero.pos.x + 3, 4, hero.pos.z - 2);
+  if (resume) { jump(resume.stage, resume); ui.title(resume.stage >= 10 ? 'Die Glockenhalle' : resume.stage >= 8 ? 'Die Mooshalle' : resume.stage >= 6 ? 'Der Flüsterwald' : resume.stage >= 5 ? 'Die Weite Matte' : 'Glockenau'); after(2.6, () => showTip()); return; }
   setStage(0);
   ui.title('Glockenau');
   const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -272,6 +343,12 @@ function start(variant) {
 $('pick-flurin').addEventListener('click', () => start('flurin'));
 $('pick-ladina').addEventListener('click', () => start('ladina'));
 $('end-close').addEventListener('click', () => $('end').classList.add('hide'));
+// Weiterspielen, wenn es einen Spielstand gibt
+const saved = loadSave();
+if (saved) {
+  $('resume').hidden = false;
+  $('resume').addEventListener('click', () => start(saved.who === 'ladina' ? 'ladina' : 'flurin', saved));
+}
 $('btn-mute').addEventListener('click', () => { audio.unlock(); audio.setMuted(!audio.muted); $('btn-mute').textContent = audio.muted ? '🔇' : '🔊'; });
 $('bell-big').addEventListener('pointerdown', (e) => { e.preventDefault(); if (bellMode) ringBell(); });
 $('bell-demo').addEventListener('click', () => { if (bellMode) bellDemo(); });
@@ -280,9 +357,9 @@ $('bell-close').addEventListener('click', exitBell);
 const fake = { cam: { x: 0, y: 0 } };
 let perfT = 0, perfN = 0, lastRaw = performance.now();
 let wasTalk = false, talkTip = false; const talkV = new THREE.Vector3(), talkEl = $('talk');
-let last = performance.now();
+let last = performance.now(), frameNo = 0;
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); frameNo++;
   const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
   time += dt;
   // Läuft das Bild zu langsam, wird es in kleinen Schritten etwas unschärfer statt ruckelig.
@@ -307,6 +384,7 @@ function frame(now) {
     for (const f of flowers) f.update(dt);
     for (const c of crystals) c.update(dt, { pos: { x: 999, y: 0, z: 999 } }, fx);
     bird.update(dt, hero, null);
+    s1.update(dt);
     cam.update(dt, hero, fake, null, world);
     fx.update(dt);
     look.render(scene, camera);
@@ -319,7 +397,9 @@ function frame(now) {
   else if (slowmo > 0) { slowmo -= dt; gdt = dt * 0.4; }
 
   // Knöpfe, die das Spiel selber auswertet
-  const talkable = npc.near && hero.state === 'free' && hero.grounded && !hero.frozen;
+  spot = null;
+  if (hero.state === 'free' && hero.grounded && !hero.frozen) for (const q of spots) if (Math.hypot(hero.pos.x - q.x, hero.pos.z - q.z) < q.r && q.ok()) { spot = q; break; }
+  const talkable = !!spot;
   if (ui.dialogOpen) {
     if (input.take('action')) ui.advance();
     input.pressed.clear();
@@ -333,18 +413,19 @@ function frame(now) {
     if (input.take('target')) toggleTarget();
     if (input.take('tip')) showTip();
     if (input.take('bell') && hero.hasBell && hero.state === 'free' && hero.grounded) enterBell();
-    if (talkable && input.take('action')) talk();
+    if (talkable && input.take('action')) spot.act();
   }
   G.actionIsAttack = !talkable && !ui.dialogOpen && !bellMode;
-  ui.action(ui.dialogOpen ? 'Weiter' : bellMode ? 'Läuten' : talkable ? 'Reden' : 'Schlag');
+  ui.action(ui.dialogOpen ? 'Weiter' : bellMode ? 'Läuten' : talkable ? spot.btn : 'Schlag');
   // Sprechblase über dem Glöckner: antippen geht genauso wie der Knopf unten rechts
   const canTalk = talkable && !ui.dialogOpen && !bellMode;
   if (canTalk !== wasTalk) {
     wasTalk = canTalk; document.body.classList.toggle('cantalk', canTalk);
-    if (canTalk && !talkTip) { talkTip = true; ui.tip('Tipp auf die Sprechblase beim Glöckner oder unten rechts auf Reden.', 6); }
+    if (canTalk && !talkTip && spot.tip) { talkTip = true; ui.tip(spot.tip, 6); }
   }
   if (canTalk) {
-    talkV.set(npc.x, 2.08, npc.z).project(camera);
+    if (spotLabel !== spot.label) { spotLabel = spot.label; talkEl.firstElementChild.textContent = spot.label; }
+    talkV.set(spot.x, spot.y, spot.z).project(camera);
     const tx = clamp((talkV.x * 0.5 + 0.5) * window.innerWidth, 70, window.innerWidth - 70), ty = clamp((-talkV.y * 0.5 + 0.5) * window.innerHeight, 110, window.innerHeight - 60);
     talkEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) translate(-50%, -100%)`;
   }
@@ -356,30 +437,18 @@ function frame(now) {
   if (G.lock && (!G.lock.alive || Math.hypot(G.lock.x - hero.pos.x, G.lock.z - hero.pos.z) > 17)) { G.lock = null; ui.lock(false); }
 
   for (const d of dummies) d.update(gdt, fx);
-  // Ein Schlag trifft den Helden, ausser er rollt weg oder hält den Schild in die richtige Richtung
-  const struck = (from, reach) => {
-    const dx = from.x - hero.pos.x, dz = from.z - hero.pos.z, d = Math.hypot(dx, dz) || 1;
-    if (!(d < reach && hero.pos.y < 1.3 && hero.inv <= 0 && !hero.frozen)) return;
-    if (hero.dodging) {
-      slowmo = 0.35; ui.toast('Ausgewichen!'); audio.lock();
-      if (!tasks.dodge) { tasks.dodge = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
-    } else if (hero.shielding && Math.abs(angDiff(hero.yaw, Math.atan2(dx, dz))) < 1.45) {
-      audio.clang(); cam.shake = Math.max(cam.shake, 0.2); hitStop = 0.06; ui.toast('Geblockt!');
-      fx.burst('spark', hero.pos.x + (dx / d) * 0.5, hero.pos.y + 0.95, hero.pos.z + (dz / d) * 0.5, 14, -dx / d, -dz / d);
-      hero.vel.x -= (dx / d) * 4.5; hero.vel.z -= (dz / d) * 4.5;
-      if (!tasks.block) { tasks.block = true; if (stage === 1) { refreshObjective(); checkTasks(); } }
-    } else hero.hurt(from.x, from.z, G);
-  };
   if (thresher.update(gdt, fx, hero) === 'swing') struck(thresher, thresher.reach + 0.25);
   for (const c of critters) if (c.update(gdt, fx, hero, stage >= 5 && !hero.frozen) === 'bite') struck(c, 1.75);
   guardian.update(gdt, fx, cam);
   npc.update(gdt, hero);
   for (const f of flowers) f.update(gdt);
+  s1.update(gdt);
   for (const c of crystals) {
     if (c.update(gdt, hero, fx)) {
+      if (c.flower !== undefined) flw[c.flower] = 2;
+      save();
       got++; ui.crystals(got, TOTAL); audio.pickup();
       if (got >= TOTAL) { ui.toast('Alle Kristalle gefunden!', 2.4); audio.success(); }
-      if (stage === 5) refreshObjective();
     }
   }
   if (stage === 4 && hero.pos.z > 42.5) finish();
@@ -393,7 +462,7 @@ function frame(now) {
   if (arrow.visible) {
     arrow.position.set(arrowAt.x, arrowAt.y + Math.sin(time * 3.2) * 0.18, arrowAt.z);
     arrow.rotation.y = time * 2.2;
-    const near = Math.hypot(arrowAt.x - hero.pos.x, arrowAt.z - hero.pos.z) < (stage === 1 ? 9.5 : 3.2);
+    const near = Math.hypot(arrowAt.x - hero.pos.x, arrowAt.z - hero.pos.z) < (stage === 1 ? 9.5 : stage >= 5 ? 4.5 : 3.2);
     arrow.scale.setScalar(near ? (stage === 1 ? 0.001 : 0.55) : 1);
   }
 
@@ -407,9 +476,14 @@ requestAnimationFrame(frame);
 
 loaded.then(() => document.body.classList.remove('loading'));
 
+// ?st=8: gleich an einer Stelle der Geschichte anfangen (für Bilder und Tests)
+const ST = +new URLSearchParams(location.search).get('st');
+if (ST) loaded.then(() => start('flurin', { stage: ST }));
+
+
 // Für Tests
 window.__g = {
   get hero() { return hero; }, get stage() { return stage; }, get got() { return got; }, get hearts() { return hearts; }, get bellMode() { return bellMode; },
   get quality() { return quality; }, get level() { return level; }, set level(v) { level = v; applyLevel(); }, G, cam, input, ui, world, npc, dummies, thresher, critters, guardian, flowers, crystals, tasks, bird, fx,
-  look, loaded, start, setStage, talk, enterBell, exitBell, ringBell, weckruf, toggleTarget, renderer, scene, camera
+  look, loaded, start, setStage, s1, jump, get spot() { return spot; }, get frame() { return frameNo; }, talk, enterBell, exitBell, ringBell, weckruf, toggleTarget, renderer, scene, camera
 };

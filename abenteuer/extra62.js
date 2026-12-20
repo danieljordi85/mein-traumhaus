@@ -43,7 +43,7 @@
   const tub = $('div', 'vl-tub', FL); tub.style.cssText = `left:${P3 + 370}px;top:352px;width:400px;height:86px`;
   for (let i = 0; i < 22; i++) { const b = $('i', '', tub); b.style.left = 4 + Math.random() * 92 + '%'; b.style.animationDelay = -Math.random() * 2 + 's'; b.style.animationDuration = 1.2 + Math.random() * 1.2 + 's'; }
   let jets = false, jetT = 0;
-  const jetsSet = (on) => { jets = on; tub.classList.toggle('on', on); clearInterval(jetT); if (on) { V.noise(1.2, 0.03, 300); jetT = setInterval(() => { if (G.f === F) V.noise(1.1, 0.025, 300); }, 1000); } };
+  const jetsSet = (on) => { jets = on; tub.classList.toggle('on', on); clearInterval(jetT); if (on) { const t0 = Date.now(); V.noise(1.2, 0.03, 300); jetT = setInterval(() => { if (G.f !== F || G.sit !== tubSeat || Date.now() - t0 > 20000) { jetsSet(false); return; } V.noise(1.1, 0.025, 300); }, 1000); } };
   const tubSeat = V.seat(F, P3 + 330, 340, 470, 200, P3 + 600, 548, 0.84, () => { if (!jets) jetsSet(true); fx('🫧', P3 + 600, 330, F, 4); });
   tubSeat.dataset.act = 'vltub';
   ACT.vltub = (x, el) => { if (G.sit === el && jets) { jetsSet(false); tone(330, 0.2, 'sine', 0.05); return; } ACT.vlsit(x, el); };

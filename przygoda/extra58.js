@@ -250,11 +250,13 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   const uvBtn = $('div', '', stage); uvBtn.id = 'ez-uvbtn'; uvBtn.innerHTML = lampSvg();
   const dark = $('div', '', stage); dark.id = 'ez-uvdark';
   let UVON = false;
-  const UVT = { find: 'Latarka z fioletowym światłem! Dzięki niej zobaczysz tajne znaki. Dotknij latarki na dole.' };
+  const uvTag = $('div', '', stage); uvTag.id = 'ez-uvtag'; uvTag.innerHTML = '<img src="img/ez_o_uvlampe.webp" draggable="false"><span>Fioletowe światło</span>';
+  const uvHand = $('img', '', stage); uvHand.id = 'ez-uvhand'; uvHand.src = 'img/ez_o_uvlampe.webp'; uvHand.draggable = false;
+  const UVT = { find: 'Latarka z fioletowym światłem! Dzięki niej zobaczysz tajne znaki. Dotknij latarki na dole.' , on: 'Fioletowe światło jest włączone! Chodź powoli i szukaj świecących tajnych znaków.' };
   ACT.ezlamp = (x) => walkTo(x - 60, 700, () => {
     if (!free() || G.f !== 1 || EZ.uvl) return; G.face = 1; EZ.uvl = 1; keep(); lampSet(); api.focus('uv'); chime(); toast(UVT.find, 5200); wig(uvBtn, 'ez-hop');
   });
-  const uvSet = (o) => { UVON = o; dark.classList.toggle('on', o); uvBtn.classList.toggle('on', o); stage.classList.toggle('ez-uv', o); if (o) { tone(1200, 0.12, 'sine', 0.05); tone(1600, 0.2, 'sine', 0.04, 0.08); } else tone(500, 0.08, 'sine', 0.04); };
+  const uvSet = (o) => { UVON = o; dark.classList.toggle('on', o); uvBtn.classList.toggle('on', o); stage.classList.toggle('ez-uv', o); uvTag.classList.toggle('on', o); uvHand.classList.toggle('on', o); if (o) { toast(UVT.on, 4800); tone(1200, 0.12, 'sine', 0.05); tone(1600, 0.2, 'sine', 0.04, 0.08); } else tone(500, 0.08, 'sine', 0.04); };
   uvBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!EZ.uvl) return; uvSet(!UVON); });
   uvBtn.addEventListener('pointerup', (e) => e.stopPropagation());
   // geheime Zeichen: nur im lila Licht und nur nah bei ihr sichtbar
@@ -265,16 +267,27 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   const SX = PNT ? PNT.base.l + parseFloat(PNT.style.width) + 120 : 3420, SY = PNT ? PNT.base.t + 20 : 170;
   if (PNT) sticker(1, 'stern', PNT.base.l + parseFloat(PNT.style.width) - 10, PNT.base.t + 14, 30, 700);
   uvMark(1, SX - 70, SY, sym('stern', 'uv') + '<b>4</b>', () => { if (api.solve('uv')) chime(); });
-  uvMark(0, 690, 300, '<b style="font-size:54px">☺</b>');
+  uvMark(0, 690, 300, '<b style="font-size:96px">☺</b>');
   uvMark(0, 3820, 140, '<b style="font-size:40px">Cześć!</b>');
   uvMark(2, 560, 330, '<b style="font-size:46px">♥</b>');
   (function uvLoop() {
     if (UVON) {
-      const sr = stage.getBoundingClientRect(), s = sr.width / 1024, gr = girl.getBoundingClientRect();
-      const gx = (gr.left + gr.width / 2 - sr.left) / s, gy = (gr.top + gr.height * 0.35 - sr.top) / s;
-      dark.style.background = `radial-gradient(circle 300px at ${gx}px ${gy}px, rgba(120,60,255,.10) 0, rgba(80,20,160,.18) 55%, rgba(18,0,40,.78) 100%)`;
-      MARKS.forEach((k) => { const near = k.f === G.f && Math.abs(k.x - G.x) < 330; k.m.classList.toggle('lit', near); if (near && k.onSee) { const o = k.onSee; k.onSee = null; setTimeout(o, 900); } });
-    } else MARKS.forEach((k) => k.m.classList.remove('lit'));
+      const sr = stage.getBoundingClientRect(), s = sr.width / 1024;
+      let gi = uvLoop.gi; if (!gi || !gi.offsetWidth || !girl.contains(gi)) gi = uvLoop.gi = [...girl.querySelectorAll('img')].find((i) => i.offsetWidth > 20) || girl;
+      const gr = gi.getBoundingClientRect(), gw = gr.width / s, gh = gr.height / s, fc = G.face < 0 ? -1 : 1;
+      const gx = (gr.left + gr.width / 2 - sr.left) / s, gt = (gr.top - sr.top) / s;
+      const hx = gx + fc * gw * 0.34, hy = gt + gh * 0.5;
+      uvHand.style.left = hx - 30 + 'px'; uvHand.style.top = hy - 20 + 'px'; uvHand.style.transform = `scaleX(${fc}) rotate(-14deg)`;
+      const bx = gx + fc * gw * 0.8, by = gt + gh * 0.45, br = Math.max(260, gh * 1.0);
+      dark.style.background = `radial-gradient(circle ${br}px at ${bx}px ${by}px, rgba(190,110,255,.10) 0, rgba(130,60,235,.26) 55%, rgba(14,0,40,.9) 100%)`;
+      MARKS.forEach((k) => {
+        const near = k.f === G.f && Math.abs(k.x - G.x) < 330;
+        if (!k.c) { k.c = $('div', 'ez-uvm ez-uvc', stage); k.c.innerHTML = k.m.innerHTML; }
+        k.c.classList.toggle('lit', near);
+        if (k.f === G.f) { const r = k.m.getBoundingClientRect(); k.c.style.left = (r.left - sr.left) / s + 'px'; k.c.style.top = (r.top - sr.top) / s + 'px'; }
+        if (near && k.onSee) { const o = k.onSee; k.onSee = null; setTimeout(o, 900); }
+      });
+    } else MARKS.forEach((k) => { k.m.classList.remove('lit'); if (k.c) k.c.classList.remove('lit'); });
     requestAnimationFrame(uvLoop);
   })();
   setInterval(() => { if (UVON && !HOME(G.f)) uvSet(false); uvBtn.classList.toggle('show', !!EZ.uvl && HOME(G.f) && !view()); }, 400);
@@ -441,7 +454,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
 .ez-lamp svg,#ez-uvbtn svg{width:100%;height:100%;display:block;pointer-events:none}
 #ez-uvbtn{position:absolute;right:110px;bottom:22px;z-index:60;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#f4ecff,#c9b1f4);box-shadow:0 4px 12px rgba(60,20,120,.45),inset 0 0 0 4px #fff;display:none;padding:14px 8px;box-sizing:border-box;cursor:pointer}
 #ez-uvbtn.show.have{display:block}#ez-uvbtn.on{background:radial-gradient(circle at 50% 35%,#efe4ff,#8a5cf0);box-shadow:0 0 22px 8px rgba(150,90,255,.75),inset 0 0 0 4px #fff}
-#ez-uvdark{position:absolute;inset:0;z-index:19;pointer-events:none;opacity:0;transition:opacity .5s}
+#ez-uvdark{position:absolute;inset:0;z-index:19;pointer-events:none;opacity:0;transition:opacity .5s}.ez-uvc{z-index:21!important;transition:opacity .4s}.ez-uvc.lit{animation:ezuvpulse 1.6s ease-in-out infinite}@keyframes ezuvpulse{50%{filter:brightness(1.35)}}#ez-uvhand{position:absolute;z-index:22;width:60px;height:auto;pointer-events:none;opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 10px rgba(190,120,255,.95))}#ez-uvhand.on{opacity:1}#ez-uvtag{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:8px;padding:6px 18px 6px 10px;border-radius:30px;background:rgba(60,20,120,.85);color:#fff;font:800 20px Arial,sans-serif;box-shadow:0 0 18px rgba(170,100,255,.8);pointer-events:none}#ez-uvtag.on{display:flex}#ez-uvtag img{height:30px}
 #ez-uvdark.on{opacity:1}
 .ez-uvm{position:absolute;z-index:2900;pointer-events:none;opacity:0;transition:opacity .6s;display:flex;align-items:center;gap:6px;color:#bff7ff;text-shadow:0 0 10px #6ff,0 0 22px #3cf;font-weight:900;font-family:Arial,sans-serif}
 .ez-uvm .ez-sym{width:70px;height:70px;filter:drop-shadow(0 0 10px #6ff) drop-shadow(0 0 18px #3cf)}.ez-uvm b{font-size:72px}

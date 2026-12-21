@@ -20,11 +20,26 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .px{border:4px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.35);border-radius:6px}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.6)}
 #stats{position:absolute;left:18px;top:14px;font-size:22px}
-#hearts{font-size:30px;letter-spacing:2px;line-height:1}
-#hearts .h{display:inline-block;width:34px;height:30px;position:relative}
-#hearts .h i{position:absolute;inset:0;font-style:normal}
-#hearts .h .f{overflow:hidden;color:#ff3b4e}
-#hearts .h .e{color:rgba(0,0,0,.45);text-shadow:none}
+#hearts{display:flex;gap:4px;line-height:1;height:32px;transform-origin:left center}
+#hearts .h{display:block;width:34px;height:32px;position:relative;flex:none}
+#hearts .h>span{position:absolute;left:0;top:0;height:100%;overflow:hidden}
+#hearts .h .e,#hearts .h .g{width:100%}
+#hearts .h svg{display:block;width:34px;height:32px;overflow:visible}
+#hearts .h path{stroke-width:2.2;stroke-linejoin:round;paint-order:stroke}
+#hearts .h .e path{fill:#2a2a36;stroke:#0b0b12}
+#hearts .h .f path{fill:#ff3b4e;stroke:#0b0b12}
+#hearts .h.empty{opacity:.85}
+#hearts .h .g{overflow:visible;pointer-events:none;animation:hgone .95s ease-in forwards}
+#hearts .h .g path{fill:#ff3b4e;stroke:#fff}
+#hearts .h.lost{animation:hlost .55s}
+#hearts .h.gain{animation:hgain .5s}
+#hearts.hit{animation:hrow .45s}
+#hearts.low .h:not(.empty){animation:hpulse .7s ease-in-out infinite}
+@keyframes hgone{0%{transform:scale(1);opacity:1;filter:brightness(1)}18%{transform:scale(1.9);opacity:1;filter:brightness(2.2)}45%{transform:translateY(6px) scale(1.5) rotate(-12deg);opacity:1;filter:brightness(1)}100%{transform:translateY(70px) scale(.7) rotate(28deg);opacity:0}}
+@keyframes hlost{0%,100%{transform:none}15%{transform:translateX(-6px) rotate(-10deg)}35%{transform:translateX(6px) rotate(10deg)}55%{transform:translateX(-4px) rotate(-6deg)}75%{transform:translateX(3px)}}
+@keyframes hgain{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes hrow{0%,100%{transform:scale(1)}30%{transform:scale(1.22)}}
+@keyframes hpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
 #energy{margin-top:8px;width:230px;height:20px;background:rgba(0,0,0,.5);border:3px solid #111;border-radius:6px;overflow:hidden;position:relative}
 #energy b{display:block;height:100%;background:linear-gradient(#8ff0ff,#3fa8ff);width:50%;transition:width .15s}
 #energy span{position:absolute;inset:0;text-align:center;font-size:13px;line-height:15px;font-weight:700}
@@ -235,6 +250,35 @@ body.touch #slots.six .slot{width:70px;height:70px;font-size:35px}
 #slots.six .slot{width:66px;height:66px;font-size:32px}
 .fl{position:absolute;font-size:26px;font-weight:700;color:#fff;pointer-events:none;white-space:nowrap;animation:flup .85s ease-out forwards}.fl.crit{color:#ffe06a;font-size:38px}.fl.weak{color:#b8b8c8;font-size:20px}.fl.xp{color:#a8ffb0;font-size:22px}
 @keyframes flup{from{opacity:1;transform:translate(-50%,0) scale(.5)}25%{transform:translate(-50%,-20px) scale(1.25)}to{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+/* calm play screen (21.12.2026): only a few things visible at once */
+#energy{height:14px;margin-top:6px;transition:opacity .6s}
+#energy span{display:none}
+#energy.full{opacity:0}
+#gems{margin-top:6px}
+#lvl{position:absolute;left:104px;top:58px;margin:0;white-space:nowrap;opacity:0;transition:opacity .6s}
+#lvl.show{opacity:1}
+#xppop{left:108px;top:92px}
+#superbar{display:none}
+body:not(.touch) #superbar.on{display:block;margin-top:8px}
+#sidebtns{display:none}
+body.touch #tpause{left:18px;top:104px}
+#rightcol #quest{display:flex;align-items:center;gap:12px;width:auto;max-width:330px;padding:8px 14px 8px 10px;pointer-events:auto;cursor:pointer}
+body.touch #rightcol #quest{width:auto;max-width:300px}
+#quest h4{display:none}
+#quest #compass{position:static;transform:none;flex:none;font-size:14px;line-height:1.1;text-align:center;min-width:46px}
+#quest #arrow{width:42px;height:42px;border-width:2px}
+#quest #arrow i{border-left-width:8px;border-right-width:8px;border-bottom-width:20px;margin:-13px 0 0 -8px}
+#quest #dist{margin-top:2px;white-space:nowrap}
+#questsub{max-height:0;opacity:0;overflow:hidden;margin-top:0!important;transition:max-height .4s,opacity .4s}
+#quest.more #questsub{max-height:90px;opacity:.8;margin-top:4px!important}
+#mapwrap{width:104px;height:104px}
+#mapwrap i,#clock{display:none}
+#hint{animation:hintgone 9s forwards}
+@keyframes hintgone{0%,80%{opacity:.9}100%{opacity:0}}
+.slot.off{display:none}
+#slots.few{display:none}
+body.touch #tsuper{display:none}
+body.touch #tsuper.full{display:flex}
 </style>
 </head>
 <body>
@@ -243,8 +287,7 @@ body.touch #slots.six .slot{width:70px;height:70px;font-size:35px}
   <div id="stats"><div id="hearts"></div><div id="energy"><b></b><span>ENERGIA</span></div><div id="gems">💎 0</div><div id="lvl"><span id="lvlbadge">⭐ 1</span><div id="xpbar"><b></b></div><span id="rank"></span></div><div id="superbar"><b></b><span>SUPERMOC</span></div></div>
   <div id="xppop"></div>
   <div id="sidebtns"><div class="hbtn" id="albumbtn">📖<small id="albumn">0</small></div><div class="hbtn" id="misbtn">🎯</div></div>
-  <div id="compass"><div id="arrow"><i></i></div><div id="dist"></div></div>
-  <div id="rightcol"><div id="quest"><h4>Zadanie</h4><div id="questtext"></div><small id="questsub"></small></div><div id="mapwrap"><canvas id="map" width="136" height="136"></canvas><i>N</i><span id="clock"></span></div></div>
+  <div id="rightcol"><div id="quest"><div id="compass"><div id="arrow"><i></i></div><div id="dist"></div></div><div id="qbody"><h4>Zadanie</h4><div id="questtext"></div><small id="questsub"></small></div></div><div id="mapwrap"><canvas id="map" width="136" height="136"></canvas><i>N</i><span id="clock"></span></div></div>
   <div id="toasts"></div>
   <div id="banner"></div>
   <div id="cross"></div>
@@ -279,5 +322,5 @@ body.touch #slots.six .slot{width:70px;height:70px;font-size:35px}
 <div id="load">Budujemy wyspę …</div>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update();});});}catch(e){}}</script>
-</body>
+<script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){setTimeout(async function(){try{for(var i=0;i<40&&!navigator.serviceWorker.controller;i++)await new Promise(function(r){setTimeout(r,500)});if(!navigator.serviceWorker.controller)return;var m=await(await fetch('vo/man.json')).json();for(var k=0;k<(m.packs||[]).length;k++){var u=new URL('vo/'+m.packs[k],location.href).href;if(!(await caches.match(u))){try{await fetch(u)}catch(e){}await new Promise(function(r){setTimeout(r,300)})}}}catch(e){}},8000)}</script></body>
 </html>

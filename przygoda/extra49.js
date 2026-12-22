@@ -31,8 +31,8 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
   setInterval(() => {
     if (!TN.day) return; const n = dayN();
     if (free() && TN.day.ph === 0 && !night()) { X36.next(1); TN.day.heard = 1; tnSave(); }   /* kein Schultag: Mama ruft nicht zur Schule */
-    if (free() && (!KSX() || KSX().sch(1)) && !night() && TN.frSaid !== n && inHouse() && !G.busy && !window.EVON && !open() && !document.querySelector('.day-call.on') && !(typeof CK !== 'undefined' && CK)) {
-      TN.frSaid = n; tnSave(); const t = T['fr' + WD()]; call.innerHTML = '<small>Mama woła:</small>' + t; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200);
+    if (free() && (!KSX() || KSX().sch(1)) && !night() && TN.frSaid !== n && X36.CALM.free() && inHouse() && !G.busy && !window.EVON && !open() && !document.querySelector('.day-call.on') && !(typeof CK !== 'undefined' && CK)) {
+      TN.frSaid = n; X36.CALM.mark(); const t = T['fr' + WD()]; call.innerHTML = '<small>Mama woła:</small>' + t; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200);
       speak(t); tone(784, 0.1, 'sine', 0.07); tone(988, 0.14, 'sine', 0.07, 0.11);
     }
     if ((open() || !inHouse()) && call.classList.contains('on')) call.classList.remove('on');

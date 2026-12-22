@@ -218,6 +218,35 @@ body.touch #tsuper.full{opacity:1;border-color:#ff7ae0;box-shadow:0 0 22px #ff7a
 .cardview h2{font-size:34px;margin:0 0 4px}.cardview .set{font-size:18px;font-weight:700;margin-bottom:8px}
 .cardview p{font-size:25px;line-height:1.45;margin:0 0 14px}
 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:10px}
+/* card moment: guess first, then the aha text and the reward */
+#panel.cm #panelclose{display:none}
+.cmom{display:flex;gap:24px;align-items:center;text-align:left}
+.cmpic{position:relative;flex:none;width:340px;height:340px;border-radius:16px;border:5px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.3);overflow:hidden;background:#2a2438}
+.cmpic img{width:100%;height:100%;object-fit:cover;display:block}
+.cmpic.lock img{filter:blur(16px) brightness(.55) saturate(.6);transform:scale(1.15)}
+.cmpic.lock span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;text-shadow:0 6px 0 rgba(0,0,0,.4);animation:cmlock 1.6s ease-in-out infinite}
+@keyframes cmlock{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.1) rotate(4deg)}}
+.cmom.aha .cmpic{animation:cmshow .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cmshow{0%{transform:scale(.6) rotate(-8deg);filter:brightness(2.5)}100%{transform:none;filter:none}}
+.cmtxt{flex:1;min-width:0}.cmtxt .set{font-size:18px;font-weight:700;margin-bottom:4px}
+.cmhead{font-size:20px;font-weight:700;opacity:.7}
+.cmom h2{font-size:34px;line-height:1.2;margin:2px 0 12px}
+.cmopts{display:grid;gap:10px}
+.cmopt{font-family:inherit;font-size:27px;font-weight:700;text-align:left;padding:13px 16px;background:#fff;color:var(--ink);border:4px solid var(--line);border-radius:12px;box-shadow:0 5px 0 var(--line);cursor:pointer;position:relative;pointer-events:auto}
+.cmopt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.cmopt.nope{background:#ffb8b8;color:#7a2b2b;box-shadow:0 2px 0 var(--line);animation:cmno .4s;cursor:default}
+.cmopt.nope::after{content:'✗';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:34px;color:#c22}
+@keyframes cmno{20%{translate:-8px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:5px 0}}
+.cmmsg{min-height:30px;margin-top:8px;font-size:22px;font-weight:700;color:#c22}
+.cmaha{font-size:30px;line-height:1.4;margin:0 0 14px}
+.cmpow{background:#fff3c4;border:4px solid #e0a800;border-radius:12px;padding:10px 14px;font-size:22px;margin-bottom:14px}
+.cmpips{display:flex;gap:6px;margin-top:8px}.cmpips i{width:26px;height:12px;border-radius:6px;background:#d9cfae;border:2px solid #b89b3c}.cmpips i.on{background:#ffb300;box-shadow:0 0 8px #ffcf4a}
+.cmbtns{transition:opacity .4s}.cmbtns.wait{opacity:.3}.cmbtns.wait .btn{pointer-events:none}
+.cthumb.lockd img{filter:brightness(.6) saturate(.7)}
+.cthumb i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;text-shadow:0 3px 0 #000;animation:cmlock 1.6s ease-in-out infinite}
+.cmlockhint{background:#fff3c4;border:3px solid #e0a800;border-radius:10px;padding:6px 12px;margin:8px 0 0;font-size:19px;font-weight:700}
+@media (max-width:900px),(max-height:620px){.cmpic{width:230px;height:230px}.cmpic.lock span{font-size:76px}.cmom h2{font-size:27px;margin-bottom:8px}.cmopt{font-size:22px;padding:9px 12px}.cmaha{font-size:24px}.cmpow{font-size:18px;padding:7px 10px;margin-bottom:10px}}
+@media (max-width:640px){.cmom{flex-direction:column;align-items:stretch}.cmpic{width:160px;height:160px;margin:0 auto}}
 .cthumb{position:relative;border:4px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:1;background:#d8d0bc;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:40px;color:#9a917c}
 .cthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .cthumb b{position:absolute;left:0;right:0;bottom:0;background:rgba(20,16,30,.78);color:#fff;font-size:13px;padding:2px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

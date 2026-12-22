@@ -47,6 +47,7 @@
   // ----- Mama spricht: neben ihr als Blase, sonst als Ruf durchs Haus
   const call = $('div', 'day-call', stage); let callT = 0, mSay = -1e9;
   function mama(text, head) {
+    X36.CALM.mark();
     if (X39 && X39.K.n === 4 && X39.K.on) X39.say(text, 3600);        // draussen neben ihr
     else if (G.f === M.f && M.x > camX + 30 && M.x < camX + 994 && M.el.style.opacity !== '0') { npcSay(M, text, head || 'Mama sagt:'); mSay = performance.now(); }
     else { call.innerHTML = '<small>' + (head || 'Mama ruft:') + '</small>' + text; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 5200); }
@@ -55,10 +56,17 @@
   const INV = { 1: { ic: '🥐', text: T.bak }, 3: { ic: '🎒', text: T.sch } };
   const morning = () => DY.ph === 0 && !X49.free();                       // der erste Schultag beginnt an einem Morgen unter der Woche
   const inv = () => (OFF || KS.esc || (KS.st === 3 && !morning()) ? null : INV[KS.st] || null);   // eine offene Einladung (noch nicht losgegangen)
-  let told = -1, lastTell = -1e9;
-  function tell() { const i = inv(); if (!i) return; told = KS.st; lastTell = performance.now(); mama(i.text); }
+  // Von sich aus lädt Mama einmal ein (den ersten Schultag einmal pro Spieltag), erinnert frühestens nach 10 Minuten und danach höchstens jede Stunde.
+  // Das steht im Spielstand (tk was, tc wie oft, tt wann): Heimkommen oder Neustart löst keinen neuen Ruf aus. Ihre Blase zeigt die Einladung immer.
+  const CALM = X36.CALM, invKey = () => KS.st + ':' + (KS.st === 3 ? DY.n || 1 : 0);
+  let lastTell = -1e9;
+  function tell() { const i = inv(); if (!i) return; const k = invKey(); KS.tc = KS.tk === k ? (KS.tc || 0) + 1 : 1; KS.tk = k; KS.tt = Date.now(); lastTell = performance.now(); mama(i.text); }
+  const tellDue = () => {
+    if (KS.tk !== invKey()) return CALM.free(String(KS.tk || '').split(':')[0] === String(KS.st) ? 0 : 60000);   // eine neue Stufe soll sie bald erfahren
+    const d = Date.now() - KS.tt; return !(d >= 0 && d < (KS.tc < 2 ? 600000 : 3600000)) && CALM.free();
+  };
   let stT = -1e9;                                                          // nach einer neuen Stufe lässt Mama ihr einen Moment Ruhe
-  function setSt(n) { KS.st = n; KS.esc = ''; KS.got = 0; KS.n = 0; if (n === 2) KS.kd = DY.n || 1; keep(); told = -1; stT = performance.now(); }
+  function setSt(n) { KS.st = n; KS.esc = ''; KS.got = 0; KS.n = 0; if (n === 2) KS.kd = DY.n || 1; keep(); stT = performance.now(); }
 
   // ----- Mama geht mit: zur Haustüre, hinaus (extra39.js zeigt sie auf der Strasse), wieder heim
   let mOut = false, mWait = false, mT = -1e9, mIn = null, byeSaid = false;
@@ -167,12 +175,12 @@
     if (inB && !mIn) { mIn = sp(13, 'fk4' + (WIN ? 'w' : '') + '_cf_1', 262, 689, 384, { z: 689, cls: 'q-nb' }); requestAnimationFrame(() => mIn && mIn.classList.add('on')); }
     else if (!inB && mIn) { mIn.remove(); mIn = null; }
     if (M.task === 'ks' && !mOut && !mWait && !KS.esc && now - mT > 8000 && !busy) mHome();   // sie ist doch nicht mitgekommen: Mama geht zurück
-    // Einladung: Mama ruft sie einmal, und wieder, wenn sie nach Hause kommt oder nach einer Weile
-    if (inv() && home && !busy && !night() && (told !== KS.st ? now - lastTell > 6000 : now - lastTell > 90000)) tell();
+    // Einladung: Mama ruft sie, wenn es wieder Zeit dafür ist (tellDue)
+    if (inv() && home && !busy && !night() && now - lastTell > 6000 && tellDue()) tell();
     // Stufe 1: mit Mama beim Bäcker gewesen und wieder zu Hause
     if (KS.st === 1 && KS.esc) {
       if (f === 13 && !KS.got) { KS.got = 1; keep(); }
-      if (came) { if (KS.got) { setSt(2); G.face = -1; mama(T.key); keyGive(); } else { KS.esc = ''; keep(); told = -1; lastTell = now - 84000; } }
+      if (came) { if (KS.got) { setSt(2); G.face = -1; mama(T.key); keyGive(); } else { KS.esc = ''; keep(); } }
     }
     // Stufe 2: drei verschiedene Orte an der Strasse besucht
     if (KS.st === 2 && PLACES.includes(f) && !KS.pl.includes(f)) { KS.pl.push(f); keep(); }
@@ -180,7 +188,7 @@
     // Stufe 3: mit Mama bei der Schule angekommen
     if (KS.st === 3 && KS.esc) {
       if (f === 5 || f === 4) { setSt(4); X36.next(0); if (!byeSaid) { lgToast(T.bye, 4200); speak(T.bye); } byeSaid = false; }
-      else if (came) { KS.esc = ''; keep(); told = -1; lastTell = now - 84000; }
+      else if (came) { KS.esc = ''; keep(); }
     }
     // Der Tag geht weiter, auch wenn ein Ruf liegen bleibt (nie stecken bleiben, Schlafen ist kein Muss)
     if (KS.st >= 2 && !inv() && !KS.esc) {
@@ -197,7 +205,7 @@
       }
     }
     // Stufe 3: bleibt die Einladung zum ersten Schultag den ganzen Morgen liegen, geht der Tag trotzdem weiter
-    if (KS.st === 3 && !KS.esc && inv() && idle >= NEED.wait * 2 && !busy) { X36.next(1); idle = 0; mama(X49.free((DY.n || 1) + 1) ? T.sch2 : T.sch3); }   /* am Freitag ist morgen keine Schule (Testrunde 1, B1) */
+    if (KS.st === 3 && !KS.esc && inv() && idle >= NEED.wait * 2 && !busy) { X36.next(1); idle = 0; if (CALM.free()) mama(X49.free((DY.n || 1) + 1) ? T.sch2 : T.sch3); }   /* am Freitag ist morgen keine Schule (Testrunde 1, B1) */
     // Mama ist nicht mehr dabei
     if (X39 && X39.K.n === 4 && !KS.esc) X39.leave();
     if (mOut && !KS.esc) mBack(false);                                     // nach dem Abschied bei der Schule ist sie wieder zu Hause

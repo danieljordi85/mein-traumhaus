@@ -21,7 +21,7 @@
   const weg = async (on) => { girl.style.transition = 'opacity .22s'; girl.style.opacity = on ? 0 : 1; await wait(240); };
   { const lx = P2 + 822, R = [[P2 + 716, 330], [P2 + 640, 390], [P2 + 560, 490], [P2 + 480, 556], [P2 + 392, 588], [P2 + 330, 600]];
     U.act('uhrut41', () => walkTo(lx, 690, () => U.go(async () => { G.face = -1; await U.climb(lx, 600, lx - 20, 405, 1500); await weg(true); U.pose = null; const q = U.sit(R[0][0], R[0][1], 0.76); G.x = G.tx = R[0][0]; U.free(); await weg(false); fx('👋', R[0][0], 90, F, 1); U.chime(784, 988, 1175); await wait(450); G.sit = null; await U.gleit(R, 0.76); fx('😄', G.x, 300, F, 2); })));
-    U.hot(F, P2 + 310, 215, 495, 365, 'uhrut41', lx); U.hot(F, P2 + 690, 140, 170, 420, 'uhrut41', lx); }
+    U.hot(F, P2 + 310, 445, 235, 140, 'uhrut41', lx); U.hot(F, P2 + 530, 212, 275, 330, 'uhrut41', lx); U.hot(F, P2 + 690, 140, 170, 420, 'uhrut41', lx); }
 
   /* ===== Trampolin ===== */
   { const cx = P3 + 400, ty = 452, SC = 0.74; let J = null; const H = 30; U.hot(F, P3 + 95, 170, 605, 435, 'uhtramp', cx);

@@ -1,0 +1,150 @@
+'use strict';
+/* Die acht Stöcke unter dem Haus (Daniel 28.12.2026, nach seinem Bild: /mnt/project-files/unterhaus/vorlage.png).
+   Diese Datei ist in abenteuer/ und przygoda/ GLEICH: die Sprache kommt aus <html lang>, jeder Satz steht als L('deutsch', 'polnisch').
+   Kern: Stockwerke 35 bis 42 (Höhe -2 bis -9), silberner Lift ganz rechts, neue Lift-Auswahl mit Bildern, Werkzeug für die Zimmer.
+     extra81.js -2 Spielzimmer · 82 -3 Schlafen und Klettern · 83 -4 Wohnen · 84 -5 Küche · 85 -6 Esszimmer · 86 -7 Süsses · 87 -8 Ankleide und Turnen · 88 -9 Garten-Höhle
+   Ein Stock erscheint im Lift, sobald er in ON steht. Bilder: uh_* (werkzeug/bilder.py). Stand im Speicher: <pre>uh, Platz: <pre>uhpos. */
+(function () {
+  const VL = window.__vl, GK = window.__gk; if (!VL || !VL.LV || !GK || floors.length < 35) { console.warn('Unterhaus: Kern fehlt'); return; }
+  const U = window.__uh = {}, PL = U.PL = document.documentElement.lang === 'pl', PRE = U.PRE = PL ? 'thpa_' : 'tha_';
+  const L = U.L = (de, pl) => (PL ? pl : de);
+  Object.assign(MAN, /*MAN*/{"uh_sp_auto_lila": {"box": [0, 0, 640, 366], "h": 366, "w": 640}, "uh_sp_auto_rosa": {"box": [0, 0, 640, 312], "h": 312, "w": 640}, "uh_sp_bagger": {"box": [0, 0, 640, 573], "h": 573, "w": 640}, "uh_sp_kartoffel": {"box": [0, 0, 640, 525], "h": 525, "w": 640}, "uh_sp_kipper": {"box": [0, 0, 640, 396], "h": 396, "w": 640}, "uh_sp_kochloeffel": {"box": [0, 0, 158, 640], "h": 640, "w": 158}, "uh_sp_lok": {"box": [0, 0, 640, 403], "h": 403, "w": 640}, "uh_sp_ruebli": {"box": [0, 0, 606, 640], "h": 640, "w": 606}, "uh_sp_tomate": {"box": [0, 0, 640, 626], "h": 626, "w": 640}, "uh_sp_wagen": {"box": [0, 0, 640, 269], "h": 269, "w": 640}, "uh_sp_zwiebel": {"box": [0, 0, 490, 640], "h": 640, "w": 490}}/*MAN*/);
+  const ALLF = [
+    { n: 1, ic: '🧸', nm: L('Spielzimmer', 'Pokój zabaw') },
+    { n: 2, ic: '🛏️', nm: L('Schlafen und Klettern', 'Sypialnia i wspinaczka') },
+    { n: 3, ic: '🎬', nm: L('Kino-Wohnzimmer', 'Salon z kinem') },
+    { n: 4, ic: '🍿', nm: L('Popcorn-Küche', 'Kuchnia z popcornem') },
+    { n: 5, ic: '⛺', nm: L('Festtafel und Zelt', 'Jadalnia z namiotem') },
+    { n: 6, ic: '🍭', nm: L('Süssigkeiten', 'Kraina słodyczy') },
+    { n: 7, ic: '🤸', nm: L('Ankleide und Turnen', 'Garderoba i gimnastyka') },
+    { n: 8, ic: '🏞️', nm: L('Garten-Höhle', 'Ogród w jaskini') },
+  ];
+  const ON = U.ON = /*ON*/[1]/*ON*/;
+  ALLF.forEach((a) => { a.f = 34 + a.n; a.lv = -1 - a.n; a.b = String(a.lv); a.name = `${a.ic} ${a.lv} · ${a.nm}`; a.lay = [0, 1, 2, 3].map((k) => `uh_s${a.n}_${k}`).concat('uh_lift_zu'); });
+  const UF = U.UF = ALLF.filter((a) => ON.includes(a.n));
+  U.is = (f) => UF.some((a) => a.f === f);
+  let S = {}; try { S = JSON.parse(localStorage.getItem(PRE + 'uh') || '{}') || {}; } catch (_) {}
+  U.S = S; U.keep = () => { try { localStorage.setItem(PRE + 'uh', JSON.stringify(S)); } catch (_) {} };
+  U.css = VL.css;
+
+  /* ===== Stockwerke: vier Zimmerbilder und rechts der silberne Lift, dazwischen Holzbalken wie auf dem Bild ===== */
+  const LX = U.LX = PW * 4.5;
+  ALLF.forEach((A) => {
+    const fl = $('div', 'floor f' + A.f + ' vl-floor uh-floor', world); fl.style.top = -A.f * PH + 'px'; fl.style.width = PW * 5 + 'px'; floors[A.f] = fl; MAXW[A.f] = PW * 5; FNAME[A.f] = A.name;
+    if (!U.is(A.f)) { fl.style.display = 'none'; return; }
+    A.lay.forEach((n, i) => {
+      const p = $('div', 'panel uh-p', fl); p.style.left = i * PW + 'px'; const im = $('img', '', p); im.dataset.src = 'img/' + n + '.webp'; im.draggable = false;
+      if (i < 4) return;
+      const o = $('img', 'open', p); o.dataset.src = 'img/uh_lift_auf.webp'; fl.liftOpen = o;
+      [[372, 100, 410, 440], [738, 330, 60, 100]].forEach(([l, t, w, h]) => { const hs = $('div', 'lifthot', p); hs.style.cssText = `position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px`; hs.dataset.act = 'lift'; });
+    });
+    for (let i = 1; i < 5; i++) { const b = $('div', 'uh-beam', fl); b.style.left = i * PW - 49 + 'px'; }
+    $('div', 'uh-top', fl);
+    VL.LV.push({ f: A.f, lv: A.lv, b: A.b, ic: A.ic, nm: A.nm, name: A.name, lay: A.lay });
+  });
+
+  /* Zimmerbilder erst laden, wenn sie zu diesem Stock fährt (sonst liegen 40 grosse Bilder im Speicher vom iPad) */
+  const warm = (f) => (U.is(f) ? Promise.all([...floors[f].querySelectorAll('img[data-src]')].map((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); return im.decode ? im.decode().catch(() => {}) : 0; })) : Promise.resolve());
+  U.warm = warm;
+
+  /* ===== Lift: links das Haus, rechts die neuen Stöcke als kleine Bilder ===== */
+  const HOUSE = [[33, 9, '☀', '☀️', L('Dachterrasse', 'Taras na dachu')], [32, 3, '4', '👑', L('Glamour', 'Glamour')], [2, 2, '3', '🎸', L('Spielen', 'Zabawa')], [1, 1, '2', '🛏️', L('Schlafen', 'Sypialnia')], [0, 0, '1', '🛋️', L('Wohnen', 'Salon')], [34, -1, '-1', '🎳', L('Spass-Keller', 'Piwnica zabaw')]].map(([f, lv, b, ic, nm]) => ({ f, lv, b, ic, nm }));
+  const STOP = HOUSE.concat(UF), lvOf = (f) => (STOP.find((a) => a.f === f) || { lv: 0 }).lv;
+  liftSel.innerHTML = '<div class="uh-lh"></div><div class="uh-lu"></div>'; liftSel.className = 'vl-lift uh-lift n' + UF.length;
+  const btn = (host, a, pic) => {
+    const b = $('div', 'lbtn' + (pic ? ' uh-pic' : ''), host); b.dataset.f = a.f; b.innerHTML = `<b>${a.b}</b><span>${a.ic}</span><small>${a.nm}</small>`; if (pic) b.style.backgroundImage = `url(img/uh_t${a.n}.webp)`;
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (liftPick) { tone(880, 0.1, 'square', 0.05); liftPick(a.f); } });
+  };
+  HOUSE.forEach((a) => btn(liftSel.firstChild, a)); UF.forEach((a) => btn(liftSel.lastChild, a, true));
+  if (UF.length < 8) $('div', 'uh-bau', liftSel.lastChild).innerHTML = '🚧 ' + L('Weiter unten wird noch gebaut', 'Niżej jeszcze budujemy');
+  const cab = document.getElementById('vlcab'), cq = (s) => cab.querySelector(s), lab = (lv) => (lv >= 9 ? '☀' : String(lv >= 0 ? lv + 1 : lv));
+  const liftX = (f) => (U.is(f) ? LX : LIFTX);
+  ACT.lift = () => walkTo(liftX(G.f), U.is(G.f) ? 640 : 660, rideLift);
+  rideLift = async function () {
+    G.busy = true; const from = floors[G.f]; window.dispatchEvent(new Event('uh-leave'));
+    from.liftOpen.classList.add('on'); ding(); await wait(750);
+    girl.style.transition = dog.style.transition = 'opacity .5s'; const deep = U.is(G.f); G.scale = deep ? 0.95 : 0.84; G.ty = G.y = deep ? 556 : 612; await wait(450);
+    girl.style.opacity = dog.style.opacity = 0;
+    liftSel.querySelectorAll('.lbtn').forEach((b) => b.classList.toggle('here', +b.dataset.f === G.f)); liftSel.classList.add('on');
+    const to = await new Promise((r) => { liftPick = r; }); liftPick = null; liftSel.classList.remove('on');
+    if (to !== G.f) {
+      from.liftOpen.classList.remove('on'); await wait(800);
+      const a = lvOf(G.f), z = lvOf(to);
+      if (G.f <= 2 && to <= 2) { const n = Math.abs(to - G.f); tone(180, 0.9 + n * 0.8, 'sine', 0.06); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800); }
+      else {
+        const T = STOP.find((x) => x.f === to) || {}; cq('.vl-cab-nm').textContent = T.ic + ' ' + T.nm; cq('.vl-cab-arrow').textContent = z > a ? '▲' : '▼'; cab.classList.toggle('deep', z < -1 || a < -1); const ready = warm(to);
+        const lvs = STOP.map((x) => x.lv).filter((l) => (z > a ? l > a && l <= z : l < a && l >= z)).sort((p, q) => (z > a ? p - q : q - p)), step = Math.max(190, 420 - lvs.length * 24);
+        cab.classList.add('on'); tone(180, 0.6 + lvs.length * step / 1000, 'sine', 0.06); cq('.vl-cab-no').textContent = lab(a); await wait(550);
+        for (const l of lvs) { cq('.vl-cab-no').textContent = lab(l); tone(660, 0.05, 'sine', 0.03); await wait(step); }
+        await Promise.race([ready, wait(4000)]);
+        camY = camYT = to * PH; camX = Math.max(0, Math.min(maxX(to) - 1024, liftX(to) - 512));
+      }
+      G.f = D.f = to; G.x = G.tx = liftX(to); G.y = G.ty = U.is(to) ? 556 : 612; G.scale = U.is(to) ? 0.95 : 0.84; floors[to].appendChild(girl); floors[to].appendChild(dog); D.x = liftX(to) - 90; D.y = 640;
+      setFloorLabel(); save(); if (typeof tnDog === 'function') tnDog();
+      await wait(250); cab.classList.remove('on'); floors[to].liftOpen.classList.add('on'); ding(); await wait(260);
+    }
+    girl.style.opacity = dog.style.opacity = 1; await wait(800);
+    G.scale = 1; G.busy = false; walkTo(liftX(G.f) + (U.is(G.f) ? -40 : 40), 700); const fl = floors[G.f]; setTimeout(() => fl.liftOpen.classList.remove('on'), 900);
+  };
+
+  /* ===== Platz merken (eigener Schlüssel: beim Laden kennt extra61.js diese Stockwerke noch nicht) ===== */
+  let boot = null; try { boot = JSON.parse(localStorage.getItem(PRE + 'uhpos') || 'null'); } catch (_) {}
+  const sv0 = save; save = function () { sv0(); try { if (U.is(G.f)) localStorage.setItem(PRE + 'uhpos', JSON.stringify({ f: G.f, x: Math.round(G.x) })); else localStorage.removeItem(PRE + 'uhpos'); } catch (_) {} };
+  if (boot && U.is(boot.f) && !G.busy) {
+    warm(boot.f);
+    G.f = D.f = boot.f; G.x = G.tx = Math.max(60, Math.min(PW * 5 - 60, boot.x || LX)); G.y = G.ty = 700; D.x = G.x - 170; D.y = 712; D.goal = null;
+    floors[boot.f].appendChild(girl); floors[boot.f].appendChild(dog); dog.style.opacity = 1; camY = camYT = boot.f * PH; camX = Math.max(0, Math.min(PW * 5 - 1024, G.x - 512)); setFloorLabel(); stage.classList.remove('intown');
+  }
+  addEventListener('pagehide', () => { try { save(); } catch (_) {} });
+
+  /* ===== Weite Wege: sie rennt ===== */
+  let ran = false; U.car = null;
+  setInterval(() => {
+    if (U.is(G.f) && !G.sit && !G.use && !XO) { const d = Math.abs(G.tx - G.x), v = U.car ? 2.4 : d > 1500 ? 2.4 : d > 700 ? 1.7 : 1; if (v > 1 || ran) { G.spd = v; ran = v > 1; } }
+    else if (ran) { G.spd = 1; ran = false; }
+  }, 120);
+
+  /* ===== Werkzeug ===== */
+  U.say = GK.say; U.boing = GK.boing; U.plop = GK.plop; U.good = GK.good; U.nope = GK.nope; U.rnd = GK.rnd; U.pick = GK.pick; U.shuffle = GK.shuffle; U.wig = GK.wig; U.noise = VL.noise; U.tap = GK.tap; U.drag = VL.drag;
+  U.star = (key, perDay, text) => { const d = GK.today(), o = S.st = S.st || {}; if (!o[key] || o[key][0] !== d) o[key] = [d, 0]; if (o[key][1] >= perDay) { if (typeof doneCalm === 'function') doneCalm(); return false; } o[key][1]++; U.keep(); lgStar(1); if (text) lgToast(text + ' +1 ⭐', 3800); return true; };
+  U.anim = (ms, fn) => new Promise((res) => { const t0 = performance.now(); (function st(now) { const p = Math.max(0, Math.min(1, (now - t0) / ms)); fn(p); if (p < 1) requestAnimationFrame(st); else res(); })(t0); });
+  U.hot = (f, l, t, w, h, act, x, data) => VL.hot(f, l, t, w, h, act, x, data);
+  U.act = (name, fn) => { ACT[name] = fn; };
+  /* einfache Reaktion: hingehen, etwas passiert (Bild-Zeichen, Klang) */
+  U.poke = (f, l, t, w, h, fn, dx, x) => { const n = 'uhp' + (U.poke.n = (U.poke.n || 0) + 1), cx = x === undefined ? l + w / 2 : x; ACT[n] = () => walkTo(cx + (dx || 0), 700, () => { if (!U.is(G.f)) return; if (dx) G.face = dx < 0 ? 1 : -1; fn(cx, t); }); return U.hot(f, l, t, w, h, n, cx); };
+  U.seat = (f, l, t, w, h, sx, sy, ss, after) => VL.seat(f, l, t, w, h, sx, sy, ss, after);
+  U.chime = (...ns) => ns.forEach((q, i) => tone(q, 0.35, 'sine', 0.06, i * 0.11));
+  /* Ausschnitt eines Zimmerbildes noch einmal VOR die Figur legen (Rand vom Bällebad, Wasser, Zelt) */
+  U.front = (f, panel, l, t, w, h, z, clip) => { const d = $('div', 'uh-front', floors[f]), n = ALLF[f - 35].lay[panel]; d.style.cssText = `left:${panel * PW + l}px;top:${t}px;width:${w}px;height:${h}px;z-index:${z};background-image:url(img/${n}.webp);background-position:-${l}px -${t}px;${clip ? 'clip-path:' + clip : ''}`; return d; };
+  /* Licht im ganzen Stock: Lampen antippen macht Abend */
+  U.lamps = (f, list) => {
+    const dim = $('div', 'uh-dim', floors[f]); let on = true; const gl = list.map(([x, y, r]) => { const g = $('div', 'uh-glow', floors[f]); g.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; return g; });
+    U.act('uhlamp' + f, (x) => walkTo(x + (x > G.x ? -110 : 110), 690, () => { on = !on; dim.classList.toggle('on', !on); gl.forEach((g) => g.classList.toggle('on', !on)); tone(on ? 990 : 660, 0.08, 'square', 0.05); }));
+    list.forEach(([x, y, , w, h]) => { const e = U.hot(f, x - (w || 80) / 2, y - (h || 110) / 2, w || 80, h || 110, 'uhlamp' + f, x); e.style.zIndex = (+getComputedStyle(e).zIndex || 0) + 1; });
+    return { get on() { return on; } };
+  };
+  /* Nahansicht (Satz-Zeile, runde Knöpfe) wie in den Garten-Ecken, Hintergrund uh_c_* */
+  U.view = (name, bg) => { const V = GK.view('uh_' + name, null); if (bg) V.v.querySelector('.fv-bg').style.backgroundImage = `url(img/${bg}.webp)`; V.v.classList.add('uhv'); V.go = (x, start) => { if (GK.free() && U.is(G.f)) V.open(x, start); }; return V; };
+  /* untere h Punkte der Figur ausblenden (im Bällebad, im Auto, im Wasser) */
+  U.clip = (h) => `polygon(-400px -700px,400px -700px,400px ${-h}px,-400px ${-h}px)`;
+  U.fxs = (list, x, y, n) => { for (let i = 0; i < n; i++) setTimeout(() => fx(list[i % list.length], x + U.rnd(-60, 60), y, G.f, 1), i * 90); };
+
+  U.css(`
+.uh-p img{width:100%;height:100%;object-fit:fill}
+.uh-beam{position:absolute;top:0;width:98px;height:768px;z-index:3;pointer-events:none;background:url(img/uh_sp_balken.webp) 0 0/98px 768px no-repeat;filter:saturate(.82) brightness(.93) drop-shadow(0 0 9px rgba(50,25,5,.45))}
+.uh-top{position:absolute;left:0;top:0;width:100%;height:20px;z-index:4;pointer-events:none;background:linear-gradient(rgba(255,225,180,.2),rgba(0,0,0,.18)),repeating-linear-gradient(1deg,rgba(90,52,22,.14) 0 1px,rgba(0,0,0,0) 1px 6px),linear-gradient(#9a673c,#7f522f);box-shadow:0 5px 14px rgba(40,20,5,.35)}
+.uh-front{position:absolute;pointer-events:none;background-size:1152px 768px;background-repeat:no-repeat}
+.uh-dim{position:absolute;left:0;top:0;width:100%;height:100%;z-index:760;pointer-events:none;background:rgba(24,12,48,.58);opacity:0;transition:opacity .7s}.uh-dim.on{opacity:1}
+.uh-glow{position:absolute;z-index:761;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,214,130,.62),rgba(255,180,80,.2) 45%,rgba(255,170,70,0) 70%);mix-blend-mode:screen;opacity:0;transition:opacity .7s}.uh-glow.on{opacity:1}
+#liftsel.uh-lift{flex-direction:row;align-items:flex-start;gap:18px;padding:18px;max-width:980px}
+.uh-lh,.uh-lu{display:flex;flex-direction:column;gap:9px}#liftsel.uh-lift .uh-lh small{font-size:22px;line-height:1.1}#liftsel.uh-lift .uh-lh .lbtn{gap:9px;padding:0 10px}#liftsel.uh-lift .uh-lu{align-self:stretch}
+#liftsel.uh-lift .lbtn{width:286px;height:76px;margin:0;box-sizing:border-box}
+#liftsel.uh-lift .uh-pic{width:600px;height:76px;background-size:cover;background-position:center;position:relative;overflow:hidden;justify-content:flex-start}
+#liftsel.uh-lift .uh-pic b,#liftsel.uh-lift .uh-pic span,#liftsel.uh-lift .uh-pic small{position:relative;z-index:1}
+#liftsel.uh-lift .uh-pic:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,248,234,.96) 0 22%,rgba(255,248,234,.86) 52%,rgba(255,248,234,0) 78%)}
+#liftsel.uh-lift.n1 .uh-pic,#liftsel.uh-lift.n2 .uh-pic{height:148px}#liftsel.uh-lift.n1 .uh-pic b,#liftsel.uh-lift.n1 .uh-pic span,#liftsel.uh-lift.n2 .uh-pic b,#liftsel.uh-lift.n2 .uh-pic span{font-size:62px}#liftsel.uh-lift.n1 .uh-pic small,#liftsel.uh-lift.n2 .uh-pic small{font-size:36px}#liftsel.uh-lift.n1 .uh-pic:before,#liftsel.uh-lift.n2 .uh-pic:before{background:linear-gradient(90deg,rgba(255,248,234,.97) 0 48%,rgba(255,248,234,.8) 68%,rgba(255,248,234,0) 84%)}
+.uh-bau{width:600px;min-height:76px;flex:1;box-sizing:border-box;border-radius:20px;border:4px dashed #f0b6d2;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#8a3a68}
+#liftsel.uh-lift.n8 .lbtn,#liftsel.uh-lift.n7 .lbtn{height:72px}
+#vlcab.deep{background:radial-gradient(ellipse at 50% 35%,#f4f6f8,#b9c3cc 60%,#7f8b96)}#vlcab.deep .vl-cab-in{background:linear-gradient(#2c343c,#171c21);box-shadow:inset 0 0 0 6px #cfd8df,0 14px 40px rgba(20,30,40,.5)}
+`);
+})();

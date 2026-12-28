@@ -14,6 +14,7 @@ function cloApply() {
   const i = cloIdx(), hair = (MKS.hair || 0) > 0;
   for (let f = 0; f < 8; f++) { const c = gc['w' + f], h = gh['w' + f]; if (!c) continue; c.dataset.c = 'img/c/' + ON(hair ? 'wh_' : 'w8_') + f + '.webp'; ['width', 'height', 'left'].forEach((p) => { c.style[p] = h.style[p]; }); }
   document.querySelectorAll('.clol').forEach((c) => {
+    if (!c.dataset.c) return;                                    /* Schichten mit eigener Verwaltung (extra26.js) */
     if (i && !c.dataset.bad) { if (c.getAttribute('src') !== c.dataset.c) c.src = c.dataset.c; c.style.filter = cloF(i); }
     c.classList.toggle('on', i > 0 && !c.dataset.bad);
   });

@@ -138,9 +138,9 @@
   /* ===================== Lila Zimmer: Kostümtruhe (Hüte und Brille bleiben auf, bis man sie zurücklegt) ===================== */
   {
     /* n: [Breite in Gesichtsbreiten, Anker x, y, Ort x, y] von vorne (f), von der Seite (s) und von hinten (b) */
-    const K = { krone: { f: [1.0, 0.5, 1, 0, -0.5], s: [1.0, 0.5, 1, -0.22, -0.46], b: [1.0, 0.5, 1, 0, -0.5] }, einhorn: { f: [1.15, 0.5, 1, 0, -0.02], s: [1.05, 0.5, 1, -0.22, -0.1] }, zauber: { f: [1.75, 0.5, 1, 0, -0.26], s: [1.75, 0.5, 1, -0.22, -0.18], b: [1.75, 0.5, 1, 0, -0.26] },
-      prinz: { f: [1.05, 0.5, 1, 0, -0.42], s: [1.15, 0.5, 1, -0.3, -0.36], b: [1.05, 0.5, 1, 0, -0.42] }, pirat: { f: [1.75, 0.5, 1, 0, -0.24], s: [1.6, 0.5, 1, -0.2, -0.18], b: [1.75, 0.5, 1, 0, -0.24] }, sternbr: { f: [1.1, 0.5, 0.5, 0, -0.04], s: [1.25, 0.93, 0.5, 0.19, -0.1] }, helm: { f: [1.5, 0.5, 1, 0, -0.16], s: [1.6, 0.5, 1, -0.2, -0.1], b: [1.5, 0.5, 1, 0, -0.16] } };
-    const M = {"ac_krone":[227,250],"ac_einhorn":[227,250],"ac_zauber":[227,250],"ac_prinz":[227,250],"ac_pirat":[227,250],"ac_sternbr":[227,250],"ac_krone_s":[227,250],"ac_einhorn_s":[227,250],"ac_zauber_s":[227,250],"ac_prinz_s":[227,250],"ac_pirat_s":[227,250],"ac_sternbr_s":[227,250],"ac_helm":[200,144],"ac_helm_s":[200,144]}, NAME = { krone: T('Eine Königskrone', 'Korona króla'), einhorn: T('Ein Einhorn-Haarreif', 'Opaska jednorożca'), zauber: T('Ein Zauberhut', 'Kapelusz czarodzieja'), prinz: T('Ein Prinzessinnenhut', 'Czapka księżniczki'), pirat: T('Ein Piratenhut', 'Kapelusz pirata'), sternbr: T('Eine Sternenbrille', 'Okulary gwiazdki'), helm: T('Ein Feuerwehrhelm', 'Hełm strażacki') };
+    const K = { krone: { f: [1.0, 0.5, 1, 0, -0.5], s: [1.0, 0.5, 1, -0.22, -0.46], b: [1.0, 0.5, 1, 0, -0.5] }, einhorn: { f: [1.15, 0.5, 1, 0, -0.02], s: [0.6, 0.5, 1, -0.24, -0.22] }, zauber: { f: [1.75, 0.5, 1, 0, -0.26], s: [1.75, 0.5, 1, -0.22, -0.18], b: [1.75, 0.5, 1, 0, -0.26] },
+      prinz: { f: [1.05, 0.5, 1, 0, -0.42], s: [1.15, 0.5, 1, -0.3, -0.36], b: [1.05, 0.5, 1, 0, -0.42] }, pirat: { f: [1.75, 0.5, 1, 0, -0.24], s: [1.6, 0.5, 1, -0.2, -0.18], b: [1.75, 0.5, 1, 0, -0.24] }, sternbr: { f: [1.1, 0.5, 0.5, 0, -0.04], s: [1.25, 0.93, 0.5, 0.19, -0.1] }, helm: { f: [1.5, 0.5, 1, 0, -0.16], s: [1.6, 0.5, 1, -0.3, -0.1], b: [1.5, 0.5, 1, 0, -0.16] } };
+    const M = {"ac_krone":[230,235],"ac_einhorn":[211,250],"ac_zauber":[230,221],"ac_prinz":[224,250],"ac_pirat":[230,202],"ac_sternbr":[230,122],"ac_krone_s":[187,250],"ac_einhorn_s":[94,250],"ac_zauber_s":[223,250],"ac_prinz_s":[202,250],"ac_pirat_s":[230,237],"ac_sternbr_s":[230,150],"ac_helm":[200,136],"ac_helm_s":[200,112]}, NAME = { krone: T('Eine Königskrone', 'Korona króla'), einhorn: T('Ein Einhorn-Haarreif', 'Opaska jednorożca'), zauber: T('Ein Zauberhut', 'Kapelusz czarodzieja'), prinz: T('Ein Prinzessinnenhut', 'Czapka księżniczki'), pirat: T('Ein Piratenhut', 'Kapelusz pirata'), sternbr: T('Eine Sternenbrille', 'Okulary gwiazdki'), helm: T('Ein Feuerwehrhelm', 'Hełm strażacki') };
     Object.assign(ACCM, M);
     Object.keys(K).forEach((n) => {
       if (!M['ac_' + n]) return; ACC_N.push(n); ACCP.item[n] = K[n]; AS.DN[n] = NAME[n]; if (n === 'sternbr') ACC_EYE.add(n); else if (n !== 'krone' && n !== 'einhorn') ACC_HAT.add(n);
@@ -149,8 +149,8 @@
     });
     mkApply();
     if (M.ac_krone) {
-      const X = [/*KX*/475, 684, 893], Y = [/*KY*/372, 640], L = ['krone', 'einhorn', 'zauber', 'prinz', 'pirat', 'sternbr'];
-      const kv = AS.wearView('atkv', 'at_kiste', L.map((n, i) => ['dek', n, X[i % 3], Y[i > 2 ? 1 : 0], 190, 210]), T('Verkleide dich! Tippe etwas an.', 'Przebierz się! Dotknij czegoś.'));
+      const X = [463, 662, 862], Y = [344, 551], L = ['krone', 'einhorn', 'zauber', 'prinz', 'pirat', 'sternbr'];
+      const kv = AS.wearView('atkv', 'at_kiste', L.map((n, i) => ['dek', n, X[i % 3], Y[i > 2 ? 1 : 0], 178, 178]), T('Verkleide dich! Tippe etwas an.', 'Przebierz się! Dotknij czegoś.'));
       ACT.attruhe = (x) => walkTo(930, 660, () => { if (V.free()) { G.face = 1; V.noise(0.25, 0.05, 500); tone(196, 0.2, 'triangle', 0.06); xOpen('attruhe', kv.v, x, kv.start); } });
       V.hot(20, 962, 322, 190, 178, 'attruhe', 1050);
     }
@@ -167,12 +167,12 @@
 
   /* ===================== Gelbes Zimmer: Schachteln im Regal (Memory) ===================== */
   {
-    const CX = [/*RX*/200, 408, 616, 824], CY = [/*RY*/262, 470, 678], BWD = 158, IT = [['teddy', 1], ['doll2', 1], ['ball', 1], ['ac_tiara', 1], ['ac_sunhat', 1], ['at_muffin', 1], ['at_blume', 1], ['as_tasche1', 1], ['as_b6_p', 1], ['gh_buch', 1]];
+    const CX = [187, 409, 631, 851], CY = [276, 431, 588], BWD = 158, IT = [['teddy', 1], ['doll2', 1], ['ball', 1], ['ac_tiara', 1], ['ac_sunhat', 1], ['at_muffin', 1], ['at_blume', 1], ['as_tasche1', 1], ['as_b6_p', 1], ['gh_buch', 1]];
     const v = V.view('atmv', '<img class="as-bg" src="img/at_regal.jpg" draggable="false"><div class="at-m"></div><div class="vl-msg"></div>'), host = v.querySelector('.at-m'), msg = v.querySelector('.vl-msg'); let open = [], lock = false, left = 0, rn = 0;
     function start() {
       rn++; open = []; lock = false; left = 6; host.innerHTML = ''; msg.textContent = T('Finde immer zwei gleiche Sachen!', 'Znajdź zawsze dwie takie same rzeczy!');
       const p = shuf(IT).slice(0, 6), c = shuf(p.concat(p)); c.forEach(([n], i) => {
-        const e = $('div', 'at-box', host); e.style.cssText = `left:${CX[i % 4] - BWD / 2}px;top:${CY[i >> 2] - 150}px`; e.innerHTML = `<img class="o" src="img/at_box_o.webp" draggable="false"><img class="s" src="img/${n}.webp" draggable="false"><img class="z" src="img/at_box_z.webp" draggable="false">`; e.n = n;
+        const e = $('div', 'at-box', host); e.style.cssText = `left:${CX[i % 4] - BWD / 2}px;top:${CY[i >> 2] - 134}px`; e.innerHTML = `<img class="o" src="img/at_box_o.webp" draggable="false"><img class="s" src="img/${n}.webp" draggable="false"><img class="z" src="img/at_box_z.webp" draggable="false">`; e.n = n;
         V.tap(e, () => {
           if (lock || e.classList.contains('auf')) return; e.classList.add('auf'); tone(520, 0.08, 'triangle', 0.07); V.noise(0.06, 0.04, 900); open.push(e); if (open.length < 2) return;
           const [a, b] = open, me = rn; open = [];
@@ -186,12 +186,12 @@
 
   /* ===================== Blaues Zimmer: Turm aus Klötzen nachbauen ===================== */
   {
-    const FB = ['rot', 'orange', 'gelb', 'gruen', 'blau', 'lila'], FL = 640, H = /*KH*/78, v = V.view('atkl', '<img class="as-bg" src="img/at_wand.jpg" draggable="false"><div class="at-plan"><b></b><div></div></div><div class="at-turm"></div><div class="at-wahl"></div><div class="vl-msg"></div>');
+    const FB = ['rot', 'orange', 'gelb', 'gruen', 'blau', 'lila'], FL = 640, H = 65, v = V.view('atkl', '<img class="as-bg" src="img/at_wand.jpg" style="transform:scaleX(-1)" draggable="false"><div class="at-plan"><b></b><div></div></div><div class="at-turm"></div><div class="at-wahl"></div><div class="vl-msg"></div>');
     const plan = v.querySelector('.at-plan div'), pt = v.querySelector('.at-plan b'), turm = v.querySelector('.at-turm'), wahl = v.querySelector('.at-wahl'), msg = v.querySelector('.vl-msg'); let P = [], k = 0, lv = 0, lock = false, rn = 0; pt.textContent = 'Plan';
     FB.forEach((c, i) => { const b = $('div', 'at-kb', wahl); b.innerHTML = `<img src="img/at_kl_${c}.webp" draggable="false">`; V.tap(b, () => legen(i, b)); });
     function runde() {
       P = []; k = 0; lock = false; turm.innerHTML = ''; turm.className = 'at-turm'; const n = 3 + lv; while (P.length < n) { const c = rnd(6); if (c !== P[P.length - 1]) P.push(c); }
-      plan.innerHTML = P.slice().reverse().map((c) => `<img src="img/at_kl_${FB[c]}.webp" draggable="false">`).join(''); wahl.querySelectorAll('.nope').forEach((e) => e.classList.remove('nope')); msg.textContent = T('Bau den Turm wie auf dem Plan. Fang unten an!', 'Zbuduj wieżę jak na planie. Zacznij od dołu!');
+      plan.innerHTML = P.slice().reverse().map((c, i) => `<img style="z-index:${9 - i}" src="img/at_kl_${FB[c]}.webp" draggable="false">`).join(''); wahl.querySelectorAll('.nope').forEach((e) => e.classList.remove('nope')); msg.textContent = T('Bau den Turm wie auf dem Plan. Fang unten an!', 'Zbuduj wieżę jak na planie. Zacznij od dołu!');
     }
     function legen(c, b) {
       if (lock) return; if (c !== P[k]) { nope(b); setTimeout(() => b.classList.remove('nope'), 900); msg.textContent = T('Fast! Schau genau auf den Plan. Probier es nochmal.', 'Prawie! Przyjrzyj się planowi. Spróbuj jeszcze raz.'); return; }
@@ -204,8 +204,8 @@
 
   /* ===================== Blaues Zimmer: Basketball (ziehen und loslassen, dann die Punkte rechnen) ===================== */
   {
-    const KW = 330, KH = KW * /*KQ*/1, RX = 250, RY = 330, RR = 74, BX = 800, BY = 560, R = 46, GRA = 1500, N = 5;   /* Ring: Mitte, halbe Breite; Ball: Startplatz, Radius */
-    const v = V.view('atbb', `<img class="as-bg" src="img/at_wand.jpg" draggable="false"><img class="at-korb" src="img/at_korb.webp" draggable="false"><div class="at-pkt"></div><div class="at-netz"></div><img class="at-bball" src="img/at_bball.webp" draggable="false"><div class="at-griff"></div><div class="at-stand"></div><div class="at-pad"></div><div class="vl-msg"></div>`);
+    const RX = 250, RY = 330, RR = 108, BX = 800, BY = 560, R = 46, GRA = 1500, N = 5;   /* Ring: Mitte, halbe Breite; Ball: Startplatz, Radius */
+    const v = V.view('atbb', `<img class="as-bg" src="img/at_wand.jpg" style="transform:scaleX(-1)" draggable="false"><img class="at-korb" src="img/at_korb.webp" draggable="false"><div class="at-pkt"></div><div class="at-netz"></div><img class="at-bball" src="img/at_bball.webp" draggable="false"><div class="at-griff"></div><div class="at-stand"></div><div class="at-pad"></div><div class="vl-msg"></div>`);
     const B = v.querySelector('.at-bball'), pk = v.querySelector('.at-pkt'), st = v.querySelector('.at-stand'), pad = v.querySelector('.at-pad'), msg = v.querySelector('.vl-msg'), gr = v.querySelector('.at-griff'); let hit = 0, thr = 0, fly = false, rn = 0, px = 0, py = 0, rot = 0;
     const put = (x, y) => { B.style.transform = `translate(${x - R}px,${y - R}px) rotate(${rot}deg)`; }, show = () => { st.innerHTML = '🏀'.repeat(N - thr) + `<b>${hit} ✓</b>`; };
     const vel = () => { const d = Math.hypot(px, py), m = Math.min(d, 175), q = d ? m / d : 0; return [-px * q * 8, -py * q * 8]; };
@@ -219,13 +219,13 @@
         for (let s = 0; s < 4; s++) {
           const h = dt / 4, y0 = y; vy += GRA * h; x += vx * h; y += vy * h; rot += vx * h * 0.5;
           if (!sc) [[RX - RR, RY], [RX + RR, RY]].forEach(([a, b]) => { const dx = x - a, dy = y - b, d = Math.hypot(dx, dy), m = R * 0.72; if (d < m && d > 0) { const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny; x = a + nx * m; y = b + ny * m; if (vn < 0) { vx -= 1.55 * vn * nx; vy -= 1.55 * vn * ny; tone(210, 0.07, 'square', 0.05); } } });
-          if (!sc && vy > 0 && y0 < RY && y >= RY && Math.abs(x - RX) < RR * 0.8) { sc = true; hit++; vx *= 0.15; vy *= 0.45; x += (RX - x) * 0.6; V.noise(0.18, 0.09, 1800); [784, 988, 1319].forEach((q, i) => V.chime(q, i * 0.08)); V.clap(8); V.wig(v.querySelector('.at-korb'), 'at-wipp', 500); show(); msg.textContent = T('Treffer!', 'Trafiony!'); }
+          if (!sc && vy > 0 && y0 < RY && y >= RY && Math.abs(x - RX) < RR * 0.8) { sc = true; hit++; B.style.zIndex = 0; vx *= 0.15; vy *= 0.45; x += (RX - x) * 0.6; V.noise(0.18, 0.09, 1800); [784, 988, 1319].forEach((q, i) => V.chime(q, i * 0.08)); V.clap(8); V.wig(v.querySelector('.at-korb'), 'at-wipp', 500); show(); msg.textContent = T('Treffer!', 'Trafiony!'); }
           if (y > FLB && vy > 0) { y = FLB; vy *= -0.55; vx *= 0.7; flo++; if (Math.abs(vy) > 60) tone(130, 0.08, 'triangle', 0.12); }
           if (x < R && vx < 0) { x = R; vx *= -0.6; tone(150, 0.06, 'triangle', 0.08); }
         }
         put(x, y); if (flo < 3 && x < 1090) { requestAnimationFrame(f); return; }
         thr++; show(); if (!sc) msg.textContent = T('Knapp daneben! Nochmal.', 'Prawie! Jeszcze raz.');
-        setTimeout(() => { if (me !== rn) return; fly = false; rot = 0; put(BX, BY); if (thr >= N) frage(); }, 500);
+        setTimeout(() => { if (me !== rn) return; fly = false; rot = 0; B.style.zIndex = 3; put(BX, BY); if (thr >= N) frage(); }, 500);
       })(t);
     }
     const FLB = 650;
@@ -237,19 +237,19 @@
     ACT.atbasket = (x) => walkTo(960, 668, () => { if (V.free()) { G.face = 1; xOpen('atbasket', v, x, start); } }); V.hot(21, 1015, 362, 130, 126, 'atbasket', 1070);
   }
   V.css(`
-.at-box{position:absolute;width:158px;height:150px;cursor:pointer}.at-box img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:none;pointer-events:none;transition:opacity .18s,transform .28s}
-.at-box .o,.at-box .z{width:150px}.at-box .o,.at-box .s{opacity:0}.at-box .s{max-width:96px;max-height:96px;bottom:44px;transform:translateX(-50%) translateY(50px) scale(.5);filter:drop-shadow(0 3px 3px rgba(90,40,20,.35))}
+.at-box{position:absolute;width:158px;height:134px;cursor:pointer}.at-box img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:none;pointer-events:none;transition:opacity .18s,transform .28s}
+.at-box .o,.at-box .z{height:134px}.at-box .o{height:120px}.at-box .o,.at-box .s{opacity:0}.at-box .s{max-width:92px;max-height:84px;bottom:50px;transform:translateX(-50%) translateY(50px) scale(.5);filter:drop-shadow(0 3px 3px rgba(90,40,20,.35))}
 .at-box.auf .z{opacity:0;transform:translateX(-50%) translateY(-30px)}.at-box.auf .o{opacity:1}.at-box.auf .s{opacity:1;transform:translateX(-50%)}
 .at-box.gut{animation:atgut .5s}.at-box.gut::after{content:'✓';position:absolute;right:4px;bottom:2px;width:38px;height:38px;border-radius:50%;background:linear-gradient(#5fd68a,#27b060);border:3px solid #fff;color:#fff;font:800 24px/38px sans-serif;text-align:center}
 @keyframes atgut{40%{transform:translateY(-14px)}}
 .at-plan{position:absolute;left:60px;top:120px;width:190px;height:470px;border-radius:24px;background:#fff;border:6px solid #e9b949;box-shadow:0 10px 24px rgba(30,40,80,.35);text-align:center}.at-plan b{display:block;font-size:30px;color:#2a4f8a;padding:12px 0 0}
-.at-plan div{position:absolute;left:0;right:0;bottom:22px;display:flex;flex-direction:column;align-items:center}.at-plan img{width:62px;display:block;margin-top:-2px}
-.at-turm{position:absolute;left:512px;bottom:128px;width:0;height:0}.at-kt{position:absolute;width:86px;left:-43px;max-width:none;filter:drop-shadow(0 4px 4px rgba(20,30,60,.35));transform:rotate(var(--r));animation:atkt .28s ease-in}
+.at-plan div{position:absolute;left:0;right:0;bottom:22px;display:flex;flex-direction:column;align-items:center}.at-plan img{width:120px;display:block;position:relative;margin-top:-10px}
+.at-turm{position:absolute;left:512px;bottom:110px;width:0;height:0}.at-kt{position:absolute;width:170px;left:-85px;max-width:none;filter:drop-shadow(0 4px 4px rgba(20,30,60,.35));transform:rotate(var(--r));animation:atkt .28s ease-in}
 @keyframes atkt{from{transform:translateY(-160px)}80%{transform:translateY(0)}90%{transform:translateY(-8px)}}
 .at-turm.weg .at-kt{transition:transform .8s cubic-bezier(.4,0,.9,.6);transform:translate(var(--x),var(--y)) rotate(200deg)}
-.at-wahl{position:absolute;left:760px;top:150px;width:230px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.at-kb{position:relative;height:118px;border-radius:22px;background:rgba(255,255,255,.88);border:4px solid #cfe0f5;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(20,40,80,.3);box-sizing:border-box}.at-kb img{width:78px;pointer-events:none}.at-kb:active{transform:scale(.95)}
+.at-wahl{position:absolute;left:760px;top:150px;width:230px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.at-kb{position:relative;height:118px;border-radius:22px;background:rgba(255,255,255,.88);border:4px solid #cfe0f5;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(20,40,80,.3);box-sizing:border-box}.at-kb img{width:94px;pointer-events:none}.at-kb:active{transform:scale(.95)}
 #atkl .vl-msg,#atbb .vl-msg{max-width:none}
-.at-korb{position:absolute;left:85px;top:110px;width:330px;transform-origin:50% 0}.at-wipp{animation:atwipp .5s}@keyframes atwipp{30%{transform:scaleY(1.05)}60%{transform:scaleY(.98)}}
+.at-korb{position:absolute;z-index:1;left:87px;top:121px;width:330px;transform-origin:50% 0}.at-wipp{animation:atwipp .5s}@keyframes atwipp{30%{transform:scaleY(1.05)}60%{transform:scaleY(.98)}}
 .at-bball{position:absolute;left:0;top:0;width:92px;height:92px;max-width:none;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(20,30,60,.35));z-index:3}
 .at-griff{position:absolute;left:720px;top:480px;width:160px;height:160px;border-radius:50%;z-index:4;touch-action:none}
 .at-pkt i{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(20,60,140,.6);z-index:2}
@@ -258,8 +258,8 @@
 `);
   /* ===================== Schulzimmer: Kleiderhaken (Reihenfolge, links und rechts, Farben) ===================== */
   {
-    const HX = [/*HX*/212, 332, 452, 572, 692, 812], HY = /*HY*/250, IH = 215;
-    const S6 = PL ? [['plecak', 'różowy plecak'], ['jacke', 'fioletową kurtkę'], ['tasche', 'miętową torbę'], ['college', 'biało-różową kurtkę'], ['regen', 'żółty płaszcz'], ['turn', 'niebieski worek']] : [['plecak', 'den rosa Rucksack'], ['jacke', 'die lila Jacke'], ['tasche', 'die hellgrüne Tasche'], ['college', 'die weiss-rosa Jacke'], ['regen', 'den gelben Regenmantel'], ['turn', 'den blauen Turnsack']];
+    const HX = [176, 311, 444, 579, 716, 847], HY = 244;
+    const S6 = PL ? [['plecak', 'różowy plecak'], ['jacke', 'fioletową kurtkę'], ['tasche', 'białą torbę'], ['college', 'biało-różową kurtkę'], ['regen', 'żółty płaszcz'], ['turn', 'niebieski worek']] : [['plecak', 'den rosa Rucksack'], ['jacke', 'die lila Jacke'], ['tasche', 'die weisse Tasche'], ['college', 'die weiss-rosa Jacke'], ['regen', 'den gelben Regenmantel'], ['turn', 'den blauen Turnsack']];
     const OR = PL ? ['pierwszym', 'drugim', 'trzecim', 'czwartym', 'piątym', 'szóstym'] : ['ersten', 'zweiten', 'dritten', 'vierten', 'fünften', 'sechsten'], CO = PL ? ['różowym', 'żółtym', 'fioletowym', 'turkusowym', 'zielonym', 'czerwonym'] : ['rosa', 'gelben', 'lila', 'türkisen', 'grünen', 'roten'];
     const v = V.view('athk', '<img class="as-bg" src="img/at_haken.jpg" draggable="false"><div class="at-hs"></div><div class="at-hi"></div><div class="at-frage"></div>'), hs = v.querySelector('.at-hs'), hi = v.querySelector('.at-hi'), q = v.querySelector('.at-frage'); let rn = 0, zi = -1, ho = -1, frei = [], rest = [], art = 0, lock = false, qs = '', qt = 0;
     const hk = HX.map((x) => { const e = $('div', 'at-hz', hs); e.style.cssText = `left:${x - 58}px;top:${HY - 60}px`; return e; });
@@ -272,10 +272,10 @@
     function start() {
       rn++; hi.innerHTML = ''; frei = [0, 1, 2, 3, 4, 5]; rest = shuf([0, 1, 2, 3, 4, 5]); art = rnd(3); hk.forEach((e) => e.classList.remove('nope'));
       shuf([0, 1, 2, 3, 4, 5]).forEach((n, i) => {
-        const e = $('img', 'at-hd', hi), hx = 122 + i * 156, hy = 540; e.src = `img/at_h_${S6[n][0]}.webp`; e.draggable = false; const at = (x, y, s) => { e.style.transform = `translate(${x}px,${y}px) translateX(-50%) scale(${s})`; }; at(hx, hy, 0.86); let X = 0, Y = 0;
+        const e = $('img', 'at-hd', hi), hx = 122 + i * 156, hy = 484; e.src = `img/at_h_${S6[n][0]}.webp`; e.draggable = false; const at = (x, y, s) => { e.style.transform = `translate(${x}px,${y}px) translateX(-50%) scale(${s})`; }; at(hx, hy, 0.86); let X = 0, Y = 0;
         V.drag(e, (x, y) => { X = x; Y = y; at(x, y - 40, 1); }, () => {
           e.classList.remove('zug'); if (e.fest) return; let b = -1, bd = 1e9; HX.forEach((x, j) => { const d = Math.abs(X - x); if (d < bd) { bd = d; b = j; } });
-          if (Y > 520 || bd > 90) { at(hx, hy, 0.86); return; }
+          if (Y > 500 || bd > 90) { at(hx, hy, 0.86); return; }
           if (n === zi && b === ho) { e.fest = 1; lock = true; e.style.pointerEvents = 'none'; at(HX[b], HY, 1); tone(420, 0.06, 'triangle', 0.1); V.chime(784, 0.1); V.chime(1175, 0.22); const me = rn; setTimeout(() => { if (me === rn) next(); }, 700); return; }
           at(hx, hy, 0.86); nope(hk[b]); const z = hk[b]; setTimeout(() => z.classList.remove('nope'), 1000); q.classList.remove('boing'); void q.offsetWidth; q.classList.add('boing');
 q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'Prawie! Przeczytaj jeszcze raz, co masz powiesić.') : T('Fast! Zähle die Haken nochmal.', 'Prawie! Policz haczyki jeszcze raz.'); const me = rn; clearTimeout(qt); qt = setTimeout(() => { if (me === rn && !lock) q.textContent = qs; }, 2200);
@@ -288,13 +288,13 @@ q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'P
 
   /* ===================== Schulzimmer: Wanduhr (lesen und stellen) ===================== */
   {
-    const CX = 330, CY = 420, RA = 250, ZR = /*ZR*/0.74;                      /* Zifferblatt: Mitte, halbe Bildbreite, Radius der Zahlen */
+    const CX = 330, CY = 420, RA = 250, ZR = 0.72;                      /* Zifferblatt: Mitte, halbe Bildbreite, Radius der Zahlen */
     const F = ['pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta', 'szósta', 'siódma', 'ósma', 'dziewiąta', 'dziesiąta', 'jedenasta', 'dwunasta'], Fg = ['pierwszej', 'drugiej', 'trzeciej', 'czwartej', 'piątej', 'szóstej', 'siódmej', 'ósmej', 'dziewiątej', 'dziesiątej', 'jedenastej', 'dwunastej'], h12 = (h) => (h + 11) % 12 + 1;
     const say = (h, m) => { const n = h12(h + 1); return PL ? (m === 0 ? F[h - 1] : m === 30 ? 'wpół do ' + Fg[n - 1] : m === 15 ? 'kwadrans po ' + Fg[h - 1] : 'za kwadrans ' + F[n - 1]) : (m === 0 ? h + ' Uhr' : m === 30 ? 'halb ' + n : m === 15 ? 'Viertel nach ' + h : 'Viertel vor ' + n); };
     const num = Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${Math.sin(a) * 100 * ZR}" y="${-Math.cos(a) * 100 * ZR}">${i + 1}</text>`; }).join(''), tick = Array.from({ length: 60 }, (_, i) => `<line x1="0" y1="${-100 * (ZR + 0.115)}" x2="0" y2="${-100 * (ZR + (i % 5 ? 0.135 : 0.15))}" transform="rotate(${i * 6})" stroke-width="${i % 5 ? 0.7 : 1.8}"/>`).join('');
     const v = V.view('atuh', `<div class="at-ubg"></div><img class="at-uhr" src="img/at_uhr.webp" draggable="false"><svg class="at-usv" viewBox="-100 -100 200 200"><g stroke="#8a5a2a">${tick}</g><g class="n">${num}</g><g class="hh"><path d="M-3.4 8L-2.6 -38L0 -44L2.6 -38L3.4 8Z"/></g><g class="mm"><path d="M-2.5 11L-1.8 -58L0 -65L1.8 -58L2.5 11Z"/></g><circle r="5"/></svg><div class="at-ug"></div><div class="at-uo"></div><div class="vl-msg"></div><div class="at-uq"></div>`);
     const hh = v.querySelector('.hh'), mm = v.querySelector('.mm'), ug = v.querySelector('.at-ug'), uo = v.querySelector('.at-uo'), q = v.querySelector('.at-uq'), msg = v.querySelector('.vl-msg'); let min = 0, h = 3, m = 0, nr = 0, set = false, lock = false, rn = 0, la = null;
-    v.querySelector('.at-uhr').style.cssText = `left:${CX - RA}px;top:${CY - RA}px;width:${RA * 2}px;height:${RA * 2}px`; v.querySelector('.at-usv').style.cssText = `left:${CX - RA}px;top:${CY - RA}px;width:${RA * 2}px;height:${RA * 2}px`; ug.style.cssText = `left:${CX - RA}px;top:${CY - RA}px;width:${RA * 2}px;height:${RA * 2}px`;
+    v.querySelector('.at-uhr').style.cssText = `left:${CX - RA}px;top:${CY - 302}px;width:${RA * 2}px`; v.querySelector('.at-usv').style.cssText = `left:${CX - RA}px;top:${CY - RA}px;width:${RA * 2}px;height:${RA * 2}px`; ug.style.cssText = `left:${CX - RA}px;top:${CY - RA}px;width:${RA * 2}px;height:${RA * 2}px`;
     const draw = () => { hh.setAttribute('transform', `rotate(${min / 2})`); mm.setAttribute('transform', `rotate(${min * 6})`); };
     function auf() {
       nr++; lock = false; const o = h, M = nr < 3 ? [0, 30] : [0, 30, 15, 45]; do { h = 1 + rnd(12); m = M[rnd(M.length)]; } while (h === o); set = nr % 2 === 0; uo.innerHTML = ''; ug.style.display = set ? 'block' : 'none'; const me = rn;
@@ -313,7 +313,7 @@ q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'P
   }
   V.css(`
 .at-hz{position:absolute;width:116px;height:96px;border-radius:26px}.at-hz:not(.nope){background:none}
-.at-hd{position:absolute;left:0;top:0;height:215px;max-width:none;transform-origin:50% 0;touch-action:none;filter:drop-shadow(0 6px 5px rgba(60,40,60,.3));transition:transform .22s}.at-hd.zug{transition:none;z-index:9}
+.at-hd{position:absolute;left:0;top:0;height:175px;max-width:none;transform-origin:50% 0;touch-action:none;filter:drop-shadow(0 6px 5px rgba(60,40,60,.3));transition:transform .22s}.at-hd.zug{transition:none;z-index:9}
 .at-frage{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:12px 26px;border-radius:26px;background:#fff8e2;border:4px solid #e9b949;color:#7a1e55;font-size:30px;line-height:1.2;font-weight:800;width:max-content;max-width:640px;text-align:center;box-sizing:border-box;z-index:8}.at-frage.boing{animation:none}
 .at-ubg{position:absolute;inset:0;background:linear-gradient(#c9ecd4,#a8dcb9 70%,#8fcaa3)}
 .at-uhr,.at-usv,.at-ug{position:absolute;max-width:none}.at-usv,.at-uhr{pointer-events:none}.at-ug{border-radius:50%;touch-action:none;z-index:3}

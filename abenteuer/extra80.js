@@ -8,7 +8,7 @@
   const VL = window.__vl, GK = window.__gk; if (!VL || !VL.LV || !GK || floors.length < 35) { console.warn('Unterhaus: Kern fehlt'); return; }
   const U = window.__uh = {}, PL = U.PL = document.documentElement.lang === 'pl', PRE = U.PRE = PL ? 'thpa_' : 'tha_';
   const L = U.L = (de, pl) => (PL ? pl : de);
-  Object.assign(MAN, /*MAN*/{"uh_sp_auto_lila": {"box": [0, 0, 640, 366], "h": 366, "w": 640}, "uh_sp_auto_rosa": {"box": [0, 0, 640, 312], "h": 312, "w": 640}, "uh_sp_bagger": {"box": [0, 0, 640, 573], "h": 573, "w": 640}, "uh_sp_kartoffel": {"box": [0, 0, 640, 525], "h": 525, "w": 640}, "uh_sp_kipper": {"box": [0, 0, 640, 396], "h": 396, "w": 640}, "uh_sp_kochloeffel": {"box": [0, 0, 158, 640], "h": 640, "w": 158}, "uh_sp_lok": {"box": [0, 0, 640, 403], "h": 403, "w": 640}, "uh_sp_ruebli": {"box": [0, 0, 606, 640], "h": 640, "w": 606}, "uh_sp_tomate": {"box": [0, 0, 640, 626], "h": 626, "w": 640}, "uh_sp_wagen": {"box": [0, 0, 640, 269], "h": 269, "w": 640}, "uh_sp_zwiebel": {"box": [0, 0, 490, 640], "h": 640, "w": 490}}/*MAN*/);
+  Object.assign(MAN, /*MAN*/{"uh_sp_auto_lila": {"box": [0, 0, 640, 366], "h": 366, "w": 640}, "uh_sp_auto_rosa": {"box": [0, 0, 640, 312], "h": 312, "w": 640}, "uh_sp_bagger": {"box": [0, 0, 640, 573], "h": 573, "w": 640}, "uh_sp_gabel": {"box": [0, 0, 140, 640], "h": 640, "w": 140}, "uh_sp_glas": {"box": [0, 0, 500, 640], "h": 640, "w": 500}, "uh_sp_kartoffel": {"box": [0, 0, 640, 525], "h": 525, "w": 640}, "uh_sp_kipper": {"box": [0, 0, 640, 396], "h": 396, "w": 640}, "uh_sp_kochloeffel": {"box": [0, 0, 158, 640], "h": 640, "w": 158}, "uh_sp_korn": {"box": [0, 0, 520, 640], "h": 640, "w": 520}, "uh_sp_loeffel": {"box": [0, 0, 215, 640], "h": 640, "w": 215}, "uh_sp_lok": {"box": [0, 0, 640, 403], "h": 403, "w": 640}, "uh_sp_messer": {"box": [0, 0, 119, 640], "h": 640, "w": 119}, "uh_sp_nest": {"box": [0, 0, 412, 640], "h": 640, "w": 412}, "uh_sp_olive": {"box": [0, 0, 635, 640], "h": 640, "w": 635}, "uh_sp_paprika": {"box": [0, 0, 640, 624], "h": 624, "w": 640}, "uh_sp_pilz": {"box": [0, 0, 640, 587], "h": 587, "w": 640}, "uh_sp_popcorn": {"box": [0, 0, 640, 620], "h": 620, "w": 640}, "uh_sp_ruebli": {"box": [0, 0, 606, 640], "h": 640, "w": 606}, "uh_sp_salami": {"box": [0, 0, 625, 640], "h": 640, "w": 625}, "uh_sp_seilsitz": {"box": [0, 0, 232, 640], "h": 640, "w": 232}, "uh_sp_serviette": {"box": [0, 0, 640, 340], "h": 340, "w": 640}, "uh_sp_teller": {"box": [0, 0, 636, 640], "h": 640, "w": 636}, "uh_sp_tomate": {"box": [0, 0, 640, 626], "h": 626, "w": 640}, "uh_sp_tuete": {"box": [0, 0, 413, 640], "h": 640, "w": 413}, "uh_sp_wagen": {"box": [0, 0, 640, 269], "h": 269, "w": 640}, "uh_sp_zwiebel": {"box": [0, 0, 490, 640], "h": 640, "w": 490}}/*MAN*/);
   const ALLF = [
     { n: 1, ic: '🧸', nm: L('Spielzimmer', 'Pokój zabaw') },
     { n: 2, ic: '🛏️', nm: L('Schlafen und Klettern', 'Sypialnia i wspinaczka') },
@@ -19,7 +19,7 @@
     { n: 7, ic: '🤸', nm: L('Ankleide und Turnen', 'Garderoba i gimnastyka') },
     { n: 8, ic: '🏞️', nm: L('Garten-Höhle', 'Ogród w jaskini') },
   ];
-  const ON = U.ON = /*ON*/[1]/*ON*/;
+  const ON = U.ON = /*ON*/[1, 2, 3, 4, 5, 7]/*ON*/;
   ALLF.forEach((a) => { a.f = 34 + a.n; a.lv = -1 - a.n; a.b = String(a.lv); a.name = `${a.ic} ${a.lv} · ${a.nm}`; a.lay = [0, 1, 2, 3].map((k) => `uh_s${a.n}_${k}`).concat('uh_lift_zu'); });
   const UF = U.UF = ALLF.filter((a) => ON.includes(a.n));
   U.is = (f) => UF.some((a) => a.f === f);
@@ -49,6 +49,9 @@
 
   /* ===== Lift: links das Haus, rechts die neuen Stöcke als kleine Bilder ===== */
   const HOUSE = [[33, 9, '☀', '☀️', L('Dachterrasse', 'Taras na dachu')], [32, 3, '4', '👑', L('Glamour', 'Glamour')], [2, 2, '3', '🎸', L('Spielen', 'Zabawa')], [1, 1, '2', '🛏️', L('Schlafen', 'Sypialnia')], [0, 0, '1', '🛋️', L('Wohnen', 'Salon')], [34, -1, '-1', '🎳', L('Spass-Keller', 'Piwnica zabaw')]].map(([f, lv, b, ic, nm]) => ({ f, lv, b, ic, nm }));
+  /* Silberner Lift auch draussen im Garten (nur wenn das Bild da ist): Ziel 'g' = Etage 0 beim Lifthaus */
+  const GLN = ['uh_sp_lifthaus', 'uh_sp_lifthaus_w'], GLX = U.GLX = 15050, GL = !!MAN[GLN[0]]; if (GL) HOUSE.splice(5, 0, { f: 'g', lv: 0, b: '🌳', ic: '🛗', nm: L('Garten', 'Ogród') });
+  const imG = () => GL && G.f === 0 && Math.abs(G.x - GLX) < 260; let gTuer = null;
   const STOP = HOUSE.concat(UF), lvOf = (f) => (STOP.find((a) => a.f === f) || { lv: 0 }).lv;
   liftSel.innerHTML = '<div class="uh-lh"></div><div class="uh-lu"></div>'; liftSel.className = 'vl-lift uh-lift n' + UF.length;
   const btn = (host, a, pic) => {
@@ -58,33 +61,38 @@
   HOUSE.forEach((a) => btn(liftSel.firstChild, a)); UF.forEach((a) => btn(liftSel.lastChild, a, true));
   if (UF.length < 8) $('div', 'uh-bau', liftSel.lastChild).innerHTML = '🚧 ' + L('Weiter unten wird noch gebaut', 'Niżej jeszcze budujemy');
   const cab = document.getElementById('vlcab'), cq = (s) => cab.querySelector(s), lab = (lv) => (lv >= 9 ? '☀' : String(lv >= 0 ? lv + 1 : lv));
-  const liftX = (f) => (U.is(f) ? LX : LIFTX);
+  const liftX = (f) => (U.is(f) ? LX : LIFTX), tuer = (f, g) => (g ? gTuer : floors[f].liftOpen);
+  if (GL) {
+    const n = typeof SEASON_W !== 'undefined' && SEASON_W && MAN[GLN[1]] ? GLN[1] : GLN[0], m = MAN[n], H = 420, W = H * m.w / m.h, e = $('img', 'uh-lh0', floors[0]); e.src = 'img/' + n + '.webp'; e.alt = ''; e.draggable = false; e.style.cssText = `position:absolute;left:${GLX - W / 2}px;top:${648 - H}px;width:${W}px;height:${H}px;z-index:600;pointer-events:none`;
+    gTuer = $('div', 'uh-gtuer', floors[0]); gTuer.innerHTML = '<i></i><i></i>'; const [tl, tt, tw, th] = U.GT = [0.335, 0.2, 0.33, 0.68]; gTuer.style.cssText = `left:${GLX - W / 2 + W * tl}px;top:${648 - H + H * tt}px;width:${W * tw}px;height:${H * th}px`;
+    ACT.uhglift = () => walkTo(GLX, 655, rideLift); VL.hot(0, GLX - W / 2 + 20, 660 - H, W - 40, H - 20, 'uhglift', GLX);
+  }
   ACT.lift = () => walkTo(liftX(G.f), U.is(G.f) ? 640 : 660, rideLift);
   rideLift = async function () {
-    G.busy = true; const from = floors[G.f]; window.dispatchEvent(new Event('uh-leave'));
+    G.busy = true; const g0 = imG(), from = { liftOpen: tuer(G.f, g0) }; window.dispatchEvent(new Event('uh-leave'));
     from.liftOpen.classList.add('on'); ding(); await wait(750);
     girl.style.transition = dog.style.transition = 'opacity .5s'; const deep = U.is(G.f); G.scale = deep ? 0.95 : 0.84; G.ty = G.y = deep ? 556 : 612; await wait(450);
     girl.style.opacity = dog.style.opacity = 0;
-    liftSel.querySelectorAll('.lbtn').forEach((b) => b.classList.toggle('here', +b.dataset.f === G.f)); liftSel.classList.add('on');
-    const to = await new Promise((r) => { liftPick = r; }); liftPick = null; liftSel.classList.remove('on');
-    if (to !== G.f) {
+    liftSel.querySelectorAll('.lbtn').forEach((b) => b.classList.toggle('here', b.dataset.f === (g0 ? 'g' : String(G.f)))); liftSel.classList.add('on');
+    let to = await new Promise((r) => { liftPick = r; }); const g1 = to === 'g', ziel = STOP.find((x) => x.f === to) || {}; if (g1) to = 0; liftPick = null; liftSel.classList.remove('on');
+    if (to !== G.f || g0 !== g1) {
       from.liftOpen.classList.remove('on'); await wait(800);
       const a = lvOf(G.f), z = lvOf(to);
-      if (G.f <= 2 && to <= 2) { const n = Math.abs(to - G.f); tone(180, 0.9 + n * 0.8, 'sine', 0.06); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800); }
+      if (G.f <= 2 && to <= 2 && !g0 && !g1) { const n = Math.abs(to - G.f); tone(180, 0.9 + n * 0.8, 'sine', 0.06); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800); }
       else {
-        const T = STOP.find((x) => x.f === to) || {}; cq('.vl-cab-nm').textContent = T.ic + ' ' + T.nm; cq('.vl-cab-arrow').textContent = z > a ? '▲' : '▼'; cab.classList.toggle('deep', z < -1 || a < -1); const ready = warm(to);
+        const T = ziel; cq('.vl-cab-nm').textContent = T.ic + ' ' + T.nm; cq('.vl-cab-arrow').textContent = z > a ? '▲' : '▼'; cab.classList.toggle('deep', z < -1 || a < -1); const ready = warm(to);
         const lvs = STOP.map((x) => x.lv).filter((l) => (z > a ? l > a && l <= z : l < a && l >= z)).sort((p, q) => (z > a ? p - q : q - p)), step = Math.max(190, 420 - lvs.length * 24);
         cab.classList.add('on'); tone(180, 0.6 + lvs.length * step / 1000, 'sine', 0.06); cq('.vl-cab-no').textContent = lab(a); await wait(550);
         for (const l of lvs) { cq('.vl-cab-no').textContent = lab(l); tone(660, 0.05, 'sine', 0.03); await wait(step); }
         await Promise.race([ready, wait(4000)]);
-        camY = camYT = to * PH; camX = Math.max(0, Math.min(maxX(to) - 1024, liftX(to) - 512));
+        camY = camYT = to * PH; camX = Math.max(0, Math.min(maxX(to) - 1024, (g1 ? GLX : liftX(to)) - 512));
       }
-      G.f = D.f = to; G.x = G.tx = liftX(to); G.y = G.ty = U.is(to) ? 556 : 612; G.scale = U.is(to) ? 0.95 : 0.84; floors[to].appendChild(girl); floors[to].appendChild(dog); D.x = liftX(to) - 90; D.y = 640;
+      G.f = D.f = to; const zx = g1 ? GLX : liftX(to); G.x = G.tx = zx; G.y = G.ty = U.is(to) ? 556 : 612; G.scale = U.is(to) ? 0.95 : 0.84; floors[to].appendChild(girl); floors[to].appendChild(dog); D.x = zx - 90; D.y = 640;
       setFloorLabel(); save(); if (typeof tnDog === 'function') tnDog();
-      await wait(250); cab.classList.remove('on'); floors[to].liftOpen.classList.add('on'); ding(); await wait(260);
+      await wait(250); cab.classList.remove('on'); tuer(to, g1).classList.add('on'); ding(); await wait(260);
     }
     girl.style.opacity = dog.style.opacity = 1; await wait(800);
-    G.scale = 1; G.busy = false; walkTo(liftX(G.f) + (U.is(G.f) ? -40 : 40), 700); const fl = floors[G.f]; setTimeout(() => fl.liftOpen.classList.remove('on'), 900);
+    G.scale = 1; G.busy = false; const g2 = imG(), dr = tuer(G.f, g2); walkTo((g2 ? GLX : liftX(G.f)) + (U.is(G.f) ? -40 : 40), 700); setTimeout(() => dr.classList.remove('on'), 900);
   };
 
   /* ===== Platz merken (eigener Schlüssel: beim Laden kennt extra61.js diese Stockwerke noch nicht) ===== */
@@ -112,7 +120,22 @@
   U.act = (name, fn) => { ACT[name] = fn; };
   /* einfache Reaktion: hingehen, etwas passiert (Bild-Zeichen, Klang) */
   U.poke = (f, l, t, w, h, fn, dx, x) => { const n = 'uhp' + (U.poke.n = (U.poke.n || 0) + 1), cx = x === undefined ? l + w / 2 : x; ACT[n] = () => walkTo(cx + (dx || 0), 700, () => { if (!U.is(G.f)) return; if (dx) G.face = dx < 0 ? 1 : -1; fn(cx, t); }); return U.hot(f, l, t, w, h, n, cx); };
+  /* viele kleine Reaktionen eines Zimmers: [links, oben, breit, hoch, Zeichen, Töne oder Funktion, Abstand der Figur] */
+  U.viele = (f, base, list) => list.forEach(([l, t, w, h, em, kl, dx]) => U.poke(f, base + l, t, w, h, (x) => { if (em) U.fxs(em, x, t + 10, Math.min(5, em.length + 2)); if (typeof kl === 'function') kl(x); else U.chime(...(kl || [988, 1319])); }, dx || 110));
+  U.klapp = (x) => { tone(210, 0.12, 'triangle', 0.07); U.noise(0.15, 0.03, 600); U.plop(600); };
   U.seat = (f, l, t, w, h, sx, sy, ss, after) => VL.seat(f, l, t, w, h, sx, sy, ss, after);
+  /* Figur frei bewegen (klettern, rutschen, Seilbahn): x = Stockwerk-Punkt, y = Füsse. Der Boden-Punkt G.y bleibt, nur das Bild hebt sich. */
+  U.at = (x, y, deg) => { G.x = G.tx = x; const a = (deg || 0) * Math.PI / 180, h = 150 * (G.scale || 1), dx = deg === undefined ? 0 : -h * Math.sin(a), dy = deg === undefined ? 0 : -h * (1 - Math.cos(a)); gin.style.translate = `${dx.toFixed(1)}px ${(y - G.y + dy).toFixed(1)}px`; gin.style.rotate = deg ? deg + 'deg' : ''; };   /* deg: Überschlag um die Körpermitte */
+  U.skal = (k) => { if (U.sk0 === undefined) U.sk0 = G.scale || 1; G.scale = U.sk0 * k; };
+  { const w0 = window.__walkFix; window.__walkFix = () => { if (w0) w0(); if (U.pose && !G.sit) { pose(U.pose); if (girl.className) girl.className = ''; } }; }
+  U.free = () => { U.pose = null; gin.style.translate = ''; gin.style.rotate = ''; gin.style.clipPath = ''; if (U.sk0 !== undefined) { G.scale = U.sk0; U.sk0 = undefined; } };
+  U.climb = async (x0, y0, x1, y1, ms) => { let k = -1; await U.anim(ms, (p) => { const w = Math.floor(p * ms / 150); U.at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); U.pose = p < 1 ? 'w' + w % 8 : null; if (w % 2 === 0 && w !== k) { k = w; tone(300 + p * 260, 0.05, 'triangle', 0.05); } }); };
+  /* sitzend bewegen: q = { sx, sy, ss, sf, dataset } wird jedes Bild gelesen */
+  U.sit = (x, y, ss, sf) => { const q = { sx: x, sy: y, ss: ss || 0.86, sf: sf || 1, dataset: { x } }; G.sy = G.y; G.sit = q; return q; };
+  /* sitzend eine Rutsche hinunter: pts = Punkte der Rutschfläche */
+  U.gleit = async (pts, ss) => { const q = U.sit(pts[0][0], pts[0][1], ss); U.free(); U.noise(1.1, 0.05, 900); let l = 0; const seg = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); l += d; return d; });
+    await U.anim(Math.max(900, l * 1.9), (p) => { let s = Math.pow(p, 1.5) * l, i = 0; while (i < seg.length - 1 && s > seg[i]) s -= seg[i++]; const k = Math.min(1, s / seg[i]), A = pts[i], B = pts[i + 1]; q.sx = G.x = G.tx = A[0] + (B[0] - A[0]) * k; q.sy = A[1] + (B[1] - A[1]) * k; gin.style.rotate = Math.atan((B[1] - A[1]) / (B[0] - A[0])) * 0.35 * (1 - p) + 'rad'; }); gin.style.rotate = ''; U.boing(300, 520, 0.2); await wait(260); };
+  U.go = async (fn) => { if (G.busy || XO || !U.is(G.f)) return; G.busy = true; try { await fn(); } catch (e) { console.warn(e); } if (G.sit && G.sit.dataset && !G.sit.tagName) { G.y = G.ty = G.sy; G.sit = null; } U.free(); G.busy = false; };
   U.chime = (...ns) => ns.forEach((q, i) => tone(q, 0.35, 'sine', 0.06, i * 0.11));
   /* Ausschnitt eines Zimmerbildes noch einmal VOR die Figur legen (Rand vom Bällebad, Wasser, Zelt) */
   U.front = (f, panel, l, t, w, h, z, clip) => { const d = $('div', 'uh-front', floors[f]), n = ALLF[f - 35].lay[panel]; d.style.cssText = `left:${panel * PW + l}px;top:${t}px;width:${w}px;height:${h}px;z-index:${z};background-image:url(img/${n}.webp);background-position:-${l}px -${t}px;${clip ? 'clip-path:' + clip : ''}`; return d; };
@@ -144,6 +167,7 @@
 #liftsel.uh-lift .uh-pic:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,248,234,.96) 0 22%,rgba(255,248,234,.86) 52%,rgba(255,248,234,0) 78%)}
 #liftsel.uh-lift.n1 .uh-pic,#liftsel.uh-lift.n2 .uh-pic{height:148px}#liftsel.uh-lift.n1 .uh-pic b,#liftsel.uh-lift.n1 .uh-pic span,#liftsel.uh-lift.n2 .uh-pic b,#liftsel.uh-lift.n2 .uh-pic span{font-size:62px}#liftsel.uh-lift.n1 .uh-pic small,#liftsel.uh-lift.n2 .uh-pic small{font-size:36px}#liftsel.uh-lift.n1 .uh-pic:before,#liftsel.uh-lift.n2 .uh-pic:before{background:linear-gradient(90deg,rgba(255,248,234,.97) 0 48%,rgba(255,248,234,.8) 68%,rgba(255,248,234,0) 84%)}
 .uh-bau{width:600px;min-height:76px;flex:1;box-sizing:border-box;border-radius:20px;border:4px dashed #f0b6d2;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#8a3a68}
+.uh-gtuer{position:absolute;z-index:601;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#fff6dc,#b9c3cc 55%,#77838e);opacity:0;transition:opacity .15s .5s}.uh-gtuer.on{opacity:1;transition:opacity .1s}.uh-gtuer i{position:absolute;top:0;width:50%;height:100%;background:linear-gradient(90deg,#9aa5ae,#dfe6ea 45%,#a9b4bc);transition:transform .55s}.uh-gtuer i:first-child{left:0}.uh-gtuer i:last-child{right:0}.uh-gtuer.on i:first-child{transform:translateX(-96%)}.uh-gtuer.on i:last-child{transform:translateX(96%)}
 #liftsel.uh-lift.n8 .lbtn,#liftsel.uh-lift.n7 .lbtn{height:72px}
 #vlcab.deep{background:radial-gradient(ellipse at 50% 35%,#f4f6f8,#b9c3cc 60%,#7f8b96)}#vlcab.deep .vl-cab-in{background:linear-gradient(#2c343c,#171c21);box-shadow:inset 0 0 0 6px #cfd8df,0 14px 40px rgba(20,30,40,.5)}
 `);

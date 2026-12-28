@@ -45,7 +45,7 @@ Object.keys(MK).forEach((k) => {
     const b = $('div', 'mk-sw mk-deco' + (MKS.deco[n] ? ' sel' : ''), row); b.textContent = ic; btn[n] = b;
     b.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); const on = !MKS.deco[n];
-      if (on && grp) MK_DECO.forEach(([m, , g]) => { if (g === grp) { MKS.deco[m] = false; btn[m].classList.remove('sel'); } });
+      if (on && grp) MK_DECO.forEach(([m, , g]) => { if (g === grp) { MKS.deco[m] = false; if (btn[m]) btn[m].classList.remove('sel'); } });
       MKS.deco[n] = on; b.classList.toggle('sel', on); tone(on ? 1175 : 660, 0.12, 'sine', 0.09); mkApply(); if (on) mkSpark();
     });
   });

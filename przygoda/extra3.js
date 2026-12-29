@@ -83,7 +83,7 @@ function frNext() {
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < FR.n ? 'on' : ''}"></i>`; frv.querySelector('.fr-prog').innerHTML = pr;
 }
 const FR_MSG = 'Find the food!';
-function voWill(T) { return typeof VO !== 'undefined' && !!VO[T] && typeof voSeen !== 'undefined' && !(voSeen[T] && Date.now() - voSeen[T] < 90000); }   // spricht die Stimme diesen Satz jetzt (nicht in den letzten 90 s)?
+function voWill(T) { return typeof VO !== 'undefined' && !!VO[T] && typeof voDarf === 'function' && voDarf(T); }   // spricht die Stimme diesen Satz jetzt?
 function frStart() {
   FR = { n: 0, cur: null, sel: null, items: FR_ALL.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, 8).map((x) => x[1]) };
   const f = frv.querySelector('.fr-fridge'); f.innerHTML = ''; frv.querySelector('.fr-msg').textContent = '';

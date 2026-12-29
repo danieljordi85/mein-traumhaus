@@ -20,7 +20,7 @@ function tnDog() {
   stage.classList.toggle('intown', G.f >= 4);
 }
 function tnGo(f, x, then) {
-  if (G.busy) return; G.busy = true; fade.classList.add('on'); tone(520, 0.3, 'sine', 0.06); tone(780, 0.4, 'sine', 0.06, 0.15);
+  if (G.busy) return; G.busy = true; fade.classList.add('on'); sfx(f === 11 || f === 5 || f === 12 ? 'tuer' : f >= 25 && f <= 30 ? 'schritt_stein' : 'tuer');
   setTimeout(() => {
     const home = (G.f < 4 || G.f >= 8) && G.f < 11; G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
     if (f < 4 && !home) { D.x = x - 130; D.y = 712; if (D.f !== f) { D.f = f; floors[f].appendChild(dog); } }

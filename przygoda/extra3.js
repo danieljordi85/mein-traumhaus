@@ -65,7 +65,7 @@ wav.querySelector('.wa-go').addEventListener('pointerdown', (e) => {
     waHint(`Są tu też inne kolory. Tylko <b>${WA.target[1]}</b>!`); return;
   }
   if (WA.inn.length < WA.n) { go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); waHint(`Jeszcze nie wszystkie <b>${WA.target[1]}</b> koszulki są w pralce.`); return; }
-  const me = WA; WA.busy = true; go.classList.remove('on'); wav.classList.add('washing'); wav.querySelector('.wa-msg').textContent = 'Pralka pierze …'; tone(120, 2.2, 'sawtooth', 0.02);
+  const me = WA; WA.busy = true; go.classList.remove('on'); wav.classList.add('washing'); wav.querySelector('.wa-msg').textContent = 'Pralka pierze …'; sfxLoop('waschmaschine', { m: 2.4 });
   setTimeout(() => { if (WA !== me) return; wav.classList.remove('washing'); wav.querySelector('.wa-msg').textContent = 'Wszystko czyste! ⭐⭐'; addStars(2, wav, wav.querySelector('.xv-stars')); setTimeout(() => { if (WA === me && XO === 'wash') waStart(); }, 3000); }, 2500);
 });
 ACT.wash = (x) => walkTo(x - 160, 700, () => xOpen('wash', wav, x, waStart));

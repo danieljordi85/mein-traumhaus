@@ -29,8 +29,8 @@ function tone(f, d = 0.15, type = 'sine', v = 0.12, when = 0) {
   o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d);
 }
-const ding = () => { tone(1320, 0.5, 'sine', 0.15); tone(1760, 0.7, 'sine', 0.1, 0.12); };
-const bark = () => { tone(300, 0.09, 'sawtooth', 0.1); tone(240, 0.12, 'sawtooth', 0.1, 0.13); };
+const ding = () => { if (!sfx('lift_ding')) tone(1320, 0.5, 'sine', 0.15); };
+const bark = () => { sfx('hund_wuff'); if (Math.random() < 0.45) sfx('hund_wuff', { w: 0.42 }); };
 const melody = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.35, 'triangle', 0.13, i * 0.17));
 
 // ---------- Welt bauen ----------
@@ -237,8 +237,8 @@ async function rideLift() {
   liftSel.querySelectorAll('.lbtn').forEach((b) => b.classList.toggle('here', +b.dataset.f === G.f)); liftSel.classList.add('on');
   const to = await new Promise((r) => { liftPick = r; }); liftPick = null; liftSel.classList.remove('on');
   if (to !== G.f) {
-    from.liftOpen.classList.remove('on'); await wait(800);
-    const n = Math.abs(to - G.f); tone(180, 0.9 + n * 0.8, 'sine', 0.06); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800);
+    from.liftOpen.classList.remove('on'); sfx('lift_tuer'); await wait(800);
+    const n = Math.abs(to - G.f); sfxLoop('lift_fahrt', { m: 0.9 + n * 0.8 }); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800);
     G.f = D.f = to; floors[to].appendChild(girl); floors[to].appendChild(dog); D.x = LIFTX - 90; D.y = 640;
     setFloorLabel(); save();
     floors[to].liftOpen.classList.add('on'); ding(); await wait(600);
@@ -248,7 +248,7 @@ async function rideLift() {
 }
 const fade = $('div', '', stage); fade.id = 'fade';
 function goRoom(f, x) { // Raumwechsel mit Überblendung (Baumhaus hinein und hinaus)
-  if (G.busy) return; G.busy = true; fade.classList.add('on'); tone(520, 0.3, 'sine', 0.06); tone(780, 0.4, 'sine', 0.06, 0.15);
+  if (G.busy) return; G.busy = true; fade.classList.add('on'); sfx('tuer');
   setTimeout(() => {
     if (G.use) { G.use.classList.remove('used'); G.use = null; girl.style.visibility = 'visible'; clearInterval(useTimer); }
     G.sit = null; D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; G.f = D.f = f; G.x = G.tx = x; G.y = G.ty = 700; D.x = x - 130; D.y = 712; floors[f].appendChild(girl); floors[f].appendChild(dog);
@@ -262,13 +262,13 @@ const FX = {
   sleep: (x) => fx('💤', x - 60, WALL - 250, G.f, 2),
   cake: (x) => fx('🍰', x, WALL - 280, G.f, 1),
   sun: (x) => { fx('☀️', x, WALL - 330, G.f, 1); if (D.goal && !D.mov) fx('💤', 5990, WALL - 170, 0, 1); },
-  splash: (x) => { fx('💦', x, WALL - 120, G.f, 3); tone(900, 0.15, 'sine', 0.05); },
+  splash: (x) => { fx('💦', x, WALL - 120, G.f, 3); sfx('platsch'); },
   party: (x) => fx('🎉', x, WALL - 300, G.f, 2),
   bird: (x) => { fx('🐦', x + 60, WALL - 520, G.f, 2); tone(2100, 0.08, 'sine', 0.05); tone(2500, 0.1, 'sine', 0.05, 0.1); },
   door: (x) => { fx('👆', x + 70, WALL - 400, G.f, 1); tone(2100, 0.08, 'sine', 0.04); },
-  flush: (x) => { fx('🧻', x, WALL - 260, G.f, 1); tone(160, 0.5, 'sawtooth', 0.03); },
-  bubble: (x) => fx('🫧', x, WALL - 260, G.f, 3),
-  book: (x) => fx('📖', x, WALL - 300, G.f, 1),
+  flush: (x) => { fx('🧻', x, WALL - 260, G.f, 1); if (Date.now() - (FX.fl || 0) > 15000) { FX.fl = Date.now(); sfx('klo'); } },
+  bubble: (x) => { fx('🫧', x, WALL - 260, G.f, 3); sfx(Math.random() < 0.6 ? 'platsch' : 'blasen', { v: 0.7 }); },
+  book: (x) => { fx('📖', x, WALL - 300, G.f, 1); sfx('papier'); },
   draw: (x) => fx('✏️', x, WALL - 320, G.f, 1),
   sparkle: (x) => { fx('✨', x, WALL - 330, G.f, 3); tone(1568, 0.3, 'sine', 0.06); },
 };
@@ -289,16 +289,16 @@ const ACT = {
   }),
   tv: (x) => walkTo(x + 230, 690, () => { chan = (chan + 1) % 3; tone(880, 0.08, 'square', 0.05); }),
   sit: (x, el) => walkTo(x, 650, () => { G.sit = el; G.sy = G.y; fx('💗', x, WALL - 200, G.f, 1); }),
-  lamp: (x) => walkTo(x - 110, 680, () => { lampOn = !lampOn; lampGlow.style.opacity = lampOn ? 1 : 0; tone(lampOn ? 990 : 660, 0.08, 'square', 0.05); }),
+  lamp: (x) => walkTo(x - 110, 680, () => { lampOn = !lampOn; lampGlow.style.opacity = lampOn ? 1 : 0; sfx('schalter'); }),
   piano: (x) => walkTo(x - 150, 690, () => { melody(); fx('🎵', x, WALL - 260, G.f, 5); }),
-  fish: (x) => walkTo(x - 140, 690, () => { fx('🫧', x, WALL - 220, G.f, 5); tone(1200, 0.2, 'sine', 0.06); }),
+  fish: (x) => walkTo(x - 140, 690, () => { fx('🫧', x, WALL - 220, G.f, 5); sfx('blasen'); }),
   bed: (x) => walkTo(x, 660, () => fx('💤', x, WALL - 260, G.f, 3)),
   mirror: (x) => walkTo(x, 680, () => { fx('✨', x, WALL - 280, G.f, 5); tone(1568, 0.3, 'sine', 0.08); }),
   teddy: (x) => walkTo(x - 90, 690, () => fx('💗', x, WALL - 150, G.f, 4)),
   disco: (x) => walkTo(x, 700, () => { discoOn = !discoOn; discoL.classList.toggle('on', discoOn); disco.classList.toggle('spin', discoOn); if (discoOn) melody(); }),
   poke: (x, el) => walkTo(x + (x > G.x ? -120 : 120), 700, () => { fx(el.dataset.poke, x, WALL - 220, G.f, 3); tone(1175, 0.18, 'sine', 0.07); tone(1568, 0.25, 'sine', 0.06, 0.1); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); }),
   grill: (x, el) => walkTo(x - 150, 700, () => {
-    fx('🔥', x, WALL - 250, 0, 2); tone(300, 0.4, 'sawtooth', 0.02); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing');
+    fx('🔥', x, WALL - 250, 0, 2); sfxLoop('brutzeln', { m: 2.4 }); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing');
     setTimeout(() => { const w = $('div', 'treat', floors[0]); w.textContent = '🌭'; w.style.left = x - 20 + 'px'; w.style.top = WALL - 120 + 'px'; requestAnimationFrame(() => { w.style.left = D.x - 20 + 'px'; w.style.top = D.y - 130 + 'px'; }); setTimeout(() => { w.remove(); bark(); D.hop = 1; fx('💗', D.x, D.y - 190, 0, 3); }, 750); }, 900);
   }),
   treeout: () => walkTo(170, 690, () => goRoom(0, 15360)),
@@ -542,7 +542,7 @@ function loop(now) {
     const sp1 = G.spd || 1, st = Math.min(d, 270 * sp1 * dt); G.x += dx / d * st; G.y += dy / d * st; G.dist += st / (G.strd || sp1); stepAcc += st / (G.strd || sp1);
     if (Math.abs(dx) > 2) G.face = dx > 0 ? 1 : -1;
     pose('w' + Math.floor(G.dist / 34) % 8); if (girl.className) girl.className = '';
-    if (stepAcc > 84) { stepAcc = 0; tone(140, 0.04, 'triangle', 0.04); }
+    if (stepAcc > 84) { stepAcc = 0; sfxStep(); }
   } else if (G.use) {
     /* Figur ist im Möbel-Bild zu sehen */
   } else if (G.sit) {

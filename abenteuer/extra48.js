@@ -230,7 +230,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     const hh = parseFloat(gi.w_sit.style.height) || 300; G.sit = { sx: PX, sy: SEATY + FH * 0.385, ss: FH / hh, sf: 1 };
     const z = $('div', 'fv-zone', V.st); z.style.cssText = `left:${PX - 130}px;top:360px;width:260px;height:390px`;
     z.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!V.live(m)) return; amp = Math.min(21, amp + 5.5); n++; tone(392 + Math.min(n, 6) * 30, 0.14, 'sine', 0.035);
-      if (first && n === 3 && !shot) { shot = true; ask(T.w12); V.later(m, 1700, () => { const f = $('i', 'op-flash', V.v); tone(1400, 0.03, 'square', 0.03); tone(900, 0.05, 'square', 0.03, 0.06); setTimeout(() => f.remove(), 700); V.later(m, 3200, () => ask(T.w11)); }); } });
+      if (first && n === 3 && !shot) { shot = true; ask(T.w12); V.later(m, 1700, () => { const f = $('i', 'op-flash', V.v); sfx('kamera'); setTimeout(() => f.remove(), 700); V.later(m, 3200, () => ask(T.w11)); }); } });
     V.say(T.w10);
     (function tick(now) { if (!V.live(m) || !riding) return; if (!last) last = now; const dt = Math.min(0.05, (now - last) / 1000); last = now; ph += dt * 2.5; amp = Math.max(0, amp - dt * 1.3); g.style.transform = `rotate(${(amp * Math.sin(ph)).toFixed(2)}deg)`; requestAnimationFrame(tick); })(0);
   }

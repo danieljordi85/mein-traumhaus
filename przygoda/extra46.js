@@ -45,7 +45,7 @@ if (window.__fk && MAN.fm_c_bee && MAN.fm_hive && MAN.fm_bee_q && MAN.fm_bg && M
       hive();
     }
     function puff(smk) {
-      const p = div(V.st, 'bee-puff', `left:${smk.cx - 70}px;top:${smk.by - smk.h - 30}px`); tone(150, 0.14, 'sine', 0.03); setTimeout(() => p.remove(), 1500);
+      const p = div(V.st, 'bee-puff', `left:${smk.cx - 70}px;top:${smk.by - smk.h - 30}px`); sfx('pusten'); setTimeout(() => p.remove(), 1500);
     }
     // ----- vor dem Bienenhaus: Hut, Rauch, Deckel
     function hive() {

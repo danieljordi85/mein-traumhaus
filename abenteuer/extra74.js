@@ -126,7 +126,7 @@
   const lade = wearView('aslv', 'as_lade', LD.map((n, i) => ['dek', n, LX[i % 4], LY[i >> 2] + 60, 132, 120]), T('Such dir Schmuck und Hüte aus!', 'Wybierz ozdoby i nakrycia głowy!'));
   { const e = $('div', 'as-it as-weg', lade.v.querySelector('.as-its')); e.style.cssText = `left:${LX[3] - 50}px;top:${LY[2] - 50}px;width:100px;height:100px`; e.innerHTML = `<b>↺</b><small>${T('Alles weg', 'Zdejmij')}</small>`;
     V.tap(e, () => { MK_DECO.forEach(([m]) => { const n = m.slice(3); if (n !== 'earrings' && n !== 'stars' && has(n)) deco(n, false); }); tone(660, 0.14, 'sine', 0.08); lade.start(); }); }
-  ACT.aslade = (x) => walkTo(x, 700, () => { if (V.free()) { V.noise(0.25, 0.04, 500); xOpen('aslade', lade.v, x, lade.start); } });
+  ACT.aslade = (x) => walkTo(x, 700, () => { if (V.free()) { sfx('schublade'); xOpen('aslade', lade.v, x, lade.start); } });
 
   /* ===================== Tippflächen im Ankleidezimmer ===================== */
   Array.from(floors[32].querySelectorAll('.tnhot')).forEach((d) => { if ((d.dataset.act === 'outfit' && parseFloat(d.style.left) === 490) || d.dataset.poke === '👠') d.remove(); });
@@ -177,7 +177,7 @@
     V.noise(0.2, 0.03, 2500);
     await new Promise((ok) => { (function fall(q) { const dt = Math.min(0.04, (q - t) / 1000 || 0.016); t = q; vy += 1500 * dt; y += vy * dt; if (k) xx += 70 * dt; r += (k ? 260 : 60) * dt; if (y > 690 && vy > 0) { y = 690; vy *= -0.42; k++; tone(150, 0.12, 'triangle', 0.14); if (k > 3) return ok(); } n.style.transform = `translate(${xx - 29}px,${y - 60}px) rotate(${r}deg)`; requestAnimationFrame(fall); })(t); });
     await wait(350); tone(300, 0.08, 'square', 0.05); V.noise(0.12, 0.08, 900); n.remove(); fx('✨', xx, 640, 33, 3); hold('img/as_kokosd.webp', 40, 14000);
-    lgToast(T('Eine Kokosnuss! Mmm, süsse Kokosmilch.', 'Kokos! Mmm, słodkie mleko kokosowe.'), 3000); for (let i = 0; i < 4; i++) setTimeout(() => tone(420 + (i % 2) * 90, 0.1, 'sine', 0.05), 900 + i * 220); nut = false;
+    lgToast(T('Eine Kokosnuss! Mmm, süsse Kokosmilch.', 'Kokos! Mmm, słodkie mleko kokosowe.'), 3000); sfx('trinken', { w: 0.9 }); nut = false;
   });
   let cupT = 0;                                                              /* etwas in der Hand (Kokosnuss, Muffin, Blume ...): window.__as.hold(bild, breite, ms, griff) */
   const hold = (src, w, ms, g) => { cup.src = src; cup.style.width = w + 'px'; cup.g = g || 20; cup.f = G.f; cupT = Date.now() + ms; };

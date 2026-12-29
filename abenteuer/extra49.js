@@ -44,7 +44,7 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
   if (typeof ACT.stin === 'function' && S.stGoTo) {
     const stin0 = ACT.stin;
     ACT.stin = function (x, el) {
-      if (el && el.dataset.k === 'school' && free()) { S.stGoTo(x, 430, () => { G.face = 1; bell(330, 0.035, 0.22); bell(330, 0.035, 0.22, 0.28); const t = T['sc' + WD()]; lgToast(t, 3600); speak(t); }); return; }
+      if (el && el.dataset.k === 'school' && free()) { S.stGoTo(x, 430, () => { G.face = 1; sfx('ruetteln', { v: 0.7 }); const t = T['sc' + WD()]; lgToast(t, 3600); speak(t); }); return; }
       return stin0.apply(this, arguments);
     };
   }
@@ -238,7 +238,7 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
   }
   function eat(me, glasses, sl) {
     ZV.say(T.z4, 'oma'); const order = []; for (let r = 0; r < 5; r++) [0, 1, 2].forEach((k) => { const e = sl.filter((x) => x.at === k)[r]; if (e) order.push(e); });
-    order.forEach((e, i) => ZV.later(me, 1500 + i * 520, () => { e.classList.add('gone'); tone(300 + (i % 3) * 40, 0.07, 'triangle', 0.04); }));
+    order.forEach((e, i) => ZV.later(me, 1500 + i * 520, () => { e.classList.add('gone'); sfx('biss', { v: 0.8 }); }));
     ZV.later(me, 1500, () => glasses.forEach((g) => { g.fill.style.transition = 'height ' + (order.length * 0.52 + 0.6) + 's linear'; g.fill.style.height = '0%'; }));
     ZV.later(me, 1500 + order.length * 520 + 1100, () => { dn().zv = 1; tnSave(); FK.sync(); good(); ZV.say(T.z5, 'opa'); ZV.later(me, 5600, closeX); });
   }
@@ -261,7 +261,7 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
     bme = BV.reset(); const me = bme, mem = MEM(), used = {}; let big = null;
     const setAt = (e, i) => { e.style.left = BP[i][0] + 'px'; e.style.top = BP[i][1] + 'px'; e.style.rotate = BP[i][2] + 'deg'; };
     const photo = (m) => { const e = $('div', 'bk-ph', BV.st), im = $('img', '', e); im.src = 'img/op_foto_' + PHK[m.k] + (m.w ? '_w' : '') + '.jpg'; im.draggable = false; return e; };
-    const look = (e, m) => e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); if (!BV.live(me) || typeof m.p !== 'number') return; if (big && big !== e) big.classList.remove('big'); big = e.classList.toggle('big') ? e : null; bell(700, 0.02, 0.15); if (big) BV.say(T['b_' + m.k]); });
+    const look = (e, m) => e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); if (!BV.live(me) || typeof m.p !== 'number') return; if (big && big !== e) big.classList.remove('big'); big = e.classList.toggle('big') ? e : null; sfx('papier'); if (big) BV.say(T['b_' + m.k]); });
     mem.forEach((m) => { if (typeof m.p === 'number' && BP[m.p]) { used[m.p] = 1; const e = photo(m); setAt(e, m.p); look(e, m); } });
     const nw = mem.filter((m) => typeof m.p !== 'number');
     if (!mem.length) { BV.say(T.b0); return; } if (!nw.length) return;

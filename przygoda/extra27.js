@@ -24,7 +24,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   let wgT = null; stage.addEventListener('pointerdown', (e) => { wgT = pt(e); }, true);   // wohin sie getippt hat
   // ----- Sanfte Töne (Wunsch Daniel 9.12.2026: keine stechenden Töne, nichts was wie ein Fehler klingt).
   // Glöckchen = Sinus mit weichem Anfang und langem Ausklang, tief gehalten. Schnee und Eis = leises Rauschen statt Piepsen.
-  const bell = (f, v = 0.035, d = 0.55, when = 0) => { if (!AC) return; try { const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (_) {} };
+  const bell = (f, v = 0.035, d = 0.55, when = 0) => { if (!AC) return; if (sfxBell(f, v, d, when)) return; try { const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (_) {} };
   let nzBuf = null;
   const hiss = (f, q) => {   // weiches Rauschen durch einen Filter: gibt { g } zurück, die Lautstärke steuert der Aufrufer
     if (!AC) return null;
@@ -36,7 +36,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
     } catch (_) { return null; }
   };
   const whoosh = (d = 0.3, v = 0.1, f = 650) => { const h = hiss(f, 0.7); if (!h) return; const t = AC.currentTime; h.g.gain.linearRampToValueAtTime(v, t + d * 0.35); h.g.gain.linearRampToValueAtTime(0.0001, t + d); h.src.stop(t + d + 0.05); };
-  const wuff = () => { if (!AC) return; try { [[250, 0], [205, 0.12]].forEach(([f, w]) => { const t = AC.currentTime + w, o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.8, t + 0.09); lp.type = 'lowpass'; lp.frequency.value = 700; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(lp).connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.12); }); } catch (_) {} };
+  const wuff = () => { if (!AC) return; if (sfxHas('hund_wuff')) { bark(); return; } try { [[250, 0], [205, 0.12]].forEach(([f, w]) => { const t = AC.currentTime + w, o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.8, t + 0.09); lp.type = 'lowpass'; lp.frequency.value = 700; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(lp).connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.12); }); } catch (_) {} };
   const sizeFix = () => { G.scale = G.y < 640 ? 0.9 / (0.9 + (G.y - 640) / 110 * 0.14) : 1; };   // auf dem Hügel nicht kleiner werden
 
   // ================= Eislaufen =================
@@ -115,7 +115,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
     return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, a: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
   }
   let SL = null, slHiss = null;
-  const slHissOff = () => { if (!slHiss) return; const h = slHiss; slHiss = null; try { h.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.12); h.src.stop(AC.currentTime + 0.7); } catch (_) {} };
+  const slHissOff = () => { if (!slHiss) return; const h = slHiss; slHiss = null; if (h.stop) { h.stop(0.5); return; } try { h.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.12); h.src.stop(AC.currentTime + 0.7); } catch (_) {} };
   const GAP = 92;   // so weit hinter ihr folgt der Schlitten beim Hochziehen
   function slStart() {
     if (SL || G.f !== 0) return; G.busy = true; follow = true; G.face = -1; SL = { ph: 'up', s: LEN - GAP, ss: LEN, d: 0, t: 0, v: 0, a: 0 };
@@ -154,7 +154,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
       S.s = Math.min(LEN, S.s + S.v * dt); const p = at(S.s); S.a += (p.a - S.a) * Math.min(1, dt * 9);
       G.x = G.tx = p.x; G.y = G.ty = p.y; G.face = 1; gin.style.rotate = S.a + 'deg'; sizeFix();
       if ((S.fx = (S.fx || 0) + dt) > 0.11) { S.fx = 0; fx('❄️', p.x - 95, p.y - 30, 0, 1); }
-      if (slHiss) { try { slHiss.g.gain.setTargetAtTime(0.012 + 0.03 * S.v / 640, AC.currentTime, 0.1); slHiss.fl.frequency.setTargetAtTime(300 + 180 * S.v / 640, AC.currentTime, 0.12); } catch (_) {} }   // Rauschen der Kufen im Schnee, je schneller desto voller
+      if (slHiss && slHiss.vol) slHiss.vol(0.35 + 0.65 * Math.min(1, S.v / 640), 0.1); else if (slHiss) { try { slHiss.g.gain.setTargetAtTime(0.012 + 0.03 * S.v / 640, AC.currentTime, 0.1); slHiss.fl.frequency.setTargetAtTime(300 + 180 * S.v / 640, AC.currentTime, 0.12); } catch (_) {} }   // Rauschen der Kufen im Schnee, je schneller desto voller
       slDog(dt, p.x + 270, 738);   // läuft ein gutes Stück vor dem Schlitten und weiter vorne, damit der Schlitten nie in ihn hineinfährt
       if (S.s >= LEN - 0.5) slEnd();
     }

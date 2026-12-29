@@ -65,7 +65,7 @@ wav.querySelector('.wa-go').addEventListener('pointerdown', (e) => {
     waHint(`Da sind andere Farben dabei. Nur die <b>${WA.target[1]}</b>!`); return;
   }
   if (WA.inn.length < WA.n) { go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); waHint(`Es fehlen noch <b>${WA.target[0] === 'rosa' || WA.target[0] === 'lila' ? WA.target[0] : WA.target[0] + 'e'}</b> T-Shirts.`); return; }
-  const me = WA; WA.busy = true; go.classList.remove('on'); wav.classList.add('washing'); wav.querySelector('.wa-msg').textContent = 'Die Maschine wäscht …'; tone(120, 2.2, 'sawtooth', 0.02);
+  const me = WA; WA.busy = true; go.classList.remove('on'); wav.classList.add('washing'); wav.querySelector('.wa-msg').textContent = 'Die Maschine wäscht …'; sfxLoop('waschmaschine', { m: 2.4 });
   setTimeout(() => { if (WA !== me) return; wav.classList.remove('washing'); wav.querySelector('.wa-msg').textContent = 'Alles sauber! ⭐⭐'; addStars(2, wav, wav.querySelector('.xv-stars')); setTimeout(() => { if (WA === me && XO === 'wash') waStart(); }, 3000); }, 2500);
 });
 ACT.wash = (x) => walkTo(x - 160, 700, () => xOpen('wash', wav, x, waStart));

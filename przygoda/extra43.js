@@ -164,7 +164,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
     function tapBucket() {
       if (ph === 1) { ph = 2; bell(560, 0.02, 0.2); K.move(bucket, UX, 716); V.say(T.m3); return; }
       if (ph === 3) {
-        ph = 3.5; K.move(bucket, CX + 96, 596); bucket.classList.add('pour'); tone(520, 0.5, 'sine', 0.03); gauge.firstChild.style.height = N * 10 + '%';
+        ph = 3.5; K.move(bucket, CX + 96, 596); bucket.classList.add('pour'); sfx('einschenken'); gauge.firstChild.style.height = N * 10 + '%';
         V.later(me, 1700, () => { bucket.classList.remove('pour'); bucket.src = 'img/fm_bucket.webp'; K.move(bucket, 968, 750); ph = 4; V.say(T.m5); ask(); }); return;
       }
       K.shake(bucket);
@@ -204,7 +204,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
       }
       if (ph === 2) { ph = 3; V.say(T.b5); return; }
       if (ph === 3) {
-        ph = 4; jar.classList.add('tilt'); tone(520, 0.5, 'sine', 0.03);
+        ph = 4; jar.classList.add('tilt'); sfx('einschenken');
         V.later(me, 1300, () => { jar.remove(); K.img(V.st, 'fm_bmilk', 800, 650, 86); K.img(V.st, 'fm_butter', 250, 650, 210); cards(); });
       }
     }
@@ -305,7 +305,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
       if (straw >= 3) { ph = 2; good(); V.say(T.s3); }
     }
     function tapWater() {
-      if (ph !== 2) { K.shake(water); return; } ph = 3; water.classList.add('pour'); tone(520, 0.5, 'sine', 0.03);
+      if (ph !== 2) { K.shake(water); return; } ph = 3; water.classList.add('pour'); sfx('einschenken');
       V.later(me, 1400, () => { water.classList.remove('pour'); ph = 4; dn().stall = 1; tnSave(); good(); V.say(T.s4); });
     }
     function tapGate() { if (shut) return; shut = true; gate.classList.remove('open'); bell(440, 0.03, 0.25); if (ph === 4 && dn().stall) K.pay('stall', 2, V); K.sync(); V.later(me, 1100, closeX); }

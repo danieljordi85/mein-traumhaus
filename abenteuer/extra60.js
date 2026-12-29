@@ -66,7 +66,7 @@
   const earSet = () => { const on = !!EZ.done.dk1 && !EZ.done.dk2; ears.forEach((e) => { e.style.display = on ? '' : 'none'; }); };
   earSet();
   const SND = {
-    knusper: () => { for (let k = 0; k < 14; k++) tone(140 + Math.random() * 260, 0.05, 'sawtooth', 0.05, k * 0.09 + (k % 3) * 0.05); },
+    knusper: () => { sfx('napf', { d: 2 }); },
     wind: () => { tone(300, 1.2, 'sine', 0.03); tone(340, 1.1, 'sine', 0.025, 0.3); tone(280, 1.0, 'sine', 0.02, 0.7); },
     vogel: () => { [0, 0.2, 0.42].forEach((w) => { tone(2400, 0.08, 'sine', 0.04, w); tone(3000, 0.07, 'sine', 0.04, w + 0.08); }); } };
   const T2 = { knusper: 'Hörst du das? Da knuspert etwas in der Hundehütte!', wind: 'Da hört man nur den Wind.', vogel: 'Da singt nur ein Vogel.' };
@@ -108,7 +108,7 @@
         if (check()) {
           done = true; V3.later(me, 500, () => {
             grid.classList.add('ok'); clack(); creak(); box.classList.add('ez-open');
-            V3.later(me, 700, () => { const d = $('img', 'ez-dk-dog', st); d.src = 'img/dog_1.webp'; d.draggable = false; [0, 0.25].forEach((w) => { tone(520, 0.12, 'square', 0.05, w); tone(380, 0.15, 'square', 0.05, w + 0.06); }); });
+            V3.later(me, 700, () => { const d = $('img', 'ez-dk-dog', st); d.src = 'img/dog_1.webp'; d.draggable = false; bark(); });
             V3.later(me, 900, () => { E.win('dk3', st, 512, 120); crumbSet(); hzSet(); });
             V3.later(me, 6200, () => say(T3.end));
           });

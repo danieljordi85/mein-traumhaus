@@ -77,7 +77,7 @@
     });
     function pour(i, then) {
       lock = true; can.style.left = PX(i) + 10 + 'px'; can.style.top = PY - 350 + 'px'; can.classList.add('on');
-      V.later(me, 450, () => { can.classList.add('tilt'); for (let d = 0; d < 6; d++) setTimeout(() => { if (!V.live(me)) return; const e = $('div', 'gk-dropw', V.st); e.textContent = '💧'; e.style.left = PX(i) - 28 + K.rnd(-18, 18) + 'px'; e.style.top = PY - 250 + 'px'; setTimeout(() => e.remove(), 620); tone(820 + d * 60, 0.1, 'sine', 0.04); }, d * 130); });
+      V.later(me, 450, () => { can.classList.add('tilt'); for (let d = 0; d < 6; d++) setTimeout(() => { if (!V.live(me)) return; const e = $('div', 'gk-dropw', V.st); e.textContent = '💧'; e.style.left = PX(i) - 28 + K.rnd(-18, 18) + 'px'; e.style.top = PY - 250 + 'px'; setTimeout(() => e.remove(), 620); if (d === 0) sfx('giessen', { d: 1.4 }); }, d * 130); });
       V.later(me, 1500, () => { can.classList.remove('on', 'tilt'); lock = false; then(); });
     }
     function slotTap(i) {

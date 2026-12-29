@@ -78,14 +78,14 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
       if (need.some((n, i) => got[i] !== n)) { note.classList.remove('no'); void note.offsetWidth; note.classList.add('no'); tone(196, 0.16, 'triangle', 0.05); V.say(T.ck2, 'oma'); return; }
       ph = 2; V.setOk(null); good(); const C = K.CK; row.innerHTML = ''; V.st.querySelectorAll('.fv-i.tap').forEach((e) => { e.classList.remove('tap'); e.style.pointerEvents = 'none'; });
       spoon = K.tap(K.img(V.st, 'fm_spoon', C.spoon[0], C.spoon[1], C.spoon[2]), () => {
-        if (ph !== 2 || !V.live(me)) return; stir++; spoon.classList.remove('stir'); void spoon.offsetWidth; spoon.classList.add('stir'); tone(330 + stir * 20, 0.08, 'triangle', 0.04);
+        if (ph !== 2 || !V.live(me)) return; stir++; spoon.classList.remove('stir'); void spoon.offsetWidth; spoon.classList.add('stir'); sfx('ruehren');
         if (stir >= 6) { ph = 3; spoon.classList.remove('tap'); good(); V.say(T.ck4, 'oma'); V.later(me, 2600, bake); }
       }); spoon.style.transformOrigin = '50% 90%'; V.say(T.ck3);
     }
     function bake() {
       const C = K.CK; bowl.style.opacity = 0; spoon.style.opacity = 0; const ov = $('div', 'ck-oven', V.st); ov.style.cssText = `left:${C.oven[0]}px;top:${C.oven[1]}px;width:${C.oven[2]}px;height:${C.oven[3]}px`; void ov.offsetWidth; ov.classList.add('on');
-      [0, 0.9, 1.8, 2.7].forEach((d) => tone(220, 0.5, 'sine', 0.025, d));
-      V.later(me, 4200, () => { ov.classList.remove('on'); bell(880, 0.04, 0.5); K.img(V.st, 'fm_cake', C.bowl[0], C.bowl[1], 270); ph = 4; dn().cake = 1; tnSave(); K.pay('cake', 2, V); K.sync(); V.say(T.ck5, 'oma'); V.later(me, 6500, closeX); });
+      sfx('ofentuer');
+      V.later(me, 4200, () => { ov.classList.remove('on'); sfx('ping'); K.img(V.st, 'fm_cake', C.bowl[0], C.bowl[1], 270); ph = 4; dn().cake = 1; tnSave(); K.pay('cake', 2, V); K.sync(); V.say(T.ck5, 'oma'); V.later(me, 6500, closeX); });
     }
     K.cakeStation = { V, start };
   })();

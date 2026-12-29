@@ -21,7 +21,7 @@ function gwPour(pot, i) {
   if (!GWS || GWS.lock || pot.ok || pot.busy) return; pot.busy = true;
   const can = gwv.querySelector('.gw-can'), x = 100 + i * 172; can.style.cssText = `left:${x + 70}px;top:150px;transform:rotate(-32deg)`;
   setTimeout(() => {
-    const d = $('div', 'gw-drop', gwv); d.textContent = '💧'; d.style.left = x + 48 + 'px'; setTimeout(() => d.remove(), 600); tone(900 + pot.c * 70, 0.12, 'sine', 0.08);
+    const d = $('div', 'gw-drop', gwv); d.textContent = '💧'; d.style.left = x + 48 + 'px'; setTimeout(() => d.remove(), 600); sfx('tropfen'); sfx('giessen', { d: 0.7, v: 0.7 });
     pot.c++; pot.busy = false; const fl = pot.el.querySelector('.gw-fl'), dr = pot.el.querySelector('.gw-drops');
     if (pot.c > 6) { pot.c = 0; fl.textContent = '🌱'; fl.style.fontSize = ''; dr.textContent = ''; pot.el.classList.remove('shake'); void pot.el.offsetWidth; pot.el.classList.add('shake'); gwv.querySelector('.gw-msg').textContent = 'Ojej, za dużo wody! Zacznij podlewać ten kwiatek od nowa.'; tone(220, 0.2, 'triangle', 0.08); return; }
     dr.textContent = '💧'.repeat(pot.c); fl.style.fontSize = 44 + pot.c * 8 + 'px';

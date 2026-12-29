@@ -20,11 +20,11 @@
   M.vorh.forEach((r) => U.poke(F, ...r, (x) => { U.noise(0.5, 0.04, 1200); U.fxs(['✨', '🌸'], x, r[1] + 60, 5); U.chime(1319, 1568); }, x0(r)));
   function x0(r) { return r[0] < 576 ? -60 : 60; }
   /* ===== Nachttische: in jeder Schublade liegt etwas ===== */
-  M.nacht.forEach((r, i) => { let n = i * 3; const D1 = ['📖', '🔦', '🧦', '🧸', '🍪', '💌']; U.poke(F, ...r, (x) => { tone(220, 0.12, 'triangle', 0.07); U.noise(0.15, 0.03, 600); fx(D1[n++ % D1.length], x, r[1] - 20, F, 1); U.plop(620); }, 100); });
-  M.pfl.forEach((r) => U.poke(F, ...r, (x) => { for (let i = 0; i < 6; i++) setTimeout(() => { fx('💧', x, r[1] + 30 + i * 10, F, 1); tone(1300 + Math.random() * 500, 0.05, 'sine', 0.03); }, i * 110); setTimeout(() => { fx('🌿', x, r[1], F, 2); U.chime(784, 988); }, 850); }, 120));
+  M.nacht.forEach((r, i) => { let n = i * 3; const D1 = ['📖', '🔦', '🧦', '🧸', '🍪', '💌']; U.poke(F, ...r, (x) => { sfx('schublade'); fx(D1[n++ % D1.length], x, r[1] - 20, F, 1); }, 100); });
+  M.pfl.forEach((r) => U.poke(F, ...r, (x) => { for (let i = 0; i < 6; i++) setTimeout(() => { fx('💧', x, r[1] + 30 + i * 10, F, 1); if (i === 0) sfx('giessen', { d: 1.2 }); }, i * 110); setTimeout(() => { fx('🌿', x, r[1], F, 2); U.chime(784, 988); }, 850); }, 120));
   /* ===== Kommode: Spieluhr, Schubladen, Bild, Hase, Pouf ===== */
   { const k = M.dose, lied = [[659, 0], [784, .3], [880, .6], [784, .9], [659, 1.2], [523, 1.5], [587, 1.8], [659, 2.1], [587, 2.4], [523, 2.7]]; U.poke(F, ...k, (x) => { lied.forEach(([q, w]) => { tone(q * 2, 0.5, 'sine', 0.05, w); tone(q * 4, 0.2, 'sine', 0.015, w); }); U.fxs(['🎵', '🎶'], x, k[1] - 40, 8); }); }
-  { let n = 0; const D2 = ['👚', '🧣', '🧤', '👖', '🧦', '🎀']; U.poke(F, ...M.kom, (x) => { tone(200, 0.12, 'triangle', 0.07); U.noise(0.2, 0.03, 500); fx(D2[n++ % 6], x, M.kom[1] - 30, F, 1); }); }
+  { let n = 0; const D2 = ['👚', '🧣', '🧤', '👖', '🧦', '🎀']; U.poke(F, ...M.kom, (x) => { sfx('schublade'); fx(D2[n++ % 6], x, M.kom[1] - 30, F, 1); }); }
   U.poke(F, ...M.bild, (x) => { U.fxs(['🌸', '🦋'], x, M.bild[1] + 20, 5); U.chime(1047, 1319); }, 130);
   U.poke(F, ...M.hase, (x) => { U.boing(300, 620, 0.2); fx('💗', x, M.hase[1] - 40, F, 3); tone(1500, 0.08, 'sine', 0.04, 0.2); tone(1800, 0.08, 'sine', 0.04, 0.3); }, -110);
   { const p = M.pouf; U.seat(F, p[0], p[1], p[2], p[3], p[0] + p[2] / 2, 568, 0.84); }
@@ -43,7 +43,7 @@
 
   /* ===== Kletterhaus: Leiter hoch, durchs Häuschen, oben auf der Rutsche sitzen und hinunter ===== */
   const weg = async (on) => { girl.style.transition = 'opacity .25s'; girl.style.opacity = on ? 0 : 1; await wait(270); };
-  U.act('uhrutsch', () => walkTo(M.leiter[0], 690, () => U.go(async () => { const [lx, y0, lx1, y1] = M.leiter; G.face = 1; await U.climb(lx, y0, lx1, y1, 1300); await weg(true); U.pose = null; tone(880, 0.1, 'triangle', 0.07); fx('✨', M.fenster[0] + 60, M.fenster[1] + 10, F, 2); await wait(500);
+  U.act('uhrutsch', () => walkTo(M.leiter[0], 690, () => U.go(async () => { const [lx, y0, lx1, y1] = M.leiter; G.face = 1; await U.climb(lx, y0, lx1, y1, 1300); await weg(true); U.pose = null; fx('✨', M.fenster[0] + 60, M.fenster[1] + 10, F, 2); await wait(500);
     const p0 = M.rutsche[0], q = U.sit(p0[0], p0[1], 0.74); G.x = G.tx = p0[0]; U.free(); await weg(false); U.chime(784, 988, 1175); fx('👋', p0[0] + 40, p0[1] - 250, F, 1); await wait(500); G.sit = null; await U.gleit(M.rutsche, 0.74); fx('😄', G.x, 330, F, 2); })));
   U.hot(F, M.rutsche[0][0] - 50, 300, 330, 300, 'uhrutsch', M.leiter[0]); U.hot(F, M.leiter[0] - 45, 320, 130, 265, 'uhrutsch', M.leiter[0]);
   { const h = M.fenster; U.poke(F, ...h, (x) => { tone(880, 0.12, 'triangle', 0.08); tone(880, 0.12, 'triangle', 0.08, 0.2); setTimeout(() => { fx(['🐿️', '🦉', '🐭', '🐦'][Math.floor(Math.random() * 4)], x, h[1] + 30, F, 1); U.plop(700); }, 550); }); }

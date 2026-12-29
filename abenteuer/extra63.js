@@ -39,15 +39,15 @@
   }
   const same = (a, b) => a.box === b.box && a.ch === b.ch && !!a.sp === !!b.sp && a.sc.slice().sort().join() === b.sc.slice().sort().join();
   const btn = (txt, l, t, w, h, fn, cls) => { const b = $('div', 'vl-btn ' + (cls || ''), bar); b.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; b.innerHTML = txt; V.tap(b, fn); return b; };
-  const bCone = btn('', 20, 0, 110, 110, () => { IC = { box: 'cone', sc: [], ch: false, sp: false }; drawIce(); tone(600, 0.06, 'sine', 0.05); });
+  const bCone = btn('', 20, 0, 110, 110, () => { IC = { box: 'cone', sc: [], ch: false, sp: false }; drawIce(); sfx('papier'); });
   V.img(bCone, 'vl_cone', 55, 100, 90);
-  const bCup = btn('', 140, 0, 110, 110, () => { IC = { box: 'cup', sc: [], ch: false, sp: false }; drawIce(); tone(600, 0.06, 'sine', 0.05); });
+  const bCup = btn('', 140, 0, 110, 110, () => { IC = { box: 'cup', sc: [], ch: false, sp: false }; drawIce(); sfx('papier'); });
   V.img(bCup, 'vl_cup', 55, 92, 70);
   FLAV.forEach(([nm, f, col], k) => { const b = btn(`<i class="vl-ic-tub" style="background:${col}"></i>`, 270 + (k % 4) * 92, k < 4 ? 0 : 0, 84, 110, () => {
     if (!IC.box) { lgToast('Zuerst ein Cornet oder einen Becher!', 2200); V.wig(bCone, 'vl-pop', 450); V.wig(bCup, 'vl-pop', 450); return; }
     if (IC.sc.length >= 3) { tone(220, 0.15, 'square', 0.04); return; } IC.sc.push(k); drawIce(); tone(500 + IC.sc.length * 120, 0.1, 'sine', 0.06); }); if (k >= 4) b.style.top = '118px'; else b.style.top = '0'; });
   btn('<i class="vl-ic-tub spr"></i>', 650, 0, 100, 110, () => { if (!IC.sc.length) return; IC.sp = !IC.sp; drawIce(); tone(1200, 0.06, 'sine', 0.04); });
-  const bCh = btn('', 650, 118, 100, 110, () => { if (!IC.box) return; IC.ch = !IC.ch; drawIce(); tone(1000, 0.08, 'sine', 0.05); }); V.img(bCh, 'vl_cherry', 50, 96, 70);
+  const bCh = btn('', 650, 118, 100, 110, () => { if (!IC.box) return; IC.ch = !IC.ch; drawIce(); sfx('plopp'); }); V.img(bCh, 'vl_cherry', 50, 96, 70);
   btn('🛎️', 770, 0, 110, 110, () => {
     if (!IC.box || !ORD) return;
     if (same(IC, ORD)) {
@@ -57,11 +57,11 @@
     } else { tone(330, 0.2, 'sine', 0.06); tone(262, 0.25, 'sine', 0.06, 0.2); V.wig(bub, 'vl-no', 500); }
   });
   btn('😋', 770, 118, 110, 110, () => {
-    if (!IC.box) return; tone(300 + Math.random() * 80, 0.08, 'triangle', 0.08); V.noise(0.06, 0.04, 600);
+    if (!IC.box) return; sfx('biss');
     if (IC.ch) IC.ch = false; else if (IC.sp && IC.sc.length) IC.sp = false; else if (IC.sc.length) IC.sc.pop(); else { IC.box = null; fx('😋', G.x, 300, F, 1); lgToast('Mmh, lecker!', 1800); }
     drawIce();
   });
-  btn('🗑️', 890, 0, 110, 228, () => { IC = { box: null, sc: [], ch: false, sp: false }; drawIce(); V.noise(0.2, 0.02, 900); });
+  btn('🗑️', 890, 0, 110, 228, () => { IC = { box: null, sc: [], ch: false, sp: false }; drawIce(); sfx('papier'); });
   ACT.vlice = (x) => walkTo(x, 700, () => { if (!V.free()) return; G.face = 1; xOpen('vlice', iv, x, () => { cnt.textContent = '🍦 ' + (S.ice || 0); IC = { box: null, sc: [], ch: false, sp: false }; drawIce(); orderNew(); }); });
 
   /* ===================== Helikopter ===================== */

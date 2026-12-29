@@ -56,21 +56,21 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
     else if (B.st === 2) { if (!D.goal || D.goal.hide) D.goal = { x: B.tx, y: B.ty }; if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 75) { B.st = 3; D.hop = 0.6; } }
     else if (B.st === 3) {
       const side = D.x < G.x ? -1 : 1; D.goal = { x: G.x + side * 120, y: Math.min(750, G.y + 14) }; ballPut(D.x + D.face * 62, D.y, 58);
-      if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 75) { B.st = 0; D.goal = null; ballPut(clamp(D.x + D.face * 70, BX0, BX1), Math.min(748, D.y + 6)); D.hop = 1; fx('💗', D.x, D.y - 190, F, 3); bell(330, 0.03, 0.3); bell(440, 0.03, 0.35, 0.12); }
+      if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 75) { B.st = 0; D.goal = null; ballPut(clamp(D.x + D.face * 70, BX0, BX1), Math.min(748, D.y + 6)); D.hop = 1; fx('💗', D.x, D.y - 190, F, 3); sfx('hund_freut'); }
     }
   }
   setInterval(ballTick, 40);
 
   const tap = add('pk_tap', 474, 632, 152, { act: 'pktap' });
   ACT.pktap = (x) => walkTo(x - 92, 646, () => {                                       // sie trinkt, danach trinkt auch der Hund
-    if (!here()) return; G.face = 1; if (WINTER) { fx('❄️', x - 20, 520, F, 2); bell(196, 0.02, 0.2); pop(tap); return; }   // im Winter ist das Wasser abgestellt
-    fx('💧', x - 20, 520, F, 3); bell(294, 0.025, 0.25); bell(349, 0.025, 0.25, 0.2); pop(tap);
+    if (!here()) return; G.face = 1; if (WINTER) { fx('❄️', x - 20, 520, F, 2); sfx('ruetteln', { v: 0.4 }); pop(tap); return; }   // im Winter ist das Wasser abgestellt
+    fx('💧', x - 20, 520, F, 3); sfx('haende', { d: 1.8 }); pop(tap);
     D.goal = { x: x + 86, y: 650 }; setTimeout(() => { if (here() && D.goal && D.goal.x === x + 86) { fx('💧', x + 60, 560, F, 2); bell(262, 0.025, 0.2); setTimeout(() => { if (D.goal && D.goal.x === x + 86) D.goal = null; }, 1500); } }, 1700);
   });
   add('st_bench', 830, 634, 152, { act: 'sit' }).sy = 676;            // sie sitzt VOR der Lehne auf der Bank, die Füsse auf dem Kiesweg (vorher stand die Bank vor ihr)
   if (!WINTER) {
     const pic = add('pk_picnic', 1190, 632, 104, { act: 'pkpic', z: 6 });
-    ACT.pkpic = (x) => walkTo(x - 128, 644, () => { if (!here()) return; G.face = 1; fx('🍓', x - 40, 500, F, 2); bell(392, 0.03, 0.3); bell(494, 0.03, 0.35, 0.14); pop(pic); });
+    ACT.pkpic = (x) => walkTo(x - 128, 644, () => { if (!here()) return; G.face = 1; fx('🍓', x - 40, 500, F, 2); sfx('biss'); pop(pic); });
   }
 
   // ===== Weiher: Enten und Schwan (nur im Sommer, im Winter ist der Weiher gefroren) =====
@@ -89,7 +89,7 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
     const bag = add('pk_duckfood', FEEDX, 641, 74, { act: 'pkfeed' });
     ACT.pkfeed = () => walkTo(FEEDX + 62, 642, async () => {                             // Futter nehmen, drei Hände voll ins Wasser werfen, die Enten kommen
       if (G.busy || FEED.on || !here()) return; G.busy = true; FEED.on = true; G.face = 1; const bv = S.backView && S.backView(true); if (!bv) G.face = -1;   // sie schaut zum Weiher (Rücken zu uns)
-      bag.style.visibility = 'hidden'; const c = carry('pk_duckfood', 62, bv ? { dx: 0.185, dy: 0.5, hang: 1 } : { dx: 0.2, dy: 0.4, hang: 1 }); bell(330, 0.025, 0.2);
+      bag.style.visibility = 'hidden'; const c = carry('pk_duckfood', 62, bv ? { dx: 0.185, dy: 0.5, hang: 1 } : { dx: 0.2, dy: 0.4, hang: 1 }); sfx('papier');
       D.goal = { x: G.x + 150, y: 676, tag: 'feed' };                                    // der Hund wartet auf dem Weg, nicht bei den Enten
       await wait(450);
       for (let n = 0; n < 3 && here(); n++) {
@@ -200,7 +200,7 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
     // Vogelhäuschen füllen: die Vögel kommen
     const FDX = 1168, feeder = add('pk_feeder', FDX, 633, 236, { act: 'pkseed' }), seedBag = add('pk_seed', FDX + 96, 637, 82, { act: 'pkseed' }); let fedNow = false;
     ACT.pkseed = () => walkTo(FDX + 150, 647, async () => {
-      if (G.busy || !here()) return; G.busy = true; G.face = -1; seedBag.style.visibility = 'hidden'; const c = carry('pk_seed', 62, { dx: 0.2, dy: 0.42, hang: 1 }); bell(330, 0.025, 0.2);
+      if (G.busy || !here()) return; G.busy = true; G.face = -1; seedBag.style.visibility = 'hidden'; const c = carry('pk_seed', 62, { dx: 0.2, dy: 0.42, hang: 1 }); sfx('papier');
       await wait(350); await go(FDX + 84, 646); G.face = -1; await wait(300);
       for (let i = 0; i < 5; i++) { const g = $('div', 'pk-grain', FL); g.style.left = FDX + 30 + 'px'; g.style.top = 633 - 150 + 'px'; g.animate([{ transform: 'translate(0,-10px)' }, { transform: `translate(${rnd(-36, -8)}px,${rnd(14, 30)}px)` }], { duration: 420 + i * 60, fill: 'forwards' }); setTimeout(() => g.remove(), 1100); }
       bell(262, 0.025, 0.2); pop(feeder); await wait(700); drop(c); seedBag.style.visibility = ''; G.busy = false;

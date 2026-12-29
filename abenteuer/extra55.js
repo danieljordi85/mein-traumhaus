@@ -29,7 +29,7 @@
   const KV = GV('karte', null);
   ACT.skkarte = () => scNear(PX, -120, () => {
     if (!free() || G.f !== FA) return;
-    KV.open(PX, () => { KV.reset(); const c = $('div', 'sk-karte sk-gross', KV.st); c.innerHTML = chart(); tone(520, 0.08, 'triangle', 0.06); tone(700, 0.1, 'triangle', 0.04, 0.07); });
+    KV.open(PX, () => { KV.reset(); const c = $('div', 'sk-karte sk-gross', KV.st); c.innerHTML = chart(); sfx('papier'); });
   });
 
   /* ===================== Fernrohr: den Grossen Wagen suchen und nachfahren ===================== */
@@ -210,8 +210,8 @@
   const by = (k, fn) => { const p = P[k], o = IT[k], side = G.x < p[0] ? -1 : 1, x = Math.max(110, Math.min(1090, p[0] + side * (o.w / 2 + 46))); walkTo(x, Math.max(650, Math.min(740, p[2] === 0 ? p[1] + 4 : 690)), () => { if (!free() || G.f !== FS) return; G.face = -side; fn(); }); };
   ACT.skding = (x, el) => {
     if (el.pulled) { el.pulled = 0; return; } if (!free() || G.f !== FS) return; const k = el.dataset.k, p = P[k];
-    if (k === 'lichter') return by(k, () => { GH.skl = GH.skl ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skl); glow(k); tone(GH.skl ? 1319 : 660, 0.08, 'sine', 0.06); if (GH.skl) chime(1760, 0.08); });
-    if (k === 'laterne') return by(k, () => { GH.skn = GH.skn ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skn); glow(k); clack(); if (GH.skn) tone(880, 0.3, 'sine', 0.04, 0.1); });
+    if (k === 'lichter') return by(k, () => { GH.skl = GH.skl ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skl); glow(k); sfx('schalter'); if (GH.skl) chime(1760, 0.08); });
+    if (k === 'laterne') return by(k, () => { GH.skn = GH.skn ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skn); glow(k); sfx(GH.skn ? 'streichholz' : 'pusten'); });
     if (k === 'fuchs') return by(k, () => { wig(el, 'sk-hop', 700); [0, 0.13].forEach((w) => tone(1500 + w * 2400, 0.07, 'sine', 0.05, w)); });
     if (k === 'mobile') return by(k, () => { if (p[2] === 2) { wig(el, 'sk-sway', 2400); [1319, 1568, 1976, 1760, 2093].forEach((f, i) => chime(f, i * 0.17)); } else { wig(el, 'sk-squ', 500); [0, 0.07, 0.14].forEach((w) => tone(1500 + w * 3000, 0.04, 'sine', 0.03, w)); } });
     if (k === 'regal') return by(k, () => { wig(el, 'sk-squ', 500); el.querySelectorAll('.sk-schatz').forEach((e, i) => setTimeout(() => { pop(e); chime(880 + i * 180); }, 150 + i * 170)); tone(140, 0.08, 'triangle', 0.06); });

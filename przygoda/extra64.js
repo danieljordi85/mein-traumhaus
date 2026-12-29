@@ -18,7 +18,7 @@
   ACT.vlscreen = (x) => { if (filmOn && G.sit === seat) { film = (film + 1) % 3; tone(880, 0.06, 'square', 0.04); } else ACT.vlsit(570, seat); };
   V.hot(F, 955, 325, 180, 265, 'vlpop', 1040);
   ACT.vlpop = (x) => walkTo(x - 150, 700, () => {
-    G.face = 1; for (let i = 0; i < 12; i++) setTimeout(() => { V.noise(0.04, 0.06, 2000); fx('🍿', x + Math.random() * 60 - 30, 380, F, 1); }, i * 110 + Math.random() * 80);
+    G.face = 1; sfx('popcorn'); for (let i = 0; i < 12; i++) setTimeout(() => { fx('🍿', x + Math.random() * 60 - 30, 380, F, 1); }, i * 110 + Math.random() * 80);
     setTimeout(() => { popOn = true; S.pop = 1; V.keep(); pop.style.display = ''; V.wig(pop, 'vl-pop', 450); }, 1400);
   });
   setInterval(() => { if (filmOn && G.sit !== seat) { filmOn = false; dim.classList.remove('on'); scr.classList.remove('on'); } if (filmOn && popOn && Math.random() < 0.25) fx('🍿', 600, 360, F, 1); }, 700);
@@ -132,7 +132,7 @@
   async function drop() {
     CL.busy = true; tone(330, 0.6, 'sine', 0.04);
     const hit = CL.toys.filter((t) => Math.abs(t.x - (CL.x + 30)) < 48).sort((a, b) => a.y - b.y)[0], bottom = hit ? hit.y - 120 : BH - 140;
-    await anim(CL.d, bottom, 900, (v) => { CL.d = v; cSet(); }); CL.shut = true; cSet(); tone(500, 0.08, 'square', 0.04); await wait(350);
+    await anim(CL.d, bottom, 900, (v) => { CL.d = v; cSet(); }); CL.shut = true; cSet(); sfx('riegel', { v: 0.6 }); await wait(350);
     const luck = hit && Math.random() < 0.4 + (S.miss || 0) * 0.2;
     if (hit && luck) {
       hit.e.style.zIndex = 900; const dy0 = hit.y;

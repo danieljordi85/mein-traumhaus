@@ -13,12 +13,12 @@
   {
     const F_ = floors[0], im = Array.from(F_.querySelectorAll('.panel img')).find((i) => /p_fire(_s)?\.jpg$/.test(i.getAttribute('src') || ''));
     if (im) {
-      const snd = () => { if (G.f !== 0 || stage.classList.contains('nofire') || Math.abs(G.x - 1660) > 700 || document.hidden) return; V.noise(0.03 + Math.random() * 0.03, 0.05, 2200); if (Math.random() < 0.4) setTimeout(() => V.noise(0.02, 0.04, 3200), 90); };
+      const snd = () => { if (G.f !== 0 || stage.classList.contains('nofire') || Math.abs(G.x - 1660) > 700 || document.hidden) return; sfxHalt('kamin', 'kamin', { n: 700, f: 0.6 }); };
       let until = 0; setInterval(() => { if (Date.now() < until) snd(); }, 170);
       ACT.atfire = (x) => walkTo(G.x < 1660 ? 1500 : 1820, 706, () => {
         G.face = G.x < 1660 ? 1 : -1; const off = !stage.classList.contains('nofire');
-        if (off) { stage.classList.add('nofire'); im.src = 'img/p_fire_s.jpg'; until = 0; V.noise(0.6, 0.06, 1200); for (let i = 0; i < 3; i++) setTimeout(() => fx('💨', 1640 + i * 20, 560, 0, 1), i * 160); lgToast(T('Das Feuer ist aus.', 'Ogień zgasł.'), 2200); }
-        else { stage.classList.remove('nofire'); im.src = 'img/p_fire.jpg'; tone(180, 0.25, 'sawtooth', 0.03); V.noise(0.4, 0.07, 900); until = Date.now() + 9000; fx('✨', 1648, 560, 0, 4); lgToast(T('Das Feuer knistert. So schön warm!', 'Ogień wesoło trzaska. Jak ciepło!'), 2600); }
+        if (off) { stage.classList.add('nofire'); im.src = 'img/p_fire_s.jpg'; until = 0; sfx('feuer_aus'); for (let i = 0; i < 3; i++) setTimeout(() => fx('💨', 1640 + i * 20, 560, 0, 1), i * 160); lgToast(T('Das Feuer ist aus.', 'Ogień zgasł.'), 2200); }
+        else { stage.classList.remove('nofire'); im.src = 'img/p_fire.jpg'; sfx('feuer_an'); until = Date.now() + 9000; fx('✨', 1648, 560, 0, 4); lgToast(T('Das Feuer knistert. So schön warm!', 'Ogień wesoło trzaska. Jak ciepło!'), 2600); }
       });
       const d = under(V.hot(0, 1446, 336, 396, 290, 'atfire', 1650)); d.style.zIndex = 600;
     }
@@ -27,11 +27,11 @@
   /* ===================== Zuhause: kleine Sachen, die vorher nur gewackelt haben ===================== */
   {
     const near = (x, then) => walkTo(x + (x > G.x ? -120 : 120), 700, () => { if (!V.free()) return; G.face = x > G.x ? 1 : -1; then(); });
-    const eat = (n, w, g, txt) => { AS.hold(`img/at_${n}.webp`, w, 5200, g); lgToast(txt, 2600); for (let i = 0; i < 3; i++) setTimeout(() => { V.noise(0.05, 0.06, 1400); tone(300 + i * 40, 0.06, 'triangle', 0.05); }, 1500 + i * 1100); setTimeout(() => { if (G.f === 0) fx('😋', G.x, G.y - 300, 0, 1); }, 5000); };
+    const eat = (n, w, g, txt) => { AS.hold(`img/at_${n}.webp`, w, 5200, g); lgToast(txt, 2600); for (let i = 0; i < 3; i++) setTimeout(() => { sfx('biss'); }, 1500 + i * 1100); setTimeout(() => { if (G.f === 0) fx('😋', G.x, G.y - 300, 0, 1); }, 5000); };
     const mach = (n, fn) => (SPR[n] || []).forEach((e) => { if (e.dataset.act !== 'poke') return; e.dataset.act = 'at_' + n; ACT['at_' + n] = fn; });
     const wupp = (e) => { pop(e); };
     mach('vase', (x, e) => near(x, () => { wupp(e); V.chime(1175); AS.hold('img/at_blume.webp', 34, 15000, 34); fx('🌸', x, WALL - 160, 0, 4); lgToast(T('Eine Blume für dich. Mmm, sie duftet fein!', 'Kwiatek dla ciebie. Mmm, jak pięknie pachnie!'), 2800); }));
-    mach('kitchen_counter', (x, e) => near(x, () => { wupp(e); for (let i = 0; i < 6; i++) tone(150 + (i % 2) * 18, 0.16, 'sawtooth', 0.02, i * 0.13); setTimeout(() => { V.chime(1568); eat('muffin', 42, 14, T('Ein Muffin für dich. Lecker!', 'Babeczka dla ciebie. Pycha!')); }, 850); }));
+    mach('kitchen_counter', (x, e) => near(x, () => { wupp(e); sfx('schrank'); sfx('ruehren', { w: 0.3 }); setTimeout(() => { V.chime(1568); eat('muffin', 42, 14, T('Ein Muffin für dich. Lecker!', 'Babeczka dla ciebie. Pycha!')); }, 850); }));
     mach('picnic', (x, e) => near(x, () => { wupp(e); V.chime(1319); eat('erdbeere', 32, 14, T('Mmm, süsse Erdbeeren!', 'Mmm, słodkie truskawki!')); }));
     mach('x_canes', (x, e) => near(x, () => { wupp(e); V.chime(1568); eat('zucker', 28, 16, T('Eine Zuckerstange! Mmm!', 'Laska cukrowa! Mmm!')); }));
     /* der zweite Stuhl am Tisch: hinsetzen */
@@ -39,7 +39,7 @@
     /* Geschenke und Schlitten: schütteln, dann springt eine Überraschung heraus */
     const UEB = [['op_x_teddy', 110], ['ball', 70], ['doll2', 110], ['ac_tiara', 60], ['op_x_ball', 80], ['doll4', 110]]; let un = rnd2(6), run = false;
     const surprise = (x, y, e) => {
-      if (run) return; run = true; [0, 200, 400].forEach((w) => setTimeout(() => { wupp(e); V.noise(0.08, 0.05, 700); }, w));
+      if (run) return; run = true; [0, 200, 400].forEach((w) => setTimeout(() => { wupp(e); sfx('ruetteln', { v: 0.6 }); }, w));
       setTimeout(() => {
         const [n, h] = UEB[un++ % UEB.length], m = MAN[n] || (typeof ACCM !== 'undefined' && ACCM[n] && { w: ACCM[n][0], h: ACCM[n][1] }) || { w: 1, h: 1 }, i = $('img', 'at-ueb', floors[0]); i.src = `img/${n}.webp`; i.style.cssText = `height:${h}px;left:${x - h * m.w / m.h / 2}px;top:${y - h}px;z-index:${e.style.zIndex * 1 + 1}`;
         [784, 988, 1319].forEach((f, q) => V.chime(f, q * 0.1)); fx('✨', x, y - 60, 0, 5); lgToast(T('Überraschung!', 'Niespodzianka!'), 2200); setTimeout(() => { i.remove(); run = false; }, 3300);
@@ -61,7 +61,7 @@
       ball(G.x - s * 30, gy, x, WALL - 60, 620, () => { pop(e); tone(620, 0.1, 'triangle', 0.07); setTimeout(() => ball(x + s * 40, WALL - 70, G.x, G.y - 170, 640, () => { fx('❄️', G.x, G.y - 200, 0, 4); [659, 784, 988].forEach((f, i) => tone(f, 0.12, 'sine', 0.06, i * 0.09)); lgToast(T('Schneeballschlacht! Der Schneemann wirft zurück.', 'Bitwa na śnieżki! Bałwan odrzuca śnieżkę.'), 2800); sb = false; }), 500); });
     }); });
     /* Rentier: mit einer Karotte füttern */
-    mach('x_reindeer', (x, e) => near(x, () => { AS.hold('img/at_karotte.webp', 44, 2300, 20); lgToast(T('Eine Karotte für das Rentier!', 'Marchewka dla renifera!'), 2600); [900, 1350, 1800].forEach((w) => setTimeout(() => { V.noise(0.06, 0.09, 1300); wupp(e); }, w)); setTimeout(() => { fx('❤️', x, 560, 0, 4); for (let i = 0; i < 4; i++) tone(2093 + (i % 2) * 260, 0.09, 'sine', 0.04, i * 0.13); }, 2350); }));
+    mach('x_reindeer', (x, e) => near(x, () => { AS.hold('img/at_karotte.webp', 44, 2300, 20); lgToast(T('Eine Karotte für das Rentier!', 'Marchewka dla renifera!'), 2600); [900, 1350, 1800].forEach((w) => setTimeout(() => { sfx('biss'); wupp(e); }, w)); setTimeout(() => { fx('❤️', x, 560, 0, 4); for (let i = 0; i < 4; i++) tone(2093 + (i % 2) * 260, 0.09, 'sine', 0.04, i * 0.13); }, 2350); }));
   }
 
   /* ===================== Bücher und Globus (Schule, Bibliothek, Zimmer vom Freund) ===================== */

@@ -64,7 +64,7 @@ function xdApply(k) { const on = XM.deco[k] && WINTER; xdEl[k].forEach((e) => { 
 // Adventskranz: so viele Kerzen brennen, wie Adventssonntage vorbei sind
 function xAdvN() { const d = xNow(), y = d.getFullYear(), m = d.getMonth(); if (m < 10) return m === 0 && d.getDate() <= 6 ? 4 : 0; const c = new Date(y, 11, 25), s4 = 25 - (c.getDay() || 7); let n = 0; for (let i = 0; i < 4; i++) if (d >= new Date(y, 11, s4 - 7 * (3 - i))) n++; return n; }
 function xAdvApply() { const n = xAdvN(); xFl.forEach((f, i) => { f.style.display = i < n ? '' : 'none'; }); }
-ACT.xadv = (x) => walkTo(x - 150, 700, () => { const n = xAdvN(); lgToast(n ? (n === 1 ? 'Dziś pali się jedna świeca. To pierwsza niedziela adwentu.' : 'Dziś palą się ' + n + ' świece. To ' + n + '. niedziela adwentu.') : 'Świece palą się w adwencie.', 3600); fx('🕯️', x, 300, 0, 2); tone(880, 0.3, 'sine', 0.08); });
+ACT.xadv = (x) => walkTo(x - 150, 700, () => { const n = xAdvN(); lgToast(n ? (n === 1 ? 'Dziś pali się jedna świeca. To pierwsza niedziela adwentu.' : 'Dziś palą się ' + n + ' świece. To ' + n + '. niedziela adwentu.') : 'Świece palą się w adwencie.', 3600); fx('🕯️', x, 300, 0, 2); sfx('streichholz'); });
 
 // ===== Lichterketten: Bögen unter der Decke und am Gartenzaun, leuchten auch in der Nacht =====
 function xlMake(f, x0, x1, y, z) {
@@ -200,7 +200,7 @@ function xcTitle() { const t = xcDay(), n = xcOpen(); xcv.querySelector('.xc-tit
 function xcDraw() {
   const g = xcv.querySelector('.xc-grid'), t = xcDay(); g.innerHTML = '';
   XC_ORD.forEach((d) => { const c = $('div', 'xc-door' + (XM.cal[d] ? ' got' : d <= t ? ' can' : ' lock'), g); c.innerHTML = XM.cal[d] ? `<span>${XC_GIFT[d - 1]}</span><small>${d}</small>` : `<b>${d}</b>`;
-    c.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (XM.cal[d]) { tone(1047, 0.1, 'sine', 0.07); c.classList.remove('boing'); void c.offsetWidth; c.classList.add('boing'); return; }
+    c.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (XM.cal[d]) { sfx('papier'); c.classList.remove('boing'); void c.offsetWidth; c.classList.add('boing'); return; }
       if (d > t) { xcv.querySelector('.xc-title').textContent = 'Jeszcze nie dziś! To okienko otworzysz dopiero ' + d + ' grudnia.'; tone(220, 0.15, 'square', 0.05); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); return; }
       xcAsk(d); }); });
 }

@@ -82,11 +82,11 @@
     if (to !== G.f || g0 !== g1) {
       from.liftOpen.classList.remove('on'); await wait(800);
       const a = lvOf(G.f), z = lvOf(to);
-      if (G.f <= 2 && to <= 2 && !g0 && !g1) { const n = Math.abs(to - G.f); tone(180, 0.9 + n * 0.8, 'sine', 0.06); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800); }
+      if (G.f <= 2 && to <= 2 && !g0 && !g1) { const n = Math.abs(to - G.f); sfxLoop('lift_fahrt', { m: 0.9 + n * 0.8 }); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800); }
       else {
         const T = ziel; cq('.vl-cab-nm').textContent = T.ic + ' ' + T.nm; cq('.vl-cab-arrow').textContent = z > a ? '▲' : '▼'; cab.classList.toggle('deep', z < -1 || a < -1); const ready = warm(to);
         const lvs = STOP.map((x) => x.lv).filter((l) => (z > a ? l > a && l <= z : l < a && l >= z)).sort((p, q) => (z > a ? p - q : q - p)), step = Math.max(190, 420 - lvs.length * 24);
-        cab.classList.add('on'); tone(180, 0.6 + lvs.length * step / 1000, 'sine', 0.06); cq('.vl-cab-no').textContent = lab(a); await wait(550);
+        cab.classList.add('on'); sfxLoop('lift_fahrt', { m: 0.6 + lvs.length * step / 1000 }); cq('.vl-cab-no').textContent = lab(a); await wait(550);
         for (const l of lvs) { cq('.vl-cab-no').textContent = lab(l); tone(660, 0.05, 'sine', 0.03); await wait(step); }
         await Promise.race([ready, wait(4000)]);
         camY = camYT = to * PH; camX = Math.max(0, Math.min(maxX(to) - 1024, (g1 ? GLX : liftX(to)) - 512));
@@ -125,8 +125,8 @@
   /* einfache Reaktion: hingehen, etwas passiert (Bild-Zeichen, Klang) */
   U.poke = (f, l, t, w, h, fn, dx, x) => { const n = 'uhp' + (U.poke.n = (U.poke.n || 0) + 1), cx = x === undefined ? l + w / 2 : x; ACT[n] = () => walkTo(cx + (dx || 0), 700, () => { if (!U.is(G.f)) return; if (dx) G.face = dx < 0 ? 1 : -1; fn(cx, t); }); return U.hot(f, l, t, w, h, n, cx); };
   /* viele kleine Reaktionen eines Zimmers: [links, oben, breit, hoch, Zeichen, Töne oder Funktion, Abstand der Figur] */
-  U.viele = (f, base, list) => list.forEach(([l, t, w, h, em, kl, dx]) => U.poke(f, base + l, t, w, h, (x) => { if (em) U.fxs(em, x, t + 10, Math.min(5, em.length + 2)); if (typeof kl === 'function') kl(x); else U.chime(...(kl || [988, 1319])); }, dx || 110));
-  U.klapp = (x) => { tone(210, 0.12, 'triangle', 0.07); U.noise(0.15, 0.03, 600); U.plop(600); };
+  U.viele = (f, base, list) => list.forEach(([l, t, w, h, em, kl, dx]) => U.poke(f, base + l, t, w, h, (x) => { if (em) U.fxs(em, x, t + 10, Math.min(5, em.length + 2)); if (typeof kl === 'function') kl(x); else { const s = em && sfxEmo(em[0]); if (!s || kl) U.chime(...(kl || [988, 1319])); } }, dx || 110));
+  U.klapp = (x) => { sfx(Math.random() < 0.5 ? 'schublade' : 'schrank'); };
   U.seat = (f, l, t, w, h, sx, sy, ss, after) => VL.seat(f, l, t, w, h, sx, sy, ss, after);
   /* Figur frei bewegen (klettern, rutschen, Seilbahn): x = Stockwerk-Punkt, y = Füsse. Der Boden-Punkt G.y bleibt, nur das Bild hebt sich. */
   U.at = (x, y, deg) => { G.x = G.tx = x; const a = (deg || 0) * Math.PI / 180, h = 150 * (G.scale || 1), dx = deg === undefined ? 0 : -h * Math.sin(a), dy = deg === undefined ? 0 : -h * (1 - Math.cos(a)); gin.style.translate = `${dx.toFixed(1)}px ${(y - G.y + dy).toFixed(1)}px`; gin.style.rotate = deg ? deg + 'deg' : ''; };   /* deg: Überschlag um die Körpermitte */
@@ -146,7 +146,7 @@
   /* Licht im ganzen Stock: Lampen antippen macht Abend */
   U.lamps = (f, list) => {
     const dim = $('div', 'uh-dim', floors[f]); let on = true; const gl = list.map(([x, y, r]) => { const g = $('div', 'uh-glow', floors[f]); g.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; return g; });
-    U.act('uhlamp' + f, (x) => walkTo(x + (x > G.x ? -110 : 110), 690, () => { on = !on; dim.classList.toggle('on', !on); gl.forEach((g) => g.classList.toggle('on', !on)); tone(on ? 990 : 660, 0.08, 'square', 0.05); }));
+    U.act('uhlamp' + f, (x) => walkTo(x + (x > G.x ? -110 : 110), 690, () => { on = !on; dim.classList.toggle('on', !on); gl.forEach((g) => g.classList.toggle('on', !on)); sfx('schalter'); }));
     list.forEach(([x, y, , w, h]) => { const e = U.hot(f, x - (w || 80) / 2, y - (h || 110) / 2, w || 80, h || 110, 'uhlamp' + f, x); e.style.zIndex = (+getComputedStyle(e).zIndex || 0) + 1; });
     return { get on() { return on; } };
   };

@@ -77,7 +77,7 @@
     crank.addEventListener('pointermove', (e) => {
       if (!d || e.pointerId !== d.id) return; e.stopPropagation(); const a = ang(e); let da = a - d.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; d.a = a; d.sum += da; cAng += da;
       cim.style.transform = `rotate(${cAng}rad)`; const t = Math.floor(Math.abs(d.sum) / 0.52); if (t !== d.tick) { d.tick = t; tone(180 + (t % 6) * 14, 0.04, 'square', 0.03); }
-      if (!GH.light) { const k = Math.abs(d.sum) / (4 * Math.PI); lightSet(k * 0.8); if (k >= 1) { GH.light = 1; keep(); lightSet(1); tone(1047, 0.2, 'sine', 0.07); tone(1568, 0.4, 'sine', 0.06, 0.14); } }
+      if (!GH.light) { const k = Math.abs(d.sum) / (4 * Math.PI); lightSet(k * 0.8); if (k >= 1) { GH.light = 1; keep(); lightSet(1); sfx('schalter'); tone(1047, 0.4, 'sine', 0.06, 0.14); } }
     });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; crank.classList.remove('drag'); try { crank.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -99,7 +99,7 @@
   const fassSet = () => { const o = !!GH.fass; barrels[HOLLOW].style.display = o ? 'none' : ''; taps[HOLLOW].style.display = o ? 'none' : ''; bOpen.style.display = o ? '' : 'none'; }; fassSet();
   ACT.kefass = (x, el) => walkTo(x - 150, 690, () => {
     if (!free() || !GH.light || !el) return; G.face = 1; const hollow = +el.dataset.i === HOLLOW;
-    setTimeout(() => { if (hollow) { knock(300, 0.11); tone(150, 0.5, 'sine', 0.07, 0.03); tone(150, 0.5, 'sine', 0.06, 0.19); wig(el, 'wob'); } else { knock(120, 0.12); wig(el, 'thud'); } }, 150);
+    setTimeout(() => { if (hollow) { knock(300, 0.11); tone(150, 0.5, 'triangle', 0.1, 0.03); tone(150, 0.5, 'triangle', 0.09, 0.23); wig(el, 'wob'); } else { knock(120, 0.12); wig(el, 'thud'); } }, 150);
   });
   taps.forEach((t) => {
     let d = null;
@@ -114,7 +114,7 @@
       if (!free() || !GH.light || !el) return; G.face = 1; const i = +el.dataset.i;
       if (!pulled) { wig(el, 'no'); rattle(); return; }                              // nur antippen: der Hahn wackelt
       wig(el, 'turn'); tone(520, 0.05, 'square', 0.05); tone(390, 0.06, 'square', 0.04, 0.08);
-      if (i !== HOLLOW) { const dr = $('i', 'ke-drop', FLC); dr.style.cssText = `left:${x + 26}px;top:${BY - 34}px`; setTimeout(() => { tone(1250, 0.07, 'sine', 0.06); tone(900, 0.1, 'sine', 0.04, 0.05); }, 520); setTimeout(() => dr.remove(), 900); return; }
+      if (i !== HOLLOW) { const dr = $('i', 'ke-drop', FLC); dr.style.cssText = `left:${x + 26}px;top:${BY - 34}px`; setTimeout(() => { sfx('tropfen'); }, 520); setTimeout(() => dr.remove(), 900); return; }
       setTimeout(() => { clack(); GH.fass = 1; keep(); fassSet(); creak(); }, 420);
     });
   };
@@ -182,7 +182,7 @@
   ACT.kerug = (x, el) => { if (el && el.pulled) { el.pulled = 0; return; } walkTo(RX + rugPos(), 700); };
   ACT.kefall = () => walkTo(RX + 104, 700, () => {
     if (!free() || G.f !== 0 || GH.rug === 0 || !GH.rug) return; G.face = -1;
-    if (!GH.trap) { wig(fall, 'no'); rattle(); tone(110, 0.12, 'triangle', 0.08, 0.05); return; }
+    if (!GH.trap) { wig(fall, 'no'); rattle(); return; }
     creak(); fall.style.display = 'none'; fallO.style.display = ''; steps(false);
     setTimeout(() => duck(() => tnGo(FC, 742, () => { back(); G.face = -1; fall.style.display = ''; fallO.style.display = 'none'; })), 420);
   });
@@ -199,7 +199,7 @@
   // der Spiegel auf dem Dachboden führt nicht mehr hierher (dahinter kommt später die Sternenkammer): er wackelt nur
   if (typeof AT !== 'undefined' && AT.mirror) {
     AT.mirror.classList.remove('scopen'); if (typeof scDoor !== 'undefined') scDoor.classList.remove('scopen');
-    ACT.at_mirror = (x) => scNear(x, -210, () => { scAnim(AT.mirror, 'scwob', 900); tone(300, 0.15, 'triangle', 0.07); lgToast('Stare lustro pod płachtą. Trochę się chwieje. Dziwne!', 3600); });
+    ACT.at_mirror = (x) => scNear(x, -210, () => { scAnim(AT.mirror, 'scwob', 900); sfx('ruetteln', { v: 0.7 }); lgToast('Stare lustro pod płachtą. Trochę się chwieje. Dziwne!', 3600); });
     const t = typeof smv !== 'undefined' && smv.querySelector('.sm-txt div'); if (t) t.textContent = 'Głęboko pod domem stoi beczka, która brzmi pusto. Za nią zaczyna się tajny korytarz. Idź za gwiazdami aż do skrzyni.';
   }
   // Sprossen am Ende des Gangs: hinauf in den Brunnen
@@ -219,7 +219,7 @@
   const WX = 6700, well = sp(0, 'ke_brunnen' + (WIN ? '_w' : ''), WX, 618, 236, { act: 'kebrunnen', z: 4 }); well.classList.add('ke-well');
   ACT.kebrunnen = (x) => walkTo(x + 120, 690, () => {
     if (!free() || G.f !== 0) return; G.face = -1;
-    if (!GH.well) { wig(well, 'no'); tone(150, 0.12, 'triangle', 0.08); tone(110, 0.16, 'triangle', 0.07, 0.1); return; }      // der Deckel ist zu schwer
+    if (!GH.well) { wig(well, 'no'); sfx('ruetteln'); return; }      // der Deckel ist zu schwer
     steps(false); duck(() => tnGo(FB, SX - 64, () => { back(); G.face = -1; }));
   });
   wellSet();

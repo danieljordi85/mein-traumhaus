@@ -243,7 +243,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         await wait(600); await say('g', 'Der Hund hat ein Häufchen gemacht.');
         await choose([{ h: me('👟', 'Weitergehen'), no: 'Das Häufchen muss weg.' }, { h: pic('tn_poop', '🗑️', 'Säckli und Kübel'), ok: 1 }]);
         const side = G.x > px ? 1 : -1; await walk(px + side * 30, clamp(D.y, S.BY0, S.BY1)); G.face = -side; await wait(350);
-        p.remove(); const bag = carry('tn_poop', 21, { hang: 1 }); S.bell(587, 0.025, 0.3);                // das Säckli bleibt in ihrer Hand, bis sie beim Kübel ist
+        p.remove(); const bag = carry('tn_poop', 21, { hang: 1 }); sfx('papier');                // das Säckli bleibt in ihrer Hand, bis sie beim Kübel ist
         lgToast('Säckli nehmen und in den Kübel damit.', 4200); await wait(900);
         const b = bin(c); await walk(b + (G.x > b ? 42 : -42), 438); G.face = G.x > b ? -1 : 1; await wait(200);
         const be = await give(bag, b, 412 - 52, 450); be.style.opacity = '0'; S.bell(294, 0.035, 0.3); fx('✨', b, 400, F, 2); await wait(900);

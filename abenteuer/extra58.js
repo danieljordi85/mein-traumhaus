@@ -256,7 +256,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   ACT.ezlamp = (x) => walkTo(x - 60, 700, () => {
     if (!free() || G.f !== 1 || EZ.uvl) return; G.face = 1; EZ.uvl = 1; keep(); lampSet(); api.focus('uv'); chime(); toast(UVT.find, 5200); wig(uvBtn, 'ez-hop');
   });
-  const uvSet = (o) => { UVON = o; dark.classList.toggle('on', o); uvBtn.classList.toggle('on', o); stage.classList.toggle('ez-uv', o); uvTag.classList.toggle('on', o); uvHand.classList.toggle('on', o); if (o) { toast(UVT.on, 4800); tone(1200, 0.12, 'sine', 0.05); tone(1600, 0.2, 'sine', 0.04, 0.08); } else tone(500, 0.08, 'sine', 0.04); };
+  const uvSet = (o) => { UVON = o; dark.classList.toggle('on', o); uvBtn.classList.toggle('on', o); stage.classList.toggle('ez-uv', o); uvTag.classList.toggle('on', o); uvHand.classList.toggle('on', o); if (o) { toast(UVT.on, 4800); sfx('schalter'); tone(1047, 0.2, 'sine', 0.04, 0.08); } else sfx('schalter'); };
   uvBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!EZ.uvl) return; uvSet(!UVON); });
   uvBtn.addEventListener('pointerup', (e) => e.stopPropagation());
   // geheime Zeichen: nur im lila Licht und nur nah bei ihr sichtbar
@@ -315,7 +315,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   pzSet();
   ACT.ezscrap = (x, el) => walkTo(x - 70, 700, () => {
     if (!free() || !el) return; const i = +el.dataset.i; if ((EZ.pz || 0) & (1 << i)) return;
-    EZ.pz = (EZ.pz || 0) | (1 << i); keep(); api.focus('pz'); el.classList.add('take'); tone(988, 0.1, 'sine', 0.06); tone(1319, 0.2, 'sine', 0.06, 0.1);
+    EZ.pz = (EZ.pz || 0) | (1 << i); keep(); api.focus('pz'); el.classList.add('take'); sfx('papier'); tone(1047, 0.2, 'sine', 0.06, 0.1);
     setTimeout(pzSet, 600); const n = nPz(); toast(PZT[n], 3600);
     if (n === 4) setTimeout(() => { if (free()) PV_.open(G.x, pzStart); }, 2600);
   });
@@ -387,7 +387,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
       }
       let d = null, n = 0;
       const pos = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * 420 / b.width, (e.clientY - b.top) * 520 / b.height]; };
-      const rub = (e) => { const [x, y] = pos(e); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill(); if (d.l) { g.lineWidth = 76; g.lineCap = 'round'; g.beginPath(); g.moveTo(d.l[0], d.l[1]); g.lineTo(x, y); g.stroke(); } g.globalCompositeOperation = 'source-over'; d.l = [x, y]; if (++n % 6 === 0) check(); if (n % 3 === 0) tone(2400 + Math.random() * 600, 0.03, 'sine', 0.012); };
+      const rub = (e) => { const [x, y] = pos(e); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill(); if (d.l) { g.lineWidth = 76; g.lineCap = 'round'; g.beginPath(); g.moveTo(d.l[0], d.l[1]); g.lineTo(x, y); g.stroke(); } g.globalCompositeOperation = 'source-over'; d.l = [x, y]; if (++n % 6 === 0) check(); sfxHalt('wisch', 'tuch1', { v: 0.6 }); };
       const check = () => { if (EZ.done.sp) return; const im = g.getImageData(0, 0, 420, 520).data; let c = 0, t = 0; for (let y = 40; y < 480; y += 20) for (let x = 30; x < 390; x += 20) { t++; if (im[(y * 420 + x) * 4 + 3] < 60) c++; } if (c / t > 0.5) { if (api.solve('sp')) { fogSet(); chime(); } } };
       cv.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!SV.live(me)) return; d = { id: e.pointerId, l: null }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} rub(e); });
       cv.addEventListener('pointermove', (e) => { if (d && e.pointerId === d.id) rub(e); });

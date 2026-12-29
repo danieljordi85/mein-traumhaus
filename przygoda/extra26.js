@@ -105,4 +105,4 @@ function mkoApply() {
 MAN.gdoor = { w: 454, h: 900, box: [0, 0, 454, 900] };
 const GDX = WW - 14;
 const gdEl = sp(0, 'gdoor', GDX - 47, WALL + 58, 410, { act: 'gdoor', z: 3 }); gdEl.dataset.x = GDX;
-ACT.gdoor = () => { tone(784, 0.1, 'sine', 0.06); if (G.x < WW) walkTo(WW + 240, 705); else walkTo(WW - 250, 700); };
+ACT.gdoor = () => { sfx('tuer'); if (G.x < WW) walkTo(WW + 240, 705); else walkTo(WW - 250, 700); };

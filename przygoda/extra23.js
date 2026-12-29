@@ -50,7 +50,7 @@ ACT.at_horse = (x) => scNear(x, -170, () => { scAnim(AT.horse, 'scrock', 2400); 
 ACT.at_train = (x) => scNear(x, -140, () => { scAnim(AT.train, 'scrun', 3000); [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((w) => tone(120, 0.1, 'sawtooth', 0.05, w)); tone(880, 0.35, 'sine', 0.08, 1.5); tone(880, 0.5, 'sine', 0.08, 1.95); lgToast('Ciuch, ciuch! Mała kolejka rusza.', 2600); });
 ACT.at_dress = (x) => scNear(x, -160, () => { scAnim(AT.dress, 'scturn', 1600); tone(784, 0.2, 'sine', 0.08); tone(1047, 0.3, 'sine', 0.08, 0.2); fx('✨', x, WALL - 320, 8, 4); lgToast('Kapelusz i sukienka prababci.', 3000); });
 const SC_DIARY = ['Drogi pamiętniku, dzisiaj ukryłam swój skarb.', 'Liczby na kufrze to tajemnica. Kto umie liczyć, ten go otworzy.', 'Za lustrem kryje się więcej, niż myślisz.', 'Mój klucz mieszka tam, gdzie gra muzyka.'];
-ACT.at_books = (x) => scNear(x, -160, () => { SC.dia = ((SC.dia || 0) % SC_DIARY.length) + 1; tnSave(); tone(520, 0.08, 'triangle', 0.07); scBook(SC_DIARY[SC.dia - 1]); });
+ACT.at_books = (x) => scNear(x, -160, () => { SC.dia = ((SC.dia || 0) % SC_DIARY.length) + 1; tnSave(); sfx('papier'); scBook(SC_DIARY[SC.dia - 1]); });
 
 // Mitgenommene Dinge (Karte, Schlüssel)
 const scBar = $('div', 'sc-inv', stage);
@@ -90,14 +90,14 @@ scTap(tkv.querySelector('.tk-ok'), () => {
   const me = TK; setTimeout(() => { if (TK !== me || XO !== 'trunk') return; closeX(); setTimeout(() => scMap(1300), 700); }, 2800);
 });
 ACT.at_trunk = (x) => scNear(x, -190, () => {
-  if (SC.map) { tone(520, 0.08, 'triangle', 0.07); return lgToast('Kufer jest pusty. Mapę już masz. Popatrz na mapę u góry.', 3400); }
+  if (SC.map) { sfx('ruetteln', { v: 0.6 }); return lgToast('Kufer jest pusty. Mapę już masz. Popatrz na mapę u góry.', 3400); }
   xOpen('trunk', tkv, x, tkStart);
 });
 
 // Schatzkarte (lesen)
 const smv = xView('smv', '<img class="sm-img" src="img/ab_3.webp"><div class="sm-txt"><b>Mapa skarbów</b><div>Idź do starego lustra pod płachtą. Za nim zaczyna się tajne przejście. Idź za gwiazdkami aż do skrzyni.</div><div class="sc-ok sm-ok">W drogę! ➜</div></div>');
 scTap(smv.querySelector('.sm-ok'), () => closeX());
-function scMap(x) { xOpen('scmap', smv, x, () => tone(880, 0.1, 'sine', 0.06)); }
+function scMap(x) { xOpen('scmap', smv, x, () => sfx('papier')); }
 
 // Fernrohr: Sterne zählen
 const stv = xView('stv', '<div class="sh-title st-title"></div><div class="st-sky"></div><div class="st-opts"></div>');
@@ -120,7 +120,7 @@ const scDoor = $('div', 'sc-door', floors[8]); scDoor.style.cssText = `left:${21
 const scMirSet = () => { AT.mirror.classList.toggle('scopen', !!SC.mir); scDoor.classList.toggle('scopen', !!SC.mir); };
 scMirSet();
 ACT.at_mirror = (x) => scNear(x, -210, () => {
-  if (!SC.map) { scAnim(AT.mirror, 'scwob', 900); tone(300, 0.15, 'triangle', 0.07); return lgToast('Stare lustro pod płachtą. Trochę się chwieje. Dziwne!', 3600); }
+  if (!SC.map) { scAnim(AT.mirror, 'scwob', 900); sfx('ruetteln', { v: 0.7 }); return lgToast('Stare lustro pod płachtą. Trochę się chwieje. Dziwne!', 3600); }
   const go = () => tnGo(9, 200, () => { if (!SC.pas) { SC.pas = 1; tnSave(); lgToast('Tajne przejście między ścianami! Idź za gwiazdkami.', 4000); } });
   if (SC.mir) return go();
   SC.mir = 1; tnSave(); scMirSet(); [0, 0.2, 0.4, 0.6].forEach((w, i) => tone(200 - i * 20, 0.25, 'sawtooth', 0.05, w)); fx('✨', x, WALL - 330, 8, 6);
@@ -131,7 +131,7 @@ ACT.at_mirror = (x) => scNear(x, -210, () => {
 const scBack = $('div', 'sc-arch', floors[9]); scBack.style.cssText = 'left:58px;top:196px;width:212px;height:360px'; scBack.innerHTML = '<i></i>'; scBack.dataset.act = 'pasback'; scBack.dataset.x = 170;   // gemauerter Durchgang mit Treppe statt Schild "Zurück" (Runde 22; eine Glastüre passte nicht in den Gang)
 ACT.pasback = () => walkTo(180, 690, () => tnGo(8, 2010));
 sp(9, 'ab_5', 430, WALL + 46, 190, { act: 'lantern', cls: 'sc-lan' });
-ACT.lantern = (x) => scNear(x, 140, () => { tone(1047, 0.2, 'sine', 0.07); fx('✨', x, WALL - 150, 9, 4); lgToast('Latarnia oświetla ci drogę.', 2400); });
+ACT.lantern = (x) => scNear(x, 140, () => { sfx('streichholz'); fx('✨', x, WALL - 150, 9, 4); lgToast('Latarnia oświetla ci drogę.', 2400); });
 [866, 1438].forEach((hx) => { const h = tnHot(9, hx - 38, 500, 76, 64, 'mouse', hx); h.classList.add('sc-mh'); });
 ACT.mouse = (x, el) => scNear(x, 130, () => { const m = $('div', 'sc-mouse', floors[9]); m.textContent = '🐭'; m.style.left = x - 24 + 'px'; m.style.top = '512px'; [0, 0.12, 0.3].forEach((w) => tone(2200 + w * 900, 0.07, 'sine', 0.06, w)); setTimeout(() => m.remove(), 1900); lgToast('Pi, pi! Tu mieszka mała myszka.', 2400); });
 const scChalk = $('div', 'sc-chalk', floors[9]); scChalk.style.cssText = 'left:1486px;top:236px'; scChalk.innerHTML = '<b>Dotknij mnie!</b><i></i><i></i><i></i>'; scChalk.dataset.act = 'riddle'; scChalk.dataset.x = 1580;
@@ -144,7 +144,7 @@ ACT.riddle = (x) => scNear(x, -130, () => xOpen('riddle', srv, x, () => { if (!S
 const scToday = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 ACT.chest = (x) => scNear(x, -200, () => {
   if (!SC.gold) {
-    if (!SC.key) { scAnim(scChest, 'scwob', 900); tone(200, 0.2, 'square', 0.06); return lgToast(SC.rid ? 'Skrzynia jest zamknięta. Klucz leży tam, gdzie mieszka muzyka.' : 'Skrzynia jest zamknięta na klucz. Sprawdź, co jest napisane na ścianie.', 3800); }
+    if (!SC.key) { scAnim(scChest, 'scwob', 900); sfx('ruetteln'); return lgToast(SC.rid ? 'Skrzynia jest zamknięta. Klucz leży tam, gdzie mieszka muzyka.' : 'Skrzynia jest zamknięta na klucz. Sprawdź, co jest napisane na ścianie.', 3800); }
     SC.gold = 1; SC.day = scToday(); SC.t0 = Date.now(); tnSave(); scChestSet(); scInv(); [0, 0.1, 0.2].forEach((w) => tone(900, 0.05, 'square', 0.08, w));
     for (let i = 0; i < 14; i++) setTimeout(() => { fx(i % 3 ? '🪙' : '💎', x - 60 + Math.random() * 120, WALL - 150, 9, 1); tone(1400 + Math.random() * 800, 0.08, 'sine', 0.06); }, 300 + i * 110);
     setTimeout(() => { lgStar(10); lgToast('Skrzynia jest pełna złota! Znalazłaś skarb! +10 ⭐', 5000); [523, 659, 784, 1047, 1319].forEach((q, k) => tone(q, 0.4, 'triangle', 0.12, k * 0.13)); }, 900);

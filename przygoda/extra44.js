@@ -85,7 +85,7 @@ if (window.__fk && MAN.fm_c_beet && MAN.fm_sprout) (function () {
         if (!V.live(me)) return;
         if (n >= list.length) { can.classList.remove('pour'); K.move(can, x0, y0); tnSave(); good(); K.pay('water', 1, V); prompt(); return; }
         const i = list[n++], b = BED[i]; K.move(can, b[0] + b[2] / 2 + 70, b[1] + 30); can.classList.add('pour');
-        V.later(me, 600, () => { for (let k = 0; k < 7; k++) { const d = $('i', 'gd-drop', V.st); d.style.cssText = `left:${b[0] + 24 + k * 22}px;top:${b[1] - 4 + (k % 2) * 12}px;animation-delay:${k * 0.07}s`; setTimeout(() => d.remove(), 1300); } tone(520, 0.5, 'sine', 0.03); });
+        V.later(me, 600, () => { for (let k = 0; k < 7; k++) { const d = $('i', 'gd-drop', V.st); d.style.cssText = `left:${b[0] + 24 + k * 22}px;top:${b[1] - 4 + (k % 2) * 12}px;animation-delay:${k * 0.07}s`; setTimeout(() => d.remove(), 1300); } sfx('giessen'); });
         V.later(me, 1500, () => { beds()[i].wd = DAY(); els[i].classList.add('wet'); next(); });
       })();
     }

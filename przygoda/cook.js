@@ -50,9 +50,9 @@ function addIng(k, b) {
 }
 function stir() {
   if (!CK || CK.step !== 'stir') { if (CK && CK.step === 'add') wobble(ckBowl); return; }
-  CK.stir++; wobble(ckBowl); tone(330 + CK.stir * 40, 0.1, 'triangle', 0.09); ckMsg.textContent = String(CK.stir);
+  CK.stir++; wobble(ckBowl); sfx('ruehren'); ckMsg.textContent = String(CK.stir);
   if (CK.stir < 6) return;
-  CK.step = 'bake'; ck.classList.remove('stir'); ck.classList.add('bake'); ckMsg.textContent = 'Do piekarnika …'; tone(140, 1.6, 'sine', 0.05);
+  CK.step = 'bake'; ck.classList.remove('stir'); ck.classList.add('bake'); ckMsg.textContent = 'Do piekarnika …'; sfx('ofentuer'); sfx('ping', { w: 2.2 });
   const c = CK; setTimeout(() => {
     if (CK !== c) return; c.step = 'done'; ck.classList.remove('bake'); ck.classList.add('done'); ckCake.src = 'img/' + c.r.cake + '.webp';
     const pay = typeof jobPay !== 'function' || jobPay('cook'); ckMsg.textContent = 'Gotowe! ' + c.r.name + (pay ? ' ⭐⭐⭐' : ''); setTimeout(() => { if (CK === c) { bark(); D.hop = 1; const e = $('div', 'cfx big', ck); e.textContent = '🐶'; e.style.left = '700px'; setTimeout(() => e.remove(), 1300); } }, 1200); if (pay) starCount += 3; doneCount++; try { localStorage.setItem('thpa_probe_stars', starCount); } catch (_) {} ckStars();

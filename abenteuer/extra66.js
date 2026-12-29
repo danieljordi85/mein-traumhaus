@@ -119,7 +119,7 @@
     let fq = null;
     const hop = (i, then) => { const [x, y] = PADS[i], x0 = frog.cx, y0 = frog.by, t0 = performance.now(); K.boing(300, 620, 0.16);
       (function a(now) { if (!V.live(me)) return; const p = Math.min(1, (now - t0) / 330); V.put(frog, x0 + (x - 12 - x0) * p, y0 + (y + 8 - y0) * p - Math.sin(p * Math.PI) * 90); frog.style.transform = `scaleX(${x - 12 < x0 ? -1 : 1})`;
-        if (p < 1) return requestAnimationFrame(a); V.put(frog, x - 12, y + 8); K.wig(pads[i], 'dip', 400); K.plop(380 + i * 70); if (then) then(); })(t0); };
+        if (p < 1) return requestAnimationFrame(a); V.put(frog, x - 12, y + 8); K.wig(pads[i], 'dip', 400); sfx('tropfen'); tone(380 + i * 70, 0.3, 'sine', 0.05); if (then) then(); })(t0); };
     function frogShow() {
       if (!V.live(me) || mode !== 'frog') return; lock = true; V.tell(T.f1); let k = 0;
       const step = () => { if (!V.live(me) || mode !== 'frog') return; if (k >= fq.seq.length) { V.later(me, 500, () => { if (mode !== 'frog') return; fq.at = 0; lock = false; V.tell(T.f2); }); return; } hop(fq.seq[k++], () => V.later(me, 480, step)); };

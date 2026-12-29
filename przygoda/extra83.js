@@ -25,7 +25,7 @@
   /* ===================== Das Zimmer ===================== */
   const FL = floors[F], P1 = PW, P2 = PW * 2, P3 = PW * 3, me0 = () => G.f === F;
   U.lamps(F, [[97, 318, 140, 95, 100], [117, 245, 90, 60, 90], [400, 245, 90, 60, 90], [890, 245, 90, 60, 90], [P1 + 442, 180, 80, 60, 50], [P1 + 228, 250, 80, 60, 60], [P1 + 935, 250, 80, 60, 60], [P2 + 626, 245, 150, 110, 100], [P2 + 396, 212, 80, 60, 75], [P3 + 121, 235, 90, 60, 100], [P3 + 1028, 235, 90, 60, 100]]);
-  const giess = (r, dx) => U.poke(F, ...r, (x) => { for (let i = 0; i < 6; i++) setTimeout(() => { fx('💧', x, r[1] + 20 + i * 10, F, 1); tone(1300 + Math.random() * 500, 0.05, 'sine', 0.03); }, i * 110); setTimeout(() => { fx('🌿', x, r[1] - 10, F, 2); U.chime(784, 988); }, 850); }, dx || 120);
+  const giess = (r, dx) => U.poke(F, ...r, (x) => { for (let i = 0; i < 6; i++) setTimeout(() => { fx('💧', x, r[1] + 20 + i * 10, F, 1); if (i === 0) sfx('giessen', { d: 1.2 }); }, i * 110); setTimeout(() => { fx('🌿', x, r[1] - 10, F, 2); U.chime(784, 988); }, 850); }, dx || 120);
   giess([385, 225, 150, 370]); giess([P2 + 820, 135, 260, 360], -150); giess([P3 + 190, 430, 130, 60]); giess([P3 + 810, 440, 130, 50]);
   /* ===== Plattenspieler: drei alte Lieder, die Platte dreht sich ===== */
   { const N = { c: 262, d: 294, e: 330, f: 349, g: 392, a: 440, h: 494, C: 523, D: 587, E: 659, F: 698, G: 784, A: 880, X: 622, Y: 415, ' ': 0 };
@@ -34,7 +34,7 @@
     const spiel = () => { if (!me0()) { aus(); k = -1; return; } const [, m, t] = LI[k], q = N[m[i]]; if (q) { tone(q, t * 1.9, 'triangle', 0.06); tone(q / 2, t * 1.6, 'sine', 0.03); if (i % 4 === 0) fx(['🎵', '🎶'][(i / 4) % 2], 225, 320, F, 1); } i++; if (i >= m.length) { i = 0; tm = setTimeout(spiel, 1600); } else tm = setTimeout(spiel, t * 1000); };
     U.act('uhplatte', () => walkTo(310, 690, () => { if (!me0()) return; aus(); G.face = -1; k = k >= 2 ? -1 : k + 1; U.noise(0.4, 0.03, 2500); if (k < 0) return; pl.classList.add('an'); i = 0; lgToast('🎵 ' + LI[k][0], 2600); U.say('uh:' + LI[k][0]); tm = setTimeout(spiel, 2300); })); U.hot(F, 150, 345, 150, 112, 'uhplatte', 310); addEventListener('uh-leave', () => { aus(); k = -1; }); }
   /* ===== Schränke, Bilder, Tee, Regale ===== */
-  const lade = (r, D, dx) => { let n = 0; U.poke(F, ...r, (x) => { tone(210, 0.12, 'triangle', 0.07); U.noise(0.15, 0.03, 600); fx(D[n++ % D.length], x, r[1] - 25, F, 1); U.plop(600); }, dx || 110); };
+  const lade = (r, D, dx) => { let n = 0; U.poke(F, ...r, (x) => { sfx('schublade'); fx(D[n++ % D.length], x, r[1] - 25, F, 1); }, dx || 110); };
   lade([140, 462, 250, 130], ['💿', '📸', '🎲', '🕯️', '🧩']); lade([P3 + 185, 490, 780, 70], ['🎮', '📀', '🔋', '🍿', '🕶️'], 150); lade([P2 + 515, 435, 110, 135], ['🗺️', '🔍', '✏️'], -110);
   U.poke(F, 158, 185, 205, 155, (x) => { U.fxs(['☁️', '🐦', '☀️'], x, 200, 5); U.chime(880, 1047, 1319); }, 120); U.poke(F, 930, 198, 170, 170, (x) => { U.fxs(['🏔️', '🦅', '❄️'], x, 210, 5); U.chime(988, 1175, 1480); }, -120);
   U.poke(F, 300, 355, 85, 100, (x) => { U.fxs(['🦋', '🌼'], x, 330, 4); U.chime(1175, 1397); }, 110); U.poke(F, 900, 380, 165, 90, (x) => { tone(1568, 0.3, 'sine', 0.05); fx('♨️', x, 340, F, 3); setTimeout(() => { fx('🫖', x, 320, F, 1); U.chime(659, 784); }, 500); }, -130);
@@ -45,13 +45,13 @@
   /* ===== Sofa und Sitzplätze (Tisch und Poufs stehen davor) ===== */
   { const U1 = () => U.noise(0.25, 0.03, 400); U.front(F, 1, 425, 446, 430, 95, 535); U.seat(F, P1 + 400, 300, 280, 145, P1 + 468, 522, 0.84, U1); U.seat(F, P1 + 230, 395, 175, 135, P1 + 318, 556, 0.84, U1); U.seat(F, P1 + 850, 310, 225, 135, P1 + 838, 520, 0.84, U1);
     U.seat(F, P1 + 883, 450, 140, 92, P1 + 952, 552, 0.86); U.seat(F, P1 + 1022, 440, 80, 88, P1 + 1062, 540, 0.84); U.seat(F, P1 + 42, 445, 66, 100, P1 + 84, 552, 0.84);
-    U.seat(F, P2 + 636, 340, 235, 200, P2 + 748, 566, 0.86, () => { U.noise(0.3, 0.03, 400); U.fxs(['📖', '💗'], P2 + 748, 280, 3); }); U.seat(F, P2 + 806, 515, 135, 84, P2 + 874, 612, 0.86); U.seat(F, P2 + 945, 502, 95, 84, P2 + 978, 598, 0.84); }
+    U.seat(F, P2 + 636, 340, 235, 200, P2 + 748, 566, 0.86, () => { sfx('papier'); U.fxs(['📖', '💗'], P2 + 748, 280, 3); }); U.seat(F, P2 + 806, 515, 135, 84, P2 + 874, 612, 0.86); U.seat(F, P2 + 945, 502, 95, 84, P2 + 978, 598, 0.84); }
   /* ===== Globus: drehen, halt! Ein Land, ein Tier ===== */
   { const LA = [['🦘', L('Australien: Hier hüpfen die Kängurus.', 'Australia: tu skaczą kangury.')], ['🐼', L('China: Hier frisst der Panda Bambus.', 'Chiny: tu panda je bambus.')], ['🦁', L('Kenia: Hier wohnen die Löwen.', 'Kenia: tu mieszkają lwy.')], ['🐧', L('Antarktis: Hier watscheln die Pinguine.', 'Antarktyda: tu drepczą pingwiny.')], ['🐻‍❄️', L('Arktis: Hier wohnt der Eisbär.', 'Arktyka: tu mieszka niedźwiedź polarny.')], ['🦙', L('Peru: Hier leben die Lamas.', 'Peru: tu żyją lamy.')], ['🐄', L('Schweiz: Hier läuten die Kuhglocken.', 'Szwajcaria: tu dzwonią krowie dzwonki.')], ['🦬', L('Polen: Hier wohnt der Wisent.', 'Polska: tu mieszka żubr.')], ['🐅', L('Indien: Hier schleicht der Tiger.', 'Indie: tu skrada się tygrys.')]]; let q = [], bu = false;
     const gl = $('div', 'uh-globus', FL); gl.style.cssText = `left:${P2 + 547}px;top:326px;width:68px;height:72px`;
     U.act('uhglobus', (x) => walkTo(x - 95, 690, () => { if (!me0() || bu) return; bu = true; G.face = 1; gl.classList.add('an'); for (let i = 0; i < 9; i++) tone(500 + i * 25, 0.05, 'triangle', 0.05, i * 0.12 + i * i * 0.012); setTimeout(() => { gl.classList.remove('an'); bu = false; if (!me0()) return; if (!q.length) q = U.shuffle(LA.slice()); const [e, t] = q.pop(); fx(e, x, 250, F, 1); U.chime(784, 1047); lgToast(e + ' ' + t, 4200); U.say(t); }, 2000); })); U.hot(F, P2 + 540, 318, 82, 118, 'uhglobus', P2 + 581); }
   /* ===== Lautsprecher ===== */
-  [P3 + 128, P3 + 1026].forEach((x, i) => U.poke(F, x - 32, 345, 64, 215, (a) => { [0, 0.25, 0.5, 0.62, 0.75].forEach((w) => { tone(62, 0.16, 'sine', 0.2, w); }); [0.12, 0.37, 0.87].forEach((w) => setTimeout(() => U.noise(0.05, 0.05, 4000), w * 1000)); U.fxs(['🔊', '🎶'], a, 320, 4); }, i ? -110 : 110));
+  [P3 + 128, P3 + 1026].forEach((x, i) => U.poke(F, x - 32, 345, 64, 215, (a) => { sfxLoop('mus_disco3', { m: 4.4, f: 0.03 }); U.fxs(['🔊', '🎶'], a, 320, 4); }, i ? -110 : 110));
   /* ===== Leinwand im Zimmer: die Bilder ziehen langsam vorbei, antippen = Kino ===== */
   { const w = $('div', 'uh-wand4', FL); w.style.cssText = `left:${P3 + 186}px;top:156px;width:781px;height:288px`; w.innerHTML = '<i></i><i></i>'; const [a, b] = w.children; let n = 0, k = 0, z = 0;
     const zeig = (i) => { n = i; k ^= 1; const v = k ? a : b, h = k ? b : a; v.style.backgroundImage = `url(img/${U.FILM[i].n}.webp)`; v.className = ''; void v.offsetWidth; v.className = 'an'; h.className = 'aus'; z = 0; };

@@ -48,7 +48,7 @@ function hsRoom() {
 }
 hsRoom();
 const hsName = (i) => TN.n[i] || (TFR[i].girl ? 'Twoja koleżanka' : 'Twój kolega');
-ACT.hbasin = (x) => walkTo(x - 190, 700, () => { G.face = 1; [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach((w) => tone(900 + Math.random() * 900, 0.08, 'sine', 0.04, w)); fx('🫧', x, WALL - 230, 7, 6); lgToast('Bul, bul! Tutaj myje się włosy.', 2600); });
+ACT.hbasin = (x) => walkTo(x - 190, 700, () => { G.face = 1; sfx('haende'); sfx('blasen', { w: 0.5 }); fx('🫧', x, WALL - 230, 7, 6); lgToast('Bul, bul! Tutaj myje się włosy.', 2600); });
 TNPL.hair = () => tnGo(7, 300, () => { const i = HH.c % 3; setTimeout(() => npcSay({ f: 7, x: 800, h: 318 }, 'Cześć! Zrobisz mi nową fryzurę?', hsName(i)), 400); });
 
 // ===== Frisier-Ansicht =====
@@ -82,7 +82,7 @@ hsTap(hsQ('.hs-done'), () => {
   if (!HV || HV.lock) return;
   const fl = hsQ('.hs-flash');
   if (HV.free) {
-    fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); tone(1800, 0.05, 'square', 0.06); tone(1200, 0.08, 'square', 0.05, 0.07);
+    fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); sfx('kamera');
     HH.ph = (HH.ph || []).concat([[HV.i, HV.s, HV.c, HV.j]]).slice(-4); tnSave(); hsRoom();
     if (!HH.fs) { HH.fs = 1; tnSave(); }
     return;
@@ -94,7 +94,7 @@ hsTap(hsQ('.hs-done'), () => {
     hsv.querySelectorAll('.hs-lines div').forEach((d, k) => d.classList.toggle('bad', HV.miss >= 2 && bad[k]));
     return;
   }
-  HV.lock = true; const i = HV.i; [0, 0.15, 0.3, 0.45, 0.6].forEach((t) => tone(300 + Math.random() * 60, 0.14, 'sawtooth', 0.03, t)); // Föhn
+  HV.lock = true; const i = HV.i; sfxLoop('foehn', { m: 1.6, v: 0.8 }); sfx('kamera', { w: 1.9 }); // Föhn
   hsQ('.hs-note small').textContent = '💖 ' + hsName(i) + ' mówi:'; hsQ('.hs-lines').innerHTML = '<div class="wrap">Wow, właśnie o to mi chodziło! Dziękuję bardzo!</div>';
   fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
   HH.ph = (HH.ph || []).concat([[i, HV.s, HV.c, HV.j]]).slice(-4); HH.c = (HH.c + 1) % 3; HH.n = (HH.n || 0) + 1; hsNewWish(); hsRoom();

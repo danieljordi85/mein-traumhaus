@@ -145,7 +145,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (G.f !== f || (sit && G.sit !== sit)) break;               // sie ist aufgestanden oder weggegangen: der Rest bleibt in der Tüte
       const [x, y, hh] = at(), e = pic(i, hh); e.className = 'bk-bite'; e.style.left = x - e.w / 2 + 'px'; e.style.top = y - hh / 2 + 'px'; e.style.zIndex = 900; floors[f].appendChild(e);
       await wait(650);
-      for (let b = 1; b <= 3; b++) { e.style.clipPath = `inset(0 ${b * 30}% 0 0 round 8px)`; bell(220 + b * 18, 0.02, 0.12); await wait(520); }
+      for (let b = 1; b <= 3; b++) { e.style.clipPath = `inset(0 ${b * 30}% 0 0 round 8px)`; sfx('biss'); await wait(520); }
       e.remove(); BK.bag.shift(); if (!BK.bag.length) BK.bag = null; tnSave(); await wait(250);
     }
     if (!BK.bag) { const [x, y] = at(); say(f, x, y - 150, 'Mmh, das schmeckt.', true, 3000); }
@@ -200,7 +200,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     let HELD = -1, BUSY = false;
     const hand = () => { if (G.sit === chair) return [chair.sx + 3, chair.sy - 106, 50]; const h = hG(); return [G.x + (G.face >= 0 ? 1 : -1) * 0.16 * h, G.y - 0.46 * h + 30, 54]; };   // Mitte x, Unterkante y, Höhe
     (function loop() { if (HELD >= 0) { if (!here()) { const i = HELD; HELD = -1; bk[i].classList.remove('held', 'lap'); home(i); } else { const [x, y, h] = hand(), lap = G.sit === chair; setB(HELD, x, y, h); bk[HELD].style.zIndex = lap ? 999 : Math.round(G.y) + 2; bk[HELD].classList.toggle('lap', lap); if (wb.classList.contains('on')) { wb.style.left = x + (lap ? 96 : 86) + 'px'; wb.style.top = y - (lap ? 96 : 34) + 'px'; } } } requestAnimationFrame(loop); })();   // im Sessel liegt das Buch in ihren Händen auf dem Schoss; das Wort-Schild bleibt beim Buch
-    async function take(i) { const e = bk[i], [x, y, h] = hand(); e.classList.add('fly'); e.classList.remove('in'); e.style.zIndex = 998; setB(i, x, y, h); bell(392, 0.03, 0.25); word(i, x + 86, y - 34); await wait(440); e.classList.remove('fly'); e.classList.add('held'); HELD = i; showLets2(i); }
+    async function take(i) { const e = bk[i], [x, y, h] = hand(); e.classList.add('fly'); e.classList.remove('in'); e.style.zIndex = 998; setB(i, x, y, h); sfx('papier'); word(i, x + 86, y - 34); await wait(440); e.classList.remove('fly'); e.classList.add('held'); HELD = i; showLets2(i); }
     async function back(i) { HELD = -1; const e = bk[i]; e.classList.remove('held', 'lap'); e.classList.add('fly'); home(i); e.style.zIndex = 998; showLets(); await wait(440); e.classList.remove('fly'); e.style.zIndex = ''; }
     const showLets2 = (i) => lets.forEach((p, j) => { const k = LB.at.indexOf(j); p.style.opacity = k >= 0 && k !== i ? 0 : 1; });   // das Fach des Buchs in der Hand ist leer
     const allIn = () => LB.at.every((a) => a >= 0);
@@ -261,7 +261,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     }
     tx.addEventListener('pointerdown', speak); lq('.lb-ear').addEventListener('pointerdown', speak);
     lq('.lb-nx').addEventListener('pointerdown', () => {
-      if (!RD || XO !== 'lib') return; bell(294, 0.02, 0.2);
+      if (!RD || XO !== 'lib') return; sfx('papier');
       if (RD.p + 1 < BOOKS[RD.i][2].length) { RD.p++; const o = lq('.lb-open'); o.classList.remove('turn'); void o.offsetWidth; o.classList.add('turn'); page(); }
       else { LB.rd = (LB.rd || 0) + 1; tnSave(); closeX(); }
     });
@@ -330,7 +330,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     ACT.polbox = () => walkTo(196, 648, () => {
       if (!here() || G.busy || BUSY) return; G.face = -1;
       if (GOT || !left()) { pop(lbox); return; }
-      GOT = true; sync(); bell(392, 0.03, 0.25); bell(494, 0.03, 0.3, 0.14); hush();
+      GOT = true; sync(); sfx('papier'); hush();
     });
     ACT.poshelf = () => walkTo(572, 646, () => {
       if (!here() || G.busy || BUSY) return; G.face = 1;
@@ -535,7 +535,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (k === 'c') {
         const t = fly('vt_3', 70, 448, 222, 80);                       // das Guetzli liegt vor ihm auf dem Tisch
         await wait(650); if (!live(me)) return; const d = area.querySelector('.vt-dog'); d.src = 'img/dog_eat.webp'; d.classList.add('eat');
-        for (let i = 1; i <= 3; i++) { await wait(520); if (!live(me)) return; t.style.clipPath = `inset(0 0 ${i * 34}% 0)`; bell(196 + i * 12, 0.02, 0.1); }
+        for (let i = 1; i <= 3; i++) { await wait(520); if (!live(me)) return; t.style.clipPath = `inset(0 0 ${i * 34}% 0)`; sfx('biss', { v: 0.8 }); }
         t.remove(); await wait(300); if (!live(me)) return; d.src = 'img/dog_1.webp'; d.classList.remove('eat'); const h = area.querySelector('.vt-heart'); h.classList.remove('b'); void h.offsetWidth; h.classList.add('b');
         V.c = 1; V.n = (V.n || 0) + 1; tnSave(); sync(); tray(me); sayV('Dein Hund ist gesund.'); bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16);
         setTimeout(() => { if (live(me)) closeX(); }, 3400); ACTV = false;

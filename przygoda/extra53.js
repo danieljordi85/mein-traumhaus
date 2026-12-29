@@ -111,7 +111,7 @@
       if (!atDoor1()) { walkTo(700, 662, () => { G.face = 1; }); return; }
       if (GH.bolt) return; G.face = 1; d = { id: e.pointerId, x: e.clientX, sc: stageSc(), v: 0 }; bolt.classList.add('drag'); try { bolt.setPointerCapture(e.pointerId); } catch (_) {}
     });
-    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(BMAX, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 5) tone(300 + v * 6, 0.03, 'square', 0.02); d.v = v; boltPut(v); });
+    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(BMAX, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 5) sfxHalt('bolt', 'riegelzug', {}); d.v = v; boltPut(v); });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; bolt.classList.remove('drag'); try { bolt.releasePointerCapture(e.pointerId); } catch (_) {}
       if (e.type !== 'pointercancel' && o.v >= 17) { GH.bolt = 1; keep(); boltPut(BMAX); clack(); return; }
@@ -144,7 +144,7 @@
   setInterval(() => { if (G.f === F2 && !owlUp) owlSet(night()); }, 1500);
   ACT.ghowl = (x) => walkTo(x - 150, 660, () => {
     if (!free()) return; G.face = 1; clearTimeout(owlT); owlUp = true; owlSet(true);
-    owl.classList.remove('tilt'); void owl.offsetWidth; owl.classList.add('tilt'); tone(392, 0.28, 'sine', 0.07); tone(330, 0.5, 'sine', 0.07, 0.34);
+    owl.classList.remove('tilt'); void owl.offsetWidth; owl.classList.add('tilt'); sfx('eule');
     owlT = setTimeout(() => { owlUp = false; owlSet(night()); }, 2600);
   });
 
@@ -222,7 +222,7 @@
   function mausStart() {
     const me = MV.reset(), st = MV.st, n = 3;
     [['gh_maus2', 792, 610, 170], ['gh_maus1', 452, 592, 250], ['gh_maus0', 628, 600, 262]].slice(0, n).forEach(([im, x, y, h], i) => {
-      const e = vimg(st, im, x, y, h, 'gh-mouse'); e.style.opacity = 0; const sq = () => { pop(e); [0, 0.1].forEach((w) => tone(2300 - i * 260 + w * 800, 0.06, 'sine', 0.05, w)); };
+      const e = vimg(st, im, x, y, h, 'gh-mouse'); e.style.opacity = 0; const sq = () => { pop(e); sfx('maus'); };
       MV.later(me, 900 + i * 1300, () => { e.style.opacity = 1; sq(); }); tap(e, () => { if (+e.style.opacity) sq(); });
     });
     if (n !== GH.mice) { GH.mice = n; keep(); }

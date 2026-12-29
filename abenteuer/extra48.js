@@ -129,7 +129,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     const put = () => { sw.style.left = x + 'px'; sw.style.top = BY + BH / 2 + y + 'px'; }; put();
     drag(im, { can: () => !fin, start: () => { y1 = y; }, move: (dx, dy) => {
       if (fin) return; const n = clamp(y1 + dy, -74, 74), d = Math.abs(n - y); if (!d) return; y = n; put(); trav += d; tick += d;
-      if (tick > 34) { tick = 0; tone(140 + Math.random() * 70, 0.06, 'sawtooth', 0.022); dust(x, BY + BH * Math.min(1, trav / NEED)); }
+      if (tick > 34) { tick = 0; sfx('saege'); dust(x, BY + BH * Math.min(1, trav / NEED)); }
       cut.style.height = Math.min(1, trav / NEED) * BH + 'px';
       if (trav >= NEED) { fin = true; good(); sw.classList.add('off'); if (pb) pb.classList.add('off'); ask(T.w3ok); step(4); V.after(me, 2600, () => { if (rl) { rl.remove(); rl = null; } V.st.querySelectorAll('.op-cut,.op-line,.op-saw').forEach((e) => e.remove()); if (pb) { pb.remove(); pb = null; } bd.style.left = AX + 'px'; V.later(me, 900, sand); }); }
     } });
@@ -143,7 +143,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     drag(bl, { can: () => !fin, start: () => { x1 = bl.cx; y1 = bl.by; }, move: (dx, dy) => {
       if (fin) return; const nx = clamp(x1 + dx, 50, 974), ny = clamp(y1 + dy, 200, 750), d = Math.hypot(nx - bl.cx, ny - bl.by); if (!d) return; FK.move(bl, nx, ny); const cx = nx, cy = ny - bl.h / 2; tick += d;
       E.forEach((e) => { const q = e.q; if (e.r > 0 && cx > q[0] - 44 && cx < q[0] + q[2] + 44 && cy > q[1] - 44 && cy < q[1] + q[3] + 44) { e.r = Math.max(0, e.r - d / 230); e.style.opacity = e.r; if (!e.r) bell(700, 0.02, 0.12); if (tick > 30) dust(cx, cy + 10); } });
-      if (tick > 30) { tick = 0; tone(420 + Math.random() * 120, 0.05, 'sawtooth', 0.012); }
+      if (tick > 30) { tick = 0; sfx('schleifen'); }
       if (E.every((e) => !e.r)) { fin = true; good(); ask(T.w4ok); step(5); bl.style.opacity = 0; V.after(me, 2600, () => { bl.remove(); E.forEach((e) => e.remove()); holes(); }); }
     } });
   }
@@ -162,7 +162,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
       drag(ring, { can: () => !fin, start: (p) => { a0 = Math.atan2(p.y - ccy, p.x - ccx); }, move: (dx, dy, p) => {
         if (fin || Math.hypot(p.x - ccx, p.y - ccy) < 22) return; const a = Math.atan2(p.y - ccy, p.x - ccx); let d = a - a0; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; a0 = a;
         tot += Math.abs(d); ang += d; tick += Math.abs(d); const c = Math.cos(ang); dr.style.transform = `scaleX(${(c < 0 ? -1 : 1) * (0.35 + 0.65 * Math.abs(c))})`; ring.firstChild.style.transform = `rotate(${ang}rad)`;
-        if (tick > 0.9) { tick = 0; tone(250 + Math.random() * 40, 0.04, 'square', 0.014); dust(cx, cy); }
+        if (tick > 0.9) { tick = 0; sfxHalt('bohr', 'bohrer1', { n: 420 }); dust(cx, cy); }
         if (tot >= NEED) { fin = true; bell(660, 0.03, 0.25); hole(cx, cy); V.st.querySelectorAll('.op-x').forEach((x) => { if (Math.abs(parseFloat(x.style.top) - cy) < 2) x.remove(); }); ring.remove(); dr.remove(); if (k === 0) drill(1); else { good(); ask(T.w5ok); step(6); V.after(me, 2800, () => scene(schopfRope)); } }
       } });
     }
@@ -205,7 +205,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
   // Schritt 8: Knoten festziehen (jeden Knoten nach unten ziehen)
   function treeKnots() {
     tree(); const g = swing(false); let n = 0; ask(T.w8);
-    g.kn.forEach((k) => { let y = 0, fin = false; drag(k, { can: () => !fin, move: (dx, dy) => { if (fin) return; y = clamp(dy, 0, 54); k.style.translate = `0 ${y}px`; if (y >= 50) { fin = true; k.style.translate = ''; k.src = 'img/op_knoten2.webp'; k.classList.add('t'); k.classList.remove('tap'); k.style.top = SEATY + 42 + 'px'; g.rp[g.kn.indexOf(k)].style.height = SEATY - PY + 34 + 'px'; bell(540 + n * 90, 0.03, 0.2); tone(180, 0.08, 'triangle', 0.05); n++; if (n === 2) { good(); ask(T.w8ok); step(9); V.after(me, 2600, () => { clear(); treeTest(); }); } } }, end: () => { if (!fin) k.style.translate = ''; } }); });
+    g.kn.forEach((k) => { let y = 0, fin = false; drag(k, { can: () => !fin, move: (dx, dy) => { if (fin) return; y = clamp(dy, 0, 54); k.style.translate = `0 ${y}px`; if (y >= 50) { fin = true; k.style.translate = ''; k.src = 'img/op_knoten2.webp'; k.classList.add('t'); k.classList.remove('tap'); k.style.top = SEATY + 42 + 'px'; g.rp[g.kn.indexOf(k)].style.height = SEATY - PY + 34 + 'px'; sfx('hammer'); sfx('hammer', { w: 0.3 }); n++; if (n === 2) { good(); ask(T.w8ok); step(9); V.after(me, 2600, () => { clear(); treeTest(); }); } } }, end: () => { if (!fin) k.style.translate = ''; } }); });
   }
   // Schritt 9: Opa probiert zuerst
   function treeTest() {

@@ -2,7 +2,7 @@
 /* -8 Ankleide und Turnhalle (Kern: extra80.js). Kleiderschrank, Schminkspiegel, Schubladen; Rutsche mit Leiter, Trampolin (noch einmal tippen = Salto), Sprossenwand, Teddy. */
 (function () {
   const U = window.__uh; if (!U || !U.is(41)) return;
-  const L = U.L, F = 41, FL = floors[F], P1 = PW, P2 = PW * 2, P3 = PW * 3, K = U.klapp, blatt = () => { U.noise(0.3, 0.02, 3000); U.chime(784, 988); };
+  const L = U.L, F = 41, FL = floors[F], P1 = PW, P2 = PW * 2, P3 = PW * 3, K = U.klapp, blatt = () => { sfx('blaetter'); };
   U.lamps(F, [[825, 225, 120, 56, 92], [P1 + 575, 262, 130, 86, 130], [P2 + 270, 202, 120, 56, 90], [P2 + 942, 202, 120, 56, 90], [P3 + 405, 118, 260, 520, 62]]);
   /* Kleiderschrank: Kleider, Pullover, Hüte, Taschen, Schuhe, Schubladen (alles wirklich zum Anziehen) */
   U.hot(F, 138, 165, 385, 305, 'outfit', 400); if (ACT.askast) U.hot(F, 535, 165, 145, 300, 'askast', 700); if (ACT.aslade) { U.hot(F, 145, 476, 375, 66, 'aslade', 330); U.hot(F, 535, 470, 145, 72, 'aslade', 700); U.hot(F, P1 + 230, 368, 408, 180, 'aslade', P1 + 435); U.hot(F, P1 + 322, 326, 82, 42, 'aslade', P1 + 363); }

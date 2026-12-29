@@ -49,7 +49,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
     man.style.transformOrigin = '50% 100%'; man.style.transition = 'left .9s linear'; man.style.left = SIDE - mw / 2 + 'px'; await W(920); if (!live(id)) return false;
     man.style.zIndex = 600; man.style.transition = 'top .7s linear, transform .7s linear'; man.style.top = DTOP + 'px'; man.style.transform = DEEP; await W(730); if (!live(id)) return false;
     man.style.transition = 'left .55s linear'; man.style.left = IN - mw / 2 + 'px'; await W(580); if (!live(id)) return false;
-    man.style.opacity = 0; bell(165, 0.03, 0.16); return true;
+    man.style.opacity = 0; sfx('autotuer'); return true;
   };
   const manOut = async (id) => {
     man.style.transition = 'none'; man.style.opacity = 1; void man.offsetWidth; await W(60); if (!live(id)) return false;
@@ -75,7 +75,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
       G.face = 1; if (!here() || P.ph !== 0) return;
       if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); sfx('kloetze', { v: 0.7 }); return; }       // zurückgelegt
       if (P.got[r] >= MAXN) { FW.pop(load.children[r]); return; }                                       // mehr passt nicht ins Fach
-      CARRY = r; BACK = false; paint(); bell(494, 0.02, 0.2); FW.pop(crates[r]);
+      CARRY = r; BACK = false; paint(); sfx('korb'); FW.pop(crates[r]);
       walkTo(LX, LY, atTruck);
     });
   };
@@ -84,7 +84,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
     if (!free() || P.ph !== 0) return; const r = +el.dataset.r; if (CARRY >= 0) { walkTo(LX, LY, atTruck); return; }
     walkTo(LX, LY, () => {
       G.face = 1; if (!here() || P.ph !== 0 || CARRY >= 0 || P.got[r] <= 0) return;
-      P.got[r]--; CARRY = r; BACK = true; HELP = [false, false, false]; tnSave(); paint(); bell(494, 0.02, 0.2);
+      P.got[r]--; CARRY = r; BACK = true; HELP = [false, false, false]; tnSave(); paint(); sfx('korb');
       walkTo(PX[r] - 60, 706, () => { G.face = 1; if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); sfx('kloetze', { v: 0.7 }); } });
     });
   };
@@ -130,22 +130,22 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
   // ----- Alarm: Lampen blinken, er steigt ein, das Tor geht auf, das Auto fährt aus und kommt wieder
   async function alarm() {
     if (SCENE || P.ph !== 1) return; const id = ++RID; SCENE = true; paint();
-    lamps.classList.add('on'); for (let i = 0; i < 5; i++) { bell(587, 0.03, 0.4, i * 0.6); bell(440, 0.03, 0.4, i * 0.6 + 0.3); }
+    lamps.classList.add('on'); sfx('schulglocke', { r: 1.1 });
     say(ALARM, 2300); await W(1500);   /* die Blase geht weg, wenn er einsteigt (sonst hing sie über dem leeren Platz) */ if (!live(id)) return;
     if (!(await manIn(id))) return; await W(350); if (!live(id)) return;
-    door.classList.add('up'); bell(196, 0.03, 1.4); await W(1700); if (!live(id)) return;
-    truck.classList.add('go'); for (let i = 0; i < 3; i++) { bell(494, 0.022, 0.5, i * 0.9); bell(370, 0.022, 0.5, i * 0.9 + 0.45); }
+    door.classList.add('up'); sfx('garagentor'); await W(1700); if (!live(id)) return;
+    truck.classList.add('go'); sfx('martinshorn');
     await W(2300); if (!live(id)) return; truck.classList.add('away'); lamps.classList.remove('on'); P.ph = 3; tnSave();   // erst jetzt gilt der Einsatz als gefahren: wer vorher hinausgeht, darf noch einmal anrufen
     await W(9000); if (!live(id)) return;
     truck.classList.remove('away'); await W(350); if (!live(id)) return; truck.classList.remove('go'); await W(2400); if (!live(id)) return;
-    door.classList.remove('up'); await W(1700); if (!live(id)) return;
+    door.classList.remove('up'); sfx('garagentor'); await W(1700); if (!live(id)) return;
     if (!(await manOut(id))) return;
     SCENE = false; paint(); say(DONE); bell(523, 0.03, 0.35); bell(659, 0.03, 0.45, 0.14);
   }
   // ----- Begrüssung: er rutscht die Stange herunter
   async function slide() {
     const id = ++RID; man.style.transition = 'none'; man.style.left = POLE - mw / 2 + 'px'; man.style.top = -440 + 'px'; man.style.opacity = 1; man.style.zIndex = 600; void man.offsetWidth;
-    await W(500); if (!live(id)) return; man.style.transition = 'top 1.05s cubic-bezier(.5,0,.9,.6)'; man.style.top = 548 - 430 + 'px'; bell(262, 0.02, 0.9);
+    await W(500); if (!live(id)) return; man.style.transition = 'top 1.05s cubic-bezier(.5,0,.9,.6)'; man.style.top = 548 - 430 + 'px'; sfx('stange');
     await W(1150); if (!live(id)) return; man.style.transition = 'left .95s linear, top .95s linear'; man.style.left = FX - mw / 2 + 'px'; man.style.top = FY - 430 + 'px'; man.style.zIndex = FY;
     await W(1000); if (!live(id)) return; if (free()) say(P.ph === 1 ? ALLIN : HELLO); paint();
   }

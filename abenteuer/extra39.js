@@ -120,7 +120,7 @@
     const n = DOORS.indexOf(d) + 1, Q = window.__x37 && window.__x37.Q;
     if (!n || (Q && Q.par && Q.par.st === 1)) return bell0(x, d);    // andere Häuser, und das Paket geht vor
     S.stGoTo(x, 430, () => {
-      G.face = 1; fx('🔔', x, 250, F, 2); S.bell(659, 0.04, 0.7); S.bell(523, 0.04, 0.9, 0.32);
+      G.face = 1; fx('🔔', x, 250, F, 2); sfx('tuerklingel');
       if (RING) return; RING = true;
       setTimeout(() => {
         RING = false; if (G.f !== F || Math.abs(G.x - x) > 40) return;

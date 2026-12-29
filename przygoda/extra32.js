@@ -81,11 +81,11 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     if (!here() || G.busy) return; G.face = 1; const i = +el.dataset.i;
     if (ON.length >= 4 || (BK.bag ? BK.bag.length : 0) + ON.length >= 8) { pop(tray); return; }   // das Tablett ist voll (oder die Tüte)
     const e = pic(i, 42); e.className = 'bk-item on'; e.dataset.act = 'bkback'; e.dataset.x = TX(ON.length); e.style.left = BX(i) - e.w / 2 + 'px'; e.style.top = 349 - 44 + 'px'; FL.appendChild(e);
-    ON.push({ i, e }); void e.offsetWidth; lay(); bell(392 + ON.length * 40, 0.03, 0.3);
+    ON.push({ i, e }); void e.offsetWidth; lay(); sfx('korb');
   });
   ACT.bkback = (x, el) => walkTo(clamp(x - 60, 120, 1040), 648, () => {   // zurück in die Vitrine
     if (!here() || G.busy) return; const j = ON.findIndex((o) => o.e === el); if (j < 0) return;
-    const o = ON.splice(j, 1)[0]; o.e.dataset.act = ''; o.e.style.left = BX(o.i) - o.e.w / 2 + 'px'; o.e.style.top = 349 - 44 + 'px'; o.e.style.opacity = '0'; setTimeout(() => o.e.remove(), 450); lay(); bell(294, 0.025, 0.25);
+    const o = ON.splice(j, 1)[0]; o.e.dataset.act = ''; o.e.style.left = BX(o.i) - o.e.w / 2 + 'px'; o.e.style.top = 349 - 44 + 'px'; o.e.style.opacity = '0'; setTimeout(() => o.e.remove(), 450); lay(); sfx('korb', { v: 0.7 });
   });
   const hello = () => { say(F, 600, 92, 'Dzień dobry! Co podać?'); if (sayEl) sayEl.classList.add('tr'); };   /* die Blase steht links neben dem Raumschild, die Spitze zeigt zur Bäckerin */
   onIn.bakery = () => { setTimeout(() => { if (here() && !XO && !ON.length) hello(); }, 500); };
@@ -109,7 +109,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
         bill.insertAdjacentHTML('beforeend', `<div class="gv"><span>Dajesz</span><div class="ka-m m${note}">${note}<small>zł</small></div></div><div class="up"></div><div class="bk-back"><span>Reszta</span><i>? zł</i></div>`);
         q('.ka-say').textContent = ''; q('.ka-say').textContent = 'Ile reszty dostaniesz?';
         numPad(c, note - tot, () => {
-          if (PAY !== me || me.ph !== 1) return; me.ph = 2; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16);
+          if (PAY !== me || me.ph !== 1) return; me.ph = 2; sfx('kasse'); sfx('muenze', { w: 0.5 });
           q('.bk-back i').innerHTML = coins(note - tot) + '<em>' + (note - tot) + ' zł</em>'; c.style.display = 'none';
           q('.ka-say').textContent = ''; q('.ka-say').textContent = 'Dziękuję! Smacznego.';
           BK.bag = (BK.bag || []).concat(ON.map((o) => o.i)).slice(0, 8); BK.n++; tnSave(); ON.forEach((o) => o.e.remove()); ON = [];
@@ -372,7 +372,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     function drop(n) {
       if (XO !== 'post' || LOCK || CUR < 0) return; const t = P.tasks[CUR];
       if (n !== t.r) { pop(cdiv[n]); TRY++; showHelp(t); return; }    // anderes Fach: der Brief bleibt in der Hand, die Punkte helfen beim Rechnen
-      LOCK = true; P.at[CUR] = 1; tnSave(); bell(523, 0.03, 0.3); card.classList.remove('on'); fill(); pop(cdiv[n]); showRoom();
+      LOCK = true; P.at[CUR] = 1; tnSave(); sfx('stempel'); bell(523, 0.03, 0.3); card.classList.remove('on'); fill(); pop(cdiv[n]); showRoom();
       setTimeout(() => {
         if (XO !== 'post') { LOCK = false; return; }
         if (left()) { LOCK = false; task(); return; }
@@ -409,7 +409,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     const POS = { scale: [140, 536], table: [470, 392] };
     let SPOT = null, JUMP = null, BUSY = false, MODE = '', RUN = 0, ACTV = false, BEAT = false, HQ = false;
     const hold = () => { D.goal = { x: D.x, y: D.y, tag: 'vet' }; };
-    const jumpTo = (x1, y1, dur = 520, arc = 70) => new Promise((res) => { JUMP = { t0: performance.now(), x0: D.x, y0: D.y, x1, y1, dur, arc, res }; if (Math.abs(x1 - D.x) > 6) D.face = x1 > D.x ? 1 : -1; bell(196, 0.02, 0.12); });
+    const jumpTo = (x1, y1, dur = 520, arc = 70) => new Promise((res) => { JUMP = { t0: performance.now(), x0: D.x, y0: D.y, x1, y1, dur, arc, res }; if (Math.abs(x1 - D.x) > 6) D.face = x1 > D.x ? 1 : -1; sfx('pfote'); });
     const dogGo = async (x, y) => { D.goal = { x, y, tag: 'vet' }; let still = 0; for (let i = 0; i < 70; i++) { await wait(100); if (!here()) return false; const d = Math.hypot(D.x - x, D.y - y); if (d < 16) break; still = D.mov ? 0 : still + 1; if (still >= 3 && d < 75) break; } return here(); };   // ist er schon nah, bleibt er stehen und springt von dort
     const off = async () => {                                         // herunter vom Tisch oder von der Waage, dann läuft er wieder mit
       if (!SPOT || BUSY) return; BUSY = true; const sp0 = SPOT; SPOT = null;
@@ -498,7 +498,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (BEAT) return; BEAT = true; const h = area.querySelector('.vt-heart'), c = area.querySelector('.vt-cnt'); if (c) c.innerHTML = ''; let cn = 0; await wait(400);
       for (let i = 1; i <= V.hb; i++) {
         if (!live(me) || !h || !h.isConnected) break;
-        h.classList.remove('b'); void h.offsetWidth; h.classList.add('b'); bell(98, 0.05, 0.14); bell(123, 0.035, 0.12, 0.17);
+        h.classList.remove('b'); void h.offsetWidth; h.classList.add('b'); if (!sfx('herz')) { bell(98, 0.05, 0.14); bell(123, 0.035, 0.12, 0.17); }
         if (show) { const d = $('s', '', c); d.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (d.textContent) return; d.textContent = ++cn; d.classList.add('cnt'); bell(294, 0.02, 0.1); }); }   // Punkt ohne Zahl; die Zahl kommt erst, wenn sie ihn antippt (Zählen durch Berühren)
         await wait(780);
       }

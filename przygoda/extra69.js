@@ -62,8 +62,8 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
   /* Schmetterlinge über dem Sommer-Garten (nur Zierde) */
   if (!WIN) for (let i = 0; i < 12; i++) { const b = $('div', 'gk-fly2', floors[0]); b.textContent = '🦋'; b.style.cssText = `left:${WW + 500 + i * (GW - 900) / 12 + K.rnd(-200, 200)}px;top:${K.rnd(330, 560)}px;animation-delay:${-K.rnd(0, 18)}s,${-K.rnd(0, 2)}s;animation-duration:${K.rnd(15, 24)}s,${K.rnd(0.5, 0.9)}s`; }
 
-  K.whinny = () => { [0, 0.09, 0.18, 0.27, 0.36].forEach((d, i) => tone(880 - i * 95 + (i % 2) * 40, 0.1, 'triangle', 0.04, d)); };
-  const clop = () => tone(150 + Math.random() * 50, 0.04, 'triangle', 0.035);
+  K.whinny = () => sfx('pferd');
+  const clop = () => sfx('hufe');
 
   const V = K.view('gk_kucyk', 'gk_bg_stajnia');
   const PX = 428, PY = 716, PHH = 440;
@@ -105,7 +105,7 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
           K.tap(s, () => {
             if (s.classList.contains('gone') || !ok()) return; s.classList.add('gone'); left--;
             const t = $('img', 'gk-i gk-use', V.st); t.src = 'img/' + TOOLS[step] + '.webp'; t.alt = ''; t.style.left = x - 50 + 'px'; t.style.top = y - 60 + 'px'; setTimeout(() => t.remove(), 620);
-            tone(step === 2 ? 700 : 300 + Math.random() * 80, 0.07, 'triangle', 0.05); tone(step === 2 ? 560 : 360, 0.07, 'triangle', 0.04, 0.16); V.fx('✨', x, y - 40, 1);
+            sfx('buerste'); if (Math.random() < 0.3) sfx('pferd_schnauben', { w: 0.3 }); V.fx('✨', x, y - 40, 1);
             if (!left) V.later(me, 800, next);
           });
         });

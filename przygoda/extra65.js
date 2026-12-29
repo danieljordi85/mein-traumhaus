@@ -28,8 +28,8 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
   /* weiche Klänge (Klang-Regel: ruhig, nie schrill) */
   K.plop = (f) => { if (!AC) return; if (sfx('plopp', { r: Math.max(0.75, Math.min(1.4, 0.75 + (f || 520) / 1500)) })) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f || 520, t); o.frequency.exponentialRampToValueAtTime((f || 520) * 0.45, t + 0.16); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.22); };
   K.boing = (f0, f1, d) => { if (!AC) return; if (sfx(f0 >= 240 || f1 >= 480 ? 'hopp' : 'trampolin')) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.06); };
-  K.quack = (hi) => { [0, 0.13].forEach((d, i) => { tone((hi ? 620 : 430) - i * 40, 0.09, 'sawtooth', 0.035, d); tone((hi ? 930 : 650) - i * 60, 0.07, 'square', 0.012, d); }); };
-  K.munch = () => { for (let i = 0; i < 5; i++) tone(170 + Math.random() * 90, 0.045, 'triangle', 0.06, i * 0.13); };
+  K.quack = (hi) => sfx('ente', { r: hi ? 1.25 : 1 });
+  K.munch = () => sfx('hase');
   K.good = () => { tone(659, 0.3, 'sine', 0.06); tone(988, 0.45, 'sine', 0.05, 0.14); };
   K.nope = () => { tone(294, 0.22, 'sine', 0.06); tone(247, 0.3, 'sine', 0.05, 0.16); };
 

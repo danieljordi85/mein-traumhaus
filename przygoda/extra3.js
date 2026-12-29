@@ -15,7 +15,7 @@ function toRub(e) {
   TO.teeth.forEach((o) => {
     if (o.dirt <= 0) return; const r = o.t.getBoundingClientRect(), x0 = (r.left - s.left) / sc, y0 = (r.top - s.top) / sc, w = r.width / sc, h = r.height / sc;
     if (p.x < x0 || p.x > x0 + w || p.y < y0 || p.y > y0 + h) return;
-    o.dirt -= 0.09; o.d.style.opacity = Math.max(0, o.dirt);
+    sfxHalt('teeth', 'schrubben', { v: 0.8 }); o.dirt -= 0.09; o.d.style.opacity = Math.max(0, o.dirt);
     if (Math.random() < 0.3) { const b = $('div', 'to-foam', tov); b.style.left = p.x + (Math.random() * 40 - 20) + 'px'; b.style.top = p.y + (Math.random() * 30 - 15) + 'px'; setTimeout(() => b.remove(), 700); }
     if (o.dirt <= 0) { o.t.classList.add('shine'); TO.clean++; tone(1000 + TO.clean * 50, 0.1, 'sine', 0.08); tov.querySelector('.to-msg').textContent = TO.clean + ' z 14 ząbków. Myj dalej!'; }
   });

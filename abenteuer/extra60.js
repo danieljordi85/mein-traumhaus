@@ -67,8 +67,8 @@
   earSet();
   const SND = {
     knusper: () => { sfx('napf', { d: 2 }); },
-    wind: () => { tone(300, 1.2, 'sine', 0.03); tone(340, 1.1, 'sine', 0.025, 0.3); tone(280, 1.0, 'sine', 0.02, 0.7); },
-    vogel: () => { [0, 0.2, 0.42].forEach((w) => { tone(2400, 0.08, 'sine', 0.04, w); tone(3000, 0.07, 'sine', 0.04, w + 0.08); }); } };
+    wind: () => { sfxLoop('wind', { m: 1.8, v: 1.6, f: 0.4 }); },
+    vogel: () => { sfx('vogel'); } };
   const T2 = { knusper: 'Hörst du das? Da knuspert etwas in der Hundehütte!', wind: 'Da hört man nur den Wind.', vogel: 'Da singt nur ein Vogel.' };
   ACT.ezohr = (x, e) => walkTo(x - 90, 700, () => {
     if (!free() || G.f !== 0 || !e || EZ.done.dk2) return; const k = EARS[+e.dataset.i][2]; E.focus('dk2'); pop(e); SND[k]();

@@ -179,7 +179,7 @@ xtv.addEventListener('pointerup', xtDrop); xtv.addEventListener('pointercancel',
 xtv.querySelector('.xt-clr').addEventListener('pointerdown', (e) => {
   e.stopPropagation(); const b = e.currentTarget; if (!XM.orn.length) return;
   if (!xtClr) { xtClr = 1; b.textContent = 'Wirklich alles weg? Nochmal tippen.'; setTimeout(() => { xtClr = 0; b.textContent = '🧹 Alles abräumen'; }, 3000); return; }
-  xtClr = 0; b.textContent = '🧹 Alles abräumen'; XM.orn = []; xmSave(); xtRe(); tone(440, 0.15, 'sine', 0.07);
+  xtClr = 0; b.textContent = '🧹 Alles abräumen'; XM.orn = []; xmSave(); xtRe(); sfx('blaetter');
 });
 xtv.querySelector('.xt-house').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xtD) return; closeX(); setTimeout(() => ACT.xmas(), 80); });
 function xtStart() { const n = XT_TREES[XM.tree], m = MAN[n]; xtW = XTH * m.w / m.h; xtHost.style.cssText = `left:${XTL}px;top:${XTT}px;width:${xtW}px;height:${XTH}px`; xtHost.querySelector('.xt-img').src = 'img/' + n + '.webp'; xtSide(); xtRe(); xtWi = null; xtWish(); }

@@ -46,7 +46,7 @@ ACT.at_gram = (x) => scNear(x, 170, () => {
   }, 1600);
   else if (!SC.rid) setTimeout(() => lgToast('Ein altes Grammophon. Es spielt noch!', 2800), 600);
 });
-ACT.at_horse = (x) => scNear(x, -170, () => { scAnim(AT.horse, 'scrock', 2400); [0, 0.5, 1, 1.5].forEach((w) => { tone(180, 0.08, 'square', 0.05, w); tone(150, 0.08, 'square', 0.05, w + 0.16); }); lgToast('Hü hott! Das Schaukelpferd wippt.', 2600); });
+ACT.at_horse = (x) => scNear(x, -170, () => { scAnim(AT.horse, 'scrock', 2400); [0, 0.6, 1.2, 1.8].forEach((w) => sfx('schaukel', { w, v: 0.8 })); sfx('pferd', { w: 0.3, v: 0.6 }); lgToast('Hü hott! Das Schaukelpferd wippt.', 2600); });
 ACT.at_train = (x) => scNear(x, -140, () => { scAnim(AT.train, 'scrun', 3000); sfxLoop('zug', { m: 2.6 }); sfx('zug_pfiff', { w: 0.5 }); lgToast('Tschu tschu! Die kleine Bahn fährt los.', 2600); });
 ACT.at_dress = (x) => scNear(x, -160, () => { scAnim(AT.dress, 'scturn', 1600); sfx('stoff'); sfx('zauber', { w: 0.3 }); fx('✨', x, WALL - 320, 8, 4); lgToast('Ein Hut und ein Kleid von der Urgrossmutter.', 3000); });
 const SC_DIARY = ['Liebes Tagebuch, heute habe ich meinen Schatz versteckt.', 'Die Zahlen am Koffer sind ein Geheimnis. Wer rechnen kann, kommt hinein.', 'Hinter dem Spiegel ist mehr, als man denkt.', 'Mein Schlüssel wohnt dort, wo die Musik spielt.'];
@@ -133,7 +133,7 @@ ACT.pasback = () => walkTo(180, 690, () => tnGo(8, 2010));
 sp(9, 'ab_5', 430, WALL + 46, 190, { act: 'lantern', cls: 'sc-lan' });
 ACT.lantern = (x) => scNear(x, 140, () => { sfx('streichholz'); fx('✨', x, WALL - 150, 9, 4); lgToast('Die Laterne leuchtet dir den Weg.', 2400); });
 [866, 1438].forEach((hx) => { const h = tnHot(9, hx - 38, 500, 76, 64, 'mouse', hx); h.classList.add('sc-mh'); });
-ACT.mouse = (x, el) => scNear(x, 130, () => { const m = $('div', 'sc-mouse', floors[9]); m.textContent = '🐭'; m.style.left = x - 24 + 'px'; m.style.top = '512px'; [0, 0.12, 0.3].forEach((w) => tone(2200 + w * 900, 0.07, 'sine', 0.06, w)); setTimeout(() => m.remove(), 1900); lgToast('Piep! Hier wohnt eine kleine Maus.', 2400); });
+ACT.mouse = (x, el) => scNear(x, 130, () => { const m = $('div', 'sc-mouse', floors[9]); m.textContent = '🐭'; m.style.left = x - 24 + 'px'; m.style.top = '512px'; sfx('maus'); sfx('maus', { w: 0.6 }); setTimeout(() => m.remove(), 1900); lgToast('Piep! Hier wohnt eine kleine Maus.', 2400); });
 const scChalk = $('div', 'sc-chalk', floors[9]); scChalk.style.cssText = 'left:1486px;top:236px'; scChalk.innerHTML = '<b>Lies mich!</b><i></i><i></i><i></i>'; scChalk.dataset.act = 'riddle'; scChalk.dataset.x = 1580;
 const scChest = sp(9, 'ab_0', 2040, WALL + 96, 230, { act: 'chest', cls: 'sc-chest' });
 const scChestSet = () => { scChest.im.src = 'img/' + (SC.gold ? 'ab_1' : 'ab_0') + '.webp'; };

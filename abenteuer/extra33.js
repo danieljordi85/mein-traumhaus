@@ -66,7 +66,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_police && MAN.pz_i0 &
     if (C || P.n >= 6 || !here()) return; const id = ++runId;
     const i = P.ord[P.n], w = WHO[i]; let k = w[(P.n + (P.days || 0)) % w.length]; if (k === lastK && w.length > 1) k = w[(w.indexOf(k) + 1) % w.length]; lastK = k;
     C = mk(PPL[k][0], PPL[k][1]); C.i = i; C.ok = false;
-    bell(659, 0.03, 0.35); go(C, CX, () => { if (id !== runId) return; C.dir = 1; put(C); C.ok = true; ask(); });
+    sfx('ladenklingel'); go(C, CX, () => { if (id !== runId) return; C.dir = 1; put(C); C.ok = true; ask(); });
   }
   const clear = () => { runId++; if (C) { C.el.remove(); C = null; } quiet(); BUSY = false; items.forEach((it) => { it.e.classList.remove('mv', 'top'); home(it); }); pw.style.transform = ''; shelf(); };
   const home = (it) => { if (it.e.parentNode !== FL) FL.appendChild(it.e); it.e.classList.remove('mv', 'top'); it.e.style.transform = ''; it.e.style.left = it.m.x + 'px'; it.e.style.top = it.m.y + 'px'; };
@@ -79,7 +79,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_police && MAN.pz_i0 &
     walkTo(GX, 700, async () => {                                    // erst wenn sie am Schalter steht, geht es los (ein Tipp woandershin bricht nur das Hingehen ab)
       if (id !== runId || BUSY || C !== c || !c.ok || !here()) return; BUSY = true; name.classList.remove('on'); G.face = -1;
       pwTo(it.m.cx + 76); await wait(560); if (id !== runId) return;                         // sie geht zum Fach
-      it.e.classList.add('mv', 'top'); it.e.style.transform = 'scale(.8)'; it.e.style.left = TX - it.m.w / 2 + 'px'; it.e.style.top = TY - it.m.h * 0.9 + 'px'; pwTo(TX + 96); bell(440, 0.025, 0.25);
+      it.e.classList.add('mv', 'top'); it.e.style.transform = 'scale(.8)'; it.e.style.left = TX - it.m.w / 2 + 'px'; it.e.style.top = TY - it.m.h * 0.9 + 'px'; pwTo(TX + 96); sfx('korb');
       await wait(620); if (id !== runId) return;                                             // die Sache liegt auf dem Schalter
       if (i === c.i) {                                               // richtig: die Person nimmt ihre Sache und geht
         c.ok = false; bub.textContent = 'Danke!'; FW.pop(bub); bell(523, 0.03, 0.35); bell(659, 0.03, 0.45, 0.14); fx('💗', CX, CY - c.hh - 20, F, 2);

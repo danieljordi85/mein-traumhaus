@@ -303,12 +303,12 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
         return sum;
       };
       const draw = () => {
-        rin.innerHTML = ''; right.forEach((k, i) => { const f = $('span', '', rin); f.textContent = k; tap(f, () => { if (done || !V.live(me)) return; right.splice(i, 1); tone(400, 0.06, 'sine', 0.05); draw(); }); });
+        rin.innerHTML = ''; right.forEach((k, i) => { const f = $('span', '', rin); f.textContent = k; tap(f, () => { if (done || !V.live(me)) return; right.splice(i, 1); sfx('korb', { v: 0.7 }); draw(); }); });
         const sum = layout(); const my = ++chk;
         if (!done && sum === APPLE) V.later(me, 1000, () => { if (my !== chk || done) return; done = true; chime(); V.later(me, 500, () => { clack(); drw.classList.add('ez-open'); win('wg', st, 512, 640); }); });
       };
       const bowl = $('div', 'ez-bowl', st);
-      [['🍒', 'Wiśnia'], ['🍐', 'Gruszka']].forEach(([k]) => { const b = $('div', 'f', bowl); b.innerHTML = '<span>' + k + '</span><span>' + k + '</span><span>' + k + '</span>'; tap(b, () => { if (done || !V.live(me) || right.length >= 8) return; right.push(k); wig(b, 'ez-pr'); tone(700, 0.05, 'triangle', 0.05); draw(); }); });
+      [['🍒', 'Wiśnia'], ['🍐', 'Gruszka']].forEach(([k]) => { const b = $('div', 'f', bowl); b.innerHTML = '<span>' + k + '</span><span>' + k + '</span><span>' + k + '</span>'; tap(b, () => { if (done || !V.live(me) || right.length >= 8) return; right.push(k); wig(b, 'ez-pr'); sfx('korb'); draw(); }); });
       if (done) { right = ['🍐', '🍐']; drw.classList.add('ez-open'); }
       draw();
       if (!EZ.seen.wgs) { EZ.seen.wgs = 1; keep(); V.later(me, 600, () => say('Wyrównaj wagę! Dotykaj owoców na dole.')); }

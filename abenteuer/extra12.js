@@ -83,7 +83,7 @@ const BWX = 5430, bowl = sp(0, 'bowls', BWX, WALL + 96, 62, { act: 'bowl' }), bo
 const dEat = $('img', 'dalt e', dog); dEat.src = 'img/dog_eat.webp'; dEat.style.cssText = `width:215px;height:${215 * MAN.dog_eat.h / MAN.dog_eat.w}px;margin-left:-107px`;
 let BW = 0, bwStar = false;
 ACT.bowl = (x) => { if (BW) return; walkTo(x + 120, 716, () => {
-  if (BW) return; BW = 1; G.face = -1; bowl.classList.add('full'); tone(700, 0.1, 'sine', 0.07); tone(500, 0.15, 'sine', 0.07, 0.1); bark();
+  if (BW) return; BW = 1; G.face = -1; bowl.classList.add('full'); sfx('muenzen', { v: 0 }); sfx('futter'); bark();
   if (dog.style.opacity === '0') { BW = 0; setTimeout(() => bowl.classList.remove('full'), 4000); return; }
 }); };
 setInterval(() => {

@@ -357,7 +357,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   function goIn(x, dh, fn) {
     stGoTo(x, 428, () => {
       if (G.busy || ENTB) return; ENTB = true; G.face = 1; const t0 = performance.now(), y0 = G.y, k1 = clamp(dh * 0.9 / (335 * SC(y0)), 0.6, 1);
-      bell(523, 0.03, 0.3);
+      sfx('ladenklingel', { v: 0.7 });
       (function st(now) { const u = Math.min(1, (now - t0) / 420); ENT = 1 + (k1 - 1) * u; G.y = G.ty = y0 - 16 * u; if (u < 1) requestAnimationFrame(st); else { ENTB = false; fn(); setTimeout(() => { ENT = 1; if (G.f === F && G.y < BY0) G.y = G.ty = BY0 + 6; }, 700); } })(t0);
     });
   }
@@ -365,18 +365,18 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   ACT.sthome = () => goIn(HOMEX, 250, () => { if (G.busy) return; goRoom(0, typeof TDX === 'number' ? TDX : 3306); setTimeout(tnDog, 520); });
   ACT.stin = (x, el) => goIn(x, +el.dataset.h, () => PLACE[el.dataset.k]());
   ACT.stshut = (x) => stGoTo(x, 430, () => { G.face = 1; sfx('ruetteln'); fx('🚧', x, 250, F, 2); });   // hier wird noch gebaut
-  ACT.stbell = (x) => stGoTo(x, 430, () => { G.face = 1; fx('🔔', x, 250, F, 2); bell(659, 0.04, 0.7); bell(523, 0.04, 0.9, 0.32); setTimeout(() => lgToast('Nikogo nie ma w domu.', 2600), 1300); });
+  ACT.stbell = (x) => stGoTo(x, 430, () => { G.face = 1; fx('🔔', x, 250, F, 2); sfx('tuerklingel'); setTimeout(() => lgToast('Nikogo nie ma w domu.', 2600), 1300); });
   ACT.stmap = (x) => stGoTo(x + 70, 434, () => { G.face = -1; tnMap(x); });
-  ACT.stcat = () => stGoTo(2470 - 78, 436, () => { G.face = 1; cat.classList.remove('st-cathop'); void cat.offsetWidth; cat.classList.add('st-cathop'); fx('💕', 2470, 290, F, 3); bell(784, 0.025, 0.35); bell(880, 0.025, 0.4, 0.16); });
+  ACT.stcat = () => stGoTo(2470 - 78, 436, () => { G.face = 1; cat.classList.remove('st-cathop'); void cat.offsetWidth; cat.classList.add('st-cathop'); fx('💕', 2470, 290, F, 3); sfx('katze'); });
   ACT.stbtn = (x) => {
     const c = nearX(isNaN(x) ? G.x : x, 'l'), f = sideOf(G.y) === 'f', p = f ? c.PF : c.PB, T = W || KT;   // KT: sie ist noch unterwegs zum Rand und will hinüber
     if (!f && segOf(G.x) !== segOf(c.mid)) return;
     const ok = prOK(), ty = f ? FY0 + 6 : BY1 - 2, rch = ok ? (MAN[ON('pr0')].fx || 0.32) * hAt(ty) : 0;   // so weit reicht ihr Finger
     stGoTo(ok ? (f ? p.x + 4 + rch : p.x - 11 - rch) : (f ? p.x + 46 : p.x - 26), ty, () => {
       G.face = f ? -1 : 1;
-      if (!ok) { request(c); bell(392, 0.04, 0.3); fx('👆', p.x, p.y - 267 * p.k, F, 1); if (T && T.c === c) toKerb(T); return; }
+      if (!ok) { request(c); sfx('ampel'); fx('👆', p.x, p.y - 267 * p.k, F, 1); if (T && T.c === c) toKerb(T); return; }
       PRS = true; G.busy = true; pose('girl_1');                                      // Arm nach vorne, Finger auf dem Knopf
-      setTimeout(() => { if (G.f === F) { request(c); bell(392, 0.04, 0.3); } }, 260);
+      setTimeout(() => { if (G.f === F) { request(c); sfx('ampel'); } }, 260);
       setTimeout(() => { PRS = false; G.busy = false; if (G.f !== F) return; pose('girl_1'); if (T && T.c === c) toKerb(T); }, 950);
     });
   };

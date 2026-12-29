@@ -5,7 +5,7 @@ let TN = {}; try { TN = JSON.parse(localStorage.getItem('thpa_town') || '{}') ||
 if (!Array.isArray(TN.n)) TN.n = [null, null, null];
 const tnSave = () => { try { localStorage.setItem('thpa_town', JSON.stringify(TN)); } catch (_) {} };
 const tnHot = (f, l, t, w, h, act, x) => { const d = $('div', 'tnhot', floors[f]); d.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; d.dataset.act = act; d.dataset.x = x; return d; };
-const tnBell = () => [0, 0.22, 0.44, 0.66].forEach((w) => { tone(1568, 0.25, 'triangle', 0.1, w); tone(2093, 0.2, 'sine', 0.06, w + 0.05); });
+const tnBell = () => sfx('schulglocke');
 if (WINTER) document.querySelectorAll('.panel img').forEach((im) => { if (im.getAttribute('src') === 'img/g_yard.jpg') im.src = 'img/g_yard_w.jpg'; });
 
 // Ortswechsel mit Überblendung, ohne den Hund mitzunehmen

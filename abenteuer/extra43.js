@@ -9,7 +9,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
   const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const FM = () => FA.fm(), dn = () => { const m = FM(); if (!m.dn) m.dn = {}; return m.dn; }, per = () => { const m = FM(); if (!m.p) m.p = {}; return m.p; };
   const good = () => { bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16); }, bad = () => { tone(196, 0.16, 'triangle', 0.05); };
-  const K = { ST: {}, T: {} };
+  const K = { ST: {}, T: {} }, TIER = { 147: 'kuh', 110: 'schwein', 330: 'schaf', 440: 'ziege', 640: 'huhn' };
 
   // ----- Nah-Bild: Hintergrund, Bühne, Sprechfeld (mit Bild von Opa oder Oma), Zahlenfeld, Haken
   K.view = function (name, bg, counterH, fit) {
@@ -66,7 +66,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
   K.place = function (V, me, slots, cards, onOk, onNo) {
     let lock = false, want = -1; const at = slots.map(() => null);
     const home = (c) => { c.classList.remove('in'); c.style.left = c.hx + 'px'; c.style.top = c.hy + 'px'; };
-    const put = (c, i) => { at[i] = c; c.classList.add('in'); const s = slots[i]; c.style.left = s.sx + 'px'; c.style.top = s.sy + 'px'; bell(620 + i * 30, 0.02, 0.18); };
+    const put = (c, i) => { at[i] = c; c.classList.add('in'); const s = slots[i]; c.style.left = s.sx + 'px'; c.style.top = s.sy + 'px'; sfx('korb', { v: 0.8 }); };
     const refresh = () => { slots.forEach((s, i) => s.classList.toggle('want', i === want)); V.setOk(at.every(Boolean) ? check : null); };
     /* Ziehen (Daniel 13.12.2026): die Karte folgt dem Finger und rastet im Platz ein, über dem sie losgelassen wird. Antippen allein legt nichts. */
     const over = (c) => {
@@ -153,7 +153,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
       can = K.img(V.st, 'fm_can', CX, 744, 136); gauge = $('div', 'mk-gauge', V.st); gauge.innerHTML = '<i></i>' + Array.from({ length: 10 }, (_, k) => `<b class="${k === 4 || k === 9 ? 'big' : ''}" style="bottom:${(k + 1) * 10}%"></b>`).join('');
       cloth = K.tap(K.img(V.st, 'fm_cloth', 868, 730, 116), tapCloth); bucket = K.tap(K.img(V.st, 'fm_bucket', 968, 750, 104), tapBucket);
       udder = K.tap($('div', 'mk-udder', V.st), tapUdder); udder.style.cssText = `left:${UX - 70}px;top:${UY - 60}px;width:140px;height:130px`;
-      K.tap(cow, () => { if (ph < 5) { pop(cow); tone(147, 0.5, 'triangle', 0.06); } });
+      K.tap(cow, () => { if (ph < 5) { pop(cow); sfx('kuh'); } });
       if (dn().milk) { ph = 5; V.say(T.mdone); gauge.firstChild.style.height = N * 10 + '%'; return; }
       V.say(T.m1);
     }
@@ -162,7 +162,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
       V.later(me, 1500, () => { cloth.classList.remove('wipe'); K.move(cloth, x0, y0); ph = 1; V.say(T.m2); });
     }
     function tapBucket() {
-      if (ph === 1) { ph = 2; bell(560, 0.02, 0.2); K.move(bucket, UX, 716); V.say(T.m3); return; }
+      if (ph === 1) { ph = 2; sfx('eimer'); K.move(bucket, UX, 716); V.say(T.m3); return; }
       if (ph === 3) {
         ph = 3.5; K.move(bucket, CX + 96, 596); bucket.classList.add('pour'); sfx('einschenken'); gauge.firstChild.style.height = N * 10 + '%';
         V.later(me, 1700, () => { bucket.classList.remove('pour'); bucket.src = 'img/fm_bucket.webp'; K.move(bucket, 968, 750); ph = 4; V.say(T.m5); ask(); }); return;
@@ -171,7 +171,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
     }
     function tapUdder() {
       if (ph !== 2) { if (ph < 2) K.shake(cow); return; }
-      n++; tone(880 - n * 20, 0.07, 'sine', 0.04); const s = $('i', 'mk-jet', V.st); s.style.cssText = `left:${UX - 3 + (n % 2 ? -18 : 18)}px;top:${UY + 46}px`; setTimeout(() => s.remove(), 420);
+      n++; sfx('melken'); const s = $('i', 'mk-jet', V.st); s.style.cssText = `left:${UX - 3 + (n % 2 ? -18 : 18)}px;top:${UY + 46}px`; setTimeout(() => s.remove(), 420);
       if (n >= 10) { ph = 3; bucket.src = 'img/fm_bucket_milk.webp'; good(); V.say(T.m4); }
     }
     function ask() {
@@ -197,7 +197,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
     function tapJar() {
       if (ph === 0) { ph = 1; V.say(T.b2); }
       if (ph === 1) {
-        n++; jar.classList.remove('shk'); void jar.offsetWidth; jar.classList.add('shk'); tone(300 + (n % 3) * 40, 0.05, 'triangle', 0.04);
+        n++; jar.classList.remove('shk'); void jar.offsetWidth; jar.classList.add('shk'); sfx('schuettelglas');
         if (n === 8) { jar.src = 'img/fm_jar2.webp'; V.say(T.b3); }
         if (n === 18) { jar.src = 'img/fm_jar3.webp'; ph = 2; good(); V.say(T.b4, 'oma'); V.later(me, 5200, () => { if (ph === 2) { ph = 3; V.say(T.b5); } }); }
         return;
@@ -239,7 +239,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
     function next() {
       if (!queue.length) { dn().feed = 1; tnSave(); K.pay('feed', 2, V); K.sync(); V.say(T.fend); V.later(me, 3600, closeX); return; }
       cur = queue.shift(); const a = AN[cur]; V.st.querySelectorAll('.ani,.fv-card,.fd-in').forEach((e) => e.remove());
-      ani = K.img(V.st, a.n, 512, 560, a.w, 'ani'); V.st.insertBefore(ani, V.st.firstChild); K.tap(ani, () => { pop(ani); tone(a.snd[0], 0.3, 'triangle', 0.06); tone(a.snd[1], 0.4, 'triangle', 0.05, 0.2); });
+      ani = K.img(V.st, a.n, 512, 560, a.w, 'ani'); V.st.insertBefore(ani, V.st.firstChild); K.tap(ani, () => { pop(ani); sfx(TIER[a.snd[0]] || 'huhn'); });
       V.say(a.q);
       const cs = shuf(FEED).map((f, i) => K.card(V.st, f[1], f[2], 196 + i * 162, 592, 146, f[0]));
       K.choose(V, me, cs, (i) => a.ok.indexOf(cs[i].k) >= 0, (i, c) => {
@@ -288,19 +288,19 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
     function start() {
       me = V.reset(); shut = false; ph = 0; straw = 0;
       if (dn().goat) { V.say(T.s8); return; }
-      const gt = K.tap(K.img(V.st, 'fm_goat', 610, 566, 270, 'ani'), () => { pop(gt); tone(440, 0.3, 'triangle', 0.06); tone(415, 0.4, 'triangle', 0.05, 0.2); }); if (per().fam && MAN.fm_kid) K.img(V.st, 'fm_kid', 800, 566, 130, 'ani');
+      const gt = K.tap(K.img(V.st, 'fm_goat', 610, 566, 270, 'ani'), () => { pop(gt); sfx('ziege'); }); if (per().fam && MAN.fm_kid) K.img(V.st, 'fm_kid', 800, 566, 130, 'ani');
       barrow = K.img(V.st, 'fm_barrow', 150, 720, 230); bale = K.tap(K.img(V.st, 'fm_bale', 560, 738, 170), tapBale); water = K.tap(K.img(V.st, 'fm_water', 760, 738, 96), tapWater);
       gate = K.tap(K.img(V.st, 'fm_gate', 912, 716, 200, 'gate open'), tapGate); K.img(V.st, 'fm_fork', 60, 700, 60);
       if (dn().stall) { ph = 4; V.say(T.s5); return; }
       const spots = shuf([[300, 600], [420, 668], [560, 610], [660, 672], [800, 610], [350, 720]]).slice(0, 4 + (FM().seed % 3)); left = spots.length;
       spots.forEach(([x, y]) => K.tap(K.img(V.st, 'fm_muck', x, y, 130, 'muck'), (e) => {
-        if (ph !== 0) return; e.classList.remove('tap'); e.style.pointerEvents = 'none'; K.move(e, 150, 650); e.classList.add('gone'); tone(260, 0.06, 'triangle', 0.04); left--;
+        if (ph !== 0) return; e.classList.remove('tap'); e.style.pointerEvents = 'none'; K.move(e, 150, 650); e.classList.add('gone'); sfx('stroh'); left--;
         if (!left) V.later(me, 600, () => { barrow.src = 'img/fm_barrow_full.webp'; ph = 1; good(); V.say(T.s2); });
       }));
       V.say(T.s1);
     }
     function tapBale() {
-      if (ph !== 1) { K.shake(bale); return; } straw++; tone(500 + straw * 40, 0.06, 'triangle', 0.04);
+      if (ph !== 1) { K.shake(bale); return; } straw++; sfx('stroh');
       const p = $('i', 'st-straw', V.st); p.style.cssText = `left:${150 + straw * 190}px;top:${596 + (straw % 2) * 40}px`; V.st.insertBefore(p, V.st.firstChild);
       if (straw >= 3) { ph = 2; good(); V.say(T.s3); }
     }
@@ -308,7 +308,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
       if (ph !== 2) { K.shake(water); return; } ph = 3; water.classList.add('pour'); sfx('einschenken');
       V.later(me, 1400, () => { water.classList.remove('pour'); ph = 4; dn().stall = 1; tnSave(); good(); V.say(T.s4); });
     }
-    function tapGate() { if (shut) return; shut = true; gate.classList.remove('open'); bell(440, 0.03, 0.25); if (ph === 4 && dn().stall) K.pay('stall', 2, V); K.sync(); V.later(me, 1100, closeX); }
+    function tapGate() { if (shut) return; shut = true; gate.classList.remove('open'); sfx('tor'); if (ph === 4 && dn().stall) K.pay('stall', 2, V); K.sync(); V.later(me, 1100, closeX); }
     V.onLeave = () => { if (!shut && here() && !dn().goat && K.goatOut) K.goatOut(); };
     K.stallStation = { V, start };
   })();
@@ -319,7 +319,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
   ACT.fmani = (x, el) => {
     if (!here()) return; const k = el.dataset.k, a = AN[k];
     if (k === 'goat' && dn().goat) { goatBack(); return; }
-    pop(el); if (a) { tone(a.snd[0], 0.3, 'triangle', 0.06); tone(a.snd[1], 0.4, 'triangle', 0.05, 0.2); }
+    pop(el); if (a) { sfx(TIER[a.snd[0]] || 'huhn'); }
   };
   // Die Jungen stehen bei ihren Müttern, sobald sie alle Familien kennt
   let young = false;
@@ -331,7 +331,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
   // Die Ziege läuft aus dem offenen Gatter in den Hof. Antippen: sie holt sie zurück.
   const goatAt = (x, y, z) => { const w = parseFloat(goat.style.width), h = parseFloat(goat.style.height); goat.style.left = x - w / 2 + 'px'; goat.style.top = y - h + 'px'; goat.style.zIndex = z; };
   K.goatOut = function () {
-    dn().goat = 1; tnSave(); goat.classList.add('hopp'); goat.im.style.transform = 'scaleX(-1)'; goatAt(SX[2] - 300, 640, 640); tone(440, 0.3, 'triangle', 0.07); tone(415, 0.4, 'triangle', 0.06, 0.25);
+    dn().goat = 1; tnSave(); goat.classList.add('hopp'); goat.im.style.transform = 'scaleX(-1)'; goatAt(SX[2] - 300, 640, 640); sfx('ziege');
     setTimeout(() => { goat.classList.remove('hopp'); if (free()) meSay(T.s6); }, 2500); K.sync();
   };
   function goatBack() {

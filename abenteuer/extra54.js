@@ -90,7 +90,7 @@
   // kleine Dinge zum Antippen: Einmachgläser klingen, Werkzeug klopft
   zone(FC, 430, 124, 258, 460, 'keglas', 560, 'ke-need'); zone(FC, 1440, 150, 392, 250, 'kewerk', 1640, 'ke-need');
   ACT.keglas = (x) => walkTo(x + 150, 668, () => { if (!free() || !GH.light) return; G.face = -1; sfx('glas'); sfx('glas', { w: 0.15 }); });
-  ACT.kewerk = (x) => walkTo(x, 668, () => { if (!free() || !GH.light) return; [0, 0.22, 0.44].forEach((w) => { tone(420, 0.04, 'square', 0.06, w); tone(160, 0.08, 'triangle', 0.08, w + 0.01); }); });
+  ACT.kewerk = (x) => walkTo(x, 668, () => { if (!free() || !GH.light) return; [0, 0.35, 0.7].forEach((w) => sfx('hammer', { w })); });
   // die drei Fässer: klopfen, am Zapfhahn ziehen
   const BX = [1035, 1965, 2185], BH = 250, BY = 650, HOLLOW = 2, kB = BH / MAN.ke_fass.h, BW = MAN.ke_fass.w * kB;
   const barrels = BX.map((x, i) => { const b = sp(FC, 'ke_fass', x, BY, BH, { act: 'kefass', z: BY }); b.dataset.i = i; b.classList.add('ke-fass'); return b; });
@@ -137,7 +137,7 @@
     tap(door, () => { if (!done) { wig(door, 'no'); rattle(); } });
     let d = null;
     bolt.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (d || done || !FV.live(me)) return; d = { id: e.pointerId, x: e.clientX, sc: FV.sc(), v: 0 }; bolt.classList.add('drag'); try { bolt.setPointerCapture(e.pointerId); } catch (_) {} });
-    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(MAXB, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 6) tone(300 + v * 5, 0.03, 'square', 0.02); d.v = v; put(v); });
+    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(MAXB, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 6) sfxHalt('bolt', 'riegelzug', {}); d.v = v; put(v); });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; bolt.classList.remove('drag'); try { bolt.releasePointerCapture(e.pointerId); } catch (_) {}
       if (e.type !== 'pointercancel' && o.v >= 25) { put(MAXB); return open(); }

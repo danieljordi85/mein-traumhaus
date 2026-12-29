@@ -45,8 +45,8 @@
   V.img(bCup, 'vl_cup', 55, 92, 70);
   FLAV.forEach(([nm, f, col], k) => { const b = btn(`<i class="vl-ic-tub" style="background:${col}"></i>`, 270 + (k % 4) * 92, k < 4 ? 0 : 0, 84, 110, () => {
     if (!IC.box) { lgToast('Najpierw wafelek albo kubeczek!', 2200); V.wig(bCone, 'vl-pop', 450); V.wig(bCup, 'vl-pop', 450); return; }
-    if (IC.sc.length >= 3) { tone(220, 0.15, 'square', 0.04); return; } IC.sc.push(k); drawIce(); tone(500 + IC.sc.length * 120, 0.1, 'sine', 0.06); }); if (k >= 4) b.style.top = '118px'; else b.style.top = '0'; });
-  btn('<i class="vl-ic-tub spr"></i>', 650, 0, 100, 110, () => { if (!IC.sc.length) return; IC.sp = !IC.sp; drawIce(); tone(1200, 0.06, 'sine', 0.04); });
+    if (IC.sc.length >= 3) { tone(220, 0.15, 'square', 0.04); return; } IC.sc.push(k); drawIce(); sfx('schaufel', { v: 0.6 }); tone(500 + IC.sc.length * 120, 0.1, 'sine', 0.05); }); if (k >= 4) b.style.top = '118px'; else b.style.top = '0'; });
+  btn('<i class="vl-ic-tub spr"></i>', 650, 0, 100, 110, () => { if (!IC.sc.length) return; IC.sp = !IC.sp; drawIce(); sfx('futter', { v: 0.6 }); });
   const bCh = btn('', 650, 118, 100, 110, () => { if (!IC.box) return; IC.ch = !IC.ch; drawIce(); sfx('plopp'); }); V.img(bCh, 'vl_cherry', 50, 96, 70);
   btn('🛎️', 770, 0, 110, 110, () => {
     if (!IC.box || !ORD) return;
@@ -72,7 +72,7 @@
   function fly(go) {
     if (G.busy) return; G.busy = true; window.EVON = true;
     girl.style.transition = dog.style.transition = 'opacity .5s'; G.tx = G.x; G.ty = G.y;
-    setTimeout(() => { girl.style.opacity = 0; dog.style.opacity = 0; tone(700, 0.1, 'sine', 0.05); }, 200);
+    setTimeout(() => { girl.style.opacity = 0; dog.style.opacity = 0; sfx('autotuer'); }, 200);
     let k = 0; const heliT = sfxLoop('heli', { f: 0.8 }), rot = setInterval(() => { k++; }, 110);
     setTimeout(() => heli.classList.add('go'), 900);
     setTimeout(() => {

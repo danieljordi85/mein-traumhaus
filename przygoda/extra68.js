@@ -73,7 +73,7 @@
     /* Samen wählen */
     Object.keys(PL).forEach((k) => {
       const c = $('div', 'gk-card gk-seed', chooser); c.dataset.novo = 1; c.innerHTML = `<img src="img/${PL[k][0]}.webp" alt="" draggable="false"><small data-novo="1">${PL[k][2]}</small>`;
-      K.tap(c, () => { if (pick < 0 || lock) return; const i = pick; pick = -1; chooser.style.display = 'none'; BED[i] = { k, st: 1, t: Date.now() }; K.keep(); K.plop(300); draw(); K.wig(slots[i], 'pop', 400); V.tell(PL[k][3]); lock = true; V.later(me, 3600, () => { lock = false; V.tell(T.water); }); });
+      K.tap(c, () => { if (pick < 0 || lock) return; const i = pick; pick = -1; chooser.style.display = 'none'; BED[i] = { k, st: 1, t: Date.now() }; K.keep(); sfx('schaufel'); draw(); K.wig(slots[i], 'pop', 400); V.tell(PL[k][3]); lock = true; V.later(me, 3600, () => { lock = false; V.tell(T.water); }); });
     });
     function pour(i, then) {
       lock = true; can.style.left = PX(i) + 10 + 'px'; can.style.top = PY - 350 + 'px'; can.classList.add('on');
@@ -90,7 +90,7 @@
       if (p.st === 5) {
         lock = true; const k = p.k, r = slots[i].getBoundingClientRect(), vr = V.v.getBoundingClientRect(), q = vr.width / 1024 || 1;
         const fly = $('div', 'gk-fly', V.st); fly.textContent = PL[k][1]; fly.style.left = PX(i) - 34 + 'px'; fly.style.top = PY - 190 + 'px'; void r; void q;
-        BED[i] = null; S.inv[k] = (S.inv[k] || 0) + 1; K.keep(); draw(); K.plop(640);
+        BED[i] = null; S.inv[k] = (S.inv[k] || 0) + 1; K.keep(); draw(); sfx('blaetter'); sfx('korb', { w: 0.5 });
         requestAnimationFrame(() => { fly.style.left = '60px'; fly.style.top = '640px'; });
         V.later(me, 560, () => { fly.remove(); drawInv(); K.wig(kosz, 'pop', 400); if (!K.star('szklarnia', 6, T.got)) V.tell(T.got); });
         V.later(me, 4300, () => { lock = false; if (k === 'marchew' || k === 'salata') { V.tell(T.rabbit); V.later(me, 4200, () => { if (!lock && pick < 0) hint(); }); } else hint(); });

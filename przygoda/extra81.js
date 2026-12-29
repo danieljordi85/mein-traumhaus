@@ -93,8 +93,8 @@
   const pool = U.front(F, 2, 462, 494, 645, 92, 612, 'polygon(0 22%,8% 16%,20% 30%,35% 38%,50% 41%,65% 38%,80% 30%,92% 16%,100% 22%,100% 100%,0 100%)'); pool.classList.add('aus');
   const bad = async (x) => { if (!me0() || G.busy || XO) return; G.busy = true; G.face = 1; const x0 = G.x, y0 = G.y, x1 = x, y1 = 566; U.boing(200, 500, 0.3);
     await U.anim(650, (p) => { G.x = G.tx = x0 + (x1 - x0) * p; G.y = G.ty = y0 + (y1 - y0) * p; gin.style.translate = `0 ${-Math.sin(p * Math.PI) * 190}px`; });
-    pool.classList.remove('aus'); gin.style.clipPath = U.clip(128); U.noise(0.4, 0.05, 700); flieg(x1, 500, 14); await U.anim(420, (p) => { gin.style.translate = `0 ${p * 105}px`; });
-    for (let k = 0; k < 3; k++) { await wait(420); U.plop(420 + k * 70); flieg(x1, 500, 7); await U.anim(420, (p) => { gin.style.translate = `0 ${105 - Math.sin(p * Math.PI) * 60}px`; }); }
+    pool.classList.remove('aus'); gin.style.clipPath = U.clip(128); sfx('baelle'); flieg(x1, 500, 14); await U.anim(420, (p) => { gin.style.translate = `0 ${p * 105}px`; });
+    for (let k = 0; k < 3; k++) { await wait(420); sfx('baelle', { v: 0.8 }); flieg(x1, 500, 7); await U.anim(420, (p) => { gin.style.translate = `0 ${105 - Math.sin(p * Math.PI) * 60}px`; }); }
     fx('😄', x1, 300, F, 1); await wait(300); await U.anim(260, (p) => { gin.style.translate = `0 ${105 * (1 - p)}px`; });
     await U.anim(650, (p) => { G.x = G.tx = x1 + (x0 - x1) * p; G.y = G.ty = y1 + (y0 - y1) * p; gin.style.translate = `0 ${-Math.sin(p * Math.PI) * 170}px`; if (p > 0.12) gin.style.clipPath = ''; if (p > 0.3) pool.classList.add('aus'); });
     gin.style.clipPath = ''; gin.style.translate = ''; G.busy = false; };

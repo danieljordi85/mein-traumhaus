@@ -23,13 +23,13 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
     function start() {
       me = V.reset(); left = 3; who = shuf(CU); on = { p: null, kg: 0 }; ph = 0; const D = K.SD, fr = V.front;
       Object.keys(PR).forEach((p, i) => { const c = K.tap(K.img(fr, PR[p][0], D.crate[i][0], D.crate[i][1], D.crate[i][2]), () => {
-        if (ph !== 1 || !V.live(me)) return; pop(c); bell(600, 0.02, 0.15); if (on.p !== p) on = { p, kg: 1 }; else if (on.kg < 9) on.kg++; else K.shake(scale); show();
+        if (ph !== 1 || !V.live(me)) return; pop(c); sfx('korb'); if (on.p !== p) on = { p, kg: 1 }; else if (on.kg < 9) on.kg++; else K.shake(scale); show();
       }); });
       scale = K.tap(K.img(fr, 'fm_scale', D.scale[0], D.scale[1], D.scale[2]), less); bag = K.tap(K.img(fr, 'fm_pbag', D.bag[0], D.bag[1], D.bag[2]), less); bag.style.opacity = 0; tag = K.img(fr, PR.apple[0], D.bag[0], D.bag[1] - 22, 62); tag.style.opacity = 0; tag.style.zIndex = 3;   /* kleines Bild auf der Tüte: was liegt auf der Waage */
       disp = $('div', 'sd-disp', fr); disp.style.cssText = `left:${D.disp[0]}px;top:${D.disp[1]}px;width:${D.disp[2]}px;height:${D.disp[3]}px`;
       price = $('div', 'sd-price', V.v); dots = $('div', 'sd-dots', V.v); show(); next();
     }
-    function less() { if (ph !== 1 || !V.live(me) || !on.kg) return; on.kg--; if (!on.kg) on.p = null; bell(480, 0.02, 0.15); show(); }
+    function less() { if (ph !== 1 || !V.live(me) || !on.kg) return; on.kg--; if (!on.kg) on.p = null; sfx('korb', { v: 0.7 }); show(); }
     function next() {
       price.innerHTML = ''; dots.innerHTML = ''; V.padOff(); on = { p: null, kg: 0 }; show();
       if (!left) { dn().stand = 1; tnSave(); K.pay('stand', 2, V); K.sync(); V.say(T.sd_end); V.later(me, 3600, closeX); return; }
@@ -137,7 +137,7 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
     TN.farmCall = dayN(); tnSave(); call.innerHTML = '<small>Oma ruft an:</small>' + TXT; call.classList.add('on'); clearTimeout(callT); callT = setTimeout(() => call.classList.remove('on'), 6500);
     (typeof voAfter === 'function' ? voAfter : setTimeout)(() => { if (typeof voPlay === 'function') voPlay(TXT); }, 350); tone(880, 0.12, 'sine', 0.07); tone(1047, 0.12, 'sine', 0.07, 0.16); tone(880, 0.12, 'sine', 0.07, 0.5); tone(1047, 0.12, 'sine', 0.07, 0.66);
   }, 1500);
-  const hide = async (on) => { girl.style.transition = dog.style.transition = 'opacity .45s'; girl.style.opacity = dog.style.opacity = on ? '0' : ''; S.bell(196, 0.03, 0.25); await wait(on ? 700 : 800); if (!on) girl.style.transition = dog.style.transition = ''; };
+  const hide = async (on) => { girl.style.transition = dog.style.transition = 'opacity .45s'; girl.style.opacity = dog.style.opacity = on ? '0' : ''; sfx('autotuer'); await wait(on ? 700 : 800); if (!on) girl.style.transition = dog.style.transition = ''; };
   X.EV.opacar = {
     quiet: true, car: true, ok: () => false,
     run: async (c) => {

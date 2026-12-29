@@ -67,7 +67,7 @@ if (window.__fk && MAN.fm_c_bee && MAN.fm_hive && MAN.fm_bee_q && MAN.fm_bg && M
       });
       K.tap(hv, () => {
         if (!V.live(me)) return; if (step < 3) { K.shake(hv); V.say(step === 0 ? T.ib1x : T.ib2x, 'opa'); return; } if (step !== 3) return; step = 4;
-        const w2 = hv.w * MAN.fm_hive_open.w / MAN.fm_hive.w; K.img(V.st, 'fm_hive_open', hv.cx, hv.by, w2); hv.remove(); bell(440, 0.03, 0.25); V.say(T.ib4, 'opa');
+        const w2 = hv.w * MAN.fm_hive_open.w / MAN.fm_hive.w; K.img(V.st, 'fm_hive_open', hv.cx, hv.by, w2); hv.remove(); sfx('schrank'); sfxLoop('biene', { m: 5 }); V.say(T.ib4, 'opa');
         const fr = K.img(V.st, 'fm_frame', hv.cx, hv.by - 150, 180, 'slow'); fr.style.opacity = 0; fr.style.zIndex = 22;
         V.later(me, 1500, () => { fr.style.opacity = 1; K.move(fr, hv.cx, hv.by - 290); });
         V.later(me, 8200, comb);
@@ -116,12 +116,12 @@ if (window.__fk && MAN.fm_c_bee && MAN.fm_hive && MAN.fm_bee_q && MAN.fm_bg && M
       K.tap(ex, () => {
         if (!V.live(me) || busy) return;
         if (ph === 'spin') {
-          turns++; ex.classList.remove('bee-spin'); void ex.offsetWidth; ex.classList.add('bee-spin'); tone(110 + turns * 14, 0.3, 'sawtooth', 0.03);
+          turns++; ex.classList.remove('bee-spin'); void ex.offsetWidth; ex.classList.add('bee-spin'); sfx('schleuder');
           if (turns === 4) { ph = 'wait'; V.later(me, 700, () => V.say(T.h4, 'opa')); V.later(me, 5600, () => { ph = 'fill'; emptyJar(); V.say(T.h5); }); }
           return;
         }
         if (ph === 'fill') {
-          busy = true; const s = div(V.st, 'bee-flow', `left:${P.fill[0] - 5}px;top:${P.fill[1] - 96}px`), j = cur; bell(560 + filled * 30, 0.02, 0.3);
+          busy = true; const s = div(V.st, 'bee-flow', `left:${P.fill[0] - 5}px;top:${P.fill[1] - 96}px`), j = cur; sfx('honig');
           V.later(me, 700, () => {
             s.remove(); const f = K.img(V.st, 'fm_jar_h', j.cx, j.by, P.jar[2] + 6); f.style.zIndex = 16; j.remove(); jars.push(f); filled++;
             V.later(me, 260, () => { f.style.width = P.jar[2] + 'px'; f.w = P.jar[2]; f.h = f.w * MAN.fm_jar_h.h / MAN.fm_jar_h.w; f.style.zIndex = 12; K.move(f, P.jar[0] + r * P.jar[4] + (filled - 1) * P.jar[3], P.jar[1]); });
@@ -159,7 +159,7 @@ if (window.__fk && MAN.fm_c_bee && MAN.fm_hive && MAN.fm_bee_q && MAN.fm_bg && M
           if (e.done) { K.shake(e); V.say(T.y2); return; }
           busy = true;
           fly(e.cx, e.by - e.h + 62, () => {
-            bee.classList.add('bee-sip'); bell(700 + seen * 26, 0.02, 0.2);
+            bee.classList.add('bee-sip'); sfxLoop('biene', { m: 0.7 }); bell(700 + seen * 26, 0.02, 0.2);
             V.later(me, 850, () => {
               bee.classList.remove('bee-sip'); e.done = true; e.classList.add('bee-done'); seen++;
               const d = div(V.st, 'fv-i bee-drop', `left:${30 + ((seen - 1) % 4) * 72}px;top:${622 + Math.floor((seen - 1) / 4) * 68}px`); drops.push(d);

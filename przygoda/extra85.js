@@ -39,7 +39,7 @@
     U.act('uhzelt', (x) => walkTo(x, 690, () => V.go(x, start))); U.zview = V; }
 
   /* ===================== Das Zimmer ===================== */
-  { const P1 = PW, P2 = PW * 2, P3 = PW * 3, FL = floors[F], K = U.klapp, blatt = () => { U.noise(0.3, 0.02, 3000); U.chime(784, 988); }, porz = () => { sfx('porzellan'); };
+  { const P1 = PW, P2 = PW * 2, P3 = PW * 3, FL = floors[F], K = U.klapp, blatt = () => { sfx('blaetter'); }, porz = () => { sfx('porzellan'); };
     U.lamps(F, [[235, 285, 150, 105, 80], [718, 285, 150, 105, 80], [P1 + 572, 158, 220, 210, 110], [P2 + 162, 225, 110, 60, 95], [P2 + 557, 225, 110, 60, 95], [P3 + 303, 530, 130, 70, 130]]);
     /* Anrichte: Spiegel, Besteckkasten (Tisch decken), Schubladen */
     U.poke(F, 350, 128, 246, 246, (x) => { const e = $('div', 'uh-blink', FL); setTimeout(() => e.remove(), 1300); U.fxs(['✨', '💖', '👑'], x, 200, 5); U.chime(1047, 1319, 1568, 2093); }, 0, 473);

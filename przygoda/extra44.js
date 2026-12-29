@@ -67,7 +67,7 @@ if (window.__fk && MAN.fm_c_beet && MAN.fm_sprout) (function () {
     }
     function addSeed() {
       if (seeds.length >= 9) { K.shake(els[cur]); return; }
-      const k = seeds.length, [x, y] = spot(cur, k), s = $('i', 'gd-seed', V.st); s.style.cssText = `left:${x}px;top:${y}px`; bell(700 + k * 30, 0.02, 0.15);
+      const k = seeds.length, [x, y] = spot(cur, k), s = $('i', 'gd-seed', V.st); s.style.cssText = `left:${x}px;top:${y}px`; sfx('schaufel', { v: 0.7 });
       s.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); if (mode !== 'count' || !V.live(me)) return; seeds.splice(seeds.indexOf(s), 1); s.remove(); seeds.forEach((e, n) => { const p = spot(cur, n); e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; }); V.setOk(seeds.length ? check : null); });
       seeds.push(s); V.setOk(check);
     }
@@ -92,7 +92,7 @@ if (window.__fk && MAN.fm_c_beet && MAN.fm_sprout) (function () {
     function harvest(i) {
       mode = 'harv'; cur = i; const b = beds()[i], v = VEG[b.k]; picked = []; V.say(T.g8); els[i].classList.add('pick');
       V.st.querySelectorAll('.gd-plant').forEach((e) => { if (e.cx > BED[i][0] && e.cx < BED[i][0] + BED[i][2]) K.tap(e, () => {
-        if (mode !== 'harv' || e.done || !V.live(me)) return; e.done = true; e.classList.remove('tap'); e.style.pointerEvents = 'none'; e.src = 'img/' + v.h + '.webp'; e.style.zIndex = 27; if (v.h !== v.g) { const m = MAN[v.h]; e.h = 84; e.w = 84 * m.w / m.h; e.style.width = e.w + 'px'; } bell(620 + picked.length * 25, 0.02, 0.2);
+        if (mode !== 'harv' || e.done || !V.live(me)) return; e.done = true; e.classList.remove('tap'); e.style.pointerEvents = 'none'; e.src = 'img/' + v.h + '.webp'; e.style.zIndex = 27; if (v.h !== v.g) { const m = MAN[v.h]; e.h = 84; e.w = 84 * m.w / m.h; e.style.width = e.w + 'px'; } sfx('blaetter'); sfx('korb', { w: 0.45 });
         K.move(e, 190 + (picked.length % 3) * 62, 668 + Math.floor(picked.length / 3) * 88); picked.push(e);
         if (picked.length === b.n) V.later(me, 800, () => { mode = 'ask'; els[i].classList.remove('pick'); V.say(T['gq_' + b.k]); V.pad(b.n, () => { if (!V.live(me)) return; good(); V.padOff(); V.say(v.f, 'oma'); beds()[i] = null; tnSave(); V.later(me, 5600, () => { picked.forEach((p) => p.remove()); draw(); prompt(); }); }, () => { if (V.live(me)) K.hop(picked); }); });
       }); });
@@ -118,7 +118,7 @@ if (window.__fk && MAN.fm_c_beet && MAN.fm_sprout) (function () {
         const e = K.tap(K.img(V.st, 'fm_' + kind + (ok ? '' : '_u'), x, y, 54, 'fast'), () => {
           if (!V.live(me) || e.done) return;
           if (!ok) { K.shake(e); V.say(T.be3); V.later(me, 2400, () => { if (got.length < N) V.say(kind === 'sb' ? T.be1 : T.be2); }); return; }
-          e.done = true; e.classList.remove('tap'); e.style.pointerEvents = 'none'; e.style.zIndex = 27; e.style.width = '40px'; bell(640 + got.length * 22, 0.02, 0.2);
+          e.done = true; e.classList.remove('tap'); e.style.pointerEvents = 'none'; e.style.zIndex = 27; e.style.width = '40px'; sfx('korb');
           e.w = 40; e.h = 40 * MAN['fm_' + kind].h / MAN['fm_' + kind].w; K.move(e, 216 + (got.length % 3) * 44, 660 + Math.floor(got.length / 3) * 44); got.push(e);
           if (got.length === N) V.later(me, 800, () => { V.say(kind === 'sb' ? T.be4s : T.be4r); V.pad(N, () => { if (!V.live(me)) return; good(); V.padOff(); dn().berry = kind === 'sb' ? 1 : 2; tnSave(); K.sync(); V.say(kind === 'sb' ? T.be6s : T.be6r, 'oma'); V.later(me, 6000, closeX); }, () => { if (V.live(me)) K.hop(got); }); });
         });
@@ -149,7 +149,7 @@ if (window.__fk && MAN.fm_c_beet && MAN.fm_sprout) (function () {
         tr.classList.remove('sel'); const n = R(2, 4);
         for (let j = 0; j < n; j++) {
           const k = fruits.length, e = K.img(V.st, want[2], tr.cx - 60 + j * 40, 330 + (j % 2) * 30, 40, 'fast'); e.style.zIndex = 27; fruits.push(e);
-          V.later(me, 300 + j * 260, () => { bell(600 + k * 18, 0.02, 0.18); K.move(e, 160 + (k % 4) * 46, 628 + Math.floor(k / 4) * 44); });
+          V.later(me, 300 + j * 260, () => { sfx('korb', { v: 0.8 }); K.move(e, 160 + (k % 4) * 46, 628 + Math.floor(k / 4) * 44); });
         }
         V.later(me, 1900, next);
       }, () => V.say(T.o2, 'oma'));
@@ -177,7 +177,7 @@ if (window.__fk && MAN.fm_c_beet && MAN.fm_sprout) (function () {
       grp = $('div', 'fv-group', V.st);
       const gn = MAN.girl_1_of ? 'girl_1_of' : 'girl_1', gi = K.img(grp, gn, 196, 688, 112); void gi;
       K.img(grp, 'fm_trailer', 190, 744, 300); const tr = K.tap(K.img(grp, 'fm_tractor', 500, 744, 330), () => {
-        if (gone || !V.live(me)) return; gone = true; grp.classList.add('jig'); grp.style.transform = 'translateX(330px)'; [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5].forEach((d, i) => tone(i % 2 ? 82 : 73, 0.42, 'sawtooth', 0.035, d));
+        if (gone || !V.live(me)) return; gone = true; grp.classList.add('jig'); grp.style.transform = 'translateX(330px)'; sfxLoop('traktor', { m: 5, f: 0.4 });
         V.later(me, 5200, () => { grp.classList.remove('jig'); V.say(T.f2, 'opa'); V.later(me, 6000, cards); });
       });
       void tr; V.say(T.f1, 'opa');

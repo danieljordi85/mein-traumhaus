@@ -44,7 +44,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
   let SK = false, skS = false, skAuto = 0;
   pool.dataset.act = 'skate';
   const onIce = (x, y) => { let dx = x - ICX, dy = y - ICY; const k = Math.hypot(dx / IRX, dy / IRY); if (k > 1) { dx /= k; dy /= k; } return [ICX + dx, ICY + dy]; };
-  const swoosh = () => whoosh(0.34, 0.034, 460);   // leises Kratzen der Kufen
+  const swoosh = () => sfx('schlittschuh') || whoosh(0.34, 0.034, 460);   // leises Kratzen der Kufen
   // Drehung = 8 echte Ansichten nacheinander (vorne, schräg, Seite, schräg hinten, hinten und gespiegelt zurück), zwei Runden: langsam, schnell, langsam.
   // Wunsch 10.12.2026: früher wurde EIN Bild schmal gezogen, von der Seite sah sie zerquetscht aus.
   const SPIN = SPV.length === 4 ? [['sk_spin', 1], ['sk_spin45', 1], ['sk_spin90', 1], ['sk_spin135', 1], ['sk_spin180', 1], ['sk_spin135', -1], ['sk_spin90', -1], ['sk_spin45', -1]] : null;
@@ -147,7 +147,7 @@ if (WINTER && MAN.sk_glide_o9 && MAN.snowhill && typeof gh !== 'undefined') {
       if (S.s <= 14) { S.ph = 'turn'; S.t = 0; wgP = null; rope.style.display = 'none'; }
     } else if (S.ph === 'turn') {   // oben: Schlitten zurechtrücken, sie dreht sich um
       S.ss = Math.max(46, S.ss - 190 * dt); const q = at(S.ss); sledPut(q.x, q.y, q.a * Math.min(1, S.t / 0.3), S.t < 0.3); G.face = S.t < 0.3 ? -1 : 1; sizeFix(); slDog(dt, G.x + 150);
-      if (S.t > 0.75 && S.ss <= 46) { S.ph = 'ride'; S.t = 0; S.s = 46; S.v = 50; S.a = at(46).a; sled.style.visibility = 'hidden'; wgP = 'sled_ride'; G.face = 1; wuff(); slHiss = hiss(300, 0.6); }
+      if (S.t > 0.75 && S.ss <= 46) { S.ph = 'ride'; S.t = 0; S.s = 46; S.v = 50; S.a = at(46).a; sled.style.visibility = 'hidden'; wgP = 'sled_ride'; G.face = 1; wuff(); slHiss = sfxHas('schlitten') ? sfxLoop('schlitten', { v: 0.4, f: 0.4 }) : hiss(300, 0.6); }
     } else if (S.ph === 'ride') {   // Abfahrt
       if (S.s < LHILL) S.v = Math.min(640, S.v + 560 * dt); else S.v = Math.max(46, S.v - 1500 * dt * (S.v / 640));
       const rest = LEN - S.s; if (S.s >= LHILL) S.v = Math.min(S.v, 46 + rest * 5.2);

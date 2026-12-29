@@ -57,7 +57,7 @@ Object.assign(MAN, /*MAN70*/{"gk_karmnik":{"w":269,"h":640,"box":[0,0,269,640]},
     const b = sp(0, n, KX + dx, /*WBY*/452/*WBYEND*/, 38, { act: 'gkkarmnik', z: 601 }); b.classList.add('gk-wbird'); b.style.animationDelay = -dl + 's'; if (dx > 0) b.classList.add('r');
   });
 
-  K.chirp = (n) => { for (let i = 0; i < (n || 3); i++) { const f = 1500 + Math.random() * 600; tone(f, 0.06, 'sine', 0.022, i * 0.16); tone(f * 1.18, 0.05, 'sine', 0.018, i * 0.16 + 0.06); } };
+  K.chirp = (n) => { sfx('vogel'); if ((n || 3) > 3) sfx('vogel', { w: 0.9 }); };
 
   const V = K.view('gk_karmnik', 'gk_bg_karmnik' + (WIN ? '_w' : '_s'));
   const PY = /*PY*/524/*PYEND*/;

@@ -46,22 +46,22 @@
       }, 750);
     };
     mach('x_gifts', (x, e) => near(x, () => surprise(x, WALL - 40, e)));
-    mach('x_sleigh', (x, e) => near(x, () => { for (let i = 0; i < 5; i++) tone(2093 + (i % 2) * 260, 0.09, 'sine', 0.04, i * 0.13); surprise(x, 660, e); }));
+    mach('x_sleigh', (x, e) => near(x, () => { sfx('schellen'); surprise(x, 660, e); }));
     /* Nussknacker: tanzt zu seinem Marsch (Tschaikowski) und knackt eine Nuss */
     let nk = false;
     mach('x_nutcracker', (x, e) => near(x, () => {
       if (nk) return; nk = true; const q = 0.17, M = [[587, 1], [587, 0.33], [587, 0.33], [587, 0.34], [659, 1], [587, 1], [740, 1], [587, 1], [784, 1], [587, 2]]; let t = 0;
       M.forEach(([f, l]) => { tone(f, l * q * 1.1, 'triangle', 0.08, t); t += l * q * 1.35; }); e.style.transformOrigin = '50% 100%'; const t0 = performance.now(), T1 = t * 1000 + 300;
-      (function tanz(n) { const d = n - t0; if (d > T1) { e.style.transform = ''; nk = false; tone(1200, 0.03, 'square', 0.12); V.noise(0.05, 0.12, 1800); fx('🌰', x, WALL - 120, 0, 3); lgToast(T('Knack! Der Nussknacker hat eine Nuss geknackt.', 'Trzask! Dziadek do orzechów rozłupał orzech.'), 2800); return; } e.style.transform = `translateY(${-Math.abs(Math.sin(d / 115)) * 14}px) rotate(${Math.sin(d / 230) * 7}deg)`; requestAnimationFrame(tanz); })(t0);
+      (function tanz(n) { const d = n - t0; if (d > T1) { e.style.transform = ''; nk = false; sfx('nuss'); fx('🌰', x, WALL - 120, 0, 3); lgToast(T('Knack! Der Nussknacker hat eine Nuss geknackt.', 'Trzask! Dziadek do orzechów rozłupał orzech.'), 2800); return; } e.style.transform = `translateY(${-Math.abs(Math.sin(d / 115)) * 14}px) rotate(${Math.sin(d / 230) * 7}deg)`; requestAnimationFrame(tanz); })(t0);
     }));
     /* Schneemann: Schneeballschlacht */
-    let sb = false; const ball = (x0, y0, x1, y1, ms, then) => { const b = $('div', 'at-schnee', floors[0]), t0 = performance.now(); (function f(n) { const k = Math.min(1, (n - t0) / ms); b.style.transform = `translate(${x0 + (x1 - x0) * k - 13}px,${y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 90 - 13}px)`; if (k < 1) requestAnimationFrame(f); else { b.remove(); V.noise(0.12, 0.09, 1500); for (let i = 0; i < 7; i++) { const s = $('div', 'at-flock', floors[0]); s.style.cssText = `left:${x1}px;top:${y1}px;--x:${(i - 3) * 16}px;--y:${-30 - (i * 37) % 40}px`; setTimeout(() => s.remove(), 700); } then(); } })(t0); };
+    let sb = false; const ball = (x0, y0, x1, y1, ms, then) => { const b = $('div', 'at-schnee', floors[0]), t0 = performance.now(); (function f(n) { const k = Math.min(1, (n - t0) / ms); b.style.transform = `translate(${x0 + (x1 - x0) * k - 13}px,${y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 90 - 13}px)`; if (k < 1) requestAnimationFrame(f); else { b.remove(); sfx('schneeball'); for (let i = 0; i < 7; i++) { const s = $('div', 'at-flock', floors[0]); s.style.cssText = `left:${x1}px;top:${y1}px;--x:${(i - 3) * 16}px;--y:${-30 - (i * 37) % 40}px`; setTimeout(() => s.remove(), 700); } then(); } })(t0); };
     mach('x_snowman', (x, e) => { const s = x > G.x ? -1 : 1; walkTo(x + s * 290, 706, () => {
       if (sb || !V.free()) return; sb = true; G.face = -s; const gy = G.y - 190; sfx('hopp');
-      ball(G.x - s * 30, gy, x, WALL - 60, 620, () => { pop(e); tone(620, 0.1, 'triangle', 0.07); setTimeout(() => ball(x + s * 40, WALL - 70, G.x, G.y - 170, 640, () => { fx('❄️', G.x, G.y - 200, 0, 4); [659, 784, 988].forEach((f, i) => tone(f, 0.12, 'sine', 0.06, i * 0.09)); lgToast(T('Schneeballschlacht! Der Schneemann wirft zurück.', 'Bitwa na śnieżki! Bałwan odrzuca śnieżkę.'), 2800); sb = false; }), 500); });
+      ball(G.x - s * 30, gy, x, WALL - 60, 620, () => { pop(e); sfx('schneeball'); setTimeout(() => ball(x + s * 40, WALL - 70, G.x, G.y - 170, 640, () => { fx('❄️', G.x, G.y - 200, 0, 4); [659, 784, 988].forEach((f, i) => tone(f, 0.12, 'sine', 0.06, i * 0.09)); lgToast(T('Schneeballschlacht! Der Schneemann wirft zurück.', 'Bitwa na śnieżki! Bałwan odrzuca śnieżkę.'), 2800); sb = false; }), 500); });
     }); });
     /* Rentier: mit einer Karotte füttern */
-    mach('x_reindeer', (x, e) => near(x, () => { AS.hold('img/at_karotte.webp', 44, 2300, 20); lgToast(T('Eine Karotte für das Rentier!', 'Marchewka dla renifera!'), 2600); [900, 1350, 1800].forEach((w) => setTimeout(() => { sfx('biss'); wupp(e); }, w)); setTimeout(() => { fx('❤️', x, 560, 0, 4); for (let i = 0; i < 4; i++) tone(2093 + (i % 2) * 260, 0.09, 'sine', 0.04, i * 0.13); }, 2350); }));
+    mach('x_reindeer', (x, e) => near(x, () => { AS.hold('img/at_karotte.webp', 44, 2300, 20); lgToast(T('Eine Karotte für das Rentier!', 'Marchewka dla renifera!'), 2600); [900, 1350, 1800].forEach((w) => setTimeout(() => { sfx('biss'); wupp(e); }, w)); setTimeout(() => { fx('❤️', x, 560, 0, 4); sfx('schellen'); }, 2350); }));
   }
 
   /* ===================== Bücher und Globus (Schule, Bibliothek, Zimmer vom Freund) ===================== */

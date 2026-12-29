@@ -52,7 +52,7 @@ function dEnter(quick) {
   stage.classList.add('intown', 'indisco');
   dFr.forEach((e, i) => { e.lb.textContent = TN.n[i] || (TFR[i].girl ? 'Koleżanka' : 'Kolega'); });
   const go = () => {
-    if (!DI.on) return; dStage.classList.add('in'); dDj.classList.add('in'); [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((w) => tone(70 + w * 20, 0.2, 'sawtooth', 0.05, w));
+    if (!DI.on) return; dStage.classList.add('in'); dDj.classList.add('in'); sfx('garagentor', { d: 1.5 }); sfx('applaus', { w: 1.6, v: 0.8 });
     setTimeout(() => { if (!DI.on) return; dLights.classList.add('on'); floors[10].classList.add('party'); dSongShow(); dMusic(true); dFr.forEach((e) => e.classList.add('in')); lgToast('Disco! Dotknij sceny i tańcz.', 4200); }, quick ? 200 : 1700);
   };
   setTimeout(go, quick ? 50 : 700);

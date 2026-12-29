@@ -74,7 +74,7 @@
       if (mode !== 'feed' || lock) return; const p = V.pt(e), [x, y] = inW(p.x, p.y);
       if (grains.length >= 4) return;
       const g = { x, y, el: $('div', 'gk-grain', V.st) }; g.el.textContent = '🌾'; g.el.style.left = x - 18 + 'px'; g.el.style.top = y - 22 + 'px'; grains.push(g);
-      WIN ? tone(1900, 0.04, 'triangle', 0.03) : K.plop(560);
+      WIN ? sfx('futter', { v: 0.5 }) : sfx('tropfen');
       ducks.forEach((d, i) => { if (d.hid) return; d.tx = x + (i ? K.rnd(-60, 60) : 0); d.ty = y + 26 + (i ? K.rnd(-24, 30) : 0); [d.tx, d.ty] = inW(d.tx, d.ty); d.rush = true; d.next = performance.now() + 2500; });
     });
     function ate() {
@@ -97,7 +97,7 @@
       hr = { n, miss, tries: 0 };
       V.later(me, 4200, () => {
         if (mode !== 'hide') return;
-        K.shuffle(ks).slice(0, miss).forEach((d, i) => setTimeout(() => { if (!V.live(me)) return; d.hid = true; K.plop(420 + i * 40); V.fx(WIN ? '❄️' : '💦', d.x, d.y - 70, 1); }, i * 260));
+        K.shuffle(ks).slice(0, miss).forEach((d, i) => setTimeout(() => { if (!V.live(me)) return; d.hid = true; sfx(WIN ? 'schneeball' : 'platsch', { v: 0.7 }); V.fx(WIN ? '❄️' : '💦', d.x, d.y - 70, 1); }, i * 260));
         V.later(me, miss * 260 + 700, () => {
           if (mode !== 'hide') return; V.tell(T.h2); numRow.innerHTML = ''; numRow.style.display = '';
           for (let i = 0; i <= Math.min(n, lv === 0 ? 5 : n); i++) { const b = $('div', '', numRow); b.textContent = i; b.dataset.novo = 1; K.tap(b, () => guess(i, b)); }
@@ -117,7 +117,7 @@
 
     /* ---------- Frosch-Merkspiel ---------- */
     let fq = null;
-    const hop = (i, then) => { const [x, y] = PADS[i], x0 = frog.cx, y0 = frog.by, t0 = performance.now(); K.boing(300, 620, 0.16);
+    const hop = (i, then) => { const [x, y] = PADS[i], x0 = frog.cx, y0 = frog.by, t0 = performance.now(); sfx('frosch');
       (function a(now) { if (!V.live(me)) return; const p = Math.min(1, (now - t0) / 330); V.put(frog, x0 + (x - 12 - x0) * p, y0 + (y + 8 - y0) * p - Math.sin(p * Math.PI) * 90); frog.style.transform = `scaleX(${x - 12 < x0 ? -1 : 1})`;
         if (p < 1) return requestAnimationFrame(a); V.put(frog, x - 12, y + 8); K.wig(pads[i], 'dip', 400); sfx('tropfen'); tone(380 + i * 70, 0.3, 'sine', 0.05); if (then) then(); })(t0); };
     function frogShow() {

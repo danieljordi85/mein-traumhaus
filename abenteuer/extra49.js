@@ -221,7 +221,7 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
     }
     function tickP(now) {
       if (!cur || !ZV.live(me)) return; if (!last) last = now; const dt = Math.min(0.05, (now - last) / 1000); last = now; const g = cur; g.lvl += dt * 0.3; paint(g);
-      if (Math.floor(now / 160) % 2 === 0 && !g.snd) { g.snd = 1; tone(520 + g.lvl * 380, 0.05, 'sine', 0.018); } else if (Math.floor(now / 160) % 2) g.snd = 0;
+      sfxHalt('zpour', 'eingiess', {}); if (Math.floor(now / 160) % 2 === 0 && !g.snd) { g.snd = 1; } else if (Math.floor(now / 160) % 2) g.snd = 0;
       if (g.lvl >= 1.04) { const p = $('i', 'zv-puddle', fr); p.style.left = g.gx + 'px'; p.style.top = g.top + g.offsetHeight - 9 + 'px'; spill = true; bad(); ZV.say(T.z3b, 'oma'); cur = null; jug.classList.remove('zpour'); flow(); done(g); return; }
       requestAnimationFrame(tickP);
     }

@@ -37,7 +37,7 @@
     });
     for (let f = 0; f < 8; f++) { gh['w' + f].removeAttribute('src'); const c = typeof gc !== 'undefined' && gc['w' + f]; if (c) { c.removeAttribute('src'); delete c.dataset.bad; } }
     useLook(); hairApply();
-    if (!quiet) { fx('✨', G.x, G.y - 200, G.f, 3); tone(1175, 0.12, 'sine', 0.05); tone(1568, 0.18, 'sine', 0.05, 0.09); }
+    if (!quiet) { fx('✨', G.x, G.y - 200, G.f, 3); sfx('stoff'); }
   };
   if (COAT) {
     /* Rutsche, Schaukel und Baumhaus-Leiter stehen nur draussen: dort ist sie im Winter immer im Mantel zu sehen */

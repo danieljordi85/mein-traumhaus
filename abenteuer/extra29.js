@@ -97,7 +97,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
     const inWay = () => S.CARS.filter((v) => v.li === 1 && v.x < x + cw + 70 && v.x + v.w > x - 70);
     for (let i = 0; i < 4; i++) { const bl = inWay(); if (!bl.length) break; x = Math.max(...bl.map((v) => v.x + v.w)) + 80; }
     if (x + cw > ZB.x1 - 30) { x = Math.max(camX + 1024 + 30, G.x + 600); await until(() => !inWay().length, 8000); }
-    G.face = 1; const car = S.spawn(1, x, { n, w, p: 0 }); car.noEZ = true; car.dw = 1 - dw; car.evStop = (at === undefined ? G.x - 36 : at) - cw * car.dw;
+    G.face = 1; sfx(n === 'tn_bus' ? 'bus' : 'auto_vorbei', { v: 0.7 }); const car = S.spawn(1, x, { n, w, p: 0 }); car.noEZ = true; car.dw = 1 - dw; car.evStop = (at === undefined ? G.x - 36 : at) - cw * car.dw;
     await until(() => car.v < 2 && Math.abs(car.x - car.evStop) < 8, 20000); return car;
   }
   const drv = (car) => ({ x: car.x + car.w * car.dw, y: S.LANES[1].y + 16, dn: 1 });   // Blase unter dem Auto, damit sie das Mädchen nicht verdeckt
@@ -111,14 +111,14 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
   // Papa nimmt sie mit: sie steigt ein, das Auto fährt los, und sie steigt vor dem Ziel wieder aus
   async function ride(car, destX) {
     await walk(car.x + car.w * 0.7, S.BY1); G.busy = true;
-    girl.style.transition = dog.style.transition = 'opacity .45s'; girl.style.opacity = dog.style.opacity = '0'; S.bell(196, 0.03, 0.25); await wait(700);
-    car.evStop = null; await wait(1900); fade.classList.add('on'); await wait(500);
+    girl.style.transition = dog.style.transition = 'opacity .45s'; girl.style.opacity = dog.style.opacity = '0'; sfx('autotuer'); await wait(700);
+    car.evStop = null; sfx('motor', { v: 0.8 }); await wait(1900); fade.classList.add('on'); await wait(500);
     const seg = S.segOf(destX), dx = clamp(destX + 90, S.BSEG[seg][0] + 40, S.BSEG[seg][1] - 40), cx = dx - 36 - car.w * car.dw;
     S.CARS.forEach((v) => { if (v !== car && v.li === 1 && v.x < cx + car.w + 900 && v.x + v.w > cx - 200) v.x = -9999; });
     G.x = G.tx = dx; G.y = G.ty = S.BY1; G.face = -1; D.x = dx + 70; D.y = S.BY1 - 2; camX = clamp(dx - 512, 0, S.WORLD - 1024); if (typeof follow !== 'undefined') follow = true;
     car.x = cx + 620; car.v = 190; car.evStop = cx; await wait(350); fade.classList.remove('on');
     await until(() => car.v < 2 && Math.abs(car.x - cx) < 8, 9000); await wait(300);
-    girl.style.opacity = dog.style.opacity = ''; S.bell(196, 0.03, 0.25); await wait(800); girl.style.transition = dog.style.transition = '';
+    girl.style.opacity = dog.style.opacity = ''; sfx('autotuer'); await wait(800); girl.style.transition = dog.style.transition = '';
     G.busy = false; await walk(dx, 436); car.evStop = null; await wait(500);
   }
 
@@ -174,7 +174,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         const wx = offLamp(c.x + c.dir * 130, c.dir, 60), w = actor('tn_wallet', wx, 442, 27);
         await wait(400); fx('✨', wx, 420, F, 2); await say('g', 'Da liegt ein Portemonnaie.');
         await choose([{ h: pic('tn_wallet', '🎒', 'Behalten'), no: 'Das gehört nicht mir.' }, { h: pic('tn_h_police', '➡️', 'Zur Polizei bringen'), ok: 1 }]);
-        await walk(wx - c.dir * 26, 438); G.face = c.dir; await wait(250); w.style.opacity = '0'; const cw = carry('tn_wallet', 21); S.bell(659, 0.03, 0.35); await wait(450);   // sie hebt es auf und trägt es in der Hand
+        await walk(wx - c.dir * 26, 438); G.face = c.dir; await wait(250); w.style.opacity = '0'; const cw = carry('tn_wallet', 21); sfx('stoff'); await wait(450);   // sie hebt es auf und trägt es in der Hand
         const px = offLamp(S.DOOR.police - 6, 1, 78), ph = hAd(430, 0.97);                                  // die Polizistin steht nicht hinter der Laterne
         await walk(px + 76, 434); G.face = -1;
         const pol = actor('tn_ev_police', px, 430, ph); await wait(600);
@@ -204,7 +204,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         const ds = Object.values(S.DOOR).concat(NB).filter((x) => S.segOf(x) === c.seg && Math.abs(x - fxp) > 200), dx = ds.reduce((a, b) => (Math.abs(b - fxp) < Math.abs(a - fxp) ? b : a), ds[0]);
         const ad = walker('tn_p1', clamp(dx, camX + 30, camX + 994), 432), go = ad.go(fxp - c.dir * 150);
         G.face = ad.x > G.x ? 1 : -1; await say('g', 'Bitte helfen Sie! Da ist jemand gestürzt.'); await go;
-        const amb = await carCome('tn_car_amb', 420, 0.5, fxp + 20); S.bell(440, 0.03, 0.5); S.bell(349, 0.03, 0.5, 0.3);
+        const amb = await carCome('tn_car_amb', 420, 0.5, fxp + 20); sfx('martinshorn', { d: 2.6 });
         await toast('Der Krankenwagen hat die Nummer 144.'); await gone(man); amb.evStop = null; await ad.out(); await wait(600);
       },
     },
@@ -227,7 +227,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         const i = await choose([{ h: pic('tn_nb_lady', '🤝', 'Tragen helfen'), ok: 1 }, { h: me('👟', 'Weitergehen'), ok: 1 }]);
         if (i === 0) {
           await say('g', 'Ich helfe Ihnen tragen.'); const sd = home > lx ? 1 : -1; let cb = null;
-          if (b3) { await walk(b3x - c.dir * 26, 438); G.face = c.dir; await wait(250); b3.style.opacity = '0'; cb = carry('tn_ev_bag', bh * 0.92, { hang: 1, dx: 0.17 }); S.bell(392, 0.03, 0.3); await wait(400); }   // sie nimmt die Tasche in die Hand
+          if (b3) { await walk(b3x - c.dir * 26, 438); G.face = c.dir; await wait(250); b3.style.opacity = '0'; cb = carry('tn_ev_bag', bh * 0.92, { hang: 1, dx: 0.17 }); sfx('stoff'); await wait(400); }   // sie nimmt die Tasche in die Hand
           if (Math.sign(G.x - lx) === sd) { await walk(G.x, S.BY1); G.face = -sd; }                         // steht sie der Nachbarin im Weg, macht sie zuerst Platz
           const a = slide(lady, home - sd * 10, 426, 105); await wait(Math.sign(G.x - lx) === sd ? 1500 : 500); await walk(home - sd * 104, 438); await a; G.face = sd;
           let be = null; if (cb) be = await give(cb, home - sd * 58, 437);                              // vor der Türe stellt sie die Tasche ab
@@ -243,10 +243,10 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         await wait(600); await say('g', 'Der Hund hat ein Häufchen gemacht.');
         await choose([{ h: me('👟', 'Weitergehen'), no: 'Das Häufchen muss weg.' }, { h: pic('tn_poop', '🗑️', 'Säckli und Kübel'), ok: 1 }]);
         const side = G.x > px ? 1 : -1; await walk(px + side * 30, clamp(D.y, S.BY0, S.BY1)); G.face = -side; await wait(350);
-        p.remove(); const bag = carry('tn_poop', 21, { hang: 1 }); S.bell(587, 0.025, 0.3);                // das Säckli bleibt in ihrer Hand, bis sie beim Kübel ist
+        p.remove(); const bag = carry('tn_poop', 21, { hang: 1 }); sfx('papier');                // das Säckli bleibt in ihrer Hand, bis sie beim Kübel ist
         lgToast('Säckli nehmen und in den Kübel damit.', 4200); await wait(900);
         const b = bin(c); await walk(b + (G.x > b ? 42 : -42), 438); G.face = G.x > b ? -1 : 1; await wait(200);
-        const be = await give(bag, b, 412 - 52, 450); be.style.opacity = '0'; S.bell(294, 0.035, 0.3); fx('✨', b, 400, F, 2); await wait(900);
+        const be = await give(bag, b, 412 - 52, 450); be.style.opacity = '0'; sfx('eimer', { v: 0.6 }); fx('✨', b, 400, F, 2); await wait(900);
       },
     },
   };

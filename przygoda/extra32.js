@@ -81,11 +81,11 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     if (!here() || G.busy) return; G.face = 1; const i = +el.dataset.i;
     if (ON.length >= 4 || (BK.bag ? BK.bag.length : 0) + ON.length >= 8) { pop(tray); return; }   // das Tablett ist voll (oder die Tüte)
     const e = pic(i, 42); e.className = 'bk-item on'; e.dataset.act = 'bkback'; e.dataset.x = TX(ON.length); e.style.left = BX(i) - e.w / 2 + 'px'; e.style.top = 349 - 44 + 'px'; FL.appendChild(e);
-    ON.push({ i, e }); void e.offsetWidth; lay(); bell(392 + ON.length * 40, 0.03, 0.3);
+    ON.push({ i, e }); void e.offsetWidth; lay(); sfx('korb');
   });
   ACT.bkback = (x, el) => walkTo(clamp(x - 60, 120, 1040), 648, () => {   // zurück in die Vitrine
     if (!here() || G.busy) return; const j = ON.findIndex((o) => o.e === el); if (j < 0) return;
-    const o = ON.splice(j, 1)[0]; o.e.dataset.act = ''; o.e.style.left = BX(o.i) - o.e.w / 2 + 'px'; o.e.style.top = 349 - 44 + 'px'; o.e.style.opacity = '0'; setTimeout(() => o.e.remove(), 450); lay(); bell(294, 0.025, 0.25);
+    const o = ON.splice(j, 1)[0]; o.e.dataset.act = ''; o.e.style.left = BX(o.i) - o.e.w / 2 + 'px'; o.e.style.top = 349 - 44 + 'px'; o.e.style.opacity = '0'; setTimeout(() => o.e.remove(), 450); lay(); sfx('korb', { v: 0.7 });
   });
   const hello = () => { say(F, 600, 92, 'Dzień dobry! Co podać?'); if (sayEl) sayEl.classList.add('tr'); };   /* die Blase steht links neben dem Raumschild, die Spitze zeigt zur Bäckerin */
   onIn.bakery = () => { setTimeout(() => { if (here() && !XO && !ON.length) hello(); }, 500); };
@@ -109,7 +109,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
         bill.insertAdjacentHTML('beforeend', `<div class="gv"><span>Dajesz</span><div class="ka-m m${note}">${note}<small>zł</small></div></div><div class="up"></div><div class="bk-back"><span>Reszta</span><i>? zł</i></div>`);
         q('.ka-say').textContent = ''; q('.ka-say').textContent = 'Ile reszty dostaniesz?';
         numPad(c, note - tot, () => {
-          if (PAY !== me || me.ph !== 1) return; me.ph = 2; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16);
+          if (PAY !== me || me.ph !== 1) return; me.ph = 2; sfx('kasse'); sfx('muenze', { w: 0.5 });
           q('.bk-back i').innerHTML = coins(note - tot) + '<em>' + (note - tot) + ' zł</em>'; c.style.display = 'none';
           q('.ka-say').textContent = ''; q('.ka-say').textContent = 'Dziękuję! Smacznego.';
           BK.bag = (BK.bag || []).concat(ON.map((o) => o.i)).slice(0, 8); BK.n++; tnSave(); ON.forEach((o) => o.e.remove()); ON = [];
@@ -145,7 +145,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (G.f !== f || (sit && G.sit !== sit)) break;               // sie ist aufgestanden oder weggegangen: der Rest bleibt in der Tüte
       const [x, y, hh] = at(), e = pic(i, hh); e.className = 'bk-bite'; e.style.left = x - e.w / 2 + 'px'; e.style.top = y - hh / 2 + 'px'; e.style.zIndex = 900; floors[f].appendChild(e);
       await wait(650);
-      for (let b = 1; b <= 3; b++) { e.style.clipPath = `inset(0 ${b * 30}% 0 0 round 8px)`; bell(220 + b * 18, 0.02, 0.12); await wait(520); }
+      for (let b = 1; b <= 3; b++) { e.style.clipPath = `inset(0 ${b * 30}% 0 0 round 8px)`; sfx('biss'); await wait(520); }
       e.remove(); BK.bag.shift(); if (!BK.bag.length) BK.bag = null; tnSave(); await wait(250);
     }
     if (!BK.bag) { const [x, y] = at(); say(f, x, y - 150, 'Mmm, pyszne.', true, 3000); }
@@ -200,7 +200,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     let HELD = -1, BUSY = false;
     const hand = () => { if (G.sit === chair) return [chair.sx + 3, chair.sy - 106, 50]; const h = hG(); return [G.x + (G.face >= 0 ? 1 : -1) * 0.16 * h, G.y - 0.46 * h + 30, 54]; };   // Mitte x, Unterkante y, Höhe
     (function loop() { if (HELD >= 0) { if (!here()) { const i = HELD; HELD = -1; bk[i].classList.remove('held', 'lap'); home(i); } else { const [x, y, h] = hand(), lap = G.sit === chair; setB(HELD, x, y, h); bk[HELD].style.zIndex = lap ? 999 : Math.round(G.y) + 2; bk[HELD].classList.toggle('lap', lap); if (wb.classList.contains('on')) { wb.style.left = x + (lap ? 96 : 86) + 'px'; wb.style.top = y - (lap ? 96 : 34) + 'px'; } } } requestAnimationFrame(loop); })();   // im Sessel liegt das Buch in ihren Händen auf dem Schoss; das Wort-Schild bleibt beim Buch
-    async function take(i) { const e = bk[i], [x, y, h] = hand(); e.classList.add('fly'); e.classList.remove('in'); e.style.zIndex = 998; setB(i, x, y, h); bell(392, 0.03, 0.25); word(i, x + 86, y - 34); await wait(440); e.classList.remove('fly'); e.classList.add('held'); HELD = i; showLets2(i); }
+    async function take(i) { const e = bk[i], [x, y, h] = hand(); e.classList.add('fly'); e.classList.remove('in'); e.style.zIndex = 998; setB(i, x, y, h); sfx('papier'); word(i, x + 86, y - 34); await wait(440); e.classList.remove('fly'); e.classList.add('held'); HELD = i; showLets2(i); }
     async function back(i) { HELD = -1; const e = bk[i]; e.classList.remove('held', 'lap'); e.classList.add('fly'); home(i); e.style.zIndex = 998; showLets(); await wait(440); e.classList.remove('fly'); e.style.zIndex = ''; }
     const showLets2 = (i) => lets.forEach((p, j) => { const k = LB.at.indexOf(j); p.style.opacity = k >= 0 && k !== i ? 0 : 1; });   // das Fach des Buchs in der Hand ist leer
     const allIn = () => LB.at.every((a) => a >= 0);
@@ -227,7 +227,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
           if (here()) say(F, SAYX, SAYY, inside >= 0 ? 'Tu już stoi książka.' : 'Ta półka jest na literę ' + SLOT[j] + '.');   /* Blindtest 3: das Buch sprang ohne Zeichen zurück. Die Bibliothekarin sagt, was an diesem Fach steht (das verrät das richtige Fach nicht). */
           const [hx, hy, hh] = hand(); setB(i, hx, hy, hh); word(i, hx + 86, hy - 34); await wait(440); e.classList.remove('fly'); e.classList.add('held'); HELD = i;
         } else {
-          LB.at[i] = j; tnSave(); home(i); e.style.zIndex = 998; bell(523, 0.03, 0.3); await wait(440); e.classList.remove('fly'); e.style.zIndex = ''; showLets(); pop(tags[j]); if (then) { BUSY = false; then(); return; }
+          LB.at[i] = j; tnSave(); home(i); e.style.zIndex = 998; sfx('kloetze'); await wait(440); e.classList.remove('fly'); e.style.zIndex = ''; showLets(); pop(tags[j]); if (then) { BUSY = false; then(); return; }
           if (allIn() && LB.done !== day) { LB.done = day; LB.n++; tnSave(); await wait(500); if (here()) say(F, SAYX, SAYY, 'Dziękuję! Teraz możesz posłuchać książki.'); }
         }
         BUSY = false;
@@ -235,7 +235,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     };
     // ----- Im Sessel lesen
     ACT.lbsit = (x, el) => walkTo(196, 650, () => {
-      if (!here() || G.busy) return; G.sit = chair; G.sy = G.y; bell(330, 0.02, 0.2);
+      if (!here() || G.busy) return; G.sit = chair; G.sy = G.y; sfx('stoff');
       setTimeout(() => { if (G.sit === chair && HELD >= 0 && !XO && !BUSY) openBook(HELD); }, 800);
     });
     const lbv = xView('lbv', '<div class="lb-open"><div class="lb-pl"><i><img></i></div><div class="lb-pr"><div class="lb-tx" data-novo="1"></div><div class="lb-ear">🔊</div><div class="lb-nx">➜</div><div class="lb-pg"></div></div></div>');
@@ -262,7 +262,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     }
     tx.addEventListener('pointerdown', speak); lq('.lb-ear').addEventListener('pointerdown', speak);
     lq('.lb-nx').addEventListener('pointerdown', () => {
-      if (!RD || XO !== 'lib') return; bell(294, 0.02, 0.2);
+      if (!RD || XO !== 'lib') return; sfx('papier');
       if (RD.p + 1 < BOOKS[RD.i][2].length) { RD.p++; const o = lq('.lb-open'); o.classList.remove('turn'); void o.offsetWidth; o.classList.add('turn'); page(); }
       else { LB.rd = (LB.rd || 0) + 1; tnSave(); closeX(); }
     });
@@ -331,7 +331,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     ACT.polbox = () => walkTo(196, 648, () => {
       if (!here() || G.busy || BUSY) return; G.face = -1;
       if (GOT || !left()) { pop(lbox); return; }
-      GOT = true; sync(); bell(392, 0.03, 0.25); bell(494, 0.03, 0.3, 0.14); hush();
+      GOT = true; sync(); sfx('papier'); hush();
     });
     ACT.poshelf = () => walkTo(572, 646, () => {
       if (!here() || G.busy || BUSY) return; G.face = 1;
@@ -372,7 +372,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     function drop(n) {
       if (XO !== 'post' || LOCK || CUR < 0) return; const t = P.tasks[CUR];
       if (n !== t.r) { pop(cdiv[n]); TRY++; showHelp(t); return; }    // anderes Fach: der Brief bleibt in der Hand, die Punkte helfen beim Rechnen
-      LOCK = true; P.at[CUR] = 1; tnSave(); bell(523, 0.03, 0.3); card.classList.remove('on'); fill(); pop(cdiv[n]); showRoom();
+      LOCK = true; P.at[CUR] = 1; tnSave(); sfx('stempel'); bell(523, 0.03, 0.3); card.classList.remove('on'); fill(); pop(cdiv[n]); showRoom();
       setTimeout(() => {
         if (XO !== 'post') { LOCK = false; return; }
         if (left()) { LOCK = false; task(); return; }
@@ -409,7 +409,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     const POS = { scale: [140, 536], table: [470, 392] };
     let SPOT = null, JUMP = null, BUSY = false, MODE = '', RUN = 0, ACTV = false, BEAT = false, HQ = false;
     const hold = () => { D.goal = { x: D.x, y: D.y, tag: 'vet' }; };
-    const jumpTo = (x1, y1, dur = 520, arc = 70) => new Promise((res) => { JUMP = { t0: performance.now(), x0: D.x, y0: D.y, x1, y1, dur, arc, res }; if (Math.abs(x1 - D.x) > 6) D.face = x1 > D.x ? 1 : -1; bell(196, 0.02, 0.12); });
+    const jumpTo = (x1, y1, dur = 520, arc = 70) => new Promise((res) => { JUMP = { t0: performance.now(), x0: D.x, y0: D.y, x1, y1, dur, arc, res }; if (Math.abs(x1 - D.x) > 6) D.face = x1 > D.x ? 1 : -1; sfx('pfote'); });
     const dogGo = async (x, y) => { D.goal = { x, y, tag: 'vet' }; let still = 0; for (let i = 0; i < 70; i++) { await wait(100); if (!here()) return false; const d = Math.hypot(D.x - x, D.y - y); if (d < 16) break; still = D.mov ? 0 : still + 1; if (still >= 3 && d < 75) break; } return here(); };   // ist er schon nah, bleibt er stehen und springt von dort
     const off = async () => {                                         // herunter vom Tisch oder von der Waage, dann läuft er wieder mit
       if (!SPOT || BUSY) return; BUSY = true; const sp0 = SPOT; SPOT = null;
@@ -498,7 +498,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (BEAT) return; BEAT = true; const h = area.querySelector('.vt-heart'), c = area.querySelector('.vt-cnt'); if (c) c.innerHTML = ''; let cn = 0; await wait(400);
       for (let i = 1; i <= V.hb; i++) {
         if (!live(me) || !h || !h.isConnected) break;
-        h.classList.remove('b'); void h.offsetWidth; h.classList.add('b'); bell(98, 0.05, 0.14); bell(123, 0.035, 0.12, 0.17);
+        h.classList.remove('b'); void h.offsetWidth; h.classList.add('b'); if (!sfx('herz')) { bell(98, 0.05, 0.14); bell(123, 0.035, 0.12, 0.17); }
         if (show) { const d = $('s', '', c); d.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (d.textContent) return; d.textContent = ++cn; d.classList.add('cnt'); bell(294, 0.02, 0.1); }); }   // Punkt ohne Zahl; die Zahl kommt erst, wenn sie ihn antippt (Zählen durch Berühren)
         await wait(780);
       }
@@ -506,7 +506,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     }
     async function brush(l, me) {
       ACTV = true; const x = parseFloat(l.style.left), y = parseFloat(l.style.top), t = fly('vt_4', 130, x - 20, y - 118, -18);
-      await wait(560); t.classList.add('sw'); bell(196, 0.02, 0.1); bell(220, 0.02, 0.1, 0.2); await wait(560);
+      await wait(560); t.classList.add('sw'); sfx('pinsel'); sfx('pinsel', { w: 0.25 }); await wait(560);
       l.classList.add('off'); await wait(380); l.remove(); t.remove();
       if (live(me) && !area.querySelector('.vt-leaf')) { V.b = 1; tnSave(); const d = area.querySelector('.vt-dog'); if (d) { d.classList.remove('shine'); void d.offsetWidth; d.classList.add('shine'); } bell(523, 0.03, 0.3); }
       if (live(me)) tray(me); ACTV = false;
@@ -536,7 +536,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
       if (k === 'c') {
         const t = fly('vt_3', 70, 448, 222, 80);                       // das Guetzli liegt vor ihm auf dem Tisch
         await wait(650); if (!live(me)) return; const d = area.querySelector('.vt-dog'); d.src = 'img/dog_eat.webp'; d.classList.add('eat');
-        for (let i = 1; i <= 3; i++) { await wait(520); if (!live(me)) return; t.style.clipPath = `inset(0 0 ${i * 34}% 0)`; bell(196 + i * 12, 0.02, 0.1); }
+        for (let i = 1; i <= 3; i++) { await wait(520); if (!live(me)) return; t.style.clipPath = `inset(0 0 ${i * 34}% 0)`; sfx('biss', { v: 0.8 }); }
         t.remove(); await wait(300); if (!live(me)) return; d.src = 'img/dog_1.webp'; d.classList.remove('eat'); const h = area.querySelector('.vt-heart'); h.classList.remove('b'); void h.offsetWidth; h.classList.add('b');
         V.c = 1; V.n = (V.n || 0) + 1; tnSave(); sync(); tray(me); sayV('Twój piesek jest zdrowy.'); bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16);
         setTimeout(() => { if (live(me)) closeX(); }, 3400); ACTV = false;

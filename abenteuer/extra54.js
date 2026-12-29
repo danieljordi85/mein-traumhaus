@@ -17,7 +17,7 @@
   const FK = 28, FC = 29, FT = 30, FB = 9, FR = 20;
   const free = GHX.free, night = () => typeof NIGHT !== 'undefined' && NIGHT, WIN = typeof WINTER !== 'undefined' && WINTER;
   const wig = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
-  const knock = (f, v) => [0, 0.16].forEach((w) => { tone(f, 0.07, 'triangle', v || 0.1, w); tone(f * 0.52, 0.12, 'sine', (v || 0.1) * 0.8, w + 0.01); });
+  const knock = (f) => { sfx('leiter', { r: f > 200 ? 0.8 : 1.15 }); sfx('leiter', { w: 0.2, r: f > 200 ? 0.8 : 1.15 }); };
   const duck = (then) => { G.busy = true; G.scale = 0.84; girl.style.transition = 'opacity .35s'; setTimeout(() => { girl.style.opacity = 0; }, 160); setTimeout(() => { G.busy = false; then(); }, 560); };
   const back = () => { G.scale = 1; girl.style.opacity = 1; };
 
@@ -42,10 +42,10 @@
     CODE.forEach(([k], i) => {
       const c = $('div', 'ke-dialbox', pl); c.innerHTML = carve(k) + '<div class="ke-dial"><b>' + dial[i] + '</b></div>'; const d = c.querySelector('.ke-dial'), b = d.querySelector('b'); els.push(d);
       tap(d, () => {
-        if (done || !LV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; wig(d, 'tick'); tone(620 + dial[i] * 36, 0.05, 'square', 0.05); tone(210, 0.05, 'triangle', 0.05, 0.03);
+        if (done || !LV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; wig(d, 'tick'); sfx('zahlenschloss');
         const my = ++chk; LV.later(me, 850, () => {
           if (my !== chk || done || !CODE.every(([, n], j) => dial[j] === n)) return; done = true;
-          pl.classList.add('ok'); [0, 0.11, 0.22].forEach((w) => tone(880, 0.05, 'square', 0.07, w)); tone(1319, 0.35, 'sine', 0.09, 0.42);
+          pl.classList.add('ok'); sfx('schloss_auf'); tone(1047, 0.35, 'sine', 0.09, 0.6);
           GH.gate = 1; keep();
           LV.later(me, 1300, () => { closeX(); setTimeout(() => { gateSet(); creak(); }, 500); });
         });
@@ -76,8 +76,8 @@
     });
     crank.addEventListener('pointermove', (e) => {
       if (!d || e.pointerId !== d.id) return; e.stopPropagation(); const a = ang(e); let da = a - d.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; d.a = a; d.sum += da; cAng += da;
-      cim.style.transform = `rotate(${cAng}rad)`; const t = Math.floor(Math.abs(d.sum) / 0.52); if (t !== d.tick) { d.tick = t; tone(180 + (t % 6) * 14, 0.04, 'square', 0.03); }
-      if (!GH.light) { const k = Math.abs(d.sum) / (4 * Math.PI); lightSet(k * 0.8); if (k >= 1) { GH.light = 1; keep(); lightSet(1); tone(1047, 0.2, 'sine', 0.07); tone(1568, 0.4, 'sine', 0.06, 0.14); } }
+      cim.style.transform = `rotate(${cAng}rad)`; const t = Math.floor(Math.abs(d.sum) / 0.52); if (t !== d.tick) { d.tick = t; sfx('saite', { d: 0.3 }); }
+      if (!GH.light) { const k = Math.abs(d.sum) / (4 * Math.PI); lightSet(k * 0.8); if (k >= 1) { GH.light = 1; keep(); lightSet(1); sfx('schalter'); tone(1047, 0.4, 'sine', 0.06, 0.14); } }
     });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; crank.classList.remove('drag'); try { crank.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -89,8 +89,8 @@
   lightSet(0);
   // kleine Dinge zum Antippen: Einmachgläser klingen, Werkzeug klopft
   zone(FC, 430, 124, 258, 460, 'keglas', 560, 'ke-need'); zone(FC, 1440, 150, 392, 250, 'kewerk', 1640, 'ke-need');
-  ACT.keglas = (x) => walkTo(x + 150, 668, () => { if (!free() || !GH.light) return; G.face = -1; [0, 0.09, 0.2].forEach((w, i) => tone(1700 + i * 260 + Math.random() * 200, 0.12, 'sine', 0.05, w)); });
-  ACT.kewerk = (x) => walkTo(x, 668, () => { if (!free() || !GH.light) return; [0, 0.22, 0.44].forEach((w) => { tone(420, 0.04, 'square', 0.06, w); tone(160, 0.08, 'triangle', 0.08, w + 0.01); }); });
+  ACT.keglas = (x) => walkTo(x + 150, 668, () => { if (!free() || !GH.light) return; G.face = -1; sfx('glas'); sfx('glas', { w: 0.15 }); });
+  ACT.kewerk = (x) => walkTo(x, 668, () => { if (!free() || !GH.light) return; [0, 0.35, 0.7].forEach((w) => sfx('hammer', { w })); });
   // die drei Fässer: klopfen, am Zapfhahn ziehen
   const BX = [1035, 1965, 2185], BH = 250, BY = 650, HOLLOW = 2, kB = BH / MAN.ke_fass.h, BW = MAN.ke_fass.w * kB;
   const barrels = BX.map((x, i) => { const b = sp(FC, 'ke_fass', x, BY, BH, { act: 'kefass', z: BY }); b.dataset.i = i; b.classList.add('ke-fass'); return b; });
@@ -99,7 +99,7 @@
   const fassSet = () => { const o = !!GH.fass; barrels[HOLLOW].style.display = o ? 'none' : ''; taps[HOLLOW].style.display = o ? 'none' : ''; bOpen.style.display = o ? '' : 'none'; }; fassSet();
   ACT.kefass = (x, el) => walkTo(x - 150, 690, () => {
     if (!free() || !GH.light || !el) return; G.face = 1; const hollow = +el.dataset.i === HOLLOW;
-    setTimeout(() => { if (hollow) { knock(300, 0.11); tone(150, 0.5, 'sine', 0.07, 0.03); tone(150, 0.5, 'sine', 0.06, 0.19); wig(el, 'wob'); } else { knock(120, 0.12); wig(el, 'thud'); } }, 150);
+    setTimeout(() => { if (hollow) { knock(300, 0.11); tone(150, 0.5, 'triangle', 0.1, 0.03); tone(150, 0.5, 'triangle', 0.09, 0.23); wig(el, 'wob'); } else { knock(120, 0.12); wig(el, 'thud'); } }, 150);
   });
   taps.forEach((t) => {
     let d = null;
@@ -113,8 +113,8 @@
     walkTo(x - 150, 690, () => {
       if (!free() || !GH.light || !el) return; G.face = 1; const i = +el.dataset.i;
       if (!pulled) { wig(el, 'no'); rattle(); return; }                              // nur antippen: der Hahn wackelt
-      wig(el, 'turn'); tone(520, 0.05, 'square', 0.05); tone(390, 0.06, 'square', 0.04, 0.08);
-      if (i !== HOLLOW) { const dr = $('i', 'ke-drop', FLC); dr.style.cssText = `left:${x + 26}px;top:${BY - 34}px`; setTimeout(() => { tone(1250, 0.07, 'sine', 0.06); tone(900, 0.1, 'sine', 0.04, 0.05); }, 520); setTimeout(() => dr.remove(), 900); return; }
+      wig(el, 'turn'); sfx('saite', { d: 0.35 });
+      if (i !== HOLLOW) { const dr = $('i', 'ke-drop', FLC); dr.style.cssText = `left:${x + 26}px;top:${BY - 34}px`; setTimeout(() => { sfx('tropfen'); }, 520); setTimeout(() => dr.remove(), 900); return; }
       setTimeout(() => { clack(); GH.fass = 1; keep(); fassSet(); creak(); }, 420);
     });
   };
@@ -137,7 +137,7 @@
     tap(door, () => { if (!done) { wig(door, 'no'); rattle(); } });
     let d = null;
     bolt.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (d || done || !FV.live(me)) return; d = { id: e.pointerId, x: e.clientX, sc: FV.sc(), v: 0 }; bolt.classList.add('drag'); try { bolt.setPointerCapture(e.pointerId); } catch (_) {} });
-    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(MAXB, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 6) tone(300 + v * 5, 0.03, 'square', 0.02); d.v = v; put(v); });
+    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(MAXB, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 6) sfxHalt('bolt', 'riegelzug', {}); d.v = v; put(v); });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; bolt.classList.remove('drag'); try { bolt.releasePointerCapture(e.pointerId); } catch (_) {}
       if (e.type !== 'pointercancel' && o.v >= 25) { put(MAXB); return open(); }
@@ -171,7 +171,7 @@
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { o.el.releasePointerCapture(e.pointerId); } catch (_) {}
       if (Math.abs(o.dx) >= 14) o.el.pulled = 1;
-      if (e.type === 'pointerup' && Math.abs(o.dx) >= 60 && free() && G.f === 0) { const n = Math.max(-1, Math.min(1, (GH.rug || 0) + (o.dx > 0 ? 1 : -1))); if (n !== (GH.rug || 0)) { GH.rug = n; keep(); tone(140, 0.25, 'sawtooth', 0.02); if (o.el === dog) D.hop = 1; } }
+      if (e.type === 'pointerup' && Math.abs(o.dx) >= 60 && free() && G.f === 0) { const n = Math.max(-1, Math.min(1, (GH.rug || 0) + (o.dx > 0 ? 1 : -1))); if (n !== (GH.rug || 0)) { GH.rug = n; keep(); sfx('stoff'); if (o.el === dog) D.hop = 1; } }
       rugPut(rugPos());
     };
     [rz, dog].forEach((el) => { el.addEventListener('pointerdown', down(el)); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
@@ -182,7 +182,7 @@
   ACT.kerug = (x, el) => { if (el && el.pulled) { el.pulled = 0; return; } walkTo(RX + rugPos(), 700); };
   ACT.kefall = () => walkTo(RX + 104, 700, () => {
     if (!free() || G.f !== 0 || GH.rug === 0 || !GH.rug) return; G.face = -1;
-    if (!GH.trap) { wig(fall, 'no'); rattle(); tone(110, 0.12, 'triangle', 0.08, 0.05); return; }
+    if (!GH.trap) { wig(fall, 'no'); rattle(); return; }
     creak(); fall.style.display = 'none'; fallO.style.display = ''; steps(false);
     setTimeout(() => duck(() => tnGo(FC, 742, () => { back(); G.face = -1; fall.style.display = ''; fallO.style.display = 'none'; })), 420);
   });
@@ -199,7 +199,7 @@
   // der Spiegel auf dem Dachboden führt nicht mehr hierher (dahinter kommt später die Sternenkammer): er wackelt nur
   if (typeof AT !== 'undefined' && AT.mirror) {
     AT.mirror.classList.remove('scopen'); if (typeof scDoor !== 'undefined') scDoor.classList.remove('scopen');
-    ACT.at_mirror = (x) => scNear(x, -210, () => { scAnim(AT.mirror, 'scwob', 900); tone(300, 0.15, 'triangle', 0.07); lgToast('Ein alter Spiegel unter einem Tuch. Er wackelt ein bisschen. Seltsam!', 3600); });
+    ACT.at_mirror = (x) => scNear(x, -210, () => { scAnim(AT.mirror, 'scwob', 900); sfx('ruetteln', { v: 0.7 }); lgToast('Ein alter Spiegel unter einem Tuch. Er wackelt ein bisschen. Seltsam!', 3600); });
     const t = typeof smv !== 'undefined' && smv.querySelector('.sm-txt div'); if (t) t.textContent = 'Tief unter dem Haus steht ein Fass, das hohl klingt. Dahinter beginnt ein geheimer Gang. Folge den Sternen bis zur Truhe.';
   }
   // Sprossen am Ende des Gangs: hinauf in den Brunnen
@@ -210,7 +210,7 @@
     if (!free() || G.f !== FB || Math.abs(G.x - x + 64) > 40) return; G.face = 1; G.busy = true; steps(true); girl.style.transition = 'opacity .4s'; const t0 = performance.now();
     (function climb() { const k = Math.min(1, (performance.now() - t0) / 520); G.x = G.tx = x - 64 + 60 * k; G.y = G.ty = 668 - 150 * k; if (k < 1) return requestAnimationFrame(climb); girl.style.opacity = 0; })();
     setTimeout(() => {
-      G.busy = false; const first = !GH.well; if (first) { GH.well = 1; keep(); tone(120, 0.5, 'sawtooth', 0.04); tone(90, 0.3, 'triangle', 0.08, 0.45); }
+      G.busy = false; const first = !GH.well; if (first) { GH.well = 1; keep(); sfx('stein'); }
       setTimeout(() => { wellSet(); tnGo(0, WX + 120, () => { back(); G.face = -1; G.y = G.ty = 690; }); }, first ? 700 : 0);
     }, 640);
   });
@@ -219,7 +219,7 @@
   const WX = 6700, well = sp(0, 'ke_brunnen' + (WIN ? '_w' : ''), WX, 618, 236, { act: 'kebrunnen', z: 4 }); well.classList.add('ke-well');
   ACT.kebrunnen = (x) => walkTo(x + 120, 690, () => {
     if (!free() || G.f !== 0) return; G.face = -1;
-    if (!GH.well) { wig(well, 'no'); tone(150, 0.12, 'triangle', 0.08); tone(110, 0.16, 'triangle', 0.07, 0.1); return; }      // der Deckel ist zu schwer
+    if (!GH.well) { wig(well, 'no'); sfx('ruetteln'); return; }      // der Deckel ist zu schwer
     steps(false); duck(() => tnGo(FB, SX - 64, () => { back(); G.face = -1; }));
   });
   wellSet();
@@ -268,7 +268,7 @@
   });
   ACT.kefr = () => walkTo(930, 660, () => {
     if (!free() || G.f !== FR || !GH.hand) return; G.face = 1;
-    if (!curt.dataset.on) { curtSet(true); tone(300, 0.25, 'sawtooth', 0.02); return; }
+    if (!curt.dataset.on) { curtSet(true); sfx('stoff'); return; }
     creak(); duck(() => tnGo(FT, 960, () => { back(); G.face = -1; }));
   });
 

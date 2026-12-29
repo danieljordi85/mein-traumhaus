@@ -129,7 +129,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     const put = () => { sw.style.left = x + 'px'; sw.style.top = BY + BH / 2 + y + 'px'; }; put();
     drag(im, { can: () => !fin, start: () => { y1 = y; }, move: (dx, dy) => {
       if (fin) return; const n = clamp(y1 + dy, -74, 74), d = Math.abs(n - y); if (!d) return; y = n; put(); trav += d; tick += d;
-      if (tick > 34) { tick = 0; tone(140 + Math.random() * 70, 0.06, 'sawtooth', 0.022); dust(x, BY + BH * Math.min(1, trav / NEED)); }
+      if (tick > 34) { tick = 0; sfx('saege'); dust(x, BY + BH * Math.min(1, trav / NEED)); }
       cut.style.height = Math.min(1, trav / NEED) * BH + 'px';
       if (trav >= NEED) { fin = true; good(); sw.classList.add('off'); if (pb) pb.classList.add('off'); ask(T.w3ok); step(4); V.after(me, 2600, () => { if (rl) { rl.remove(); rl = null; } V.st.querySelectorAll('.op-cut,.op-line,.op-saw').forEach((e) => e.remove()); if (pb) { pb.remove(); pb = null; } bd.style.left = AX + 'px'; V.later(me, 900, sand); }); }
     } });
@@ -143,7 +143,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     drag(bl, { can: () => !fin, start: () => { x1 = bl.cx; y1 = bl.by; }, move: (dx, dy) => {
       if (fin) return; const nx = clamp(x1 + dx, 50, 974), ny = clamp(y1 + dy, 200, 750), d = Math.hypot(nx - bl.cx, ny - bl.by); if (!d) return; FK.move(bl, nx, ny); const cx = nx, cy = ny - bl.h / 2; tick += d;
       E.forEach((e) => { const q = e.q; if (e.r > 0 && cx > q[0] - 44 && cx < q[0] + q[2] + 44 && cy > q[1] - 44 && cy < q[1] + q[3] + 44) { e.r = Math.max(0, e.r - d / 230); e.style.opacity = e.r; if (!e.r) bell(700, 0.02, 0.12); if (tick > 30) dust(cx, cy + 10); } });
-      if (tick > 30) { tick = 0; tone(420 + Math.random() * 120, 0.05, 'sawtooth', 0.012); }
+      if (tick > 30) { tick = 0; sfx('schleifen'); }
       if (E.every((e) => !e.r)) { fin = true; good(); ask(T.w4ok); step(5); bl.style.opacity = 0; V.after(me, 2600, () => { bl.remove(); E.forEach((e) => e.remove()); holes(); }); }
     } });
   }
@@ -162,7 +162,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
       drag(ring, { can: () => !fin, start: (p) => { a0 = Math.atan2(p.y - ccy, p.x - ccx); }, move: (dx, dy, p) => {
         if (fin || Math.hypot(p.x - ccx, p.y - ccy) < 22) return; const a = Math.atan2(p.y - ccy, p.x - ccx); let d = a - a0; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; a0 = a;
         tot += Math.abs(d); ang += d; tick += Math.abs(d); const c = Math.cos(ang); dr.style.transform = `scaleX(${(c < 0 ? -1 : 1) * (0.35 + 0.65 * Math.abs(c))})`; ring.firstChild.style.transform = `rotate(${ang}rad)`;
-        if (tick > 0.9) { tick = 0; tone(250 + Math.random() * 40, 0.04, 'square', 0.014); dust(cx, cy); }
+        if (tick > 0.9) { tick = 0; sfxHalt('bohr', 'bohrer1', { n: 420 }); dust(cx, cy); }
         if (tot >= NEED) { fin = true; bell(660, 0.03, 0.25); hole(cx, cy); V.st.querySelectorAll('.op-x').forEach((x) => { if (Math.abs(parseFloat(x.style.top) - cy) < 2) x.remove(); }); ring.remove(); dr.remove(); if (k === 0) drill(1); else { good(); ask(T.w5ok); step(6); V.after(me, 2800, () => scene(schopfRope)); } }
       } });
     }
@@ -186,7 +186,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     drag(end, { can: () => !busy, start: () => { x1 = ex; y1 = ey; }, move: (dx, dy) => put(clamp(x1 + dx, 70, 960), clamp(y1 + dy, 110, 750)), end: () => {
       if (busy) return; const tx = RX[k];
       if (ey < PY - 26 && Math.abs(ex - tx) < 84) {
-        tone(520, 0.2, 'sine', 0.04); glide(tx, SEATY - 30, 620, tx, () => { bell(600 + k * 80, 0.03, 0.2); hang(tx); marks[k].remove(); k++;
+        sfx('schaukel', { v: 0.7 }); glide(tx, SEATY - 30, 620, tx, () => { bell(600 + k * 80, 0.03, 0.2); hang(tx); marks[k].remove(); k++;
           if (k < 2) { home(); marks[1].classList.add('on'); ask(T.w7b); } else { end.remove(); sv.remove(); good(); step(8); V.later(me, 900, () => { clear(); treeKnots(); }); } });
         return;
       }
@@ -205,12 +205,12 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
   // Schritt 8: Knoten festziehen (jeden Knoten nach unten ziehen)
   function treeKnots() {
     tree(); const g = swing(false); let n = 0; ask(T.w8);
-    g.kn.forEach((k) => { let y = 0, fin = false; drag(k, { can: () => !fin, move: (dx, dy) => { if (fin) return; y = clamp(dy, 0, 54); k.style.translate = `0 ${y}px`; if (y >= 50) { fin = true; k.style.translate = ''; k.src = 'img/op_knoten2.webp'; k.classList.add('t'); k.classList.remove('tap'); k.style.top = SEATY + 42 + 'px'; g.rp[g.kn.indexOf(k)].style.height = SEATY - PY + 34 + 'px'; bell(540 + n * 90, 0.03, 0.2); tone(180, 0.08, 'triangle', 0.05); n++; if (n === 2) { good(); ask(T.w8ok); step(9); V.after(me, 2600, () => { clear(); treeTest(); }); } } }, end: () => { if (!fin) k.style.translate = ''; } }); });
+    g.kn.forEach((k) => { let y = 0, fin = false; drag(k, { can: () => !fin, move: (dx, dy) => { if (fin) return; y = clamp(dy, 0, 54); k.style.translate = `0 ${y}px`; if (y >= 50) { fin = true; k.style.translate = ''; k.src = 'img/op_knoten2.webp'; k.classList.add('t'); k.classList.remove('tap'); k.style.top = SEATY + 42 + 'px'; g.rp[g.kn.indexOf(k)].style.height = SEATY - PY + 34 + 'px'; sfx('hammer'); sfx('hammer', { w: 0.3 }); n++; if (n === 2) { good(); ask(T.w8ok); step(9); V.after(me, 2600, () => { clear(); treeTest(); }); } } }, end: () => { if (!fin) k.style.translate = ''; } }); });
   }
   // Schritt 9: Opa probiert zuerst
   function treeTest() {
     tree(); const g = swing(true), m = me; ask(T.w9); let sit = null;
-    V.later(me, 1500, () => { if (MAN[OPAS()]) { opa.style.opacity = 0; sit = FK.img(g, OPAS(), PX, SEATY + 168, 196); sit.classList.add('op-rider'); } g.classList.add('test'); [0.4, 1.9, 3.4].forEach((d) => { tone(110, 0.25, 'triangle', 0.035, d); tone(98, 0.25, 'triangle', 0.035, d + 0.75); }); });
+    V.later(me, 1500, () => { if (MAN[OPAS()]) { opa.style.opacity = 0; sit = FK.img(g, OPAS(), PX, SEATY + 168, 196); sit.classList.add('op-rider'); } g.classList.add('test'); [0.4, 1.9, 3.4].forEach((d) => { sfx('schaukel', { w: d }); sfx('schaukel', { w: d + 0.75 }); }); });
     V.later(me, 6400, () => { g.classList.remove('test'); if (sit) sit.remove(); opa.style.opacity = 1; good(); ask(T.w9ok); step(10); if (!Array.isArray(TN.mem)) TN.mem = []; if (!TN.mem.some((x) => x.k === 'swing')) TN.mem.push({ k: 'swing', d: (TN.day && TN.day.n) || 1, w: WINTER ? 1 : 0 }); tnSave(); V.after(m, 2800, () => { clear(); treeDone(true); }); });
   }
   // fertig: sie schaukelt (jeder Tipp gibt Schwung). Beim ersten Mal macht Opa ein Foto für das Erinnerungsbuch.
@@ -229,8 +229,8 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     poseSwing(true); G.sy = G.y; g.appendChild(girl); riding = true;
     const hh = parseFloat(gi.w_sit.style.height) || 300; G.sit = { sx: PX, sy: SEATY + FH * 0.385, ss: FH / hh, sf: 1 };
     const z = $('div', 'fv-zone', V.st); z.style.cssText = `left:${PX - 130}px;top:360px;width:260px;height:390px`;
-    z.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!V.live(m)) return; amp = Math.min(21, amp + 5.5); n++; tone(392 + Math.min(n, 6) * 30, 0.14, 'sine', 0.035);
-      if (first && n === 3 && !shot) { shot = true; ask(T.w12); V.later(m, 1700, () => { const f = $('i', 'op-flash', V.v); tone(1400, 0.03, 'square', 0.03); tone(900, 0.05, 'square', 0.03, 0.06); setTimeout(() => f.remove(), 700); V.later(m, 3200, () => ask(T.w11)); }); } });
+    z.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!V.live(m)) return; amp = Math.min(21, amp + 5.5); n++; sfx('schaukel');
+      if (first && n === 3 && !shot) { shot = true; ask(T.w12); V.later(m, 1700, () => { const f = $('i', 'op-flash', V.v); sfx('kamera'); setTimeout(() => f.remove(), 700); V.later(m, 3200, () => ask(T.w11)); }); } });
     V.say(T.w10);
     (function tick(now) { if (!V.live(m) || !riding) return; if (!last) last = now; const dt = Math.min(0.05, (now - last) / 1000); last = now; ph += dt * 2.5; amp = Math.max(0, amp - dt * 1.3); g.style.transform = `rotate(${(amp * Math.sin(ph)).toFixed(2)}deg)`; requestAnimationFrame(tick); })(0);
   }

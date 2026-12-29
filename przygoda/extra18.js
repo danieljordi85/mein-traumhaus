@@ -5,7 +5,7 @@ const seBtn = $('div', '', stage); seBtn.id = 'seasonbtn'; seBtn.innerHTML = (WI
 /* Knopf ohne das Pfeil-Zeichen (Daniel 10.12.). Der Kommentar stand vorher mitten in der Zeile und schaltete das Antippen ab (Blindtest Runde 1, A1). */
 ACT.season = () => {
   if (G.use || G.sit || G.busy) return; try { localStorage.setItem('thpa_season', WINTER ? 's' : 'w'); } catch (_) {}
-  tone(880, 0.12, 'sine', 0.09); tone(1320, 0.2, 'sine', 0.08, 0.1); lgToast(WINTER ? 'Nadchodzi lato!' : 'Nadchodzi zima!', 1500);
+  sfx('zauber'); lgToast(WINTER ? 'Nadchodzi lato!' : 'Nadchodzi zima!', 1500);
   const f = $('div', 'sefade', stage); f.textContent = WINTER ? '🌻' : '❄️'; requestAnimationFrame(() => f.classList.add('on')); setTimeout(() => location.reload(), 900);
 };
 if (WINTER) {
@@ -25,7 +25,7 @@ if (WINTER) {
   const pause = (n, msg, ic) => { const d = (SPR[n] || [])[0]; if (!d) return; d.dataset.act = 'wint'; d.dataset.msg = msg; d.dataset.ic = ic; };
   pause('pool', 'Basen zamarzł. Latem znów będziesz mogła się kąpać.', '🧊'); pause('lounger', 'Brr! Na leżaku leży śnieg.', '❄️');
   pause('bbq', 'Grill ma zimową przerwę.', '❄️'); pause('flowerbed', 'Kwiaty śpią pod śniegiem.', '🌱');
-  ACT.wint = (x, el) => walkTo(x - 150, 700, () => { G.face = 1; lgToast(el.dataset.msg, 3600); fx(el.dataset.ic, x, WALL - 160, 0, 3); tone(1320, 0.2, 'sine', 0.07); tone(990, 0.3, 'sine', 0.06, 0.15); });
+  ACT.wint = (x, el) => walkTo(x - 150, 700, () => { G.face = 1; lgToast(el.dataset.msg, 3600); fx(el.dataset.ic, x, WALL - 160, 0, 3); if (!sfxEmo(el.dataset.ic)) sfx('schneeball'); });
   if (SPR.picnic) SPR.picnic.forEach((d) => { d.style.display = 'none'; });            // kein Picknick im Schnee
   document.querySelectorAll('.nfly').forEach((e) => { e.style.display = 'none'; });     // keine Glühwürmchen
   // Papa steht im Winter nicht am Grill, sondern in der Küche (er trägt ja die Schürze); nachts bleibt er dort

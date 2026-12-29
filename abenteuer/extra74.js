@@ -126,7 +126,7 @@
   const lade = wearView('aslv', 'as_lade', LD.map((n, i) => ['dek', n, LX[i % 4], LY[i >> 2] + 60, 132, 120]), T('Such dir Schmuck und Hüte aus!', 'Wybierz ozdoby i nakrycia głowy!'));
   { const e = $('div', 'as-it as-weg', lade.v.querySelector('.as-its')); e.style.cssText = `left:${LX[3] - 50}px;top:${LY[2] - 50}px;width:100px;height:100px`; e.innerHTML = `<b>↺</b><small>${T('Alles weg', 'Zdejmij')}</small>`;
     V.tap(e, () => { MK_DECO.forEach(([m]) => { const n = m.slice(3); if (n !== 'earrings' && n !== 'stars' && has(n)) deco(n, false); }); tone(660, 0.14, 'sine', 0.08); lade.start(); }); }
-  ACT.aslade = (x) => walkTo(x, 700, () => { if (V.free()) { V.noise(0.25, 0.04, 500); xOpen('aslade', lade.v, x, lade.start); } });
+  ACT.aslade = (x) => walkTo(x, 700, () => { if (V.free()) { sfx('schublade'); xOpen('aslade', lade.v, x, lade.start); } });
 
   /* ===================== Tippflächen im Ankleidezimmer ===================== */
   Array.from(floors[32].querySelectorAll('.tnhot')).forEach((d) => { if ((d.dataset.act === 'outfit' && parseFloat(d.style.left) === 490) || d.dataset.poke === '👠') d.remove(); });
@@ -174,10 +174,10 @@
   let nut = false;
   ACT.aspalm = (x) => walkTo(400, 700, async () => {
     if (nut || !V.free()) return; nut = true; G.face = -1; const n = $('img', 'as-nut', floors[33]); n.src = 'img/as_kokos.webp'; let y = 190, vy = 0, xx = 215, r = 0, k = 0, t = performance.now();
-    V.noise(0.2, 0.03, 2500);
-    await new Promise((ok) => { (function fall(q) { const dt = Math.min(0.04, (q - t) / 1000 || 0.016); t = q; vy += 1500 * dt; y += vy * dt; if (k) xx += 70 * dt; r += (k ? 260 : 60) * dt; if (y > 690 && vy > 0) { y = 690; vy *= -0.42; k++; tone(150, 0.12, 'triangle', 0.14); if (k > 3) return ok(); } n.style.transform = `translate(${xx - 29}px,${y - 60}px) rotate(${r}deg)`; requestAnimationFrame(fall); })(t); });
-    await wait(350); tone(300, 0.08, 'square', 0.05); V.noise(0.12, 0.08, 900); n.remove(); fx('✨', xx, 640, 33, 3); hold('img/as_kokosd.webp', 40, 14000);
-    lgToast(T('Eine Kokosnuss! Mmm, süsse Kokosmilch.', 'Kokos! Mmm, słodkie mleko kokosowe.'), 3000); for (let i = 0; i < 4; i++) setTimeout(() => tone(420 + (i % 2) * 90, 0.1, 'sine', 0.05), 900 + i * 220); nut = false;
+    sfx('blaetter');
+    await new Promise((ok) => { (function fall(q) { const dt = Math.min(0.04, (q - t) / 1000 || 0.016); t = q; vy += 1500 * dt; y += vy * dt; if (k) xx += 70 * dt; r += (k ? 260 : 60) * dt; if (y > 690 && vy > 0) { y = 690; vy *= -0.42; k++; sfx('landen'); if (k > 3) return ok(); } n.style.transform = `translate(${xx - 29}px,${y - 60}px) rotate(${r}deg)`; requestAnimationFrame(fall); })(t); });
+    await wait(350); sfx('nuss'); n.remove(); fx('✨', xx, 640, 33, 3); hold('img/as_kokosd.webp', 40, 14000);
+    lgToast(T('Eine Kokosnuss! Mmm, süsse Kokosmilch.', 'Kokos! Mmm, słodkie mleko kokosowe.'), 3000); sfx('trinken', { w: 0.9 }); nut = false;
   });
   let cupT = 0;                                                              /* etwas in der Hand (Kokosnuss, Muffin, Blume ...): window.__as.hold(bild, breite, ms, griff) */
   const hold = (src, w, ms, g) => { cup.src = src; cup.style.width = w + 'px'; cup.g = g || 20; cup.f = G.f; cupT = Date.now() + ms; };
@@ -203,11 +203,11 @@
     async function grab(h) {
       if (busy || XO !== 'askl' || +h.dataset.r !== row) return;
       if (!h.ok) { tone(220, 0.16, 'square', 0.05); V.wig(h, 'as-no', 500); const x = $('div', 'as-x', wall); x.textContent = '✗'; x.style.left = h.X - 24 + 'px'; x.style.top = h.Y - 34 + 'px'; setTimeout(() => x.remove(), 800); return; }
-      busy = true; h.classList.remove('now'); h.classList.add('got'); V.chime(523 + row * 60); put(h.X, h.Y, h.X < 380, 480); await wait(520); busy = false; row++; if (XO === 'askl') ask();
+      busy = true; h.classList.remove('now'); h.classList.add('got'); sfx('leiter'); V.chime(523 + row * 60); put(h.X, h.Y, h.X < 380, 480); await wait(520); busy = false; row++; if (XO === 'askl') ask();
     }
     V.tap(bell, async () => {
-      if (busy || row < ROWS || XO !== 'askl') { V.chime(1319); return; } busy = true; bell.classList.remove('go'); bell.classList.add('ring'); msg.textContent = T('Du bist ganz oben! Bravo, Kletterkönigin!', 'Jesteś na samej górze! Brawo, królowo wspinaczki!');
-      for (let i = 0; i < 4; i++) { V.chime(1568, i * 0.32); V.chime(2093, i * 0.32 + 0.16); } V.clap(18); for (let i = 0; i < 14; i++) setTimeout(() => { const s = $('div', 'cfx', v); s.textContent = ['✨', '⭐', '💖'][i % 3]; s.style.left = 260 + Math.random() * 480 + 'px'; s.style.top = 120 + Math.random() * 360 + 'px'; setTimeout(() => s.remove(), 1000); }, i * 110);
+      if (busy || row < ROWS || XO !== 'askl') { sfx('ladenklingel'); return; } busy = true; bell.classList.remove('go'); bell.classList.add('ring'); msg.textContent = T('Du bist ganz oben! Bravo, Kletterkönigin!', 'Jesteś na samej górze! Brawo, królowo wspinaczki!');
+      sfx('schulglocke'); V.clap(18); for (let i = 0; i < 14; i++) setTimeout(() => { const s = $('div', 'cfx', v); s.textContent = ['✨', '⭐', '💖'][i % 3]; s.style.left = 260 + Math.random() * 480 + 'px'; s.style.top = 120 + Math.random() * 360 + 'px'; setTimeout(() => s.remove(), 1000); }, i * 110);
       await wait(2300); if (XO !== 'askl') return; girlK.style.transition = 'transform 1.6s cubic-bezier(.4,0,.6,1)'; girlK.style.transform = `translate(${380 - KWa / 2}px,${1058 - KH}px)`; wall.style.transition = 'transform 1.6s cubic-bezier(.4,0,.6,1)'; cam(1100); await wait(1750); if (XO !== 'askl') return; closeX(); V.star('asklet', T('Du hast die Glocke geläutet!', 'Zadzwoniłaś dzwonkiem na szczycie!'));
     });
     ACT.asklet = (x) => walkTo(x, 690, () => { if (V.free()) xOpen('askl', v, x, start); });
@@ -239,7 +239,7 @@
     }
     function fin() { svg.classList.add('fin'); sts.querySelectorAll('.next').forEach((s) => s.classList.remove('next')); msg.textContent = SB[I].n; nmE.textContent = SB[I].t; nmE.classList.add('on'); [784, 988, 1175, 1568].forEach((f, k) => V.chime(f, 0.2 + k * 0.13)); done++; setTimeout(() => { if (XO === 'asstern') nx.style.display = 'flex'; }, 900); if (done === 3) V.star('asstern', T('Drei Sternbilder gefunden!', 'Trzy gwiazdozbiory znalezione!')); }
     V.tap(nx, () => { I = (I + 1) % SB.length; begin(); });
-    ACT.asstern = (x) => walkTo(x, 690, () => { if (V.free()) { tone(330, 0.12, 'triangle', 0.08); tone(262, 0.2, 'triangle', 0.08, 0.12); xOpen('asstern', v, x, () => { done = 0; begin(); }); } });
+    ACT.asstern = (x) => walkTo(x, 690, () => { if (V.free()) { sfx('leiter', { v: 0.6 }); xOpen('asstern', v, x, () => { done = 0; begin(); }); } });
     drop(33, '🔭'); V.hot(33, P4 + 880, 260, 180, 330, 'asstern', P4 + 960);
   }
 

@@ -21,7 +21,7 @@ function lgOver(d, base, name, cls) {
 const tvDark = $('div', 'tvdark', tv); let tvOff = false;
 function tvSet(off) { tvOff = off; tvDark.style.opacity = off ? 1 : 0; }
 function lampSet(on) { lampOn = on; lampGlow.style.opacity = on ? 1 : 0; }
-{ const tv0 = ACT.tv; ACT.tv = (x) => (tvOff ? walkTo(x + 230, 690, () => { tvSet(false); tone(880, 0.08, 'square', 0.05); }) : tv0(x)); }
+{ const tv0 = ACT.tv; ACT.tv = (x) => (tvOff ? walkTo(x + 230, 690, () => { tvSet(false); sfx('fernseher'); }) : tv0(x)); }
 
 // 2 Familie schläft in der Nacht
 const NZ = {
@@ -83,7 +83,7 @@ const BWX = 5430, bowl = sp(0, 'bowls', BWX, WALL + 96, 62, { act: 'bowl' }), bo
 const dEat = $('img', 'dalt e', dog); dEat.src = 'img/dog_eat.webp'; dEat.style.cssText = `width:215px;height:${215 * MAN.dog_eat.h / MAN.dog_eat.w}px;margin-left:-107px`;
 let BW = 0, bwStar = false;
 ACT.bowl = (x) => { if (BW) return; walkTo(x + 120, 716, () => {
-  if (BW) return; BW = 1; G.face = -1; bowl.classList.add('full'); tone(700, 0.1, 'sine', 0.07); tone(500, 0.15, 'sine', 0.07, 0.1); bark();
+  if (BW) return; BW = 1; G.face = -1; bowl.classList.add('full'); sfx('muenzen', { v: 0 }); sfx('futter'); bark();
   if (dog.style.opacity === '0') { BW = 0; setTimeout(() => bowl.classList.remove('full'), 4000); return; }
 }); };
 setInterval(() => {
@@ -92,7 +92,7 @@ setInterval(() => {
   if (BW === 1) { D.goal = { x: BWX - 108, y: WALL + 104 }; if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 12 || (!D.mov && Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 62)) { BW = 2; bowl.t = 0; } }
   else if (BW === 2) {
     D.goal = { x: D.x, y: D.y }; D.face = 1; dog.classList.add('deat'); bowl.t++;
-    if (bowl.t % 3 === 0) tone(180 + Math.random() * 60, 0.05, 'square', 0.03);
+    if (bowl.t === 1) sfx('napf');
     if (bowl.t > 26) {
       BW = 0; dog.classList.remove('deat'); bowl.classList.remove('full'); D.goal = null; D.hop = 1; bark(); fx('💗', D.x, D.y - 190, 0, 3);
       if (typeof jobPay === 'function' ? jobPay('dog') : !bwStar) { bwStar = true; lgStar(); lgToast('Piesek jest najedzony i szczęśliwy! +1 ⭐'); } else lgToast('Piesek jest najedzony i szczęśliwy!');
@@ -103,7 +103,7 @@ setInterval(() => {
 // 5 Hände waschen nach der Toilette
 let washNeed = false, lgUse = null; const sinkEl = SPR.sink_bath[0];
 { const t0 = ACT.teeth; ACT.teeth = (x) => (washNeed ? walkTo(x + 150, 700, () => {
-  washNeed = false; sinkEl.classList.remove('lgpulse'); G.face = -1; fx('🫧', x, WALL - 250, G.f, 4); tone(900, 0.15, 'sine', 0.05); tone(1100, 0.15, 'sine', 0.05, 0.2);
+  washNeed = false; sinkEl.classList.remove('lgpulse'); G.face = -1; fx('🫧', x, WALL - 250, G.f, 4); sfx('haende');
   setTimeout(() => { if (typeof jobPay !== 'function' || jobPay('hands')) { lgStar(); lgToast('Czyste rączki! Super! +1 ⭐'); } else lgToast('Czyste rączki! Super!'); }, 900);
 }) : t0(x)); }
 

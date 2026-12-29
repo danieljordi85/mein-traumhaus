@@ -35,7 +35,7 @@ Object.keys(MK).forEach((k) => {
   const [ic, , opts] = MK[k], row = $('div', 'mk-row', mkv.querySelector('.mk-panel')); $('div', 'mk-ic', row).textContent = ic;
   [['', '#fff']].concat(opts).forEach((o, i) => {
     const b = $('div', 'mk-sw' + ((MKS[k] || 0) === i ? ' sel' : ''), row); b.style.background = o[1]; if (!i) b.textContent = '🚫';
-    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); row.querySelectorAll('.mk-sw').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); if (k === 'hair' && typeof hsPick === 'function') hsPick(i); else MKS[k] = i; tone(880 + i * 40, 0.12, 'sine', 0.09); mkApply(); mkSpark(); });
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); row.querySelectorAll('.mk-sw').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); if (k === 'hair' && typeof hsPick === 'function') hsPick(i); else MKS[k] = i; sfx('pinsel'); mkApply(); mkSpark(); });
   });
 });
 {
@@ -46,12 +46,12 @@ Object.keys(MK).forEach((k) => {
     b.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); const on = !MKS.deco[n];
       if (on && grp) MK_DECO.forEach(([m, , g]) => { if (g === grp) { MKS.deco[m] = false; if (btn[m]) btn[m].classList.remove('sel'); } });
-      MKS.deco[n] = on; b.classList.toggle('sel', on); tone(on ? 1175 : 660, 0.12, 'sine', 0.09); mkApply(); if (on) mkSpark();
+      MKS.deco[n] = on; b.classList.toggle('sel', on); sfx('puzzle'); mkApply(); if (on) mkSpark();
     });
   });
 }
 mkv.querySelector('.mk-photo').addEventListener('pointerdown', (e) => {
-  e.stopPropagation(); const fl = mkv.querySelector('.mk-flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); tone(1800, 0.05, 'square', 0.06); tone(1200, 0.08, 'square', 0.05, 0.07);
+  e.stopPropagation(); const fl = mkv.querySelector('.mk-flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); sfx('kamera');
   if (!mkDone && (MKS.hair || MKS.lips || MKS.eyes || MKS.blush || Object.values(MKS.deco).some(Boolean))) { mkDone = true; doneCount++; }   // fürs Sticker-Album und die Wünsche (kein Stern, kein Klang)
 });
 // kleines Bild oben links: so sieht sie gerade aus
@@ -138,13 +138,13 @@ function aqStart() {
   }, 33);
 }
 function aqAte(f) {
-  AQ.fed++; tone(900 + AQ.fed * 60, 0.12, 'sine', 0.1); const h = $('div', 'cfx', aqv); h.textContent = '💗'; h.style.left = f.x + 60 + 'px'; h.style.top = f.y + 110 + 'px'; setTimeout(() => h.remove(), 1000);
+  AQ.fed++; sfx('plopp'); tone(700 + AQ.fed * 50, 0.12, 'sine', 0.05); const h = $('div', 'cfx', aqv); h.textContent = '💗'; h.style.left = f.x + 60 + 'px'; h.style.top = f.y + 110 + 'px'; setTimeout(() => h.remove(), 1000);
   const msg = aqv.querySelector('.aq-msg');
   if (AQ.done) return; if (AQ.fed < AQ.goal) { msg.textContent = `${AQ.fed} z ${AQ.goal}`; return; }
   AQ.done = true; msg.textContent = 'Rybki są najedzone! ⭐⭐'; addStars(2, aqv, aqv.querySelector('.xv-stars'));
 }
 aqTank.addEventListener('pointerdown', (e) => {
-  e.stopPropagation(); if (!AQ) return; const p = pt(e), x = Math.max(20, Math.min(860, p.x - 62 - 10)), el = $('div', 'aq-food', aqTank); AQ.food.push({ el, x, y: 0 }); tone(500, 0.06, 'triangle', 0.06);
+  e.stopPropagation(); if (!AQ) return; const p = pt(e), x = Math.max(20, Math.min(860, p.x - 62 - 10)), el = $('div', 'aq-food', aqTank); AQ.food.push({ el, x, y: 0 }); sfx('plopp', { v: 0.6 });
 });
 ACT.fish = (x) => walkTo(x - 150, 700, () => xOpen('aqua', aqv, x, aqStart));
 window.__x2 = { mks: () => MKS, dr: () => DR, aq: () => AQ };

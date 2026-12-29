@@ -268,7 +268,7 @@
     const show = (b) => {
       dim.src = 'img/' + b[1] + '.webp'; dim.style.display = ''; nd.style.rotate = -120 + b[2] / 70 * 240 + 'deg'; num.textContent = b[2]; nam.textContent = b[0] + ': ' + b[2] + ' Kilo'; pop(dial);
       const f = b[2] / KG0; gw.className = 'pl-gw'; void gw.offsetWidth; gw.style.setProperty('--j', (f < 0.3 ? 150 : f < 0.6 ? 80 : 26) + 'px'); gw.classList.add(f < 0.97 ? 'jump' : f > 2 ? 'sink2' : f > 1.03 ? 'sink' : 'still');
-      if (f < 0.97) bell(700, 0.03, 0.3); else if (f > 1.03) tone(f > 2 ? 90 : 130, 0.4, 'sine', 0.07);
+      sfx(f < 0.97 ? 'hopp' : 'landen');
       seen[b[0]] = 1; const n = Object.keys(seen).length; WV.say(T[b[3] || (f < 1 ? 'w_l' : 'w_s')]);
       if (n >= 4 && !told) { told = true; WV.after(me, 2600, () => { WV.say(T.w9); PLX.done('waage'); }); }
     };
@@ -297,7 +297,7 @@
         if (n > 0) { RV.later(me, 520, next); return; }
         RV.later(me, 500, () => {
           RV.padOff(); cd.classList.add('go'); RV.say(T.r3); PLX.done('rakete');
-          tone(70, 3.2, 'sawtooth', 0.05); tone(55, 3.4, 'triangle', 0.06); tone(140, 2.6, 'sawtooth', 0.02, 0.4);
+          sfx('rakete');
           smoke.classList.add('on'); flame.classList.add('on'); rk.classList.add('shake');
           RV.later(me, 900, () => { rk.classList.remove('shake'); rk.classList.add('fly'); flame.classList.add('fly'); });
         });
@@ -322,7 +322,7 @@
     const me = KV.reset(), st = KV.st;
     const sky = $('div', 'pl-sky', st), rot = $('div', 'rot', sky); rot.style.backgroundImage = 'url(img/pl_himmel.jpg)';
     const f1 = FK.img(sky, 'pl_f_wagen', 250, 300, 300, 'pl-kf'), f2 = FK.img(sky, 'pl_f_orion', 770, 400, 150, 'pl-kf');
-    sky.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KV.live(me)) return; const p = KV.pt(e), s = $('div', 'pl-shoot', st); s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; bell(1200, 0.015, 0.5); setTimeout(() => s.remove(), 1300); });
+    sky.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KV.live(me)) return; const p = KV.pt(e), s = $('div', 'pl-shoot', st); s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; sfx('zauber', { v: 0.7 }); setTimeout(() => s.remove(), 1300); });
     const seq = [['k1', 0], ['k2', 1], ['k3', 0], ['k4', 0], ['k5', 2], ['k6', 3], ['k7', 0]];
     const end = () => {
       sky.classList.add('dim'); PLX.done('kuppel');

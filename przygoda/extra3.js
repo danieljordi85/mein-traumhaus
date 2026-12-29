@@ -15,7 +15,7 @@ function toRub(e) {
   TO.teeth.forEach((o) => {
     if (o.dirt <= 0) return; const r = o.t.getBoundingClientRect(), x0 = (r.left - s.left) / sc, y0 = (r.top - s.top) / sc, w = r.width / sc, h = r.height / sc;
     if (p.x < x0 || p.x > x0 + w || p.y < y0 || p.y > y0 + h) return;
-    o.dirt -= 0.09; o.d.style.opacity = Math.max(0, o.dirt);
+    sfxHalt('teeth', 'schrubben', { v: 0.8 }); o.dirt -= 0.09; o.d.style.opacity = Math.max(0, o.dirt);
     if (Math.random() < 0.3) { const b = $('div', 'to-foam', tov); b.style.left = p.x + (Math.random() * 40 - 20) + 'px'; b.style.top = p.y + (Math.random() * 30 - 15) + 'px'; setTimeout(() => b.remove(), 700); }
     if (o.dirt <= 0) { o.t.classList.add('shine'); TO.clean++; tone(1000 + TO.clean * 50, 0.1, 'sine', 0.08); tov.querySelector('.to-msg').textContent = TO.clean + ' z 14 ząbków. Myj dalej!'; }
   });
@@ -39,7 +39,7 @@ function waDraw() {
   const box = wav.querySelector('.wa-in'); box.innerHTML = '';
   WA.inn.forEach((s, k) => {
     const m = $('div', 'wa-shirt mini', box); m.style.setProperty('--c', s.col[2]); m.style.left = WA_POS[k % 8][0] + '%'; m.style.top = WA_POS[k % 8][1] + '%';
-    m.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!WA || WA.busy) return; WA.inn.splice(WA.inn.indexOf(s), 1); s.classList.remove('gone'); tone(520, 0.1, 'sine', 0.06); waDraw(); });
+    m.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!WA || WA.busy) return; WA.inn.splice(WA.inn.indexOf(s), 1); s.classList.remove('gone'); sfx('stoff'); waDraw(); });
   });
   wav.querySelector('.wa-go').classList.toggle('on', WA.inn.length > 0);
 }
@@ -52,7 +52,7 @@ function waStart() {
     const s = $('div', 'wa-shirt', pile); s.style.setProperty('--c', c[2]); s.col = c;
     s.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); if (!WA || WA.busy || s.classList.contains('gone')) return;
-      s.classList.add('gone'); WA.inn.push(s); tone(784, 0.12, 'sine', 0.08); waDraw();
+      s.classList.add('gone'); WA.inn.push(s); sfx('stoff'); waDraw();
     });
   });
   waDraw();
@@ -65,7 +65,7 @@ wav.querySelector('.wa-go').addEventListener('pointerdown', (e) => {
     waHint(`Są tu też inne kolory. Tylko <b>${WA.target[1]}</b>!`); return;
   }
   if (WA.inn.length < WA.n) { go.classList.remove('no'); void go.offsetWidth; go.classList.add('no'); waHint(`Jeszcze nie wszystkie <b>${WA.target[1]}</b> koszulki są w pralce.`); return; }
-  const me = WA; WA.busy = true; go.classList.remove('on'); wav.classList.add('washing'); wav.querySelector('.wa-msg').textContent = 'Pralka pierze …'; tone(120, 2.2, 'sawtooth', 0.02);
+  const me = WA; WA.busy = true; go.classList.remove('on'); wav.classList.add('washing'); wav.querySelector('.wa-msg').textContent = 'Pralka pierze …'; sfxLoop('waschmaschine', { m: 2.4 });
   setTimeout(() => { if (WA !== me) return; wav.classList.remove('washing'); wav.querySelector('.wa-msg').textContent = 'Wszystko czyste! ⭐⭐'; addStars(2, wav, wav.querySelector('.xv-stars')); setTimeout(() => { if (WA === me && XO === 'wash') waStart(); }, 3000); }, 2500);
 });
 ACT.wash = (x) => walkTo(x - 160, 700, () => xOpen('wash', wav, x, waStart));

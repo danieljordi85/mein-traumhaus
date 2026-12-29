@@ -89,7 +89,7 @@ SH.forEach((p, id) => {
   c.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     if (shCount() >= 14) { ldv.querySelector('.ldv-title').textContent = 'Twój koszyk jest pełny!'; tone(220, 0.2, 'triangle', 0.08); return; }
-    SS.bk[id] = (SS.bk[id] || 0) + 1; tnSave(); tone(660 + rnd(4) * 60, 0.12, 'sine', 0.1);
+    SS.bk[id] = (SS.bk[id] || 0) + 1; tnSave(); sfx('korb');
     c.classList.remove('pick'); void c.offsetWidth; c.classList.add('pick'); shBar(id);
   });
 });
@@ -98,7 +98,7 @@ function shBar(pop) {
   Object.keys(SS.bk).forEach((id) => {
     if (!SS.bk[id]) return;
     const b = $('div', 'ldv-it' + (+id === pop ? ' pop' : ''), shItems); b.innerHTML = `<img src="img/sh_${id}.webp"><i>${SS.bk[id]}</i>`;
-    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); SS.bk[id]--; if (!SS.bk[id]) delete SS.bk[id]; tnSave(); tone(330, 0.12, 'triangle', 0.08); shBar(); });
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); SS.bk[id]--; if (!SS.bk[id]) delete SS.bk[id]; tnSave(); sfx('korb', { v: 0.7 }); shBar(); });
   });
   if (!shCount()) shItems.innerHTML = '<span class="ldv-empty">Koszyk jest pusty. Dotknij czegoś u góry.</span>';
 }
@@ -116,11 +116,11 @@ const kaQ = (s) => kav.querySelector(s), KA_M = [1, 2, 5, 10, 20];
 let KA = null;
 KA_M.forEach((m) => {
   const b = $('div', 'ka-m m' + m, kaQ('.ka-purse')); b.innerHTML = m + '<small>zł</small>';
-  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KA || KA.ph !== 1 || KA.on.length >= 7) return; KA.on.push(m); tone(1200 + m * 20, 0.08, 'triangle', 0.09); kaTray(); });
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KA || KA.ph !== 1 || KA.on.length >= 7) return; KA.on.push(m); sfx('muenze'); kaTray(); });
 });
 function kaTray() {
   const o = kaQ('.ka-on'); o.innerHTML = '';
-  KA.on.forEach((m, i) => { const b = $('div', 'ka-m m' + m, o); b.innerHTML = m + '<small>zł</small>'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (KA.ph !== 1) return; KA.on.splice(i, 1); tone(500, 0.08, 'triangle', 0.08); kaTray(); }); });
+  KA.on.forEach((m, i) => { const b = $('div', 'ka-m m' + m, o); b.innerHTML = m + '<small>zł</small>'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (KA.ph !== 1) return; KA.on.splice(i, 1); sfx('muenze', { v: 0.7 }); kaTray(); }); });
   kaQ('.ka-sum').textContent = KA.miss >= 2 ? '= ' + KA.on.reduce((a, b) => a + b, 0) + ' zł' : '';
 }
 kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
@@ -130,7 +130,7 @@ kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
     KA.miss++; kaQ('.ka-say').textContent = !s ? 'Połóż pieniądze na talerzyku. To kosztuje ' + KA.tot + ' zł.' : s < KA.tot ? 'To jeszcze za mało. To kosztuje ' + KA.tot + ' zł.' : 'To za dużo. Zabierz trochę. To kosztuje ' + KA.tot + ' zł.';
     const t = kaQ('.ka-tray'); t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); tone(220, 0.2, 'triangle', 0.08); kaTray(); return;
   }
-  KA.ph = 2; calmTone();
+  KA.ph = 2; sfx('kasse'); calmTone();
   kaQ('.ka-say').textContent = 'Dokładnie tyle! Dziękuję bardzo. Proszę, oto twoja torba. 🛍️'; addStars(3, kav, kav.querySelector('.xv-stars'));
   SS.bag = SS.list; SS.list = null; SS.bk = {}; SS.n++; tnSave();
   const me = KA; setTimeout(() => { if (KA !== me || XO !== 'kasse') return; closeX(); setTimeout(() => { shSay('Zanieś wszystko ostrożnie do domu. I prosto do lodówki!'); walkTo(1385, 716, () => { G.face = 1; }); }, 700); }, 2600);
@@ -161,7 +161,7 @@ ACT.fridge = (x, el) => {
   walkTo(x + 190, 700, () => {
     G.face = -1; const bag = SS.bag; SS.bag = null; tnSave(); shHud();
     let k = 0; bag.forEach(([id, n]) => { for (let j = 0; j < n; j++) { const d = k++ * 260;
-      setTimeout(() => { const im = $('img', 'sh-fly', floors[0]); im.src = 'img/sh_' + id + '.webp'; im.style.left = G.x - 40 + 'px'; im.style.top = G.y - 190 + 'px'; tone(700 + k * 30, 0.1, 'sine', 0.08);
+      setTimeout(() => { const im = $('img', 'sh-fly', floors[0]); im.src = 'img/sh_' + id + '.webp'; im.style.left = G.x - 40 + 'px'; im.style.top = G.y - 190 + 'px'; sfx('korb', { v: 0.8 });
         requestAnimationFrame(() => requestAnimationFrame(() => { im.style.left = x - 30 + 'px'; im.style.top = WALL - 250 + 'px'; im.style.transform = 'scale(.45)'; im.style.opacity = 0.2; })); setTimeout(() => im.remove(), 750); }, d); } });
     setTimeout(() => {
       lgStar(); lgToast('Wszystko jest w lodówce. Udane zakupy! +1 ⭐', 3600); fx('💗', x, WALL - 300, 0, 4);

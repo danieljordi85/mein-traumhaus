@@ -82,11 +82,11 @@
     if (to !== G.f || g0 !== g1) {
       from.liftOpen.classList.remove('on'); await wait(800);
       const a = lvOf(G.f), z = lvOf(to);
-      if (G.f <= 2 && to <= 2 && !g0 && !g1) { const n = Math.abs(to - G.f); tone(180, 0.9 + n * 0.8, 'sine', 0.06); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800); }
+      if (G.f <= 2 && to <= 2 && !g0 && !g1) { const n = Math.abs(to - G.f); sfxLoop('lift_fahrt', { m: 0.9 + n * 0.8 }); camSpeed = 2.6 / n; camYT = to * PH; await wait(900 + n * 800); }
       else {
         const T = ziel; cq('.vl-cab-nm').textContent = T.ic + ' ' + T.nm; cq('.vl-cab-arrow').textContent = z > a ? '▲' : '▼'; cab.classList.toggle('deep', z < -1 || a < -1); const ready = warm(to);
         const lvs = STOP.map((x) => x.lv).filter((l) => (z > a ? l > a && l <= z : l < a && l >= z)).sort((p, q) => (z > a ? p - q : q - p)), step = Math.max(190, 420 - lvs.length * 24);
-        cab.classList.add('on'); tone(180, 0.6 + lvs.length * step / 1000, 'sine', 0.06); cq('.vl-cab-no').textContent = lab(a); await wait(550);
+        cab.classList.add('on'); sfxLoop('lift_fahrt', { m: 0.6 + lvs.length * step / 1000 }); cq('.vl-cab-no').textContent = lab(a); await wait(550);
         for (const l of lvs) { cq('.vl-cab-no').textContent = lab(l); tone(660, 0.05, 'sine', 0.03); await wait(step); }
         await Promise.race([ready, wait(4000)]);
         camY = camYT = to * PH; camX = Math.max(0, Math.min(maxX(to) - 1024, (g1 ? GLX : liftX(to)) - 512));
@@ -96,7 +96,7 @@
       await wait(250); cab.classList.remove('on'); tuer(to, g1).classList.add('on'); ding(); await wait(260);
     }
     girl.style.opacity = dog.style.opacity = 1; await wait(800);
-    G.scale = 1; G.busy = false; const g2 = imG(), dr = tuer(G.f, g2); walkTo((g2 ? GLX : liftX(G.f)) + (U.is(G.f) ? -40 : 40), 700); setTimeout(() => dr.classList.remove('on'), 900);
+    G.scale = 1; G.busy = false; const g2 = imG(), dr = tuer(G.f, g2); walkTo((g2 ? GLX : liftX(G.f)) + (U.is(G.f) ? -40 : 40), 700); setTimeout(() => dr.classList.remove('on'), 900); { const z = UF.find((a) => a.f === G.f); if (z) U.say('uh:' + z.nm); }
   };
 
   /* ===== Platz merken (eigener Schlüssel: beim Laden kennt extra61.js diese Stockwerke noch nicht) ===== */
@@ -125,20 +125,20 @@
   /* einfache Reaktion: hingehen, etwas passiert (Bild-Zeichen, Klang) */
   U.poke = (f, l, t, w, h, fn, dx, x) => { const n = 'uhp' + (U.poke.n = (U.poke.n || 0) + 1), cx = x === undefined ? l + w / 2 : x; ACT[n] = () => walkTo(cx + (dx || 0), 700, () => { if (!U.is(G.f)) return; if (dx) G.face = dx < 0 ? 1 : -1; fn(cx, t); }); return U.hot(f, l, t, w, h, n, cx); };
   /* viele kleine Reaktionen eines Zimmers: [links, oben, breit, hoch, Zeichen, Töne oder Funktion, Abstand der Figur] */
-  U.viele = (f, base, list) => list.forEach(([l, t, w, h, em, kl, dx]) => U.poke(f, base + l, t, w, h, (x) => { if (em) U.fxs(em, x, t + 10, Math.min(5, em.length + 2)); if (typeof kl === 'function') kl(x); else U.chime(...(kl || [988, 1319])); }, dx || 110));
-  U.klapp = (x) => { tone(210, 0.12, 'triangle', 0.07); U.noise(0.15, 0.03, 600); U.plop(600); };
+  U.viele = (f, base, list) => list.forEach(([l, t, w, h, em, kl, dx]) => U.poke(f, base + l, t, w, h, (x) => { if (em) U.fxs(em, x, t + 10, Math.min(5, em.length + 2)); if (typeof kl === 'function') kl(x); else { const s = em && sfxEmo(em[0]); if (!s || kl) U.chime(...(kl || [988, 1319])); } }, dx || 110));
+  U.klapp = (x) => { sfx(Math.random() < 0.5 ? 'schublade' : 'schrank'); };
   U.seat = (f, l, t, w, h, sx, sy, ss, after) => VL.seat(f, l, t, w, h, sx, sy, ss, after);
   /* Figur frei bewegen (klettern, rutschen, Seilbahn): x = Stockwerk-Punkt, y = Füsse. Der Boden-Punkt G.y bleibt, nur das Bild hebt sich. */
   U.at = (x, y, deg) => { G.x = G.tx = x; const a = (deg || 0) * Math.PI / 180, h = 150 * (G.scale || 1), dx = deg === undefined ? 0 : -h * Math.sin(a), dy = deg === undefined ? 0 : -h * (1 - Math.cos(a)); gin.style.translate = `${dx.toFixed(1)}px ${(y - G.y + dy).toFixed(1)}px`; gin.style.rotate = deg ? deg + 'deg' : ''; };   /* deg: Überschlag um die Körpermitte */
   U.skal = (k) => { if (U.sk0 === undefined) U.sk0 = G.scale || 1; G.scale = U.sk0 * k; };
   { const w0 = window.__walkFix; window.__walkFix = () => { if (w0) w0(); if (U.pose && !G.sit) { pose(U.pose); if (girl.className) girl.className = ''; } }; }
   U.free = () => { U.pose = null; gin.style.translate = ''; gin.style.rotate = ''; gin.style.clipPath = ''; if (U.sk0 !== undefined) { G.scale = U.sk0; U.sk0 = undefined; } };
-  U.climb = async (x0, y0, x1, y1, ms) => { let k = -1; await U.anim(ms, (p) => { const w = Math.floor(p * ms / 150); U.at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); U.pose = p < 1 ? 'w' + w % 8 : null; if (w % 2 === 0 && w !== k) { k = w; tone(300 + p * 260, 0.05, 'triangle', 0.05); } }); };
+  U.climb = async (x0, y0, x1, y1, ms) => { let k = -1; await U.anim(ms, (p) => { const w = Math.floor(p * ms / 150); U.at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); U.pose = p < 1 ? 'w' + w % 8 : null; if (w % 2 === 0 && w !== k) { k = w; sfx('leiter'); } }); };
   /* sitzend bewegen: q = { sx, sy, ss, sf, dataset } wird jedes Bild gelesen */
   U.sit = (x, y, ss, sf) => { const q = { sx: x, sy: y, ss: ss || 0.86, sf: sf || 1, dataset: { x } }; G.sy = G.y; G.sit = q; return q; };
   /* sitzend eine Rutsche hinunter: pts = Punkte der Rutschfläche */
-  U.gleit = async (pts, ss) => { const q = U.sit(pts[0][0], pts[0][1], ss); U.free(); U.noise(1.1, 0.05, 900); let l = 0; const seg = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); l += d; return d; });
-    await U.anim(Math.max(900, l * 1.9), (p) => { let s = Math.pow(p, 1.5) * l, i = 0; while (i < seg.length - 1 && s > seg[i]) s -= seg[i++]; const k = Math.min(1, s / seg[i]), A = pts[i], B = pts[i + 1]; q.sx = G.x = G.tx = A[0] + (B[0] - A[0]) * k; q.sy = A[1] + (B[1] - A[1]) * k; gin.style.rotate = Math.atan((B[1] - A[1]) / (B[0] - A[0])) * 0.35 * (1 - p) + 'rad'; }); gin.style.rotate = ''; U.boing(300, 520, 0.2); await wait(260); };
+  U.gleit = async (pts, ss) => { const q = U.sit(pts[0][0], pts[0][1], ss); U.free(); sfx('rutsche'); let l = 0; const seg = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); l += d; return d; });
+    await U.anim(Math.max(900, l * 1.9), (p) => { let s = Math.pow(p, 1.5) * l, i = 0; while (i < seg.length - 1 && s > seg[i]) s -= seg[i++]; const k = Math.min(1, s / seg[i]), A = pts[i], B = pts[i + 1]; q.sx = G.x = G.tx = A[0] + (B[0] - A[0]) * k; q.sy = A[1] + (B[1] - A[1]) * k; gin.style.rotate = Math.atan((B[1] - A[1]) / (B[0] - A[0])) * 0.35 * (1 - p) + 'rad'; }); gin.style.rotate = ''; sfx('landen'); await wait(260); };
   U.go = async (fn) => { if (G.busy || XO || !U.is(G.f)) return; G.busy = true; try { await fn(); } catch (e) { console.warn(e); } if (G.sit && G.sit.dataset && !G.sit.tagName) { G.y = G.ty = G.sy; G.sit = null; } U.free(); G.busy = false; };
   U.chime = (...ns) => ns.forEach((q, i) => tone(q, 0.35, 'sine', 0.06, i * 0.11));
   /* Ausschnitt eines Zimmerbildes noch einmal VOR die Figur legen (Rand vom Bällebad, Wasser, Zelt) */
@@ -146,7 +146,7 @@
   /* Licht im ganzen Stock: Lampen antippen macht Abend */
   U.lamps = (f, list) => {
     const dim = $('div', 'uh-dim', floors[f]); let on = true; const gl = list.map(([x, y, r]) => { const g = $('div', 'uh-glow', floors[f]); g.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; return g; });
-    U.act('uhlamp' + f, (x) => walkTo(x + (x > G.x ? -110 : 110), 690, () => { on = !on; dim.classList.toggle('on', !on); gl.forEach((g) => g.classList.toggle('on', !on)); tone(on ? 990 : 660, 0.08, 'square', 0.05); }));
+    U.act('uhlamp' + f, (x) => walkTo(x + (x > G.x ? -110 : 110), 690, () => { on = !on; dim.classList.toggle('on', !on); gl.forEach((g) => g.classList.toggle('on', !on)); sfx('schalter'); }));
     list.forEach(([x, y, , w, h]) => { const e = U.hot(f, x - (w || 80) / 2, y - (h || 110) / 2, w || 80, h || 110, 'uhlamp' + f, x); e.style.zIndex = (+getComputedStyle(e).zIndex || 0) + 1; });
     return { get on() { return on; } };
   };

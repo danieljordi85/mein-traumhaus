@@ -32,7 +32,7 @@
   function ride(back, f, x, then) {
     if (G.busy) return; G.busy = true; hush();
     rideEl.classList.toggle('back', !!back); rideEl.classList.add('on');
-    tone(110, 2.4, 'sawtooth', 0.025); tone(165, 2.4, 'sine', 0.03); tone(523, 0.18, 'sine', 0.06, 0.2); tone(659, 0.24, 'sine', 0.06, 0.4);
+    sfx('bus', { d: 2.4 }); sfx('hupe', { w: 0.3, v: 0.5 });
     setTimeout(() => { G.busy = false; tnGo(f, x, () => { setTimeout(() => rideEl.classList.remove('on'), 150); if (then) then(); }); }, 2700);
   }
 

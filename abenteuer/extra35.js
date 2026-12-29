@@ -44,7 +44,7 @@
           e.stopPropagation(); if (lock || paid) return;
           if (here) { b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); return; }       // hier ist sie schon
           if (starCount < PRICE) { const p = q('.bus-pay'); p.classList.remove('no'); void p.offsetWidth; p.classList.add('no'); setQ('Du brauchst ' + PRICE + ' Sterne.'); S.bell(196, 0.03, 0.25); return; }
-          paid = true; view.classList.add('paid'); b.classList.add('go'); S.bell(523, 0.03, 0.3); S.bell(659, 0.03, 0.4, 0.14); starCount -= PRICE; try { localStorage.setItem('tha_probe_stars', starCount); } catch (_) {} TN.busPend = PRICE; tnSave();   // bezahlt, aber noch nicht angekommen: lädt die Seite jetzt neu, gibt es die Sterne zurück
+          paid = true; view.classList.add('paid'); b.classList.add('go'); sfx('muenze'); sfx('muenze', { w: 0.2 }); S.bell(659, 0.03, 0.4, 0.4); starCount -= PRICE; try { localStorage.setItem('tha_probe_stars', starCount); } catch (_) {} TN.busPend = PRICE; tnSave();   // bezahlt, aber noch nicht angekommen: lädt die Seite jetzt neu, gibt es die Sterne zurück
           if (typeof showStars === 'function') showStars(); q('.bus-mine').textContent = '⭐ ' + starCount; setTimeout(() => fin(k), 650);
         });
       });
@@ -52,23 +52,23 @@
       PICK = fin; view.classList.add('on'); setQ('Wohin möchtest du fahren?');
     });
   }
-  const hide = async (on) => { girl.style.transition = dog.style.transition = 'opacity .45s'; girl.style.opacity = dog.style.opacity = on ? '0' : ''; S.bell(196, 0.03, 0.25); await wait(on ? 700 : 800); if (!on) girl.style.transition = dog.style.transition = ''; };
+  const hide = async (on) => { girl.style.transition = dog.style.transition = 'opacity .45s'; girl.style.opacity = dog.style.opacity = on ? '0' : ''; sfx('bus_tuer'); await wait(on ? 700 : 800); if (!on) girl.style.transition = dog.style.transition = ''; };
   // ----- Ablauf: drücken, warten, einsteigen, Ziel wählen, fahren, aussteigen
   X.EV.bus = {
     quiet: true, car: true, ok: () => false,
     run: async (c) => {
       const st = c.stop; c.stay = true;
-      st.el.classList.add('call'); S.bell(392, 0.04, 0.3); G.face = 1; await wait(500);                    // die Lampe am Häuschen leuchtet: der Bus ist gerufen
+      st.el.classList.add('call'); sfx('ampel'); G.face = 1; await wait(500);                    // die Lampe am Häuschen leuchtet: der Bus ist gerufen
       const bus = await K.carCome('tn_bus', 900, 1 - DOORF, G.x + 20); st.el.classList.remove('call');
       if (Math.abs(bus.x + bus.w * DOORF - G.x) > 400) { bus.evStop = null; return; }                       // er ist nicht bis zu ihr gekommen (sollte nie vorkommen)
       await K.walk(clamp(bus.x + bus.w * DOORF, S.BSEG[S.segOf(G.x)][0] + 20, S.BSEG[S.segOf(G.x)][1] - 20), S.BY1); G.busy = true; await hide(true);
       const k = await picker(G.x);
       if (!k) { await hide(false); G.busy = false; bus.evStop = null; await wait(600); return; }            // sie steigt wieder aus, das kostet nichts
       if (k === 'farm') {                                               /* der Bus fährt aus der Stadt hinaus: sie kommt auf dem Hof an */
-        bus.evStop = null; await wait(1700); fade.classList.add('on'); await wait(500); delete TN.busPend; tnSave();
+        bus.evStop = null; sfx('bus', { v: 0.8 }); await wait(1700); fade.classList.add('on'); await wait(500); delete TN.busPend; tnSave();
         girl.style.opacity = dog.style.opacity = ''; girl.style.transition = dog.style.transition = ''; G.busy = false; window.__farm.arrive(); await wait(900); return;
       }
-      bus.evStop = null; await wait(1700); fade.classList.add('on'); await wait(500);
+      bus.evStop = null; sfx('bus', { v: 0.8 }); await wait(1700); fade.classList.add('on'); await wait(500);
       const dx = dropX(S.DOOR[k]), cx = dx - bus.w * DOORF;
       S.CARS.forEach((v) => { if (v !== bus && v.li === 1 && v.x < cx + bus.w + 900 && v.x + v.w > cx - 200) v.x = -9999; });
       delete TN.busPend; tnSave();

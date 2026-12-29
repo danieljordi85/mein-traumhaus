@@ -5,7 +5,7 @@ let TN = {}; try { TN = JSON.parse(localStorage.getItem('tha_town') || '{}') || 
 if (!Array.isArray(TN.n)) TN.n = [null, null, null];
 const tnSave = () => { try { localStorage.setItem('tha_town', JSON.stringify(TN)); } catch (_) {} };
 const tnHot = (f, l, t, w, h, act, x) => { const d = $('div', 'tnhot', floors[f]); d.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; d.dataset.act = act; d.dataset.x = x; return d; };
-const tnBell = () => [0, 0.22, 0.44, 0.66].forEach((w) => { tone(1568, 0.25, 'triangle', 0.1, w); tone(2093, 0.2, 'sine', 0.06, w + 0.05); });
+const tnBell = () => sfx('schulglocke');
 if (WINTER) document.querySelectorAll('.panel img').forEach((im) => { if (im.getAttribute('src') === 'img/g_yard.jpg') im.src = 'img/g_yard_w.jpg'; });
 
 // Ortswechsel mit Überblendung, ohne den Hund mitzunehmen
@@ -20,7 +20,7 @@ function tnDog() {
   stage.classList.toggle('intown', G.f >= 4);
 }
 function tnGo(f, x, then) {
-  if (G.busy) return; G.busy = true; fade.classList.add('on'); tone(520, 0.3, 'sine', 0.06); tone(780, 0.4, 'sine', 0.06, 0.15);
+  if (G.busy) return; G.busy = true; fade.classList.add('on'); sfx(f === 11 || f === 5 || f === 12 ? 'tuer' : f >= 25 && f <= 30 ? 'schritt_stein' : 'tuer');
   setTimeout(() => {
     const home = (G.f < 4 || G.f >= 8) && G.f < 11; G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); G.f = f; G.x = G.tx = x; G.y = G.ty = 700; floors[f].appendChild(girl);
     if (f < 4 && !home) { D.x = x - 130; D.y = 712; if (D.f !== f) { D.f = f; floors[f].appendChild(dog); } }
@@ -183,7 +183,7 @@ let tnSeat = false;
 function tnSeatUp() { if (!tnSeat) return; tnSeat = false; girl.style.clipPath = ''; mySeat.classList.remove('taken'); G.x = G.tx = 1550 - 140; G.y = G.ty = 700; }
 { const w0 = walkTo; walkTo = function (x, y, then) { if (tnSeat && !G.busy) tnSeatUp(); return w0(x, y, then); }; }
 ACT.myseat = (x) => {
-  if (tnSeat) { tnSeatUp(); tone(660, 0.1, 'sine', 0.07); return; }
+  if (tnSeat) { tnSeatUp(); sfx('stoff'); return; }
   walkTo(x - 140, 700, () => { tnSeat = true; G.x = G.tx = 1550; G.y = G.ty = 658; G.face = 1; girl.style.clipPath = 'polygon(-220px -420px,220px -420px,220px -134px,-220px -134px)'; mySeat.classList.add('taken'); lgToast('Du sitzt an deinem Platz. Die Stunde beginnt!', 2400); setTimeout(() => { if (tnSeat && !XO && G.f === 4 && !G.busy) lsOpen(); }, 1500); tone(784, 0.1, 'sine', 0.07); tone(1047, 0.16, 'sine', 0.07, 0.1); });
 };
 tnHot(4, 265, 82, 630, 353, 'lesson', 580);

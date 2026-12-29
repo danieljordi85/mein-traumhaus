@@ -15,8 +15,8 @@
   for (let i = 0; i < 6; i++) { const s = $('i', 'vl-spot', lights); s.style.left = 90 + i * 190 + 'px'; s.style.animationDelay = -i * 0.6 + 's'; }
   V.hot(F, P1 + 160, 60, 890, 520, 'vlshow', P1 + 600);
   let show = false;
-  const flash = () => { const e = $('i', 'vl-flash', FL); e.style.left = P1 + 80 + Math.random() * 1000 + 'px'; e.style.top = 590 + Math.random() * 120 + 'px'; tone(3200, 0.03, 'square', 0.02); setTimeout(() => e.remove(), 400); };
-  const beat = () => { [0, 0.25, 0.5, 0.75].forEach((w, i) => { tone(i % 2 ? 196 : 98, 0.12, 'triangle', 0.08, w); tone([523, 659, 784, 659][i], 0.1, 'sine', 0.04, w + 0.12); }); };
+  const flash = () => { const e = $('i', 'vl-flash', FL); e.style.left = P1 + 80 + Math.random() * 1000 + 'px'; e.style.top = 590 + Math.random() * 120 + 'px'; sfx('kamera', { v: 0.45 }); setTimeout(() => e.remove(), 400); };
+  let lied = null;   /* Laufsteg-Musik (ton.js) */
   function judge() {
     const j = $('div', 'vl-jury', FL); j.style.left = P1 + 330 + 'px';
     j.innerHTML = '<b>💖</b><b>⭐</b><b>👑</b>'; setTimeout(() => j.classList.add('on'), 50); V.clap(22);
@@ -26,13 +26,13 @@
     if (show || !V.free()) return;
     walkTo(P1 + 140, 700, () => {
       if (show) return; show = true; window.EVON = true; lights.classList.add('on'); G.face = 1; D.goal = { x: P1 + 60, y: 735 };
-      let n = 0; const bt = setInterval(beat, 1000); beat(); const fl = setInterval(() => { if (Math.random() < 0.7) flash(); }, 320);
+      let n = 0; if (lied) lied.stop(0.1); lied = sfxLoop('mus_laufsteg', { f: 0.05 }); const fl = setInterval(() => { if (Math.random() < 0.7) flash(); }, 320);
       const leg = (x, then) => { G.spd = 0.5; G.tx = x; G.ty = 690; G.then = then; };
       leg(P1 + 1000, () => {
         G.face = 1; fx('💖', G.x, 300, F, 3); V.clap(10);
         setTimeout(() => { G.face = -1; fx('✨', G.x, 280, F, 3); }, 900);
         setTimeout(() => leg(P1 + 520, () => {
-          G.face = 1; clearInterval(fl); clearInterval(bt); G.spd = 1; judge(); fx('👏', G.x, 260, F, 3); n++;
+          G.face = 1; clearInterval(fl); if (lied) { const l = lied; lied = null; l.stop(2.6); } G.spd = 1; judge(); fx('👏', G.x, 260, F, 3); n++;
           setTimeout(() => { lights.classList.remove('on'); show = false; window.EVON = false; D.goal = null; lgToast('Wunderschön! Was ziehst du als Nächstes an?', 3400); }, 3700);
         }), 1800);
       });
@@ -42,15 +42,16 @@
   /* ===================== Spa ===================== */
   const tub = $('div', 'vl-tub', FL); tub.style.cssText = `left:${P3 + 370}px;top:352px;width:400px;height:86px`;
   for (let i = 0; i < 22; i++) { const b = $('i', '', tub); b.style.left = 4 + Math.random() * 92 + '%'; b.style.animationDelay = -Math.random() * 2 + 's'; b.style.animationDuration = 1.2 + Math.random() * 1.2 + 's'; }
-  let jets = false, jetT = 0;
-  const jetsSet = (on) => { jets = on; tub.classList.toggle('on', on); clearInterval(jetT); if (on) { const t0 = Date.now(); V.noise(1.2, 0.03, 300); jetT = setInterval(() => { if (G.f !== F || G.sit !== tubSeat || Date.now() - t0 > 20000) { jetsSet(false); return; } V.noise(1.1, 0.025, 300); }, 1000); } };
+  let jets = false, jetT = 0, jetL = null, spa = null;
+  const jetsSet = (on) => { if (on === jets) return; jets = on; tub.classList.toggle('on', on); clearInterval(jetT); if (jetL) { jetL.stop(0.9); jetL = null; } if (spa) { spa.stop(1.6); spa = null; } if (on) { sfx('schalter'); sfx('platsch_gross', { v: 0.6 }); jetL = sfxLoop('whirlpool', { f: 1 }); spa = sfxLoop('mus_spa', { f: 2.5, v: 0.6 }); jetT = setInterval(() => { if (G.f !== F || G.sit !== tubSeat) jetsSet(false); }, 300); } };
+  let liege = null; setInterval(() => { if (liege && (G.f !== F || !G.sit || G.sit === tubSeat)) { liege.stop(1.6); liege = null; } }, 400);
   const tubSeat = V.seat(F, P3 + 330, 340, 470, 200, P3 + 600, 548, 0.84, () => { if (!jets) jetsSet(true); fx('🫧', P3 + 600, 330, F, 4); });
   tubSeat.dataset.act = 'vltub';
-  ACT.vltub = (x, el) => { if (G.sit === el && jets) { jetsSet(false); tone(330, 0.2, 'sine', 0.05); return; } ACT.vlsit(x, el); };
-  V.seat(F, P3 + 40, 380, 290, 170, P3 + 175, 548, 0.84, () => { fx('🥒', P3 + 160, 260, F, 2); setTimeout(() => fx('😌', P3 + 190, 250, F, 1), 700); [523, 659, 784, 659, 523].forEach((f, i) => tone(f, 0.8, 'sine', 0.03, i * 0.6)); });
+  ACT.vltub = (x, el) => { if (G.sit === el) { const an = !jets; jetsSet(an); if (!an) sfx('schalter'); return; } ACT.vlsit(x, el); };
+  V.seat(F, P3 + 40, 380, 290, 170, P3 + 175, 548, 0.84, () => { fx('🥒', P3 + 160, 260, F, 2); setTimeout(() => fx('😌', P3 + 190, 250, F, 1), 700); liege = sfxLoop('mus_spa', { f: 1.5, v: 0.8 }); });
   const glows = [[P3 + 290, 380], [P3 + 860, 380]].map(([x, y]) => { const g = $('div', 'vl-candle on', FL); g.style.cssText = `left:${x - 60}px;top:${y - 60}px`; return g; });
   V.hot(F, P3 + 250, 345, 90, 70, 'vlcandle', P3 + 290, { i: 0 }); V.hot(F, P3 + 820, 345, 90, 70, 'vlcandle', P3 + 860, { i: 1 });
-  ACT.vlcandle = (x, el) => walkTo(x, 690, () => { const g = glows[+el.dataset.i]; g.classList.toggle('on'); tone(g.classList.contains('on') ? 880 : 520, 0.12, 'sine', 0.05); });
+  ACT.vlcandle = (x, el) => walkTo(x, 690, () => { const g = glows[+el.dataset.i]; g.classList.toggle('on'); sfx(g.classList.contains('on') ? 'streichholz' : 'pusten'); });
   setInterval(() => { if (jets && G.f === F && Math.random() < 0.5) fx('🫧', P3 + 400 + Math.random() * 350, 380, F, 1); if (jets && G.f !== F) jetsSet(false); }, 1500);
 
   /* ===================== Hunde-Spa: waschen, abspülen, abtrocknen, föhnen, Schleife ===================== */
@@ -79,23 +80,26 @@
     }, () => { held.classList.remove('on'); }, () => DS.step === i));
     setStep(0);
     function inDog(x, y) { return x > box.l && x < box.r && y > box.t + 100 && y < box.b; }
-    let lastS = 0;
+    let lastS = 0, lastW = 0;
     function rub(i, x, y) {
       if (!inDog(x, y)) return; const now = Date.now();
       if (i === 0) {
         DS.spots.forEach((s) => { if (s.v > 0 && Math.hypot(s.x - x, s.y - y) < 70) { s.v = Math.max(0, s.v - 0.06); s.e.style.opacity = s.v; } });
-        if (now - lastS > 90) { lastS = now; const f = $('i', 'vl-foam', dSt); f.style.left = x - 22 + (Math.random() * 30 - 15) + 'px'; f.style.top = y - 22 + (Math.random() * 30 - 15) + 'px'; DS.foam.push(f); tone(900 + Math.random() * 400, 0.03, 'sine', 0.02); }
+        if (now - lastW > 400) { lastW = now; sfx('schwamm'); if (Math.random() < 0.3) sfx('platsch', { v: 0.3 }); if (Math.random() < 0.1) sfx('hund_freut', { w: 0.2, v: 0.7 }); } if (now - lastS > 90) { lastS = now; const f = $('i', 'vl-foam', dSt); f.style.left = x - 22 + (Math.random() * 30 - 15) + 'px'; f.style.top = y - 22 + (Math.random() * 30 - 15) + 'px'; DS.foam.push(f); }
         if (DS.spots.every((s) => s.v <= 0)) { V.chime(784); setStep(1); }
       } else if (i === 1) {
-        if (now - lastS > 70) { lastS = now; const d = $('i', 'vl-drop', dSt); d.style.left = x - 6 + Math.random() * 40 - 20 + 'px'; d.style.top = y + 20 + 'px'; setTimeout(() => d.remove(), 600); V.noise(0.08, 0.015, 2500); }
+        sfxHalt('dusche', 'dusche', { n: 420 });
+        if (now - lastS > 70) { lastS = now; const d = $('i', 'vl-drop', dSt); d.style.left = x - 6 + Math.random() * 40 - 20 + 'px'; d.style.top = y + 20 + 'px'; setTimeout(() => d.remove(), 600); }
         DS.foam.forEach((f) => { if (!f.gone && Math.hypot(parseFloat(f.style.left) + 22 - x, parseFloat(f.style.top) + 22 - y) < 80) { f.gone = 1; f.classList.add('gone'); setTimeout(() => f.remove(), 400);
           const w = $('i', 'vl-wet', dSt); w.style.left = f.style.left; w.style.top = parseFloat(f.style.top) + 10 + 'px'; DS.drops.push(w); } });
-        if (DS.foam.every((f) => f.gone)) { V.chime(880); dogI.classList.add('wet'); setStep(2); }
+        if (DS.foam.every((f) => f.gone)) { V.chime(880); dogI.classList.add('wet'); sfx('hund_schuettel', { w: 0.35 }); setStep(2); }
       } else if (i === 2) {
-        DS.drops.forEach((w) => { if (!w.gone && Math.hypot(parseFloat(w.style.left) + 10 - x, parseFloat(w.style.top) + 10 - y) < 80) { w.gone = 1; w.remove(); tone(500 + Math.random() * 200, 0.04, 'triangle', 0.02); } });
+        if (now - lastW > 430) { lastW = now; sfx('tuch'); }
+        DS.drops.forEach((w) => { if (!w.gone && Math.hypot(parseFloat(w.style.left) + 10 - x, parseFloat(w.style.top) + 10 - y) < 80) { w.gone = 1; w.remove(); } });
         if (DS.drops.every((w) => w.gone)) { V.chime(988); dogI.classList.remove('wet'); setStep(3); }
       } else if (i === 3) {
-        DS.dry += 0.012; dogI.style.transform = `scale(${1 + Math.min(1, DS.dry) * 0.06})`; if (now - lastS > 110) { lastS = now; V.noise(0.12, 0.02, 1200); const s = $('i', 'vl-fluff', dSt); s.textContent = '✨'; s.style.left = x + 'px'; s.style.top = y - 40 + 'px'; setTimeout(() => s.remove(), 700); }
+        sfxHalt('foehn', 'foehn', { n: 420 });
+        DS.dry += 0.012; dogI.style.transform = `scale(${1 + Math.min(1, DS.dry) * 0.06})`; if (now - lastS > 110) { lastS = now; const s = $('i', 'vl-fluff', dSt); s.textContent = '✨'; s.style.left = x + 'px'; s.style.top = y - 40 + 'px'; setTimeout(() => s.remove(), 700); }
         if (DS.dry >= 1) { V.chime(1047); setStep(4); }
       }
     }
@@ -104,7 +108,7 @@
       BOWS.forEach((h) => { const b = $('div', 'vl-btn', row); b.style.cssText = `position:relative;width:96px;height:96px;filter:hue-rotate(${h})`; b.textContent = '🎀';
         V.tap(b, () => {
           row.remove(); const bow = $('div', 'vl-ds-bow', dSt); bow.textContent = '🎀'; bow.style.filter = `hue-rotate(${h})`; S.bow = h; V.keep();
-          dMsg.textContent = 'Der Hund ist sauber und glücklich!'; [523, 659, 784, 1047].forEach((f, k) => V.chime(f, k * 0.14)); bark(); V.wig(dogI, 'vl-pop', 500);
+          dMsg.textContent = 'Der Hund ist sauber und glücklich!'; sfx('fanfare'); bark(); V.wig(dogI, 'vl-pop', 500);
           setTimeout(() => { closeX(); V.star('vldog', 'Der Hund ist sauber und glücklich!'); D.hop = 1; sparkle = Date.now() + 90000; }, 2200);
         }); });
     }
@@ -133,7 +137,7 @@
   }
   COLS.forEach((c) => { const b = $('div', 'vl-na-col', nCols); b.style.setProperty('--c', c); V.tap(b, () => { cur.c = c; nCols.querySelectorAll('.vl-na-col').forEach((x) => x.classList.toggle('sel', x === b)); tone(700, 0.05, 'sine', 0.04); }); });
   PATS.forEach(([p, ic]) => { const b = $('div', 'vl-btn', nPats); b.style.cssText = 'position:relative;width:86px;height:76px'; b.textContent = ic; b.dataset.p = p; V.tap(b, () => { cur.p = p; nPats.querySelectorAll('.vl-btn').forEach((x) => x.classList.toggle('sel', x === b)); tone(760, 0.05, 'sine', 0.04); }); });
-  { const b = $('div', 'vl-btn', nPats); b.style.cssText = 'position:relative;width:86px;height:76px'; b.textContent = '🧴'; V.tap(b, () => { S.nails = [null, null, null, null, null]; V.keep(); nailEls.forEach((e) => look(e, null)); nMsg.textContent = 'Wähle eine Farbe und tippe auf einen Nagel!'; V.noise(0.3, 0.02, 1500); }); }
+  { const b = $('div', 'vl-btn', nPats); b.style.cssText = 'position:relative;width:86px;height:76px'; b.textContent = '🧴'; V.tap(b, () => { S.nails = [null, null, null, null, null]; V.keep(); nailEls.forEach((e) => look(e, null)); nMsg.textContent = 'Wähle eine Farbe und tippe auf einen Nagel!'; sfx('pinsel'); }); }
   ACT.vlnails = (x) => walkTo(x - 40, 700, () => { if (!V.free()) return; xOpen('vlnails', nv, x, () => {
     nCols.firstChild.classList.add('sel'); nPats.firstChild.classList.add('sel'); cur = { c: COLS[0], p: 'uni' };
     nailEls.forEach((e, i) => look(e, S.nails[i])); nMsg.textContent = S.nails.every(Boolean) ? 'Wunderschöne Nägel!' : 'Wähle eine Farbe und tippe auf einen Nagel!';

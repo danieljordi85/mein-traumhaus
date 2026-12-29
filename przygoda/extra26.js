@@ -40,7 +40,7 @@ const PK_TXT = { vase: 'Mmm, kwiaty pięknie pachną!', kitchen_counter: 'Babecz
     const nm = Object.keys(SPR).find((k) => (SPR[k] || []).includes(el));
     if (nm === 'doghouse') return pkDogHouse(x, el);
     walkTo(x + (x > G.x ? -120 : 120), 700, () => {
-      G.face = x > G.x ? 1 : -1; fx(el.dataset.poke, x, WALL - 220, G.f, 5); tone(1175, 0.18, 'sine', 0.07); tone(1568, 0.25, 'sine', 0.06, 0.1);
+      G.face = x > G.x ? 1 : -1; fx(el.dataset.poke, x, WALL - 220, G.f, 5); if (!sfxEmo(el.dataset.poke)) sfx('zauber');
       el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); if (PK_TXT[nm]) lgToast(PK_TXT[nm], 2400);
     });
   };
@@ -105,4 +105,4 @@ function mkoApply() {
 MAN.gdoor = { w: 454, h: 900, box: [0, 0, 454, 900] };
 const GDX = WW - 14;
 const gdEl = sp(0, 'gdoor', GDX - 47, WALL + 58, 410, { act: 'gdoor', z: 3 }); gdEl.dataset.x = GDX;
-ACT.gdoor = () => { tone(784, 0.1, 'sine', 0.06); if (G.x < WW) walkTo(WW + 240, 705); else walkTo(WW - 250, 700); };
+ACT.gdoor = () => { sfx('tuer'); if (G.x < WW) walkTo(WW + 240, 705); else walkTo(WW - 250, 700); };

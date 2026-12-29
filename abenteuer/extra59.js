@@ -70,7 +70,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
           if (done || !V.live(me) || seq.length >= 4) return; seq.push(c); show(); wig(b, 'ez-pr'); ding([392, 494, 587, 698][i], 0.07);
           if (seq.length < 4) return;
           if (seq.every((x, j) => x === DUCKS[j])) {
-            done = true; [0, 0.12, 0.24].forEach((w) => tone(880, 0.05, 'square', 0.06, w));
+            done = true; sfx('schloss_auf');
             V.later(me, 500, () => { creak(); por.classList.add('ez-open'); win('wa', st, 512, 520); });
           } else V.later(me, 450, () => { rattle(); wig(sl, 'ez-no'); V.later(me, 500, () => { seq = []; show(); }); });
         });
@@ -124,7 +124,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
       [['U', 1, 0], ['L', 0, 1], ['R', 2, 1], ['D', 1, 2]].forEach(([k, gx, gy]) => {
         const b = $('div', 'k', pad); b.textContent = ARW[k]; b.style.left = gx * 96 + 'px'; b.style.top = gy * 84 + 'px';
         tap(b, () => {
-          if (done || !PV.live(me) || seq.length >= PATH.length) return; seq.push(k); show(); wig(b, 'ez-pr'); tone(520 + seq.length * 70, 0.07, 'square', 0.05);
+          if (done || !PV.live(me) || seq.length >= PATH.length) return; seq.push(k); show(); wig(b, 'ez-pr'); sfx('zahlenschloss'); tone(520 + seq.length * 70, 0.12, 'sine', 0.05);
           if (seq.length < PATH.length) return;
           if (seq.every((x, j) => x === PATH[j])) { done = true; PV.later(me, 400, () => { clack(); creak(); bx.classList.add('ez-open'); win('ka', st, 512, 250); }); }
           else PV.later(me, 450, () => { rattle(); wig(sl, 'ez-no'); PV.later(me, 500, () => { seq = []; show(); }); });
@@ -166,9 +166,9 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
       const ds = DC.map(([c, fx], i) => {
         const b = $('div', 'ez-fdial', st); b.style.cssText = `left:${512 + (i - 1) * 120 - 44}px;top:${T + H + 22}px;background:${c}`; b.textContent = val[i];
         tap(b, () => {
-          if (done || !V.live(me)) return; val[i] = (val[i] + 1) % 10; b.textContent = val[i]; EZ.fed = val; wig(b, 'ez-pr'); tone(600 + val[i] * 40, 0.05, 'square', 0.05);
+          if (done || !V.live(me)) return; val[i] = (val[i] + 1) % 10; b.textContent = val[i]; EZ.fed = val; wig(b, 'ez-pr'); sfx('zahlenschloss');
           const my = ++chk; V.later(me, 900, () => {
-            if (my !== chk || done || !CODE.every((n, j) => val[j] === n)) return; done = true; keep(); [0, 0.11, 0.22].forEach((w) => tone(1047, 0.05, 'sine', 0.07, w));
+            if (my !== chk || done || !CODE.every((n, j) => val[j] === n)) return; done = true; keep(); sfx('schloss_auf');
             V.later(me, 500, () => { creak(); im.classList.add('ez-open'); win('fe', st, 512, T + H * 0.45); });
           });
         });
@@ -267,7 +267,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
           const near = SX.findIndex((x) => Math.abs(cx - x) < 90 && Math.abs(cy - (SY - IH / 2)) < 130);
           if (near >= 0 && near === si) {
             const sh = IH * (k === 'floor_lamp' ? 1.15 : 1), sw2 = w * sh / h; p.style.width = sw2 + 'px'; p.style.height = sh + 'px'; p.style.left = SX[si] - sw2 / 2 + 'px'; p.style.top = SY - sh + 'px';
-            p.classList.add('ok'); EZ.shk = (EZ.shk || 0) | (1 << si); keep(); tone(660, 0.08, 'sine', 0.06); tone(990, 0.14, 'sine', 0.06, 0.08);
+            p.classList.add('ok'); EZ.shk = (EZ.shk || 0) | (1 << si); keep(); sfx('puzzle');
             if (--left === 0) V.later(me, 500, () => { sheet.classList.add('ok'); win('sh', st, 512, 470); });
           } else { if (near >= 0) { rattle(); } put(hx, hy); wig(p, 'ez-no'); }
         };
@@ -303,12 +303,12 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
         return sum;
       };
       const draw = () => {
-        rin.innerHTML = ''; right.forEach((k, i) => { const f = $('span', '', rin); f.textContent = k; tap(f, () => { if (done || !V.live(me)) return; right.splice(i, 1); tone(400, 0.06, 'sine', 0.05); draw(); }); });
+        rin.innerHTML = ''; right.forEach((k, i) => { const f = $('span', '', rin); f.textContent = k; tap(f, () => { if (done || !V.live(me)) return; right.splice(i, 1); sfx('korb', { v: 0.7 }); draw(); }); });
         const sum = layout(); const my = ++chk;
         if (!done && sum === APPLE) V.later(me, 1000, () => { if (my !== chk || done) return; done = true; chime(); V.later(me, 500, () => { clack(); drw.classList.add('ez-open'); win('wg', st, 512, 640); }); });
       };
       const bowl = $('div', 'ez-bowl', st);
-      [['🍒', 'Kirsche'], ['🍐', 'Birne']].forEach(([k]) => { const b = $('div', 'f', bowl); b.innerHTML = '<span>' + k + '</span><span>' + k + '</span><span>' + k + '</span>'; tap(b, () => { if (done || !V.live(me) || right.length >= 8) return; right.push(k); wig(b, 'ez-pr'); tone(700, 0.05, 'triangle', 0.05); draw(); }); });
+      [['🍒', 'Kirsche'], ['🍐', 'Birne']].forEach(([k]) => { const b = $('div', 'f', bowl); b.innerHTML = '<span>' + k + '</span><span>' + k + '</span><span>' + k + '</span>'; tap(b, () => { if (done || !V.live(me) || right.length >= 8) return; right.push(k); wig(b, 'ez-pr'); sfx('korb'); draw(); }); });
       if (done) { right = ['🍐', '🍐']; drw.classList.add('ez-open'); }
       draw();
       if (!EZ.seen.wgs) { EZ.seen.wgs = 1; keep(); V.later(me, 600, () => say('Mach die Waage gerade! Tippe auf die Früchte unten.')); }
@@ -429,10 +429,10 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
       const ws = WL.map((set, i) => {
         const w = $('div', 'w', lk); w.innerHTML = '<s>▲</s><b>' + set[val[i]] + '</b><s>▼</s>'; const b = w.querySelector('b');
         const turn = (dir) => {
-          if (done || !V.live(me)) return; val[i] = (val[i] + dir + set.length) % set.length; b.textContent = set[val[i]]; EZ.bkv = val; wig(w, 'ez-pr'); tone(560 + val[i] * 50, 0.05, 'square', 0.05);
+          if (done || !V.live(me)) return; val[i] = (val[i] + dir + set.length) % set.length; b.textContent = set[val[i]]; EZ.bkv = val; wig(w, 'ez-pr'); sfx('zahlenschloss');
           const my = ++chk; V.later(me, 900, () => {
             if (my !== chk || done || !ANS.every((n, j) => val[j] === n)) return; done = true; keep();
-            lk.classList.add('ok'); [0, 0.11, 0.22].forEach((t) => tone(880, 0.05, 'square', 0.07, t));
+            lk.classList.add('ok'); sfx('schloss_auf');
             V.later(me, 500, () => { clack(); const l = $('div', 'ez-letterfly', st); l.textContent = '✉️'; win('bk', st, 300, 330); });
           });
         };

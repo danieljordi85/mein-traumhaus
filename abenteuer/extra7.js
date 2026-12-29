@@ -15,7 +15,7 @@ function tbStart() {
 }
 tbv.querySelector('.tb-stack').addEventListener('pointerdown', (e) => {
   e.stopPropagation(); if (!TB || TB.lock || TB.count >= 8) return; const it = TB_ITEMS[TB.step], k = TB.count++;
-  const el = $('div', 'tb-it', tbv.querySelector('.tb-table')); el.innerHTML = it[1]; el.style.left = 40 + k * 86 + 'px'; el.style.top = 26 + TB.step * 92 + 'px'; TB.placed.push(el); tone(660 + k * 60, 0.1, 'sine', 0.09);
+  const el = $('div', 'tb-it', tbv.querySelector('.tb-table')); el.innerHTML = it[1]; el.style.left = 40 + k * 86 + 'px'; el.style.top = 26 + TB.step * 92 + 'px'; TB.placed.push(el); sfx(k % 2 ? 'glas' : 'porzellan');
 });
 tbv.querySelector('.tb-back').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!TB || TB.lock || !TB.count) return; TB.count--; TB.placed.pop().remove(); tone(440, 0.08, 'sine', 0.06); });
 tbv.querySelector('.tb-ok').addEventListener('pointerdown', (e) => {

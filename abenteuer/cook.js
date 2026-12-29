@@ -40,7 +40,7 @@ function startRecipe() {
 function addIng(k, b) {
   if (!CK || CK.step !== 'add') return; const need = CK.r.need[k] || 0, have = CK.have[k] || 0;
   if (have >= need) { wobble(b); tone(220, 0.18, 'triangle', 0.08); ckMsg.textContent = need ? 'Genug ' + ING[k][0] + '! Schau aufs Rezept.' : ING[k][0] + ' brauchen wir nicht.'; return; }
-  CK.have[k] = have + 1; tone(660 + have * 110, 0.14, 'sine', 0.1); wobble(ckBowl);
+  CK.have[k] = have + 1; sfx('kloetze', { v: 0.5 }); tone(660 + have * 110, 0.14, 'sine', 0.06); wobble(ckBowl);
   const f = $('img', 'ck-fly', ck), a = b.getBoundingClientRect(), s = stage.getBoundingClientRect(), sc = s.width / 1024;
   f.src = 'img/x_' + k + '.webp'; f.style.left = (a.left - s.left) / sc + 'px'; f.style.top = (a.top - s.top) / sc + 'px';
   requestAnimationFrame(() => { f.style.left = '452px'; f.style.top = '470px'; f.style.opacity = 0.2; f.style.scale = 0.5; });
@@ -50,9 +50,9 @@ function addIng(k, b) {
 }
 function stir() {
   if (!CK || CK.step !== 'stir') { if (CK && CK.step === 'add') wobble(ckBowl); return; }
-  CK.stir++; wobble(ckBowl); tone(330 + CK.stir * 40, 0.1, 'triangle', 0.09); ckMsg.textContent = String(CK.stir);
+  CK.stir++; wobble(ckBowl); sfx('ruehren'); ckMsg.textContent = String(CK.stir);
   if (CK.stir < 6) return;
-  CK.step = 'bake'; ck.classList.remove('stir'); ck.classList.add('bake'); ckMsg.textContent = 'Ab in den Ofen …'; tone(140, 1.6, 'sine', 0.05);
+  CK.step = 'bake'; ck.classList.remove('stir'); ck.classList.add('bake'); ckMsg.textContent = 'Ab in den Ofen …'; sfx('ofentuer'); sfx('ping', { w: 2.2 });
   const c = CK; setTimeout(() => {
     if (CK !== c) return; c.step = 'done'; ck.classList.remove('bake'); ck.classList.add('done'); ckCake.src = 'img/' + c.r.cake + '.webp';
     const pay = typeof jobPay !== 'function' || jobPay('cook'); ckMsg.textContent = 'Fertig! ' + c.r.name + (pay ? ' ⭐⭐⭐' : ''); setTimeout(() => { if (CK === c) { bark(); D.hop = 1; const e = $('div', 'cfx big', ck); e.textContent = '🐶'; e.style.left = '700px'; setTimeout(() => e.remove(), 1300); } }, 1200); if (pay) starCount += 3; doneCount++; try { localStorage.setItem('tha_probe_stars', starCount); } catch (_) {} ckStars();

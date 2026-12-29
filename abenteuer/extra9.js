@@ -21,7 +21,7 @@ function gwPour(pot, i) {
   if (!GWS || GWS.lock || pot.ok || pot.busy) return; pot.busy = true;
   const can = gwv.querySelector('.gw-can'), x = 100 + i * 172; can.style.cssText = `left:${x + 70}px;top:150px;transform:rotate(-32deg)`;
   setTimeout(() => {
-    const d = $('div', 'gw-drop', gwv); d.textContent = '💧'; d.style.left = x + 48 + 'px'; setTimeout(() => d.remove(), 600); tone(900 + pot.c * 70, 0.12, 'sine', 0.08);
+    const d = $('div', 'gw-drop', gwv); d.textContent = '💧'; d.style.left = x + 48 + 'px'; setTimeout(() => d.remove(), 600); sfx('tropfen'); sfx('giessen', { d: 0.7, v: 0.7 });
     pot.c++; pot.busy = false; const fl = pot.el.querySelector('.gw-fl'), dr = pot.el.querySelector('.gw-drops');
     if (pot.c > 6) { pot.c = 0; fl.textContent = '🌱'; fl.style.fontSize = ''; dr.textContent = ''; pot.el.classList.remove('shake'); void pot.el.offsetWidth; pot.el.classList.add('shake'); gwv.querySelector('.gw-msg').textContent = 'Huch, viel zu viel Wasser! Fang bei dieser Blume neu an.'; tone(220, 0.2, 'triangle', 0.08); return; }
     dr.textContent = '💧'.repeat(pot.c); fl.style.fontSize = 44 + pot.c * 8 + 'px';
@@ -51,7 +51,7 @@ ACT.ball = () => {
   walkTo(BL.x + (G.x < BL.x ? -70 : 70), Math.min(750, BL.y + 4), () => {
     if (BL.st) return; const dir = BL.x < 6500 ? 1 : BL.x > 16700 ? -1 : (G.x < BL.x ? 1 : -1);
     BL.st = 1; BL.t = 0; BL.x0 = BL.x; BL.y0 = BL.y; BL.tx = Math.max(5950, Math.min(17100, BL.x + dir * (380 + Math.random() * 260))); BL.ty = 700 + Math.random() * 45;
-    tone(520, 0.1, 'sine', 0.08); tone(780, 0.18, 'sine', 0.08, 0.08); D.goal = { x: BL.tx - dir * 20, y: BL.ty }; bark();
+    sfx('ball_kick'); D.goal = { x: BL.tx - dir * 20, y: BL.ty }; bark();
   });
 };
 setInterval(() => {
@@ -59,7 +59,7 @@ setInterval(() => {
   if (G.f !== 0 || D.f !== 0) { BL.st = 0; if (D.goal && !D.goal.hide) D.goal = null; ballPut(BALL0.x, BALL0.y); return; }
   if (BL.st === 1) {
     BL.t = Math.min(1, BL.t + 0.045); const t = BL.t; ballPut(BL.x0 + (BL.tx - BL.x0) * t, BL.y0 + (BL.ty - BL.y0) * t, Math.sin(t * Math.PI) * 240);
-    if (t >= 1) { BL.st = 2; tone(300, 0.08, 'sine', 0.06); }
+    if (t >= 1) { BL.st = 2; sfx('ball_kick', { v: 0.4 }); }
   } else if (BL.st === 2) {
     if (!D.goal || D.goal.hide) D.goal = { x: BL.tx, y: BL.ty };
     if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 75) { BL.st = 3; D.hop = 0.6; }

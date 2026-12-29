@@ -45,7 +45,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
   sync();
   const omaSay = (t, ms) => { pop(oma); say(F, OMX - 30, OMY - OMH - 6, t, false, ms || 5200); }, opaSay = (t, ms) => { pop(opa); say(F, OPX + 30, OPY - OPH - 6, t, false, ms || 5200); };
   const meSay = (t) => say(F, G.x + 30, G.y - hG() - 14, t, true, 3800);
-  const cluck = (d) => { tone(640, 0.05, 'triangle', 0.05, d || 0); tone(520, 0.07, 'triangle', 0.05, (d || 0) + 0.08); tone(600, 0.05, 'triangle', 0.04, (d || 0) + 0.2); };
+  const cluck = (d) => sfx('huhn', { w: d || 0 });
 
   // Hühner im Hof: sie picken und laufen ein paar Schritte; angetippt hüpfen sie und gackern; kommt der Hund nahe, weichen sie aus
   const HENS = [];
@@ -80,7 +80,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
     } else omaSay(FM.st === 0 ? T.hello : T.tomorrow);
   });
   ACT.fmopa = () => walkTo(OPX + 138, 676, () => { if (!free()) return; G.face = -1; FM.opa = (FM.opa || 0) + 1; tnSave(); opaSay(FM.opa % 2 ? T.hen : T.cow, 5600); });
-  ACT.fmcow = () => walkTo(300, 648, () => { if (!free()) return; G.face = -1; pop(cow); tone(147, 0.55, 'triangle', 0.07); tone(131, 0.7, 'triangle', 0.06, 0.3); setTimeout(() => { if (free()) opaSay(T.cow, 5600); }, 900); });
+  ACT.fmcow = () => walkTo(300, 648, () => { if (!free()) return; G.face = -1; pop(cow); sfx('kuh'); setTimeout(() => { if (free()) opaSay(T.cow, 5600); }, 900); });
   ACT.fmhen = () => walkTo(742, 648, () => {
     if (!free() || Math.abs(G.x - 742) > 40) return; FM = fresh(); sync();
     if (FM.st === 1) { meSay(T.have); return; }
@@ -157,7 +157,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
   }
   function tapEgg(o) {
     if (!V || V.phase !== 0 || o.done || (o.hen && !o.hen.up)) return;
-    o.done = true; const k = V.got++, me = V.me, p = SLOT(k), ew = BW * 0.118; V.cols.push(o.col); bell(660 + k * 20, 0.025, 0.22);
+    o.done = true; const k = V.got++, me = V.me, p = SLOT(k), ew = BW * 0.118; V.cols.push(o.col); sfx('korb'); bell(660 + k * 20, 0.02, 0.22);
     o.el.classList.add('fly'); o.el.style.left = BX + p[0] * BW - ew / 2 + 'px'; o.el.style.top = BY + p[1] * BW * CH - ew * EH * 0.78 + 'px'; o.el.style.width = ew + 'px'; o.el.style.zIndex = 80;
     setTimeout(() => { if (!live(me)) return; o.el.remove(); eggIn(V.box, k, BW, o.col); if (V.got === V.N) setTimeout(() => { if (live(me)) ask1(me); }, 650); else hintLater(); }, 560);
   }

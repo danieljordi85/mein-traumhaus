@@ -16,7 +16,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   const nm = (n) => (WINTER && MAN[n + '_w'] ? n + '_w' : n);
   const add = (n, x, y, h, o) => sp(F, nm(n), x, y, h, o);
   const season = (n) => !(WINTER && MAN[n + '_w'] && MAN[n + '_w'].fb);   // Bäume mit Laub, Blumen und Brunnen gibt es im Winter erst mit den Winter-Bildern
-  const bell = (f, v = 0.035, d = 0.55, when = 0) => { if (!AC) return; try { const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (_) {} };
+  const bell = (f, v = 0.035, d = 0.55, when = 0) => { if (!AC) return; if (sfxBell(f, v, d, when)) return; try { const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (_) {} };
   if (WINTER) FL.querySelectorAll('.panel img').forEach((im) => { const n = (im.getAttribute('src').match(/img\/(.*)\.jpg/) || [])[1]; im.src = 'img/' + (n && MAN[n + '_w'] ? n + '_w' : 'st_bg_w') + '.jpg'; });
 
   // ----- Häuser: [Bild, Mitte, Höhe, was die Türe tut]
@@ -357,26 +357,26 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
   function goIn(x, dh, fn) {
     stGoTo(x, 428, () => {
       if (G.busy || ENTB) return; ENTB = true; G.face = 1; const t0 = performance.now(), y0 = G.y, k1 = clamp(dh * 0.9 / (335 * SC(y0)), 0.6, 1);
-      bell(523, 0.03, 0.3);
+      sfx('ladenklingel', { v: 0.7 });
       (function st(now) { const u = Math.min(1, (now - t0) / 420); ENT = 1 + (k1 - 1) * u; G.y = G.ty = y0 - 16 * u; if (u < 1) requestAnimationFrame(st); else { ENTB = false; fn(); setTimeout(() => { ENT = 1; if (G.f === F && G.y < BY0) G.y = G.ty = BY0 + 6; }, 700); } })(t0);
     });
   }
   const PLACE = { shop: () => TNPL.shop(), hair: () => TNPL.hair(), school: () => TNPL.school() }, BACK = {};   // BACK: Etage -> Türe, vor der sie wieder herauskommt (neue Orte, extra32.js)
   ACT.sthome = () => goIn(HOMEX, 250, () => { if (G.busy) return; goRoom(0, typeof TDX === 'number' ? TDX : 3306); setTimeout(tnDog, 520); });
   ACT.stin = (x, el) => goIn(x, +el.dataset.h, () => PLACE[el.dataset.k]());
-  ACT.stshut = (x) => stGoTo(x, 430, () => { G.face = 1; bell(330, 0.035, 0.22); bell(330, 0.035, 0.22, 0.28); fx('🚧', x, 250, F, 2); });   // hier wird noch gebaut
-  ACT.stbell = (x) => stGoTo(x, 430, () => { G.face = 1; fx('🔔', x, 250, F, 2); bell(659, 0.04, 0.7); bell(523, 0.04, 0.9, 0.32); setTimeout(() => lgToast('Nikogo nie ma w domu.', 2600), 1300); });
+  ACT.stshut = (x) => stGoTo(x, 430, () => { G.face = 1; sfx('ruetteln'); fx('🚧', x, 250, F, 2); });   // hier wird noch gebaut
+  ACT.stbell = (x) => stGoTo(x, 430, () => { G.face = 1; fx('🔔', x, 250, F, 2); sfx('tuerklingel'); setTimeout(() => lgToast('Nikogo nie ma w domu.', 2600), 1300); });
   ACT.stmap = (x) => stGoTo(x + 70, 434, () => { G.face = -1; tnMap(x); });
-  ACT.stcat = () => stGoTo(2470 - 78, 436, () => { G.face = 1; cat.classList.remove('st-cathop'); void cat.offsetWidth; cat.classList.add('st-cathop'); fx('💕', 2470, 290, F, 3); bell(784, 0.025, 0.35); bell(880, 0.025, 0.4, 0.16); });
+  ACT.stcat = () => stGoTo(2470 - 78, 436, () => { G.face = 1; cat.classList.remove('st-cathop'); void cat.offsetWidth; cat.classList.add('st-cathop'); fx('💕', 2470, 290, F, 3); sfx('katze'); });
   ACT.stbtn = (x) => {
     const c = nearX(isNaN(x) ? G.x : x, 'l'), f = sideOf(G.y) === 'f', p = f ? c.PF : c.PB, T = W || KT;   // KT: sie ist noch unterwegs zum Rand und will hinüber
     if (!f && segOf(G.x) !== segOf(c.mid)) return;
     const ok = prOK(), ty = f ? FY0 + 6 : BY1 - 2, rch = ok ? (MAN[ON('pr0')].fx || 0.32) * hAt(ty) : 0;   // so weit reicht ihr Finger
     stGoTo(ok ? (f ? p.x + 4 + rch : p.x - 11 - rch) : (f ? p.x + 46 : p.x - 26), ty, () => {
       G.face = f ? -1 : 1;
-      if (!ok) { request(c); bell(392, 0.04, 0.3); fx('👆', p.x, p.y - 267 * p.k, F, 1); if (T && T.c === c) toKerb(T); return; }
+      if (!ok) { request(c); sfx('ampel'); fx('👆', p.x, p.y - 267 * p.k, F, 1); if (T && T.c === c) toKerb(T); return; }
       PRS = true; G.busy = true; pose('girl_1');                                      // Arm nach vorne, Finger auf dem Knopf
-      setTimeout(() => { if (G.f === F) { request(c); bell(392, 0.04, 0.3); } }, 260);
+      setTimeout(() => { if (G.f === F) { request(c); sfx('ampel'); } }, 260);
       setTimeout(() => { PRS = false; G.busy = false; if (G.f !== F) return; pose('girl_1'); if (T && T.c === c) toKerb(T); }, 950);
     });
   };
@@ -386,7 +386,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
 
   // ----- Hinein und hinaus: sie kommt aus einer Türe auf die Strasse (ohne Angabe: aus der Haustüre)
   window.stEnter = function (at) {
-    if (G.busy) return; G.busy = true; fade.classList.add('on'); bell(523, 0.04, 0.4); bell(784, 0.04, 0.5, 0.15); const X = typeof at === 'number' ? at : HOMEX;
+    if (G.busy) return; G.busy = true; fade.classList.add('on'); sfx('tuer'); const X = typeof at === 'number' ? at : HOMEX;
     setTimeout(() => {
       if (G.use) { G.use.classList.remove('used'); G.use = null; girl.style.visibility = 'visible'; clearInterval(useTimer); }
       G.sit = null; if (typeof tnSeatUp === 'function') tnSeatUp(); D.goal = null; dog.style.opacity = 1; dhDog.style.opacity = 0; G.f = D.f = F; G.x = G.tx = X; G.y = G.ty = 436; G.face = 1; D.x = X - 96; D.y = 440; D.face = 1;

@@ -36,11 +36,12 @@ function dBar(t0) {
   DI.bar++;
 }
 function dMusic(on) {
-  clearInterval(DI.timer); DI.timer = 0;
+  clearInterval(DI.timer); DI.timer = 0; if (DI.lied) { DI.lied.stop(on ? 0.25 : 1.4); DI.lied = null; }
   if (DI.out) { try { DI.out.gain.setTargetAtTime(0, AC.currentTime, 0.08); const o = DI.out; setTimeout(() => o.disconnect(), 600); } catch (_) {} DI.out = null; }
   if (!on) return;
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} if (typeof loadSnd === 'function') loadSnd(); }
   if (!AC) return;
+  if (sfxHas('mus_disco1')) { DI.lied = sfxLoop('mus_disco' + (DI.song + 1), { f: 0.05 }); return; }
   DI.out = AC.createGain(); DI.out.gain.value = 0.55; DI.out.connect(AC.destination); DI.bar = 0; DI.next = AC.currentTime + 0.15;
   DI.timer = setInterval(() => { if (!DI.out) return; const s = DSONG[DI.song]; while (DI.next < AC.currentTime + 0.4) { dBar(DI.next); DI.next += 4 * 60 / s.bpm; } }, 120);
 }
@@ -51,7 +52,7 @@ function dEnter(quick) {
   stage.classList.add('intown', 'indisco');
   dFr.forEach((e, i) => { e.lb.textContent = TN.n[i] || (TFR[i].girl ? 'Freundin' : 'Freund'); });
   const go = () => {
-    if (!DI.on) return; dStage.classList.add('in'); dDj.classList.add('in'); [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((w) => tone(70 + w * 20, 0.2, 'sawtooth', 0.05, w));
+    if (!DI.on) return; dStage.classList.add('in'); dDj.classList.add('in'); sfx('garagentor', { d: 1.5 }); sfx('applaus', { w: 1.6, v: 0.8 });
     setTimeout(() => { if (!DI.on) return; dLights.classList.add('on'); floors[10].classList.add('party'); dSongShow(); dMusic(true); dFr.forEach((e) => e.classList.add('in')); lgToast('Disco! Tippe die Bühne an und tanze.', 4200); }, quick ? 200 : 1700);
   };
   setTimeout(go, quick ? 50 : 700);
@@ -66,7 +67,7 @@ function dLeave() {
 ACT.dswitch = (x, el) => {
   const on10 = G.f === 10;
   walkTo(on10 ? 330 : DSX - 96, on10 ? 722 : 700, () => {
-    G.face = on10 ? -1 : 1; el.classList.add('press'); tone(180, 0.06, 'square', 0.08); tone(660, 0.12, 'sine', 0.1, 0.08); tone(990, 0.2, 'sine', 0.1, 0.18);
+    G.face = on10 ? -1 : 1; el.classList.add('press'); sfx('schalter'); sfx('zauber', { w: 0.15 });
     fx('✨', on10 ? 250 : DSX, on10 ? 200 : 330, G.f, 3);
     setTimeout(() => {
       el.classList.remove('press'); if (XO || G.use) return;
@@ -78,10 +79,10 @@ ACT.dswitch = (x, el) => {
 };
 ACT.disco = () => ACT.dswitch(DSX, dSw2);   // auch die Discokugel selbst führt zum Schalter
 ACT.dstage = () => {
-  if (Math.abs(G.x - 630) < 70 && G.y < 620) { DI.mv = (DI.mv + 1) % 3; window.DMOVE = DMV[DI.mv]; tone(880 + DI.mv * 220, 0.15, 'sine', 0.1); fx(['💃', '⭐', '🌀'][DI.mv], 630, WALL - 330, 10, 3); return; }
+  if (Math.abs(G.x - 630) < 70 && G.y < 620) { DI.mv = (DI.mv + 1) % 3; window.DMOVE = DMV[DI.mv]; sfx('applaus_klein', { v: 0.7 }); fx(['💃', '⭐', '🌀'][DI.mv], 630, WALL - 330, 10, 3); return; }
   walkTo(630, 640, () => { G.y = G.ty = 598; G.face = 1; tone(520, 0.1, 'sine', 0.1); tone(780, 0.18, 'sine', 0.1, 0.08); fx('✨', 630, WALL - 300, 10, 4); });
 };
-ACT.ddj = (x) => walkTo(310, 722, () => { G.face = -1; DI.song = (DI.song + 1) % DSONG.length; dSongShow(); if (DI.on) dMusic(true); fx('🎶', 140, WALL - 200, 10, 4); });
+ACT.ddj = (x) => walkTo(310, 722, () => { G.face = -1; DI.song = (DI.song + 1) % DSONG.length; sfx('platte'); dSongShow(); if (DI.on) dMusic(true); fx('🎶', 140, WALL - 200, 10, 4); });
 ACT.dfriend = (x, el) => { const i = +el.dataset.fr; npcSay({ f: 10, x: +el.dataset.x, h: 300 }, ['Das Lied ist so toll! Tanz mit!', 'Geh auf die Bühne! Wir klatschen.', 'Schau mal, wie ich tanze!'][i], frName(i)); tone(990, 0.12, 'sine', 0.06); };
 setInterval(() => { if (DI.on && D.f === 10 && !D.mov && Math.random() < 0.5) { D.hop = 0.7; } }, 1600);
 if (G.f === 10) { DI.back = { f: 2, x: DSX - 96 }; dEnter(true); }

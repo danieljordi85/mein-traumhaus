@@ -50,7 +50,7 @@
     ACT.stbell = (x, el) => {
       const P = Q.par; if (P.st !== 1) return bell0(x, el);
       S.stGoTo(x, 430, () => {
-        G.face = 1; fx('🔔', x, 250, F, 2); S.bell(659, 0.04, 0.7); S.bell(523, 0.04, 0.9, 0.32);
+        G.face = 1; fx('🔔', x, 250, F, 2); sfx('tuerklingel');
         setTimeout(() => {
           if (Q.par.st !== 1 || G.f !== F || Math.abs(G.x - x) > 40) return;
           const h = HN.find((q) => q.el === el);
@@ -98,7 +98,7 @@
     });
     ACT.qcat = (x) => S.stGoTo(x, 436, () => {
       const C = Q.cat; if (C.st !== 1 || !hid) return; const sp = SPOT[C.at]; G.face = sp.x > G.x ? 1 : -1;
-      hid.classList.add('jump'); S.bell(784, 0.025, 0.35); S.bell(880, 0.025, 0.4, 0.16); fx('💕', sp.x, sp.y - sp.h - 30, F, 2);
+      hid.classList.add('jump'); sfx(Math.random() < 0.5 ? 'katze' : 'schnurren'); fx('💕', sp.x, sp.y - sp.h - 30, F, 2);
       setTimeout(() => { C.st = 2; keep(); trail(); catShow(); paint(); pop(note); }, 420);
     });
   }

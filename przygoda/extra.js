@@ -36,7 +36,7 @@ const DOLLS = [[0, 135, 150, 0], [1, 135, 330, 0], [2, 135, 650, 0], [3, 95, 250
     if (!drag) return; const moved = drag.moved; drag = null; el.classList.remove('held');
     if (!moved) { hop(d); tone(880 + i * 90, 0.12, 'sine', 0.1); return; }
     d.fy = d.y < 470 ? DH_FLOOR[0] : DH_FLOOR[1]; d.y = d.fy; if (Math.abs(d.x - 512) < 30) d.x = d.x < 512 ? 475 : 549;
-    el.classList.add('drop'); place(d); setTimeout(() => el.classList.remove('drop'), 300); tone(300, 0.08, 'triangle', 0.08);
+    el.classList.add('drop'); place(d); setTimeout(() => el.classList.remove('drop'), 300); sfx('kloetze', { v: 0.6 });
     if (d.wish >= 0 && roomOf(d) === d.wish) { d.wish = -1; bub.classList.remove('on'); hop(d); dhMsg.textContent = 'Dziękuję!'; doneCalm(dhv); }
   };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -69,7 +69,7 @@ const bkv = $('div', '', stage); bkv.id = 'bkv';
 bkv.innerHTML = '<div class="bk-shelf"><h2>Której książeczki chcesz posłuchać?</h2><div class="bk-row"></div></div><div class="bk-read"><div class="bk-page"><div class="bk-pic"></div><div class="bk-txt"></div><div class="bk-ans"></div></div><div class="bk-nav bk-prev">◀</div><div class="bk-nav bk-next">▶</div><div class="bk-dots"></div></div><div class="cbtn bk-x"><span>✕</span><small>Wróć</small></div><div class="cstars bk-stars"></div>';
 const bkQ = (s) => bkv.querySelector(s), bkStars = bkQ('.bk-stars'); let BK = null;
 bkv.addEventListener('pointerdown', (e) => e.stopPropagation());
-BOOKS.forEach((b, i) => { const e = $('div', 'bk-book', bkQ('.bk-row')); e.style.background = `linear-gradient(90deg,rgba(0,0,0,.18),transparent 12%),${b.c}`; e.innerHTML = `<span>${b.ic}</span><b>${b.t}</b>`; e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); BK = { b, i: 0, done: false }; bkv.classList.add('reading'); tone(660, 0.12, 'sine', 0.1); showPage(); }); });
+BOOKS.forEach((b, i) => { const e = $('div', 'bk-book', bkQ('.bk-row')); e.style.background = `linear-gradient(90deg,rgba(0,0,0,.18),transparent 12%),${b.c}`; e.innerHTML = `<span>${b.ic}</span><b>${b.t}</b>`; e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); BK = { b, i: 0, done: false }; bkv.classList.add('reading'); sfx('papier'); showPage(); }); });
 function showPage() {
   const b = BK.b, n = b.p.length, last = BK.i === n, ans = bkQ('.bk-ans'); ans.innerHTML = '';
   if (!last) { bkQ('.bk-pic').textContent = b.p[BK.i][0]; bkQ('.bk-txt').textContent = b.p[BK.i][1]; }
@@ -83,8 +83,8 @@ function showPage() {
   let d = ''; for (let k = 0; k <= n; k++) d += `<i class="${k === BK.i ? 'on' : ''}"></i>`; bkQ('.bk-dots').innerHTML = d;
   bkQ('.bk-prev').style.visibility = BK.i ? 'visible' : 'hidden'; bkQ('.bk-next').style.visibility = last ? 'hidden' : 'visible';
 }
-bkQ('.bk-prev').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK && BK.i > 0) { BK.i--; tone(520, 0.08, 'sine', 0.08); showPage(); } });
-bkQ('.bk-next').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK && BK.i < BK.b.p.length) { BK.i++; tone(700, 0.08, 'sine', 0.08); showPage(); } });
+bkQ('.bk-prev').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK && BK.i > 0) { BK.i--; sfx('papier'); showPage(); } });
+bkQ('.bk-next').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK && BK.i < BK.b.p.length) { BK.i++; sfx('papier'); showPage(); } });
 bkQ('.bk-x').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (BK) { BK = null; bkv.classList.remove('reading'); } else closeX(); });
 function openBooks(x) { XO = 'books'; zoomTo(x); xStars(bkStars); BK = null; bkv.classList.remove('reading'); setTimeout(() => { if (XO === 'books') bkv.classList.add('on'); }, 550); }
 
@@ -108,7 +108,7 @@ function newMemory() {
     const c = $('div', 'ty-card', tyGrid); c.innerHTML = `<div class="ty-in"><div class="ty-b">🎀</div><div class="ty-f">${t}</div></div>`; c.dataset.t = t;
     c.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); if (!TY || TY.lock || c.classList.contains('up')) return;
-      c.classList.add('up'); tone(700, 0.08, 'sine', 0.08); TY.open.push(c); if (TY.open.length < 2) return;
+      c.classList.add('up'); sfx('puzzle'); TY.open.push(c); if (TY.open.length < 2) return;
       const [a, b] = TY.open; TY.open = [];
       if (a.dataset.t === b.dataset.t) {
         a.classList.add('ok'); b.classList.add('ok'); tone(880, 0.15, 'sine', 0.1); tone(1175, 0.2, 'sine', 0.1, 0.1);

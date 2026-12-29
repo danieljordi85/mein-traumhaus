@@ -133,7 +133,7 @@ if (window.ST && MAN.nb_leaf_linde && typeof skv !== 'undefined') (function () {
       });
     });
   }
-  tabs.addEventListener('pointerdown', (e) => { e.stopPropagation(); const b = e.target.closest('b'); if (!b || b.dataset.t === TAB) return; TAB = b.dataset.t; draw(); S.bell(440, 0.025, 0.3); });
+  tabs.addEventListener('pointerdown', (e) => { e.stopPropagation(); const b = e.target.closest('b'); if (!b || b.dataset.t === TAB) return; TAB = b.dataset.t; draw(); sfx('papier'); });
   const album0 = ACT.album; ACT.album = function () { if (noStk) TAB = 'n'; album0.apply(this, arguments); if (XO === 'album') draw(); };
 
   // ----- Für andere Orte (Park, extra31.js): neue Einträge anmelden und eine Frage mit drei Bild-Karten stellen

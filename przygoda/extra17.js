@@ -64,7 +64,7 @@ function xdApply(k) { const on = XM.deco[k] && WINTER; xdEl[k].forEach((e) => { 
 // Adventskranz: so viele Kerzen brennen, wie Adventssonntage vorbei sind
 function xAdvN() { const d = xNow(), y = d.getFullYear(), m = d.getMonth(); if (m < 10) return m === 0 && d.getDate() <= 6 ? 4 : 0; const c = new Date(y, 11, 25), s4 = 25 - (c.getDay() || 7); let n = 0; for (let i = 0; i < 4; i++) if (d >= new Date(y, 11, s4 - 7 * (3 - i))) n++; return n; }
 function xAdvApply() { const n = xAdvN(); xFl.forEach((f, i) => { f.style.display = i < n ? '' : 'none'; }); }
-ACT.xadv = (x) => walkTo(x - 150, 700, () => { const n = xAdvN(); lgToast(n ? (n === 1 ? 'Dziś pali się jedna świeca. To pierwsza niedziela adwentu.' : 'Dziś palą się ' + n + ' świece. To ' + n + '. niedziela adwentu.') : 'Świece palą się w adwencie.', 3600); fx('🕯️', x, 300, 0, 2); tone(880, 0.3, 'sine', 0.08); });
+ACT.xadv = (x) => walkTo(x - 150, 700, () => { const n = xAdvN(); lgToast(n ? (n === 1 ? 'Dziś pali się jedna świeca. To pierwsza niedziela adwentu.' : 'Dziś palą się ' + n + ' świece. To ' + n + '. niedziela adwentu.') : 'Świece palą się w adwencie.', 3600); fx('🕯️', x, 300, 0, 2); sfx('streichholz'); });
 
 // ===== Lichterketten: Bögen unter der Decke und am Gartenzaun, leuchten auch in der Nacht =====
 function xlMake(f, x0, x1, y, z) {
@@ -157,7 +157,7 @@ xtv.addEventListener('pointerdown', (e) => {
   if (XM.orn.length >= 120) { xtHint.textContent = 'Na choince nie ma już miejsca!'; return; }
   const fit = xtFit((x - XTL) / xtW, (y - h * 0.38 - XTT) / XTH, h / XTH);
   if (!fit) { tone(500, 0.1, 'sine', 0.05); xtHint.classList.remove('on'); void xtHint.offsetWidth; xtHint.classList.add('on'); return; }
-  XM.orn.push([xtSel, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); tone(1320, 0.25, 'sine', 0.1); tone(1760, 0.3, 'sine', 0.07, 0.08);
+  XM.orn.push([xtSel, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); sfx('glas', { v: 0.8 }); tone(1047, 0.25, 'sine', 0.06);
   xmSave(); xtRe(); xtCheck();
 });
 xtOv.addEventListener('pointerdown', (e) => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) xtGrab(e, XM.orn[+i][0], +i); });
@@ -171,7 +171,7 @@ function xtDrop() {
   if (xtSel) xtPick(0);
   const full = XM.orn.length >= 120, fit = full ? null : xtFit(fx2, fy, d.h / XTH);
   if (full && xtFit(fx2, fy, d.h / XTH)) { xtMsg.textContent = 'Na choince nie ma już miejsca! Najpierw coś zdejmij.'; xtWi = null; setTimeout(() => { if (XO === 'xtree' && !xtWi) xtWish(); }, 3200); }
-  if (fit) { XM.orn.push([d.id, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); tone(1320, 0.25, 'sine', 0.1); tone(1760, 0.3, 'sine', 0.07, 0.08); }
+  if (fit) { XM.orn.push([d.id, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); sfx('glas', { v: 0.8 }); tone(1047, 0.25, 'sine', 0.06); }
   else tone(500, 0.1, 'sine', 0.05);
   xmSave(); xtRe(); xtCheck();
 }
@@ -179,7 +179,7 @@ xtv.addEventListener('pointerup', xtDrop); xtv.addEventListener('pointercancel',
 xtv.querySelector('.xt-clr').addEventListener('pointerdown', (e) => {
   e.stopPropagation(); const b = e.currentTarget; if (!XM.orn.length) return;
   if (!xtClr) { xtClr = 1; b.textContent = 'Na pewno wszystko zdjąć? Dotknij jeszcze raz.'; setTimeout(() => { xtClr = 0; b.textContent = '🧹 Zdejmij wszystko'; }, 3000); return; }
-  xtClr = 0; b.textContent = '🧹 Zdejmij wszystko'; XM.orn = []; xmSave(); xtRe(); tone(440, 0.15, 'sine', 0.07);
+  xtClr = 0; b.textContent = '🧹 Zdejmij wszystko'; XM.orn = []; xmSave(); xtRe(); sfx('blaetter');
 });
 xtv.querySelector('.xt-house').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xtD) return; closeX(); setTimeout(() => ACT.xmas(), 80); });
 function xtStart() { const n = XT_TREES[XM.tree], m = MAN[n]; xtW = XTH * m.w / m.h; xtHost.style.cssText = `left:${XTL}px;top:${XTT}px;width:${xtW}px;height:${XTH}px`; xtHost.querySelector('.xt-img').src = 'img/' + n + '.webp'; xtSide(); xtRe(); xtWi = null; xtWish(); }
@@ -200,7 +200,7 @@ function xcTitle() { const t = xcDay(), n = xcOpen(); xcv.querySelector('.xc-tit
 function xcDraw() {
   const g = xcv.querySelector('.xc-grid'), t = xcDay(); g.innerHTML = '';
   XC_ORD.forEach((d) => { const c = $('div', 'xc-door' + (XM.cal[d] ? ' got' : d <= t ? ' can' : ' lock'), g); c.innerHTML = XM.cal[d] ? `<span>${XC_GIFT[d - 1]}</span><small>${d}</small>` : `<b>${d}</b>`;
-    c.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (XM.cal[d]) { tone(1047, 0.1, 'sine', 0.07); c.classList.remove('boing'); void c.offsetWidth; c.classList.add('boing'); return; }
+    c.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (XM.cal[d]) { sfx('papier'); c.classList.remove('boing'); void c.offsetWidth; c.classList.add('boing'); return; }
       if (d > t) { xcv.querySelector('.xc-title').textContent = 'Jeszcze nie dziś! To okienko otworzysz dopiero ' + d + ' grudnia.'; tone(220, 0.15, 'square', 0.05); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); return; }
       xcAsk(d); }); });
 }

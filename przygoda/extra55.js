@@ -29,7 +29,7 @@
   const KV = GV('karte', null);
   ACT.skkarte = () => scNear(PX, -120, () => {
     if (!free() || G.f !== FA) return;
-    KV.open(PX, () => { KV.reset(); const c = $('div', 'sk-karte sk-gross', KV.st); c.innerHTML = chart(); tone(520, 0.08, 'triangle', 0.06); tone(700, 0.1, 'triangle', 0.04, 0.07); });
+    KV.open(PX, () => { KV.reset(); const c = $('div', 'sk-karte sk-gross', KV.st); c.innerHTML = chart(); sfx('papier'); });
   });
 
   /* ===================== Fernrohr: den Grossen Wagen suchen und nachfahren ===================== */
@@ -106,7 +106,7 @@
   /* nach dem Nachfahren: zurück auf dem Dachboden klickt das Fernrohr ein, dann geht der Spiegel auf (auch wenn sie die Ansicht selber schliesst) */
   setInterval(() => {
     if (!GH.star || mirOpen || G.f !== FA || !free()) return; mirOpen = true;
-    setTimeout(() => { clack(); [0.25, 0.37, 0.49, 0.61].forEach((w) => tone(300, 0.04, 'square', 0.04, w)); }, 250);
+    setTimeout(() => { clack(); sfx('schloss_auf', { w: 0.25 }); }, 250);
     setTimeout(() => { mirSet(true); creak(); fx('✨', MX, WALL - 330, FA, 6); }, 1150);
   }, 400);
   {
@@ -128,7 +128,7 @@
   {
     const dz = zone(FS, 84, 0, 1040, 232, 'skdome', 576, 'sk-dome'); let at = [576, 120];
     dz.addEventListener('pointerdown', (e) => { const r = FL.getBoundingClientRect(), sc = stageSc(); at = [(e.clientX - r.left) / sc, (e.clientY - r.top) / sc]; });
-    ACT.skdome = () => { if (!night() || !free()) return; const s = $('div', 'pl-shoot', FL); s.style.left = at[0] + 'px'; s.style.top = at[1] + 'px'; chime(1568); tone(1175, 0.4, 'sine', 0.03, 0.12); setTimeout(() => s.remove(), 1300); };
+    ACT.skdome = () => { if (!night() || !free()) return; const s = $('div', 'pl-shoot', FL); s.style.left = at[0] + 'px'; s.style.top = at[1] + 'px'; sfx('zauber'); setTimeout(() => s.remove(), 1300); };
   }
 
   /* ----- die acht Sachen: ziehen, fallen lassen, antippen ----- */
@@ -180,7 +180,7 @@
     const move = (e) => {
       if (!d || e.pointerId !== d.id) return; const dx = (e.clientX - d.x) / d.sc, dy = (e.clientY - d.y) / d.sc, o = IT[d.k]; d.m = Math.max(d.m, Math.hypot(dx, dy));
       if (d.m < 12) return; e.stopPropagation();
-      if (!d.on) { d.on = 1; if (GL[d.k]) GL[d.k].classList.remove('an'); d.el.classList.add('zieh'); d.el.classList.remove('lieg'); d.el.style.width = o.w + 'px'; d.el.style.height = o.h + 'px'; if (G.sit === d.el) G.sit = null; tone(420, 0.05, 'triangle', 0.04); }
+      if (!d.on) { d.on = 1; if (GL[d.k]) GL[d.k].classList.remove('an'); d.el.classList.add('zieh'); d.el.classList.remove('lieg'); d.el.style.width = o.w + 'px'; d.el.style.height = o.h + 'px'; if (G.sit === d.el) G.sit = null; sfx('stoff', { v: 0.7 }); }
       const x = Math.max(o.w / 2, Math.min(1152 - o.w / 2, d.p[0] + dx)), y = Math.max(o.h + 6, Math.min(764, d.p[1] + dy));
       d.cur = [x, y]; d.el.style.left = x - o.w / 2 + 'px'; d.el.style.top = y - o.h + 'px';
     };
@@ -188,7 +188,7 @@
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { o.el.releasePointerCapture(e.pointerId); } catch (_) {}
       if (!o.on) return; o.el.pulled = 1; o.el.classList.remove('zieh');
       const t = e.type === 'pointerup' && o.cur ? land(o.k, o.cur[0], o.cur[1]) : o.p; P[o.k] = t; GH.sk[o.k] = t.map(Math.round); keep(); show(o.k);
-      if (t[2] === 2) { chime(o.k === 'mobile' ? 1319 : 988); wig(o.el, 'sk-sway', 2400); } else { tone(o.k === 'regal' ? 110 : 150, 0.08, 'triangle', 0.07, 0.2); tone(90, 0.1, 'sine', 0.05, 0.22); }
+      if (t[2] === 2) { chime(o.k === 'mobile' ? 1319 : 988); wig(o.el, 'sk-sway', 2400); } else { sfx(o.k === 'regal' ? 'kloetze' : 'landen', { w: 0.2 }); }
     };
     Object.values(EL).forEach((el) => { el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
   }
@@ -210,8 +210,8 @@
   const by = (k, fn) => { const p = P[k], o = IT[k], side = G.x < p[0] ? -1 : 1, x = Math.max(110, Math.min(1090, p[0] + side * (o.w / 2 + 46))); walkTo(x, Math.max(650, Math.min(740, p[2] === 0 ? p[1] + 4 : 690)), () => { if (!free() || G.f !== FS) return; G.face = -side; fn(); }); };
   ACT.skding = (x, el) => {
     if (el.pulled) { el.pulled = 0; return; } if (!free() || G.f !== FS) return; const k = el.dataset.k, p = P[k];
-    if (k === 'lichter') return by(k, () => { GH.skl = GH.skl ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skl); glow(k); tone(GH.skl ? 1319 : 660, 0.08, 'sine', 0.06); if (GH.skl) chime(1760, 0.08); });
-    if (k === 'laterne') return by(k, () => { GH.skn = GH.skn ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skn); glow(k); clack(); if (GH.skn) tone(880, 0.3, 'sine', 0.04, 0.1); });
+    if (k === 'lichter') return by(k, () => { GH.skl = GH.skl ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skl); glow(k); sfx('schalter'); if (GH.skl) chime(1760, 0.08); });
+    if (k === 'laterne') return by(k, () => { GH.skn = GH.skn ? 0 : 1; keep(); el.classList.toggle('an', !!GH.skn); glow(k); sfx(GH.skn ? 'streichholz' : 'pusten'); });
     if (k === 'fuchs') return by(k, () => { wig(el, 'sk-hop', 700); [0, 0.13].forEach((w) => tone(1500 + w * 2400, 0.07, 'sine', 0.05, w)); });
     if (k === 'mobile') return by(k, () => { if (p[2] === 2) { wig(el, 'sk-sway', 2400); [1319, 1568, 1976, 1760, 2093].forEach((f, i) => chime(f, i * 0.17)); } else { wig(el, 'sk-squ', 500); [0, 0.07, 0.14].forEach((w) => tone(1500 + w * 3000, 0.04, 'sine', 0.03, w)); } });
     if (k === 'regal') return by(k, () => { wig(el, 'sk-squ', 500); el.querySelectorAll('.sk-schatz').forEach((e, i) => setTimeout(() => { pop(e); chime(880 + i * 180); }, 150 + i * 170)); tone(140, 0.08, 'triangle', 0.06); });

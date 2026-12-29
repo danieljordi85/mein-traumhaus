@@ -13,12 +13,12 @@
   {
     const F_ = floors[0], im = Array.from(F_.querySelectorAll('.panel img')).find((i) => /p_fire(_s)?\.jpg$/.test(i.getAttribute('src') || ''));
     if (im) {
-      const snd = () => { if (G.f !== 0 || stage.classList.contains('nofire') || Math.abs(G.x - 1660) > 700 || document.hidden) return; V.noise(0.03 + Math.random() * 0.03, 0.05, 2200); if (Math.random() < 0.4) setTimeout(() => V.noise(0.02, 0.04, 3200), 90); };
+      const snd = () => { if (G.f !== 0 || stage.classList.contains('nofire') || Math.abs(G.x - 1660) > 700 || document.hidden) return; sfxHalt('kamin', 'kamin', { n: 700, f: 0.6 }); };
       let until = 0; setInterval(() => { if (Date.now() < until) snd(); }, 170);
       ACT.atfire = (x) => walkTo(G.x < 1660 ? 1500 : 1820, 706, () => {
         G.face = G.x < 1660 ? 1 : -1; const off = !stage.classList.contains('nofire');
-        if (off) { stage.classList.add('nofire'); im.src = 'img/p_fire_s.jpg'; until = 0; V.noise(0.6, 0.06, 1200); for (let i = 0; i < 3; i++) setTimeout(() => fx('💨', 1640 + i * 20, 560, 0, 1), i * 160); lgToast(T('Das Feuer ist aus.', 'Ogień zgasł.'), 2200); }
-        else { stage.classList.remove('nofire'); im.src = 'img/p_fire.jpg'; tone(180, 0.25, 'sawtooth', 0.03); V.noise(0.4, 0.07, 900); until = Date.now() + 9000; fx('✨', 1648, 560, 0, 4); lgToast(T('Das Feuer knistert. So schön warm!', 'Ogień wesoło trzaska. Jak ciepło!'), 2600); }
+        if (off) { stage.classList.add('nofire'); im.src = 'img/p_fire_s.jpg'; until = 0; sfx('feuer_aus'); for (let i = 0; i < 3; i++) setTimeout(() => fx('💨', 1640 + i * 20, 560, 0, 1), i * 160); lgToast(T('Das Feuer ist aus.', 'Ogień zgasł.'), 2200); }
+        else { stage.classList.remove('nofire'); im.src = 'img/p_fire.jpg'; sfx('feuer_an'); until = Date.now() + 9000; fx('✨', 1648, 560, 0, 4); lgToast(T('Das Feuer knistert. So schön warm!', 'Ogień wesoło trzaska. Jak ciepło!'), 2600); }
       });
       const d = under(V.hot(0, 1446, 336, 396, 290, 'atfire', 1650)); d.style.zIndex = 600;
     }
@@ -27,11 +27,11 @@
   /* ===================== Zuhause: kleine Sachen, die vorher nur gewackelt haben ===================== */
   {
     const near = (x, then) => walkTo(x + (x > G.x ? -120 : 120), 700, () => { if (!V.free()) return; G.face = x > G.x ? 1 : -1; then(); });
-    const eat = (n, w, g, txt) => { AS.hold(`img/at_${n}.webp`, w, 5200, g); lgToast(txt, 2600); for (let i = 0; i < 3; i++) setTimeout(() => { V.noise(0.05, 0.06, 1400); tone(300 + i * 40, 0.06, 'triangle', 0.05); }, 1500 + i * 1100); setTimeout(() => { if (G.f === 0) fx('😋', G.x, G.y - 300, 0, 1); }, 5000); };
+    const eat = (n, w, g, txt) => { AS.hold(`img/at_${n}.webp`, w, 5200, g); lgToast(txt, 2600); for (let i = 0; i < 3; i++) setTimeout(() => { sfx('biss'); }, 1500 + i * 1100); setTimeout(() => { if (G.f === 0) fx('😋', G.x, G.y - 300, 0, 1); }, 5000); };
     const mach = (n, fn) => (SPR[n] || []).forEach((e) => { if (e.dataset.act !== 'poke') return; e.dataset.act = 'at_' + n; ACT['at_' + n] = fn; });
     const wupp = (e) => { pop(e); };
     mach('vase', (x, e) => near(x, () => { wupp(e); V.chime(1175); AS.hold('img/at_blume.webp', 34, 15000, 34); fx('🌸', x, WALL - 160, 0, 4); lgToast(T('Eine Blume für dich. Mmm, sie duftet fein!', 'Kwiatek dla ciebie. Mmm, jak pięknie pachnie!'), 2800); }));
-    mach('kitchen_counter', (x, e) => near(x, () => { wupp(e); for (let i = 0; i < 6; i++) tone(150 + (i % 2) * 18, 0.16, 'sawtooth', 0.02, i * 0.13); setTimeout(() => { V.chime(1568); eat('muffin', 42, 14, T('Ein Muffin für dich. Lecker!', 'Babeczka dla ciebie. Pycha!')); }, 850); }));
+    mach('kitchen_counter', (x, e) => near(x, () => { wupp(e); sfx('schrank'); sfx('ruehren', { w: 0.3 }); setTimeout(() => { V.chime(1568); eat('muffin', 42, 14, T('Ein Muffin für dich. Lecker!', 'Babeczka dla ciebie. Pycha!')); }, 850); }));
     mach('picnic', (x, e) => near(x, () => { wupp(e); V.chime(1319); eat('erdbeere', 32, 14, T('Mmm, süsse Erdbeeren!', 'Mmm, słodkie truskawki!')); }));
     mach('x_canes', (x, e) => near(x, () => { wupp(e); V.chime(1568); eat('zucker', 28, 16, T('Eine Zuckerstange! Mmm!', 'Laska cukrowa! Mmm!')); }));
     /* der zweite Stuhl am Tisch: hinsetzen */
@@ -39,36 +39,36 @@
     /* Geschenke und Schlitten: schütteln, dann springt eine Überraschung heraus */
     const UEB = [['op_x_teddy', 110], ['ball', 70], ['doll2', 110], ['ac_tiara', 60], ['op_x_ball', 80], ['doll4', 110]]; let un = rnd2(6), run = false;
     const surprise = (x, y, e) => {
-      if (run) return; run = true; [0, 200, 400].forEach((w) => setTimeout(() => { wupp(e); V.noise(0.08, 0.05, 700); }, w));
+      if (run) return; run = true; [0, 200, 400].forEach((w) => setTimeout(() => { wupp(e); sfx('ruetteln', { v: 0.6 }); }, w));
       setTimeout(() => {
         const [n, h] = UEB[un++ % UEB.length], m = MAN[n] || (typeof ACCM !== 'undefined' && ACCM[n] && { w: ACCM[n][0], h: ACCM[n][1] }) || { w: 1, h: 1 }, i = $('img', 'at-ueb', floors[0]); i.src = `img/${n}.webp`; i.style.cssText = `height:${h}px;left:${x - h * m.w / m.h / 2}px;top:${y - h}px;z-index:${e.style.zIndex * 1 + 1}`;
-        [784, 988, 1319].forEach((f, q) => V.chime(f, q * 0.1)); fx('✨', x, y - 60, 0, 5); lgToast(T('Überraschung!', 'Niespodzianka!'), 2200); setTimeout(() => { i.remove(); run = false; }, 3300);
+        sfx('papier'); sfx('fanfare'); fx('✨', x, y - 60, 0, 5); lgToast(T('Überraschung!', 'Niespodzianka!'), 2200); setTimeout(() => { i.remove(); run = false; }, 3300);
       }, 750);
     };
     mach('x_gifts', (x, e) => near(x, () => surprise(x, WALL - 40, e)));
-    mach('x_sleigh', (x, e) => near(x, () => { for (let i = 0; i < 5; i++) tone(2093 + (i % 2) * 260, 0.09, 'sine', 0.04, i * 0.13); surprise(x, 660, e); }));
+    mach('x_sleigh', (x, e) => near(x, () => { sfx('schellen'); surprise(x, 660, e); }));
     /* Nussknacker: tanzt zu seinem Marsch (Tschaikowski) und knackt eine Nuss */
     let nk = false;
     mach('x_nutcracker', (x, e) => near(x, () => {
       if (nk) return; nk = true; const q = 0.17, M = [[587, 1], [587, 0.33], [587, 0.33], [587, 0.34], [659, 1], [587, 1], [740, 1], [587, 1], [784, 1], [587, 2]]; let t = 0;
       M.forEach(([f, l]) => { tone(f, l * q * 1.1, 'triangle', 0.08, t); t += l * q * 1.35; }); e.style.transformOrigin = '50% 100%'; const t0 = performance.now(), T1 = t * 1000 + 300;
-      (function tanz(n) { const d = n - t0; if (d > T1) { e.style.transform = ''; nk = false; tone(1200, 0.03, 'square', 0.12); V.noise(0.05, 0.12, 1800); fx('🌰', x, WALL - 120, 0, 3); lgToast(T('Knack! Der Nussknacker hat eine Nuss geknackt.', 'Trzask! Dziadek do orzechów rozłupał orzech.'), 2800); return; } e.style.transform = `translateY(${-Math.abs(Math.sin(d / 115)) * 14}px) rotate(${Math.sin(d / 230) * 7}deg)`; requestAnimationFrame(tanz); })(t0);
+      (function tanz(n) { const d = n - t0; if (d > T1) { e.style.transform = ''; nk = false; sfx('nuss'); fx('🌰', x, WALL - 120, 0, 3); lgToast(T('Knack! Der Nussknacker hat eine Nuss geknackt.', 'Trzask! Dziadek do orzechów rozłupał orzech.'), 2800); return; } e.style.transform = `translateY(${-Math.abs(Math.sin(d / 115)) * 14}px) rotate(${Math.sin(d / 230) * 7}deg)`; requestAnimationFrame(tanz); })(t0);
     }));
     /* Schneemann: Schneeballschlacht */
-    let sb = false; const ball = (x0, y0, x1, y1, ms, then) => { const b = $('div', 'at-schnee', floors[0]), t0 = performance.now(); (function f(n) { const k = Math.min(1, (n - t0) / ms); b.style.transform = `translate(${x0 + (x1 - x0) * k - 13}px,${y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 90 - 13}px)`; if (k < 1) requestAnimationFrame(f); else { b.remove(); V.noise(0.12, 0.09, 1500); for (let i = 0; i < 7; i++) { const s = $('div', 'at-flock', floors[0]); s.style.cssText = `left:${x1}px;top:${y1}px;--x:${(i - 3) * 16}px;--y:${-30 - (i * 37) % 40}px`; setTimeout(() => s.remove(), 700); } then(); } })(t0); };
+    let sb = false; const ball = (x0, y0, x1, y1, ms, then) => { const b = $('div', 'at-schnee', floors[0]), t0 = performance.now(); (function f(n) { const k = Math.min(1, (n - t0) / ms); b.style.transform = `translate(${x0 + (x1 - x0) * k - 13}px,${y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 90 - 13}px)`; if (k < 1) requestAnimationFrame(f); else { b.remove(); sfx('schneeball'); for (let i = 0; i < 7; i++) { const s = $('div', 'at-flock', floors[0]); s.style.cssText = `left:${x1}px;top:${y1}px;--x:${(i - 3) * 16}px;--y:${-30 - (i * 37) % 40}px`; setTimeout(() => s.remove(), 700); } then(); } })(t0); };
     mach('x_snowman', (x, e) => { const s = x > G.x ? -1 : 1; walkTo(x + s * 290, 706, () => {
-      if (sb || !V.free()) return; sb = true; G.face = -s; const gy = G.y - 190; tone(500, 0.1, 'sine', 0.05);
-      ball(G.x - s * 30, gy, x, WALL - 60, 620, () => { pop(e); tone(620, 0.1, 'triangle', 0.07); setTimeout(() => ball(x + s * 40, WALL - 70, G.x, G.y - 170, 640, () => { fx('❄️', G.x, G.y - 200, 0, 4); [659, 784, 988].forEach((f, i) => tone(f, 0.12, 'sine', 0.06, i * 0.09)); lgToast(T('Schneeballschlacht! Der Schneemann wirft zurück.', 'Bitwa na śnieżki! Bałwan odrzuca śnieżkę.'), 2800); sb = false; }), 500); });
+      if (sb || !V.free()) return; sb = true; G.face = -s; const gy = G.y - 190; sfx('hopp');
+      ball(G.x - s * 30, gy, x, WALL - 60, 620, () => { pop(e); sfx('schneeball'); setTimeout(() => ball(x + s * 40, WALL - 70, G.x, G.y - 170, 640, () => { fx('❄️', G.x, G.y - 200, 0, 4); [659, 784, 988].forEach((f, i) => tone(f, 0.12, 'sine', 0.06, i * 0.09)); lgToast(T('Schneeballschlacht! Der Schneemann wirft zurück.', 'Bitwa na śnieżki! Bałwan odrzuca śnieżkę.'), 2800); sb = false; }), 500); });
     }); });
     /* Rentier: mit einer Karotte füttern */
-    mach('x_reindeer', (x, e) => near(x, () => { AS.hold('img/at_karotte.webp', 44, 2300, 20); lgToast(T('Eine Karotte für das Rentier!', 'Marchewka dla renifera!'), 2600); [900, 1350, 1800].forEach((w) => setTimeout(() => { V.noise(0.06, 0.09, 1300); wupp(e); }, w)); setTimeout(() => { fx('❤️', x, 560, 0, 4); for (let i = 0; i < 4; i++) tone(2093 + (i % 2) * 260, 0.09, 'sine', 0.04, i * 0.13); }, 2350); }));
+    mach('x_reindeer', (x, e) => near(x, () => { AS.hold('img/at_karotte.webp', 44, 2300, 20); lgToast(T('Eine Karotte für das Rentier!', 'Marchewka dla renifera!'), 2600); [900, 1350, 1800].forEach((w) => setTimeout(() => { sfx('biss'); wupp(e); }, w)); setTimeout(() => { fx('❤️', x, 560, 0, 4); sfx('schellen'); }, 2350); }));
   }
 
   /* ===================== Bücher und Globus (Schule, Bibliothek, Zimmer vom Freund) ===================== */
   const FAKT = PL ? ['Na globusie jest dużo niebieskiego. To woda: morza i oceany.', 'Ziemia obraca się w jeden dzień dookoła. Dlatego jest dzień i noc.', 'Na samej górze jest biegun północny. Tam mieszkają niedźwiedzie polarne.', 'Pingwiny żyją na południu Ziemi, a niedźwiedzie polarne na północy.', 'Największy ocean to Ocean Spokojny.', 'Afryka to ląd, na którym żyją dzikie słonie, lwy i żyrafy.']
     : ['Auf dem Globus ist ganz viel blau. Das ist Wasser: Meere und Ozeane.', 'Die Erde dreht sich in einem Tag einmal rundherum. Darum gibt es Tag und Nacht.', 'Ganz oben ist der Nordpol. Dort leben die Eisbären.', 'Pinguine leben im Süden der Erde, Eisbären im Norden.', 'Das grösste Meer heisst Pazifik.', 'In Afrika leben wilde Elefanten, Löwen und Giraffen.'];
   let fk = rnd2(6);
-  ACT.atglob = (x, el) => walkTo(x + (el.dataset.dx * 1 || 0), 700, () => { if (!V.free()) return; for (let i = 0; i < 6; i++) tone(520 + i * 60, 0.05, 'triangle', 0.04, i * 0.07); fx('🌍', x, el.offsetTop + 20, G.f, 3); lgToast(FAKT[fk++ % FAKT.length], 5200); });
+  ACT.atglob = (x, el) => walkTo(x + (el.dataset.dx * 1 || 0), 700, () => { if (!V.free()) return; sfx('saite'); fx('🌍', x, el.offsetTop + 20, G.f, 3); lgToast(FAKT[fk++ % FAKT.length], 5200); });
   ACT.atbooks = (x) => walkTo(x, 690, () => { if (V.free()) openBooks(x); });
   /* Schulzimmer */
   under(V.hot(4, 1868, 306, 330, 270, 'atbooks', 2030)); under(V.hot(4, 1888, 146, 122, 160, 'atglob', 1950));
@@ -151,7 +151,7 @@
     if (M.ac_krone) {
       const X = [463, 662, 862], Y = [344, 551], L = ['krone', 'einhorn', 'zauber', 'prinz', 'pirat', 'sternbr'];
       const kv = AS.wearView('atkv', 'at_kiste', L.map((n, i) => ['dek', n, X[i % 3], Y[i > 2 ? 1 : 0], 178, 178]), T('Verkleide dich! Tippe etwas an.', 'Przebierz się! Dotknij czegoś.'));
-      ACT.attruhe = (x) => walkTo(930, 660, () => { if (V.free()) { G.face = 1; V.noise(0.25, 0.05, 500); tone(196, 0.2, 'triangle', 0.06); xOpen('attruhe', kv.v, x, kv.start); } });
+      ACT.attruhe = (x) => walkTo(930, 660, () => { if (V.free()) { G.face = 1; sfx('truhe'); xOpen('attruhe', kv.v, x, kv.start); } });
       V.hot(20, 962, 322, 190, 178, 'attruhe', 1050);
     }
     /* Feuerwehr: Helm vom Haken nehmen; draussen hängt er wieder dort, und der alte Hut ist zurück */
@@ -174,10 +174,10 @@
       const p = shuf(IT).slice(0, 6), c = shuf(p.concat(p)); c.forEach(([n], i) => {
         const e = $('div', 'at-box', host); e.style.cssText = `left:${CX[i % 4] - BWD / 2}px;top:${CY[i >> 2] - 134}px`; e.innerHTML = `<img class="o" src="img/at_box_o.webp" draggable="false"><img class="s" src="img/${n}.webp" draggable="false"><img class="z" src="img/at_box_z.webp" draggable="false">`; e.n = n;
         V.tap(e, () => {
-          if (lock || e.classList.contains('auf')) return; e.classList.add('auf'); tone(520, 0.08, 'triangle', 0.07); V.noise(0.06, 0.04, 900); open.push(e); if (open.length < 2) return;
+          if (lock || e.classList.contains('auf')) return; e.classList.add('auf'); sfx('puzzle'); open.push(e); if (open.length < 2) return;
           const [a, b] = open, me = rn; open = [];
           if (a.n === b.n) { left--; V.chime(784, 0.15); V.chime(1175, 0.3); [a, b].forEach((q) => setTimeout(() => q.classList.add('gut'), 260)); msg.textContent = left ? T('Ein Paar!', 'Para!') : T('Alle Paare gefunden! Super!', 'Wszystkie pary znalezione! Super!'); if (!left) { lock = true; setTimeout(() => { if (me === rn && XO === 'atmem') doneCalm(v); }, 500); setTimeout(() => { if (me === rn && XO === 'atmem') { closeX(); setTimeout(() => V.star('atmem', T('Alle Schachteln sind aufgeräumt!', 'Wszystkie pudełka uporządkowane!')), 600); } }, 2600); } }
-          else { lock = true; msg.textContent = T('Nicht gleich. Merk dir, wo sie sind!', 'Nie takie same. Zapamiętaj, gdzie są!'); setTimeout(() => { if (me !== rn) return; a.classList.remove('auf'); b.classList.remove('auf'); tone(330, 0.08, 'triangle', 0.05); lock = false; }, 1150); }
+          else { lock = true; msg.textContent = T('Nicht gleich. Merk dir, wo sie sind!', 'Nie takie same. Zapamiętaj, gdzie są!'); setTimeout(() => { if (me !== rn) return; a.classList.remove('auf'); b.classList.remove('auf'); sfx('puzzle', { v: 0.6 }); lock = false; }, 1150); }
         });
       });
     }
@@ -195,9 +195,9 @@
     }
     function legen(c, b) {
       if (lock) return; if (c !== P[k]) { nope(b); setTimeout(() => b.classList.remove('nope'), 900); msg.textContent = T('Fast! Schau genau auf den Plan. Probier es nochmal.', 'Prawie! Przyjrzyj się planowi. Spróbuj jeszcze raz.'); return; }
-      const e = $('img', 'at-kt', turm); e.src = `img/at_kl_${FB[c]}.webp`; e.style.bottom = k * H + 'px'; e.style.setProperty('--r', (rnd(5) - 2) * 0.8 + 'deg'); k++; tone(260 + k * 60, 0.1, 'triangle', 0.1); V.noise(0.04, 0.06, 700); msg.textContent = '';
+      const e = $('img', 'at-kt', turm); e.src = `img/at_kl_${FB[c]}.webp`; e.style.bottom = k * H + 'px'; e.style.setProperty('--r', (rnd(5) - 2) * 0.8 + 'deg'); k++; sfx('kloetze'); msg.textContent = '';
       if (k < P.length) return; lock = true; const me = rn; [659, 784, 1047].forEach((f, i) => V.chime(f, 0.2 + i * 0.1)); msg.textContent = lv < 3 ? T('Der Turm steht! Jetzt kommt ein höherer.', 'Wieża stoi! Teraz będzie wyższa.') : T('Super gebaut! Und jetzt: umwerfen!', 'Świetnie zbudowane! A teraz: burzymy!');
-      setTimeout(() => { if (me !== rn || XO !== 'atklotz') return; if (lv < 3) { lv++; runde(); return; } turm.querySelectorAll('.at-kt').forEach((q, i) => { q.style.setProperty('--x', (i % 2 ? 1 : -1) * (90 + i * 26) + 'px'); q.style.setProperty('--y', i * H + 'px'); }); turm.classList.add('weg'); for (let i = 0; i < 7; i++) setTimeout(() => { tone(120 + rnd(80), 0.09, 'triangle', 0.13); V.noise(0.05, 0.08, 600); }, 350 + i * 80); setTimeout(() => { if (me === rn && XO === 'atklotz') { closeX(); setTimeout(() => V.star('atklotz', T('Vier Türme gebaut!', 'Zbudowane cztery wieże!')), 600); } }, 2200); }, 1700);
+      setTimeout(() => { if (me !== rn || XO !== 'atklotz') return; if (lv < 3) { lv++; runde(); return; } turm.querySelectorAll('.at-kt').forEach((q, i) => { q.style.setProperty('--x', (i % 2 ? 1 : -1) * (90 + i * 26) + 'px'); q.style.setProperty('--y', i * H + 'px'); }); turm.classList.add('weg'); for (let i = 0; i < 7; i++) setTimeout(() => { if (i === 0) sfx('turm_faellt'); }, 350 + i * 80); setTimeout(() => { if (me === rn && XO === 'atklotz') { closeX(); setTimeout(() => V.star('atklotz', T('Vier Türme gebaut!', 'Zbudowane cztery wieże!')), 600); } }, 2200); }, 1700);
     }
     ACT.atklotz = (x) => walkTo(x, 668, () => { if (V.free()) xOpen('atklotz', v, x, () => { rn++; lv = 0; runde(); }); }); under(V.hot(21, 500, 170, 345, 105, 'atklotz', 770));
   }
@@ -213,15 +213,15 @@
     V.drag(gr, (x, y) => { if (fly) return; px = x - BX; py = y - BY; const d = Math.hypot(px, py), m = Math.min(d, 110); put(BX + (d ? px / d * m : 0), BY + (d ? py / d * m : 0)); const [a, b] = vel(); let s = ''; for (let i = 1; i < 12; i++) { const t = i * 0.055; s += `<i style="left:${BX + a * t}px;top:${BY + b * t + GRA * t * t / 2}px;opacity:${1 - i * 0.07}"></i>`; } pk.innerHTML = d > 26 ? s : ''; },
       () => { pk.innerHTML = ''; if (fly || Math.hypot(px, py) < 26) { put(BX, BY); return; } wurf(); }, () => !fly && thr < N);
     function wurf() {
-      fly = true; const me = rn; let [vx, vy] = vel(), x = BX, y = BY, t = performance.now(), sc = false, flo = 0; tone(300, 0.08, 'sine', 0.06);
+      fly = true; const me = rn; let [vx, vy] = vel(), x = BX, y = BY, t = performance.now(), sc = false, flo = 0; sfx('hopp');
       (function f(n) {
         if (me !== rn) return; let dt = Math.min(0.04, (n - t) / 1000 || 0.016); t = n;
         for (let s = 0; s < 4; s++) {
           const h = dt / 4, y0 = y; vy += GRA * h; x += vx * h; y += vy * h; rot += vx * h * 0.5;
-          if (!sc) [[RX - RR, RY], [RX + RR, RY]].forEach(([a, b]) => { const dx = x - a, dy = y - b, d = Math.hypot(dx, dy), m = R * 0.72; if (d < m && d > 0) { const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny; x = a + nx * m; y = b + ny * m; if (vn < 0) { vx -= 1.55 * vn * nx; vy -= 1.55 * vn * ny; tone(210, 0.07, 'square', 0.05); } } });
-          if (!sc && vy > 0 && y0 < RY && y >= RY && Math.abs(x - RX) < RR * 0.8) { sc = true; hit++; B.style.zIndex = 0; vx *= 0.15; vy *= 0.45; x += (RX - x) * 0.6; V.noise(0.18, 0.09, 1800); [784, 988, 1319].forEach((q, i) => V.chime(q, i * 0.08)); V.clap(8); V.wig(v.querySelector('.at-korb'), 'at-wipp', 500); show(); msg.textContent = T('Treffer!', 'Trafiony!'); }
-          if (y > FLB && vy > 0) { y = FLB; vy *= -0.55; vx *= 0.7; flo++; if (Math.abs(vy) > 60) tone(130, 0.08, 'triangle', 0.12); }
-          if (x < R && vx < 0) { x = R; vx *= -0.6; tone(150, 0.06, 'triangle', 0.08); }
+          if (!sc) [[RX - RR, RY], [RX + RR, RY]].forEach(([a, b]) => { const dx = x - a, dy = y - b, d = Math.hypot(dx, dy), m = R * 0.72; if (d < m && d > 0) { const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny; x = a + nx * m; y = b + ny * m; if (vn < 0) { vx -= 1.55 * vn * nx; vy -= 1.55 * vn * ny; sfx('ball_ring'); } } });
+          if (!sc && vy > 0 && y0 < RY && y >= RY && Math.abs(x - RX) < RR * 0.8) { sc = true; hit++; B.style.zIndex = 0; vx *= 0.15; vy *= 0.45; x += (RX - x) * 0.6; sfx('ball_netz'); [784, 988, 1319].forEach((q, i) => V.chime(q, i * 0.08)); V.clap(8); V.wig(v.querySelector('.at-korb'), 'at-wipp', 500); show(); msg.textContent = T('Treffer!', 'Trafiony!'); }
+          if (y > FLB && vy > 0) { y = FLB; vy *= -0.55; vx *= 0.7; flo++; if (Math.abs(vy) > 60) sfx('ball_hupf'); }
+          if (x < R && vx < 0) { x = R; vx *= -0.6; sfx('ball_hupf', { v: 0.6 }); }
         }
         put(x, y); if (flo < 3 && x < 1090) { requestAnimationFrame(f); return; }
         thr++; show(); if (!sc) msg.textContent = T('Knapp daneben! Nochmal.', 'Prawie! Jeszcze raz.');
@@ -276,7 +276,7 @@
         V.drag(e, (x, y) => { X = x; Y = y; at(x, y - 40, 1); }, () => {
           e.classList.remove('zug'); if (e.fest) return; let b = -1, bd = 1e9; HX.forEach((x, j) => { const d = Math.abs(X - x); if (d < bd) { bd = d; b = j; } });
           if (Y > 500 || bd > 90) { at(hx, hy, 0.86); return; }
-          if (n === zi && b === ho) { e.fest = 1; lock = true; e.style.pointerEvents = 'none'; at(HX[b], HY, 1); tone(420, 0.06, 'triangle', 0.1); V.chime(784, 0.1); V.chime(1175, 0.22); const me = rn; setTimeout(() => { if (me === rn) next(); }, 700); return; }
+          if (n === zi && b === ho) { e.fest = 1; lock = true; e.style.pointerEvents = 'none'; at(HX[b], HY, 1); sfx('puzzle'); V.chime(784, 0.1); V.chime(1175, 0.22); const me = rn; setTimeout(() => { if (me === rn) next(); }, 700); return; }
           at(hx, hy, 0.86); nope(hk[b]); const z = hk[b]; setTimeout(() => z.classList.remove('nope'), 1000); q.classList.remove('boing'); void q.offsetWidth; q.classList.add('boing');
 q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'Prawie! Przeczytaj jeszcze raz, co masz powiesić.') : T('Fast! Zähle die Haken nochmal.', 'Prawie! Policz haczyki jeszcze raz.'); const me = rn; clearTimeout(qt); qt = setTimeout(() => { if (me === rn && !lock) q.textContent = qs; }, 2200);
         }, () => { if (lock || e.fest) return false; e.classList.add('zug'); });
@@ -305,10 +305,10 @@ q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'P
       } else {
         min = 720; draw(); q.innerHTML = T('Stell die Uhr auf', 'Ustaw zegar:') + `<br><b>${say(h, m)}</b>`; msg.textContent = T('Dreh den langen Zeiger mit dem Finger!', 'Kręć długą wskazówką!'); const b = $('div', 'at-ub ok', uo); b.textContent = '✓ ' + T('Fertig', 'Gotowe');
         V.tap(b, () => { if (lock) return; if (((min % 720) + 720) % 720 === h % 12 * 60 + m) ok(); else { nope(b); setTimeout(() => b.classList.remove('nope'), 900); msg.textContent = T('Fast! Schau beide Zeiger genau an.', 'Prawie! Przyjrzyj się obu wskazówkom.'); } });
-        [[-60, '−1'], [60, '+1']].forEach(([d, t]) => { const p = $('div', 'at-ub kl', uo); p.innerHTML = `${t} <small>${T('Stunde', 'godzina')}</small>`; V.tap(p, () => { if (lock) return; min += d; draw(); tone(880, 0.04, 'square', 0.04); }); });
+        [[-60, '−1'], [60, '+1']].forEach(([d, t]) => { const p = $('div', 'at-ub kl', uo); p.innerHTML = `${t} <small>${T('Stunde', 'godzina')}</small>`; V.tap(p, () => { if (lock) return; min += d; draw(); sfx('uhr'); }); });
       }
     }
-    let roh = 0; V.drag(ug, (x, y) => { if (lock) return; const a = Math.atan2(x - CX, CY - y) * 30 / Math.PI; if (la === null) { la = a; roh = min; return; } let d = a - la; if (d > 30) d -= 60; if (d < -30) d += 60; la = a; roh += d; const n = Math.round(roh / 5) * 5; if (n !== min) { min = n; draw(); tone(1200, 0.02, 'square', 0.03); } }, () => { la = null; }, () => { la = null; return set && !lock; });
+    let roh = 0; V.drag(ug, (x, y) => { if (lock) return; const a = Math.atan2(x - CX, CY - y) * 30 / Math.PI; if (la === null) { la = a; roh = min; return; } let d = a - la; if (d > 30) d -= 60; if (d < -30) d += 60; la = a; roh += d; const n = Math.round(roh / 5) * 5; if (n !== min) { min = n; draw(); sfx('uhr', { v: 0.7 }); } }, () => { la = null; }, () => { la = null; return set && !lock; });
     ACT.atuhr = (x) => walkTo(150, 690, () => { if (V.free()) { G.face = -1; xOpen('atuhr', v, 90, () => { rn++; nr = 0; h = 0; auf(); }); } }); under(V.hot(4, 0, 92, 136, 172, 'atuhr', 90));
   }
   V.css(`

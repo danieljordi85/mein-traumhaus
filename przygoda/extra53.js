@@ -17,9 +17,9 @@
   const free = () => !G.busy && !view() && !piano();
   const zone = (f, l, t, w, h, act, x, cls) => { const d = tnHot(f, l, t, w, h, act, x); if (cls) d.classList.add(...cls.split(' ')); return d; };
   const note = (n, v) => { if (typeof AC === 'undefined' || !AC) return; const o = AC.createGain(); o.gain.value = 0.9; o.connect(AC.destination); pianoNote(o, freq(n), AC.currentTime, 0.5, v || 0.2); setTimeout(() => o.disconnect(), 2500); };
-  const creak = () => { tone(96, 0.5, 'sawtooth', 0.03); tone(132, 0.4, 'sawtooth', 0.025, 0.18); tone(84, 0.35, 'triangle', 0.09, 0.5); };
-  const clack = () => { tone(150, 0.07, 'square', 0.06); tone(92, 0.22, 'triangle', 0.11, 0.07); };
-  const rattle = () => [0, 0.09, 0.18].forEach((w) => tone(240 - w * 300, 0.06, 'square', 0.04, w));
+  const creak = () => sfx('tuer_knarr');
+  const clack = () => sfx('riegel');
+  const rattle = () => sfx('ruetteln');
   const steps = (up) => [0, 0.13, 0.26, 0.39].forEach((w, i) => tone(up ? 392 + i * 60 : 570 - i * 60, 0.09, 'triangle', 0.07, w));
   const stageSc = () => stage.getBoundingClientRect().width / 1024 || 1;
 
@@ -60,8 +60,8 @@
     });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { rb.releasePointerCapture(e.pointerId); } catch (_) {} rb.classList.remove('drag');
-      if (e.type === 'pointercancel' || o.m < 46) { rb.style.transform = ''; if (o.m < 8) { rb.classList.remove('tock'); void rb.offsetWidth; rb.classList.add('tock'); tone(170, 0.1, 'triangle', 0.09); tone(120, 0.14, 'triangle', 0.06, 0.08); } return; }
-      clack(); tone(70, 0.6, 'sawtooth', 0.035, 0.25);
+      if (e.type === 'pointercancel' || o.m < 46) { rb.style.transform = ''; if (o.m < 8) { rb.classList.remove('tock'); void rb.offsetWidth; rb.classList.add('tock'); sfx('leiter'); } return; }
+      clack(); sfx('stein', { w: 0.25 });
       if (!GH.book) { GH.book = 1; keep(); }
       setTimeout(() => { if (XO === 'books') closeX(); rb.style.transform = ''; setTimeout(() => { if (G.f === 0) shelfSet(true); }, 520); }, 620);
     };
@@ -76,7 +76,7 @@
   const lampSet = () => FL0.classList.toggle('lit', !!GH.lamp); lampSet();
   ACT.ghlamp = (x) => walkTo(x + 96, 664, () => {
     if (!free()) return; G.face = -1; GH.lamp = GH.lamp ? 0 : 1; keep(); lampSet();
-    if (GH.lamp) { tone(1047, 0.18, 'sine', 0.06); tone(1568, 0.3, 'sine', 0.05, 0.12); } else tone(330, 0.2, 'sine', 0.06);
+    sfx(GH.lamp ? 'streichholz' : 'pusten');
   });
   zone(F0, 738, 181, 244, 420, 'ghout0', 860);
   ACT.ghout0 = () => walkTo(770, 660, () => {
@@ -111,7 +111,7 @@
       if (!atDoor1()) { walkTo(700, 662, () => { G.face = 1; }); return; }
       if (GH.bolt) return; G.face = 1; d = { id: e.pointerId, x: e.clientX, sc: stageSc(), v: 0 }; bolt.classList.add('drag'); try { bolt.setPointerCapture(e.pointerId); } catch (_) {}
     });
-    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(BMAX, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 5) tone(300 + v * 6, 0.03, 'square', 0.02); d.v = v; boltPut(v); });
+    bolt.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const v = Math.max(0, Math.min(BMAX, (e.clientX - d.x) / d.sc)); if (Math.abs(v - d.v) > 5) sfxHalt('bolt', 'riegelzug', {}); d.v = v; boltPut(v); });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; bolt.classList.remove('drag'); try { bolt.releasePointerCapture(e.pointerId); } catch (_) {}
       if (e.type !== 'pointercancel' && o.v >= 17) { GH.bolt = 1; keep(); boltPut(BMAX); clack(); return; }
@@ -122,7 +122,7 @@
   const ward = (SPR.wardrobe || []).find((e) => e.parentNode === floors[1]), WX = 250;
   ACT.ghdoor1 = () => walkTo(700, 662, () => {
     if (!free() || !atDoor1()) return; G.face = 1;
-    if (!GH.bolt) { bolt.classList.remove('no'); void bolt.offsetWidth; bolt.classList.add('no'); rattle(); tone(110, 0.12, 'triangle', 0.08, 0.05); return; }
+    if (!GH.bolt) { bolt.classList.remove('no'); void bolt.offsetWidth; bolt.classList.add('no'); rattle(); return; }
     creak();
     tnGo(1, WX + 150, () => {
       G.face = -1; if (ward) pop(ward);
@@ -144,7 +144,7 @@
   setInterval(() => { if (G.f === F2 && !owlUp) owlSet(night()); }, 1500);
   ACT.ghowl = (x) => walkTo(x - 150, 660, () => {
     if (!free()) return; G.face = 1; clearTimeout(owlT); owlUp = true; owlSet(true);
-    owl.classList.remove('tilt'); void owl.offsetWidth; owl.classList.add('tilt'); tone(392, 0.28, 'sine', 0.07); tone(330, 0.5, 'sine', 0.07, 0.34);
+    owl.classList.remove('tilt'); void owl.offsetWidth; owl.classList.add('tilt'); sfx('eule');
     owlT = setTimeout(() => { owlUp = false; owlSet(night()); }, 2600);
   });
 
@@ -185,22 +185,22 @@
       e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); if (d || lock || !WV.live(me)) return; d = { id: ev.pointerId, x: ev.clientX, x0: xs[i], sc: WV.sc(), last: xs[i] }; e.style.zIndex = 30; try { e.setPointerCapture(ev.pointerId); } catch (_) {} });
       e.addEventListener('pointermove', (ev) => {
         if (!d || ev.pointerId !== d.id) return; move(i, d.x0 + (ev.clientX - d.x) / d.sc); const v = xs[i] - d.last; d.last = xs[i];
-        els.forEach((o, j) => { o.r = j === i ? Math.max(-7, Math.min(7, -v * 0.7)) : o.r * 0.6; }); if (Math.abs(v) > 6) tone(1500 + Math.random() * 500, 0.03, 'sine', 0.012); put();
+        els.forEach((o, j) => { o.r = j === i ? Math.max(-7, Math.min(7, -v * 0.7)) : o.r * 0.6; }); if (Math.abs(v) > 6) { if (performance.now() - (wardStart.t || 0) > 330) { wardStart.t = performance.now(); sfx('buegel'); } } put();
       });
       const up = (ev) => { if (!d || ev.pointerId !== d.id) return; d = null; e.style.zIndex = 10 + i; try { e.releasePointerCapture(ev.pointerId); } catch (_) {} els.forEach((o) => { o.r = 0; }); put(); };
       e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
     });
     tap(door, () => {
       if (lock || !WV.live(me)) return;
-      if (freeFrac() < 0.6) { els.forEach((o, j) => { if (Math.abs(xs[j] - (dl + dm.w / 2)) < 190) o.r = j % 2 ? 5 : -5; }); put(); setTimeout(() => { els.forEach((o) => { o.r = 0; }); put(); }, 220); tone(1400, 0.05, 'sine', 0.02); return; }   // die Kleider hängen noch davor
-      if (!GH.bolt) { door.classList.remove('no'); void door.offsetWidth; door.classList.add('no'); tone(140, 0.08, 'triangle', 0.09); tone(120, 0.1, 'triangle', 0.08, 0.14); tone(2100, 0.05, 'square', 0.015, 0.2); return; }   // von hinten verriegelt: sie wackelt nur, der Riegel klirrt
+      if (freeFrac() < 0.6) { els.forEach((o, j) => { if (Math.abs(xs[j] - (dl + dm.w / 2)) < 190) o.r = j % 2 ? 5 : -5; }); put(); setTimeout(() => { els.forEach((o) => { o.r = 0; }); put(); }, 220); sfx('buegel'); return; }   // die Kleider hängen noch davor
+      if (!GH.bolt) { door.classList.remove('no'); void door.offsetWidth; door.classList.add('no'); sfx('ruetteln'); return; }   // von hinten verriegelt: sie wackelt nur, der Riegel klirrt
       lock = true; door.classList.add('auf'); creak();
       WV.later(me, 750, () => { closeX(); setTimeout(() => { if (!G.busy && G.f === 1) tnGo(F1, 700, () => { G.face = -1; }); }, 520); });
     });
     put();
     if (out) {                                                            // sie kommt von hinten: die Türe steht offen, die Kleider gehen auseinander
       door.classList.add('auf');
-      WV.later(me, 500, () => { els.forEach((e) => e.classList.add('auto')); [158, 206, 254, 820, 868].forEach((x, i) => { xs[i] = x; }); put(); [0, 0.1, 0.2, 0.32].forEach((w) => tone(1500 + w * 900, 0.04, 'sine', 0.014, w)); });
+      WV.later(me, 500, () => { els.forEach((e) => e.classList.add('auto')); [158, 206, 254, 820, 868].forEach((x, i) => { xs[i] = x; }); put(); sfx('buegel'); sfx('buegel', { w: 0.25 }); });
       WV.later(me, 2300, () => closeX());
     }
   }
@@ -212,7 +212,7 @@
     const up = (e) => { if (!d || e.pointerId !== d.id) return; z.pulled = e.type === 'pointerup' && d.m >= 22 ? 1 : 0; d = null; try { z.releasePointerCapture(e.pointerId); } catch (_) {} };
     z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
     ACT.ghclo = (x, el) => {
-      if (el && el.pulled) { el.pulled = 0; return walkTo(x + 150, 700, () => { if (!free()) return; G.face = -1; tone(1500, 0.04, 'sine', 0.02); WV.open(x, () => wardStart(false)); }); }
+      if (el && el.pulled) { el.pulled = 0; return walkTo(x + 150, 700, () => { if (!free()) return; G.face = -1; sfx('buegel'); WV.open(x, () => wardStart(false)); }); }
       return ACT.outfit(x);
     };
   }
@@ -222,7 +222,7 @@
   function mausStart() {
     const me = MV.reset(), st = MV.st, n = 3;
     [['gh_maus2', 792, 610, 170], ['gh_maus1', 452, 592, 250], ['gh_maus0', 628, 600, 262]].slice(0, n).forEach(([im, x, y, h], i) => {
-      const e = vimg(st, im, x, y, h, 'gh-mouse'); e.style.opacity = 0; const sq = () => { pop(e); [0, 0.1].forEach((w) => tone(2300 - i * 260 + w * 800, 0.06, 'sine', 0.05, w)); };
+      const e = vimg(st, im, x, y, h, 'gh-mouse'); e.style.opacity = 0; const sq = () => { pop(e); sfx('maus'); };
       MV.later(me, 900 + i * 1300, () => { e.style.opacity = 1; sq(); }); tap(e, () => { if (+e.style.opacity) sq(); });
     });
     if (n !== GH.mice) { GH.mice = n; keep(); }
@@ -234,7 +234,7 @@
   function fotoStart() {
     const me = PHV.reset(), st = PHV.st; const ph = $('div', 'gh-photo', st); ph.innerHTML = '<img src="img/gh_foto.jpg" alt="" draggable="false">';
     const le = $('div', 'gh-letter', st); le.innerHTML = LETTER.map((l) => '<p>' + l + '</p>').join('');
-    const env = vimg(st, 'gh_brief', 800, 668, 196, 'gh-env'); tap(env, () => { if (!PHV.live(me)) return; pop(env); tone(880, 0.06, 'sine', 0.04); tone(660, 0.1, 'sine', 0.04, 0.07); le.classList.toggle('on'); if (!GH.let) { GH.let = 1; keep(); } });
+    const env = vimg(st, 'gh_brief', 800, 668, 196, 'gh-env'); tap(env, () => { if (!PHV.live(me)) return; pop(env); sfx('papier'); le.classList.toggle('on'); if (!GH.let) { GH.let = 1; keep(); } });
   }
   ACT.ghfoto = (x) => walkTo(x + 100, 660, () => { if (!free() || !GH.lamp) return; G.face = -1; PHV.open(x, fotoStart); });
 
@@ -257,7 +257,7 @@
     const MC = [[0.26, 0.24, 'G4'], [0.76, 0.3, 'C4'], [0.5, 0.52, 'D4'], [0.2, 0.74, 'E4'], [0.76, 0.76, 'A4']];   // Mitte jeder Murmel im Bild und ihr Ton (Farbe wie die Taste)
     tap(marb, (e) => { if (!marb.classList.contains('on')) return; const r = marb.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; let b = MC[0], bd = 9; MC.forEach((c) => { const q = Math.hypot(u - c[0], v - c[1]); if (q < bd) { bd = q; b = c; } }); note(b[2]); pop(marb); });
     const sh = sheet(440); sh.classList.add('gh-tsheet'); sh.style.left = '610px'; sh.style.top = '44px'; st.appendChild(sh);
-    tap(sh, () => { if (!TV.live(me) || !sh.classList.contains('on') || GH.sheet) return; GH.sheet = 1; keep(); sh.classList.add('take'); tone(784, 0.1, 'sine', 0.05); tone(1047, 0.16, 'sine', 0.05, 0.1); });   // sie steckt das Blatt ein
+    tap(sh, () => { if (!TV.live(me) || !sh.classList.contains('on') || GH.sheet) return; GH.sheet = 1; keep(); sh.classList.add('take'); sfx('papier'); tone(1047, 0.16, 'sine', 0.05, 0.1); });   // sie steckt das Blatt ein
     const out = () => { TV.later(me, 250, () => marb.classList.add('on')); if (!GH.sheet) TV.later(me, 600, () => sh.classList.add('on')); };
     draw(); if (GH.tin) out();
   }
@@ -276,7 +276,7 @@
   Object.keys(COL).forEach((n) => { if (keyEl[n]) { const d = $('i', 'gh-dot', keyEl[n]); d.style.background = COL[n]; } });
   const ps = $('div', 'gh-psheet', cu.querySelector('.cu-top')); ps.appendChild(sheet(250));
   const inv = $('div', '', stage); inv.id = 'gh-inv'; inv.appendChild(sheet(58)); const big = $('div', '', stage); big.id = 'gh-big'; big.appendChild(sheet(560));
-  inv.addEventListener('pointerdown', (e) => { e.stopPropagation(); big.classList.add('on'); tone(784, 0.08, 'sine', 0.04); });
+  inv.addEventListener('pointerdown', (e) => { e.stopPropagation(); big.classList.add('on'); sfx('papier'); });
   big.addEventListener('pointerdown', (e) => { e.stopPropagation(); big.classList.remove('on'); });
   setInterval(() => { ps.style.display = GH.sheet ? '' : 'none'; inv.classList.toggle('on', !!GH.sheet && !GH.st && !view() && !piano() && (G.f <= 2 || inGh())); if (!GH.sheet || GH.st) big.classList.remove('on'); }, 400);
   const SX = 4250, ST_T = 60, ST_B = WALL + 72, tm = MAN.gh_treppe, th = ST_B - ST_T, tw = th * tm.w / tm.h, lm = MAN.gh_luke, lk = tw / lm.tx[3];
@@ -293,8 +293,8 @@
     tnGo(8, 486, () => { G.face = 1; if (typeof SC !== 'undefined' && !SC.seen) { SC.seen = 1; tnSave(); lgToast('Strych! Leży tu dużo starych rzeczy. Dotknij ich.', 4200); } });
   });
   function stairFound() {
-    GH.st = 1; if (typeof SC !== 'undefined') SC.lad = 1; keep(); tone(92, 0.5, 'triangle', 0.1, 0.5);
-    setTimeout(() => { if (piano()) closePiano(); setTimeout(() => { [0, 0.16, 0.32, 0.48, 0.64, 0.8].forEach((w, i) => tone(300 - i * 22, 0.1, 'square', 0.04, w)); tone(130, 0.35, 'triangle', 0.1, 1.2); luke.style.visibility = 'hidden'; stair.classList.add('out'); setTimeout(() => fx('✨', SX, 150, 2, 5), 1300); }, 750); }, 900);
+    GH.st = 1; if (typeof SC !== 'undefined') SC.lad = 1; keep(); sfx('riegel', { w: 0.5 });
+    setTimeout(() => { if (piano()) closePiano(); setTimeout(() => { sfx('tuer_knarr'); [0.4, 0.55, 0.7, 0.85].forEach((w) => sfx('leiter', { w })); sfx('landen', { w: 1.2 }); luke.style.visibility = 'hidden'; stair.classList.add('out'); setTimeout(() => fx('✨', SX, 150, 2, 5), 1300); }, 750); }, 900);
   }
   { let seq = []; const press0 = press; press = function (n) { press0(n); if (!piano()) return; seq.push(n); if (seq.length > 5) seq.shift(); if (!GH.st && seq.join() === TUNE.join()) { seq = []; stairFound(); } }; }
 

@@ -66,9 +66,9 @@
   const earSet = () => { const on = !!EZ.done.dk1 && !EZ.done.dk2; ears.forEach((e) => { e.style.display = on ? '' : 'none'; }); };
   earSet();
   const SND = {
-    knusper: () => { for (let k = 0; k < 14; k++) tone(140 + Math.random() * 260, 0.05, 'sawtooth', 0.05, k * 0.09 + (k % 3) * 0.05); },
-    wind: () => { tone(300, 1.2, 'sine', 0.03); tone(340, 1.1, 'sine', 0.025, 0.3); tone(280, 1.0, 'sine', 0.02, 0.7); },
-    vogel: () => { [0, 0.2, 0.42].forEach((w) => { tone(2400, 0.08, 'sine', 0.04, w); tone(3000, 0.07, 'sine', 0.04, w + 0.08); }); } };
+    knusper: () => { sfx('napf', { d: 2 }); },
+    wind: () => { sfxLoop('wind', { m: 1.8, v: 1.6, f: 0.4 }); },
+    vogel: () => { sfx('vogel'); } };
   const T2 = { knusper: 'Słyszysz? Coś chrupie w psiej budzie!', wind: 'Tu słychać tylko wiatr.', vogel: 'Tu tylko śpiewa ptak.' };
   ACT.ezohr = (x, e) => walkTo(x - 90, 700, () => {
     if (!free() || G.f !== 0 || !e || EZ.done.dk2) return; const k = EARS[+e.dataset.i][2]; E.focus('dk2'); pop(e); SND[k]();
@@ -104,11 +104,11 @@
       if (!EMPTY.includes(k)) continue;
       tap(cell, () => {
         if (done || !V3.live(me)) return; const v = ((g[k] != null ? g[k] : -1) + 2) % 5 - 1; if (v < 0) delete g[k]; else g[k] = v; EZ.dkg = g; keep();
-        cell.textContent = v >= 0 ? SYM[v] : ''; wig(cell, 'ez-pr'); tone(500 + (v + 1) * 90, 0.05, 'triangle', 0.05);
+        cell.textContent = v >= 0 ? SYM[v] : ''; wig(cell, 'ez-pr'); sfx('kloetze', { v: 0.8 });
         if (check()) {
           done = true; V3.later(me, 500, () => {
             grid.classList.add('ok'); clack(); creak(); box.classList.add('ez-open');
-            V3.later(me, 700, () => { const d = $('img', 'ez-dk-dog', st); d.src = 'img/dog_1.webp'; d.draggable = false; [0, 0.25].forEach((w) => { tone(520, 0.12, 'square', 0.05, w); tone(380, 0.15, 'square', 0.05, w + 0.06); }); });
+            V3.later(me, 700, () => { const d = $('img', 'ez-dk-dog', st); d.src = 'img/dog_1.webp'; d.draggable = false; bark(); });
             V3.later(me, 900, () => { E.win('dk3', st, 512, 120); crumbSet(); hzSet(); });
             V3.later(me, 6200, () => say(T3.end));
           });

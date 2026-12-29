@@ -62,8 +62,8 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
   /* Schmetterlinge über dem Sommer-Garten (nur Zierde) */
   if (!WIN) for (let i = 0; i < 12; i++) { const b = $('div', 'gk-fly2', floors[0]); b.textContent = '🦋'; b.style.cssText = `left:${WW + 500 + i * (GW - 900) / 12 + K.rnd(-200, 200)}px;top:${K.rnd(330, 560)}px;animation-delay:${-K.rnd(0, 18)}s,${-K.rnd(0, 2)}s;animation-duration:${K.rnd(15, 24)}s,${K.rnd(0.5, 0.9)}s`; }
 
-  K.whinny = () => { [0, 0.09, 0.18, 0.27, 0.36].forEach((d, i) => tone(880 - i * 95 + (i % 2) * 40, 0.1, 'triangle', 0.04, d)); };
-  const clop = () => tone(150 + Math.random() * 50, 0.04, 'triangle', 0.035);
+  K.whinny = () => sfx('pferd');
+  const clop = () => sfx('hufe');
 
   const V = K.view('gk_kucyk', 'gk_bg_stajnia');
   const PX = 428, PY = 716, PHH = 440;
@@ -105,7 +105,7 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
           K.tap(s, () => {
             if (s.classList.contains('gone') || !ok()) return; s.classList.add('gone'); left--;
             const t = $('img', 'gk-i gk-use', V.st); t.src = 'img/' + TOOLS[step] + '.webp'; t.alt = ''; t.style.left = x - 50 + 'px'; t.style.top = y - 60 + 'px'; setTimeout(() => t.remove(), 620);
-            tone(step === 2 ? 700 : 300 + Math.random() * 80, 0.07, 'triangle', 0.05); tone(step === 2 ? 560 : 360, 0.07, 'triangle', 0.04, 0.16); V.fx('✨', x, y - 40, 1);
+            sfx('buerste'); if (Math.random() < 0.3) sfx('pferd_schnauben', { w: 0.3 }); V.fx('✨', x, y - 40, 1);
             if (!left) V.later(me, 800, next);
           });
         });
@@ -211,12 +211,12 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
         dist += v * dt; strip.style.transform = `translateX(${-(dist % 2200)}px)`;
         /* Absprung */
         const o = armed || next(), g = o ? o.x - dist : 1e9;
-        if (armed && g <= LANG * 0.8 && (!J || J.hop)) { const half = Math.max(195, Math.min(LANG / 2, g - 12)); J = { xc: o.x, half, H: HOCH, o }; js = 0; armed = 0; K.boing(300, 540, 0.24); }
+        if (armed && g <= LANG * 0.8 && (!J || J.hop)) { const half = Math.max(195, Math.min(LANG / 2, g - 12)); J = { xc: o.x, half, H: HOCH, o }; js = 0; armed = 0; sfx('hopp'); }
         else if (!armed && o && g <= SPAET && (!J || J.hop)) { J = { xc: o.x, half: 195, H: 74, o, low: 1 }; js = 0; o.taken = true; o.zone.classList.add('off'); }
         let w = 0, h = 0;
         if (J) {
           w = (dist - J.xc) / J.half; js = Math.min(1, js + dt * 9); h = Math.abs(w) < 1 ? J.H * (1 - w * w) : 0;
-          if (J.o && J.low && !J.o.down && w > -0.42) { J.o.down = true; J.o.pole.classList.add('down'); tone(196, 0.12, 'triangle', 0.09); tone(330, 0.07, 'square', 0.02, 0.02); tone(150, 0.12, 'triangle', 0.07, 0.42); tone(165, 0.08, 'triangle', 0.05, 0.58); }
+          if (J.o && J.low && !J.o.down && w > -0.42) { J.o.down = true; J.o.pole.classList.add('down'); sfx('leiter'); sfx('kloetze', { w: 0.42 }); sfx('kloetze', { w: 0.58, v: 0.6 }); }
           if (J.o && !J.o.done && w > 0.1) { J.o.done = true; if (J.low) { faults++; showHand = Math.max(showHand, 1); } else { clean++; showHand--; draw(); tone(988, 0.25, 'sine', 0.05); tone(1319, 0.3, 'sine', 0.035, 0.1); V.fx('✨', RX + 60, GY - 420, 2); } }
           if (!J.land && w >= 1) { J.land = true; clop(); setTimeout(clop, 90); if (!J.hop) { puff(RX + 90, true); puff(RX + 120, true); } }
           if (w >= 1.6) J = null;

@@ -146,12 +146,12 @@
     setTimeout(() => { if (!T) return; bad.forEach((p) => { T.slot[p] = -1; }); T.tries++; T.lock = false; if (XO === 'frt') tPaint(); }, 950);
   }
   function tDone() {
-    FR.c[3]++; keep(); tTrain.classList.add('go'); [0, 1, 2, 3, 4, 5].forEach((i) => S.bell(i % 2 ? 175 : 196, 0.04, 0.22, 0.25 + i * 0.3));
+    FR.c[3]++; keep(); tTrain.classList.add('go'); sfx('zug_pfiff'); sfxLoop('zug', { m: 2.4 });
     setTimeout(() => { if (XO === 'frt') closeX(); setTimeout(() => { if (here(3)) { fx('💨', 800, 300, 21, 3); FW.pop(KID[3]); } }, 650); }, 2700);
   }
   tv.addEventListener('pointerdown', (e) => {
     if (!T || T.lock) return; const d = e.target.closest('[data-d]'), s = e.target.closest('[data-s]');
-    if (d) { const p = T.slot.indexOf(-1); if (p < 0) return; T.slot[p] = +d.dataset.d; S.bell(220, 0.03, 0.2); tPaint(); if (T.slot.indexOf(-1) < 0) { T.lock = true; setTimeout(tCheck, 700); } }
+    if (d) { const p = T.slot.indexOf(-1); if (p < 0) return; T.slot[p] = +d.dataset.d; sfx('kloetze'); tPaint(); if (T.slot.indexOf(-1) < 0) { T.lock = true; setTimeout(tCheck, 700); } }
     else if (s) { T.slot[+s.dataset.s] = -1; tPaint(); }                                                           // einen angehängten Wagen antippen = abhängen
   });
 

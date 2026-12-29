@@ -20,7 +20,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   const say = (t) => { if (typeof voPlay === 'function') voPlay(t); };
   const toast = (t, ms) => { lgToast(t, ms || 3600); say(t); };
   const chime = (w) => [0, 0.11, 0.22].forEach((d, i) => tone([784, 988, 1319][i], 0.3, 'sine', 0.07, (w || 0) + d));
-  const fanfare = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 'triangle', 0.09, i * 0.13)); tone(1568, 0.7, 'sine', 0.08, 0.6); };
+  const fanfare = () => { sfx('fanfare'); };
 
   /* ===================== Zeichen (per Code gemalt) ===================== */
   const SYM = {
@@ -188,11 +188,11 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
       const c = $('div', 'ez-dbox', plate); c.innerHTML = sym(k) + '<div class="ez-dial"><b>' + dial[i] + '</b></div>';
       const d = c.querySelector('.ez-dial'), b = d.querySelector('b');
       tap(d, () => {
-        if (done || !TV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; EZ.dial = dial; wig(d, 'tick'); tone(620 + dial[i] * 36, 0.05, 'square', 0.05); tone(210, 0.05, 'triangle', 0.05, 0.03);
+        if (done || !TV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; EZ.dial = dial; wig(d, 'tick'); sfx('zahlenschloss');
         const my = ++chk; TV.later(me, 900, () => {
           if (my !== chk || done || !CODE.every((n, j) => dial[j] === n)) return; done = true; keep();
-          plate.classList.add('ok'); [0, 0.11, 0.22].forEach((w) => tone(880, 0.05, 'square', 0.07, w));
-          TV.later(me, 600, () => { creak(); img.src = 'img/ez_truhe_auf.webp'; img.classList.add('ez-open'); fanfare(); api.solve('truhe'); chestSet(); sparkle(st); });
+          plate.classList.add('ok'); sfx('schloss_auf');
+          TV.later(me, 600, () => { sfx('truhe'); img.src = 'img/ez_truhe_auf.webp'; img.classList.add('ez-open'); fanfare(); api.solve('truhe'); chestSet(); sparkle(st); });
           TV.later(me, 1500, () => { toast(TT.auf, 4500); });
         });
       });
@@ -233,7 +233,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
       s += `<g class="ez-hour" transform="rotate(${ha} 200 200)"><line x1="200" y1="214" x2="200" y2="104" stroke="#4a3060" stroke-width="11" stroke-linecap="round"/><g transform="translate(176 66) scale(.8)" fill="#e5354a">${SYM.herz[1]}</g></g>`;
       s += '<circle cx="200" cy="200" r="13" fill="#c9962f"/></svg>';
       const box = $('div', 'ez-clockbox', st); box.innerHTML = s;
-      tap(box, () => { pop(box); tone(1800, 0.03, 'square', 0.04); tone(1500, 0.03, 'square', 0.04, 0.35); });
+      tap(box, () => { pop(box); sfx('uhr'); sfx('uhr', { w: 0.5 }); sfx('uhr', { w: 1 }); });
       UV_.later(me, 1600, () => { if (api.solve('uhr')) chime(); });
     };
     ACT.ezuhr = (x) => walkTo(x - 40, 690, () => { if (!free() || G.f !== 0) return; G.face = 1; UV_.open(x, uhrStart); });
@@ -256,7 +256,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   ACT.ezlamp = (x) => walkTo(x - 60, 700, () => {
     if (!free() || G.f !== 1 || EZ.uvl) return; G.face = 1; EZ.uvl = 1; keep(); lampSet(); api.focus('uv'); chime(); toast(UVT.find, 5200); wig(uvBtn, 'ez-hop');
   });
-  const uvSet = (o) => { UVON = o; dark.classList.toggle('on', o); uvBtn.classList.toggle('on', o); stage.classList.toggle('ez-uv', o); uvTag.classList.toggle('on', o); uvHand.classList.toggle('on', o); if (o) { toast(UVT.on, 4800); tone(1200, 0.12, 'sine', 0.05); tone(1600, 0.2, 'sine', 0.04, 0.08); } else tone(500, 0.08, 'sine', 0.04); };
+  const uvSet = (o) => { UVON = o; dark.classList.toggle('on', o); uvBtn.classList.toggle('on', o); stage.classList.toggle('ez-uv', o); uvTag.classList.toggle('on', o); uvHand.classList.toggle('on', o); if (o) { toast(UVT.on, 4800); sfx('schalter'); tone(1047, 0.2, 'sine', 0.04, 0.08); } else sfx('schalter'); };
   uvBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!EZ.uvl) return; uvSet(!UVON); });
   uvBtn.addEventListener('pointerup', (e) => e.stopPropagation());
   // geheime Zeichen: nur im lila Licht und nur nah bei ihr sichtbar
@@ -315,7 +315,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   pzSet();
   ACT.ezscrap = (x, el) => walkTo(x - 70, 700, () => {
     if (!free() || !el) return; const i = +el.dataset.i; if ((EZ.pz || 0) & (1 << i)) return;
-    EZ.pz = (EZ.pz || 0) | (1 << i); keep(); api.focus('pz'); el.classList.add('take'); tone(988, 0.1, 'sine', 0.06); tone(1319, 0.2, 'sine', 0.06, 0.1);
+    EZ.pz = (EZ.pz || 0) | (1 << i); keep(); api.focus('pz'); el.classList.add('take'); sfx('papier'); tone(1047, 0.2, 'sine', 0.06, 0.1);
     setTimeout(pzSet, 600); const n = nPz(); toast(PZT[n], 3600);
     if (n === 4) setTimeout(() => { if (free()) PV_.open(G.x, pzStart); }, 2600);
   });
@@ -344,7 +344,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
         if (!d || e.pointerId !== d.id) return; d = null; p.classList.remove('drag'); try { p.releasePointerCapture(e.pointerId); } catch (_) {}
         const x = parseFloat(p.style.left), y = parseFloat(p.style.top);
         if (Math.hypot(x - sx, y - sy) < 90) {
-          put(sx, sy); p.style.transform = ''; p.classList.add('ok'); EZ.pzl |= 1 << i; keep(); tone(660, 0.08, 'sine', 0.06); tone(880, 0.12, 'sine', 0.06, 0.07);
+          put(sx, sy); p.style.transform = ''; p.classList.add('ok'); EZ.pzl |= 1 << i; keep(); sfx('puzzle');
           if (--left === 0) { fr.classList.add('ok'); PV_.later(me, 400, () => { if (api.solve('pz')) { fanfare(); toast(PZT.ok, 3000); } }); }
         } else { const near = SLOT.findIndex(([a, b]) => Math.hypot(x - a, y - b) < 90); if (near >= 0) { rattle(); wig(p, 'no'); } p.style.transform = `rotate(${[-8, 6, 5, -7][i]}deg)`; }
       };
@@ -387,7 +387,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
       }
       let d = null, n = 0;
       const pos = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * 420 / b.width, (e.clientY - b.top) * 520 / b.height]; };
-      const rub = (e) => { const [x, y] = pos(e); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill(); if (d.l) { g.lineWidth = 76; g.lineCap = 'round'; g.beginPath(); g.moveTo(d.l[0], d.l[1]); g.lineTo(x, y); g.stroke(); } g.globalCompositeOperation = 'source-over'; d.l = [x, y]; if (++n % 6 === 0) check(); if (n % 3 === 0) tone(2400 + Math.random() * 600, 0.03, 'sine', 0.012); };
+      const rub = (e) => { const [x, y] = pos(e); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill(); if (d.l) { g.lineWidth = 76; g.lineCap = 'round'; g.beginPath(); g.moveTo(d.l[0], d.l[1]); g.lineTo(x, y); g.stroke(); } g.globalCompositeOperation = 'source-over'; d.l = [x, y]; if (++n % 6 === 0) check(); sfxHalt('wisch', 'tuch1', { v: 0.6 }); };
       const check = () => { if (EZ.done.sp) return; const im = g.getImageData(0, 0, 420, 520).data; let c = 0, t = 0; for (let y = 40; y < 480; y += 20) for (let x = 30; x < 390; x += 20) { t++; if (im[(y * 420 + x) * 4 + 3] < 60) c++; } if (c / t > 0.5) { if (api.solve('sp')) { fogSet(); chime(); } } };
       cv.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!SV.live(me)) return; d = { id: e.pointerId, l: null }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} rub(e); });
       cv.addEventListener('pointermove', (e) => { if (d && e.pointerId === d.id) rub(e); });

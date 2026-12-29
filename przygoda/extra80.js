@@ -96,7 +96,7 @@
       await wait(250); cab.classList.remove('on'); tuer(to, g1).classList.add('on'); ding(); await wait(260);
     }
     girl.style.opacity = dog.style.opacity = 1; await wait(800);
-    G.scale = 1; G.busy = false; const g2 = imG(), dr = tuer(G.f, g2); walkTo((g2 ? GLX : liftX(G.f)) + (U.is(G.f) ? -40 : 40), 700); setTimeout(() => dr.classList.remove('on'), 900);
+    G.scale = 1; G.busy = false; const g2 = imG(), dr = tuer(G.f, g2); walkTo((g2 ? GLX : liftX(G.f)) + (U.is(G.f) ? -40 : 40), 700); setTimeout(() => dr.classList.remove('on'), 900); { const z = UF.find((a) => a.f === G.f); if (z) U.say(z.nm); }
   };
 
   /* ===== Platz merken (eigener Schlüssel: beim Laden kennt extra61.js diese Stockwerke noch nicht) ===== */

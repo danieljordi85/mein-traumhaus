@@ -96,7 +96,7 @@
   let shT = 0, got = 0;
   function shoot() {
     if (XO !== 'vlscope') return; const s = $('div', 'vl-shoot', sky), x = 120 + Math.random() * 700, y = 60 + Math.random() * 260;
-    s.style.left = x + 'px'; s.style.top = y + 'px'; tone(1800 + Math.random() * 600, 0.2, 'sine', 0.02);
+    s.style.left = x + 'px'; s.style.top = y + 'px'; sfx('zauber', { v: 0.35 });
     V.tap(s, () => {
       if (s.caught) return; s.caught = 1; got++; S.shoot = (S.shoot || 0) + 1; V.keep(); jarN.textContent = got; V.chime(1047 + got * 40);
       const r = s.getBoundingClientRect(), q = sky.getBoundingClientRect(), sc = q.width / 1024; s.style.animation = 'none'; s.style.left = (r.left - q.left) / sc + 'px'; s.style.top = (r.top - q.top) / sc + 'px';

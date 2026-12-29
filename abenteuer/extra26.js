@@ -40,7 +40,7 @@ const PK_TXT = { vase: 'Mmm, die Blumen duften fein!', kitchen_counter: 'Ein Muf
     const nm = Object.keys(SPR).find((k) => (SPR[k] || []).includes(el));
     if (nm === 'doghouse') return pkDogHouse(x, el);
     walkTo(x + (x > G.x ? -120 : 120), 700, () => {
-      G.face = x > G.x ? 1 : -1; fx(el.dataset.poke, x, WALL - 220, G.f, 5); tone(1175, 0.18, 'sine', 0.07); tone(1568, 0.25, 'sine', 0.06, 0.1);
+      G.face = x > G.x ? 1 : -1; fx(el.dataset.poke, x, WALL - 220, G.f, 5); if (!sfxEmo(el.dataset.poke)) sfx('zauber');
       el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); if (PK_TXT[nm]) lgToast(PK_TXT[nm], 2400);
     });
   };

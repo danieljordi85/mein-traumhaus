@@ -235,7 +235,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     };
     // ----- Im Sessel lesen
     ACT.lbsit = (x, el) => walkTo(196, 650, () => {
-      if (!here() || G.busy) return; G.sit = chair; G.sy = G.y; bell(330, 0.02, 0.2);
+      if (!here() || G.busy) return; G.sit = chair; G.sy = G.y; sfx('stoff');
       setTimeout(() => { if (G.sit === chair && HELD >= 0 && !XO && !BUSY) openBook(HELD); }, 800);
     });
     const lbv = xView('lbv', '<div class="lb-open"><div class="lb-pl"><i><img></i></div><div class="lb-pr"><div class="lb-tx"></div><div class="lb-ear">🔊</div><div class="lb-nx">➜</div><div class="lb-pg"></div></div></div>');

@@ -322,7 +322,7 @@
     const me = KV.reset(), st = KV.st;
     const sky = $('div', 'pl-sky', st), rot = $('div', 'rot', sky); rot.style.backgroundImage = 'url(img/pl_himmel.jpg)';
     const f1 = FK.img(sky, 'pl_f_wagen', 250, 300, 300, 'pl-kf'), f2 = FK.img(sky, 'pl_f_orion', 770, 400, 150, 'pl-kf');
-    sky.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KV.live(me)) return; const p = KV.pt(e), s = $('div', 'pl-shoot', st); s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; bell(1200, 0.015, 0.5); setTimeout(() => s.remove(), 1300); });
+    sky.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KV.live(me)) return; const p = KV.pt(e), s = $('div', 'pl-shoot', st); s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; sfx('zauber', { v: 0.7 }); setTimeout(() => s.remove(), 1300); });
     const seq = [['k1', 0], ['k2', 1], ['k3', 0], ['k4', 0], ['k5', 2], ['k6', 3], ['k7', 0]];
     const end = () => {
       sky.classList.add('dim'); PLX.done('kuppel');

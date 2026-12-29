@@ -203,7 +203,7 @@
     async function grab(h) {
       if (busy || XO !== 'askl' || +h.dataset.r !== row) return;
       if (!h.ok) { tone(220, 0.16, 'square', 0.05); V.wig(h, 'as-no', 500); const x = $('div', 'as-x', wall); x.textContent = '✗'; x.style.left = h.X - 24 + 'px'; x.style.top = h.Y - 34 + 'px'; setTimeout(() => x.remove(), 800); return; }
-      busy = true; h.classList.remove('now'); h.classList.add('got'); V.chime(523 + row * 60); put(h.X, h.Y, h.X < 380, 480); await wait(520); busy = false; row++; if (XO === 'askl') ask();
+      busy = true; h.classList.remove('now'); h.classList.add('got'); sfx('leiter'); V.chime(523 + row * 60); put(h.X, h.Y, h.X < 380, 480); await wait(520); busy = false; row++; if (XO === 'askl') ask();
     }
     V.tap(bell, async () => {
       if (busy || row < ROWS || XO !== 'askl') { V.chime(1319); return; } busy = true; bell.classList.remove('go'); bell.classList.add('ring'); msg.textContent = T('Du bist ganz oben! Bravo, Kletterkönigin!', 'Jesteś na samej górze! Brawo, królowo wspinaczki!');
@@ -239,7 +239,7 @@
     }
     function fin() { svg.classList.add('fin'); sts.querySelectorAll('.next').forEach((s) => s.classList.remove('next')); msg.textContent = SB[I].n; nmE.textContent = SB[I].t; nmE.classList.add('on'); [784, 988, 1175, 1568].forEach((f, k) => V.chime(f, 0.2 + k * 0.13)); done++; setTimeout(() => { if (XO === 'asstern') nx.style.display = 'flex'; }, 900); if (done === 3) V.star('asstern', T('Drei Sternbilder gefunden!', 'Trzy gwiazdozbiory znalezione!')); }
     V.tap(nx, () => { I = (I + 1) % SB.length; begin(); });
-    ACT.asstern = (x) => walkTo(x, 690, () => { if (V.free()) { tone(330, 0.12, 'triangle', 0.08); tone(262, 0.2, 'triangle', 0.08, 0.12); xOpen('asstern', v, x, () => { done = 0; begin(); }); } });
+    ACT.asstern = (x) => walkTo(x, 690, () => { if (V.free()) { sfx('leiter', { v: 0.6 }); xOpen('asstern', v, x, () => { done = 0; begin(); }); } });
     drop(33, '🔭'); V.hot(33, P4 + 880, 260, 180, 330, 'asstern', P4 + 960);
   }
 

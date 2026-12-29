@@ -20,7 +20,7 @@
           U.drag(e, (x, y) => { if (e.h === h) { gr(P[n][2]); U.plop(600); } V.put(e, x, y + e.h / 2); }, () => { const [tx, ty, th] = P[n], cx = e.cx, cy = e.by - e.h / 2, da = Math.hypot(cx - tx, cy - (ty - th / 2)) < 118; if (REI[dran] !== n) { const war = e.h !== h; gr(h); V.put(e, hx, hy); if (war) { U.nope(); V.tell(T.nicht); } return; }
             if (!da) { gr(h); V.put(e, hx, hy); if (Math.hypot(cx - hx, cy - hy) > 160) { U.nope(); e.classList.add('no'); setTimeout(() => e.classList.remove('no'), 500); V.tell(T.no); V.later(me, 1700, () => V.tell(T[n])); } return; } setzt(n); }, () => !lock && !e.fest);
           e.gr = gr; }); V.tell(T[REI[0]]); };
-      const setzt = (n) => { const e = it[n]; e.gr(P[n][2]); V.put(e, P[n][0], P[n][1]); e.fest = true; e.style.zIndex = Z[n]; tone(1568, 0.35, 'sine', 0.06); tone(2093, 0.3, 'sine', 0.03, 0.05); V.fx('✨', P[n][0], P[n][1] - P[n][2] / 2, 2); dran++; if (dran < 5) V.tell(T[REI[dran]]); else { lock = true; U.good(); V.tell(T.schoen); doneCalm(V.st); V.later(me, 3000, () => { zwei(); }); } };
+      const setzt = (n) => { const e = it[n]; e.gr(P[n][2]); V.put(e, P[n][0], P[n][1]); e.fest = true; e.style.zIndex = Z[n]; sfx('porzellan'); V.fx('✨', P[n][0], P[n][1] - P[n][2] / 2, 2); dran++; if (dran < 5) V.tell(T[REI[dran]]); else { lock = true; U.good(); V.tell(T.schoen); doneCalm(V.st); V.later(me, 3000, () => { zwei(); }); } };
       const suche = () => { weg(); lock = false; const q = Object.assign({}, P), a = U.pick([['gabel', 'messer'], ['gabel', 'loeffel'], ['messer', 'loeffel'], ['glas', null]]); bad = a.filter(Boolean); if (a[1]) { const m = q[a[0]]; q[a[0]] = [q[a[1]][0], m[1], m[2]]; q[a[1]] = [m[0], P[a[1]][1], P[a[1]][2]]; } else q.glas = [262, 212, 142];
         REI.forEach((n) => { const e = mk(n, ...q[n]); U.tap(e, () => { if (lock) return; if (!bad.includes(n)) { U.plop(330); e.classList.add('no'); setTimeout(() => e.classList.remove('no'), 500); V.tell(T.ok); return; } lock = true; U.good(); V.tell(T.ja); bad.forEach((m) => { const b = it[m], x0 = b.cx, y0 = b.by; U.anim(600, (p) => V.put(b, x0 + (P[m][0] - x0) * p, y0 + (P[m][1] - y0) * p - Math.sin(p * Math.PI) * 40)); }); S.ged = (S.ged || 0) + 1; U.keep(); if (S.ged % 4 === 0) doneCalm(V.st); V.later(me, 2600, suche); }); }); V.tell(T.falsch); };
       const b1 = V.btn('🍽️', () => { mode = 0; b1.classList.add('sel'); b2.classList.remove('sel'); legen(); }, 'sel'), b2 = V.btn('🔍', () => zwei()), zwei = () => { mode = 1; b2.classList.add('sel'); b1.classList.remove('sel'); suche(); };
@@ -39,7 +39,7 @@
     U.act('uhzelt', (x) => walkTo(x, 690, () => V.go(x, start))); U.zview = V; }
 
   /* ===================== Das Zimmer ===================== */
-  { const P1 = PW, P2 = PW * 2, P3 = PW * 3, FL = floors[F], K = U.klapp, blatt = () => { U.noise(0.3, 0.02, 3000); U.chime(784, 988); }, porz = () => { tone(2093, 0.3, 'sine', 0.05); tone(2637, 0.25, 'sine', 0.03, 0.09); };
+  { const P1 = PW, P2 = PW * 2, P3 = PW * 3, FL = floors[F], K = U.klapp, blatt = () => { U.noise(0.3, 0.02, 3000); U.chime(784, 988); }, porz = () => { sfx('porzellan'); };
     U.lamps(F, [[235, 285, 150, 105, 80], [718, 285, 150, 105, 80], [P1 + 572, 158, 220, 210, 110], [P2 + 162, 225, 110, 60, 95], [P2 + 557, 225, 110, 60, 95], [P3 + 303, 530, 130, 70, 130]]);
     /* Anrichte: Spiegel, Besteckkasten (Tisch decken), Schubladen */
     U.poke(F, 350, 128, 246, 246, (x) => { const e = $('div', 'uh-blink', FL); setTimeout(() => e.remove(), 1300); U.fxs(['✨', '💖', '👑'], x, 200, 5); U.chime(1047, 1319, 1568, 2093); }, 0, 473);
@@ -62,8 +62,8 @@
       U.act('uhkette', (x) => walkTo(P3 + 250, 690, () => { if (G.f !== F) return; G.face = 1; m = (m + 1) % 3; es.forEach((e, i) => { e.classList.toggle('an', m > 0); e.classList.toggle('bl', m === 2); if (m) setTimeout(() => tone(700 + i * 60, 0.07, 'sine', 0.03), i * 40); }); if (!m) tone(500, 0.08, 'square', 0.04); }));
       [[270, 330, 110, 90], [375, 235, 100, 100], [468, 140, 85, 95], [590, 140, 80, 95], [650, 235, 85, 95], [715, 325, 90, 100]].forEach(([l, t, w, h]) => U.hot(F, P3 + l, t, w, h, 'uhkette', P3 + l)); }
     U.hot(F, P3 + 478, 235, 170, 155, 'uhzelt', P3 + 565);
-    U.seat(F, P3 + 440, 398, 260, 170, P3 + 560, 590, 0.86, () => { U.noise(0.3, 0.03, 400); fx('💗', P3 + 560, 270, F, 2); });
-    U.viele(F, P3, [[285, 425, 150, 90, ['💤', '🧸'], () => { U.noise(0.4, 0.03, 400); tone(392, 0.4, 'sine', 0.05); tone(330, 0.5, 'sine', 0.05, 0.4); }], [705, 420, 80, 150, ['😴', '💜'], () => U.noise(0.4, 0.03, 400), -120], [848, 465, 150, 125, ['🪶', '😄'], () => { U.boing(300, 520, 0.2); U.noise(0.2, 0.04, 500); }, -120], [835, 155, 235, 290, ['🌿', '💧'], blatt, -150]]);
+    U.seat(F, P3 + 440, 398, 260, 170, P3 + 560, 590, 0.86, () => { sfx('stoff'); fx('💗', P3 + 560, 270, F, 2); });
+    U.viele(F, P3, [[285, 425, 150, 90, ['💤', '🧸'], () => { sfx('stoff'); sfx('stoff', { w: 0.4 }); }], [705, 420, 80, 150, ['😴', '💜'], () => sfx('stoff'), -120], [848, 465, 150, 125, ['🪶', '😄'], () => { U.boing(300, 520, 0.2); U.noise(0.2, 0.04, 500); }, -120], [835, 155, 235, 290, ['🌿', '💧'], blatt, -150]]);
   }
 
   U.css(`

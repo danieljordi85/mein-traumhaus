@@ -60,7 +60,7 @@
     });
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { rb.releasePointerCapture(e.pointerId); } catch (_) {} rb.classList.remove('drag');
-      if (e.type === 'pointercancel' || o.m < 46) { rb.style.transform = ''; if (o.m < 8) { rb.classList.remove('tock'); void rb.offsetWidth; rb.classList.add('tock'); tone(170, 0.1, 'triangle', 0.09); tone(120, 0.14, 'triangle', 0.06, 0.08); } return; }
+      if (e.type === 'pointercancel' || o.m < 46) { rb.style.transform = ''; if (o.m < 8) { rb.classList.remove('tock'); void rb.offsetWidth; rb.classList.add('tock'); sfx('leiter'); } return; }
       clack(); tone(70, 0.6, 'sawtooth', 0.035, 0.25);
       if (!GH.book) { GH.book = 1; keep(); }
       setTimeout(() => { if (XO === 'books') closeX(); rb.style.transform = ''; setTimeout(() => { if (G.f === 0) shelfSet(true); }, 520); }, 620);
@@ -185,14 +185,14 @@
       e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); if (d || lock || !WV.live(me)) return; d = { id: ev.pointerId, x: ev.clientX, x0: xs[i], sc: WV.sc(), last: xs[i] }; e.style.zIndex = 30; try { e.setPointerCapture(ev.pointerId); } catch (_) {} });
       e.addEventListener('pointermove', (ev) => {
         if (!d || ev.pointerId !== d.id) return; move(i, d.x0 + (ev.clientX - d.x) / d.sc); const v = xs[i] - d.last; d.last = xs[i];
-        els.forEach((o, j) => { o.r = j === i ? Math.max(-7, Math.min(7, -v * 0.7)) : o.r * 0.6; }); if (Math.abs(v) > 6) tone(1500 + Math.random() * 500, 0.03, 'sine', 0.012); put();
+        els.forEach((o, j) => { o.r = j === i ? Math.max(-7, Math.min(7, -v * 0.7)) : o.r * 0.6; }); if (Math.abs(v) > 6) { if (performance.now() - (wardStart.t || 0) > 330) { wardStart.t = performance.now(); sfx('buegel'); } } put();
       });
       const up = (ev) => { if (!d || ev.pointerId !== d.id) return; d = null; e.style.zIndex = 10 + i; try { e.releasePointerCapture(ev.pointerId); } catch (_) {} els.forEach((o) => { o.r = 0; }); put(); };
       e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
     });
     tap(door, () => {
       if (lock || !WV.live(me)) return;
-      if (freeFrac() < 0.6) { els.forEach((o, j) => { if (Math.abs(xs[j] - (dl + dm.w / 2)) < 190) o.r = j % 2 ? 5 : -5; }); put(); setTimeout(() => { els.forEach((o) => { o.r = 0; }); put(); }, 220); tone(1400, 0.05, 'sine', 0.02); return; }   // die Kleider hängen noch davor
+      if (freeFrac() < 0.6) { els.forEach((o, j) => { if (Math.abs(xs[j] - (dl + dm.w / 2)) < 190) o.r = j % 2 ? 5 : -5; }); put(); setTimeout(() => { els.forEach((o) => { o.r = 0; }); put(); }, 220); sfx('buegel'); return; }   // die Kleider hängen noch davor
       if (!GH.bolt) { door.classList.remove('no'); void door.offsetWidth; door.classList.add('no'); sfx('ruetteln'); return; }   // von hinten verriegelt: sie wackelt nur, der Riegel klirrt
       lock = true; door.classList.add('auf'); creak();
       WV.later(me, 750, () => { closeX(); setTimeout(() => { if (!G.busy && G.f === 1) tnGo(F1, 700, () => { G.face = -1; }); }, 520); });
@@ -200,7 +200,7 @@
     put();
     if (out) {                                                            // sie kommt von hinten: die Türe steht offen, die Kleider gehen auseinander
       door.classList.add('auf');
-      WV.later(me, 500, () => { els.forEach((e) => e.classList.add('auto')); [158, 206, 254, 820, 868].forEach((x, i) => { xs[i] = x; }); put(); [0, 0.1, 0.2, 0.32].forEach((w) => tone(1500 + w * 900, 0.04, 'sine', 0.014, w)); });
+      WV.later(me, 500, () => { els.forEach((e) => e.classList.add('auto')); [158, 206, 254, 820, 868].forEach((x, i) => { xs[i] = x; }); put(); sfx('buegel'); sfx('buegel', { w: 0.25 }); });
       WV.later(me, 2300, () => closeX());
     }
   }
@@ -212,7 +212,7 @@
     const up = (e) => { if (!d || e.pointerId !== d.id) return; z.pulled = e.type === 'pointerup' && d.m >= 22 ? 1 : 0; d = null; try { z.releasePointerCapture(e.pointerId); } catch (_) {} };
     z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
     ACT.ghclo = (x, el) => {
-      if (el && el.pulled) { el.pulled = 0; return walkTo(x + 150, 700, () => { if (!free()) return; G.face = -1; tone(1500, 0.04, 'sine', 0.02); WV.open(x, () => wardStart(false)); }); }
+      if (el && el.pulled) { el.pulled = 0; return walkTo(x + 150, 700, () => { if (!free()) return; G.face = -1; sfx('buegel'); WV.open(x, () => wardStart(false)); }); }
       return ACT.outfit(x);
     };
   }

@@ -39,7 +39,7 @@ function waDraw() {
   const box = wav.querySelector('.wa-in'); box.innerHTML = '';
   WA.inn.forEach((s, k) => {
     const m = $('div', 'wa-shirt mini', box); m.style.setProperty('--c', s.col[2]); m.style.left = WA_POS[k % 8][0] + '%'; m.style.top = WA_POS[k % 8][1] + '%';
-    m.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!WA || WA.busy) return; WA.inn.splice(WA.inn.indexOf(s), 1); s.classList.remove('gone'); tone(520, 0.1, 'sine', 0.06); waDraw(); });
+    m.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!WA || WA.busy) return; WA.inn.splice(WA.inn.indexOf(s), 1); s.classList.remove('gone'); sfx('stoff'); waDraw(); });
   });
   wav.querySelector('.wa-go').classList.toggle('on', WA.inn.length > 0);
 }
@@ -52,7 +52,7 @@ function waStart() {
     const s = $('div', 'wa-shirt', pile); s.style.setProperty('--c', c[2]); s.col = c;
     s.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); if (!WA || WA.busy || s.classList.contains('gone')) return;
-      s.classList.add('gone'); WA.inn.push(s); tone(784, 0.12, 'sine', 0.08); waDraw();
+      s.classList.add('gone'); WA.inn.push(s); sfx('stoff'); waDraw();
     });
   });
   waDraw();
@@ -83,7 +83,7 @@ function frNext() {
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < FR.n ? 'on' : ''}"></i>`; frv.querySelector('.fr-prog').innerHTML = pr;
 }
 const FR_MSG = 'Find the food!';
-function voWill(T) { return typeof VO !== 'undefined' && !!VO[T] && typeof voSeen !== 'undefined' && !(voSeen[T] && Date.now() - voSeen[T] < 90000); }   // spricht die Stimme diesen Satz jetzt (nicht in den letzten 90 s)?
+function voWill(T) { return typeof VO !== 'undefined' && !!VO[T] && typeof voDarf === 'function' && voDarf(T); }   // spricht die Stimme diesen Satz jetzt?
 function frStart() {
   FR = { n: 0, cur: null, sel: null, items: FR_ALL.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, 8).map((x) => x[1]) };
   const f = frv.querySelector('.fr-fridge'); f.innerHTML = ''; frv.querySelector('.fr-msg').textContent = '';

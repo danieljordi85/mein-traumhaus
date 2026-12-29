@@ -134,7 +134,7 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
           pack.classList.remove('want'); if (!moved) { FK.move(e, x0, y0); pop(e); return; }
           const j = at.indexOf(e), into = over(e), fr = at.indexOf(null);
           if (!into || (j < 0 && fr < 0)) { home(); if (into && fr < 0) FK.shake(pack); refresh(); return; }
-          const s = j >= 0 ? j : fr; at[s] = e; e.classList.add('in'); FK.move(e, slots[s].sx, slots[s].sy + e.h / 2); bell(620 + s * 30, 0.02, 0.18); refresh();
+          const s = j >= 0 ? j : fr; at[s] = e; e.classList.add('in'); FK.move(e, slots[s].sx, slots[s].sy + e.h / 2); sfx('stoff'); refresh();
         },
       });
     });
@@ -196,7 +196,7 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
         move: (dx, dy) => { e.cx = x0 + dx; e.by = y0 + dy; e.style.left = e.cx - e.w / 2 + 'px'; e.style.top = e.by - e.h + 'px'; },
         end: (moved) => {
           if (moved) { const cx = e.cx, cy = e.by - e.h / 2, k = ZP.findIndex((p, j) => Math.abs(cx - p[0]) < 96 && Math.abs(cy - (p[1] - plates[j].h / 2)) < 74);
-            if (k >= 0 && sl.filter((x) => x.at === k).length < 5) { e.at = k; bell(600 + k * 60, 0.02, 0.16); } else if (Math.abs(cx - ZPL[0]) < 110 && Math.abs(cy - (ZPL[1] - 55)) < 80) e.at = -1; }
+            if (k >= 0 && sl.filter((x) => x.at === k).length < 5) { e.at = k; sfx('porzellan'); } else if (Math.abs(cx - ZPL[0]) < 110 && Math.abs(cy - (ZPL[1] - 55)) < 80) e.at = -1; }
           nums.forEach((b) => b.remove()); nums = []; lay();
         },
       });
@@ -226,7 +226,7 @@ if (window.__fk && window.__farm && window.__x36 && window.__x32 && typeof TN !=
       requestAnimationFrame(tickP);
     }
     function done(g) {
-      g.done = true; g.classList.add('ok'); bell(784, 0.03, 0.3);
+      g.done = true; g.classList.add('ok'); sfx('glas');
       if (glasses.every((x) => x.done) && !fin) { fin = true; ZV.after(me, spill ? 3000 : 900, () => { FK.move(jug, ZJ[0], ZJ[1]); eat(me, glasses, sl); }); }
     }
     drag(jug, ZV, {

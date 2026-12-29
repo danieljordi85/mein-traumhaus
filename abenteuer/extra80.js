@@ -133,11 +133,11 @@
   U.skal = (k) => { if (U.sk0 === undefined) U.sk0 = G.scale || 1; G.scale = U.sk0 * k; };
   { const w0 = window.__walkFix; window.__walkFix = () => { if (w0) w0(); if (U.pose && !G.sit) { pose(U.pose); if (girl.className) girl.className = ''; } }; }
   U.free = () => { U.pose = null; gin.style.translate = ''; gin.style.rotate = ''; gin.style.clipPath = ''; if (U.sk0 !== undefined) { G.scale = U.sk0; U.sk0 = undefined; } };
-  U.climb = async (x0, y0, x1, y1, ms) => { let k = -1; await U.anim(ms, (p) => { const w = Math.floor(p * ms / 150); U.at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); U.pose = p < 1 ? 'w' + w % 8 : null; if (w % 2 === 0 && w !== k) { k = w; tone(300 + p * 260, 0.05, 'triangle', 0.05); } }); };
+  U.climb = async (x0, y0, x1, y1, ms) => { let k = -1; await U.anim(ms, (p) => { const w = Math.floor(p * ms / 150); U.at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); U.pose = p < 1 ? 'w' + w % 8 : null; if (w % 2 === 0 && w !== k) { k = w; sfx('leiter'); } }); };
   /* sitzend bewegen: q = { sx, sy, ss, sf, dataset } wird jedes Bild gelesen */
   U.sit = (x, y, ss, sf) => { const q = { sx: x, sy: y, ss: ss || 0.86, sf: sf || 1, dataset: { x } }; G.sy = G.y; G.sit = q; return q; };
   /* sitzend eine Rutsche hinunter: pts = Punkte der Rutschfläche */
-  U.gleit = async (pts, ss) => { const q = U.sit(pts[0][0], pts[0][1], ss); U.free(); U.noise(1.1, 0.05, 900); let l = 0; const seg = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); l += d; return d; });
+  U.gleit = async (pts, ss) => { const q = U.sit(pts[0][0], pts[0][1], ss); U.free(); sfx('rutsche'); let l = 0; const seg = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); l += d; return d; });
     await U.anim(Math.max(900, l * 1.9), (p) => { let s = Math.pow(p, 1.5) * l, i = 0; while (i < seg.length - 1 && s > seg[i]) s -= seg[i++]; const k = Math.min(1, s / seg[i]), A = pts[i], B = pts[i + 1]; q.sx = G.x = G.tx = A[0] + (B[0] - A[0]) * k; q.sy = A[1] + (B[1] - A[1]) * k; gin.style.rotate = Math.atan((B[1] - A[1]) / (B[0] - A[0])) * 0.35 * (1 - p) + 'rad'; }); gin.style.rotate = ''; U.boing(300, 520, 0.2); await wait(260); };
   U.go = async (fn) => { if (G.busy || XO || !U.is(G.f)) return; G.busy = true; try { await fn(); } catch (e) { console.warn(e); } if (G.sit && G.sit.dataset && !G.sit.tagName) { G.y = G.ty = G.sy; G.sit = null; } U.free(); G.busy = false; };
   U.chime = (...ns) => ns.forEach((q, i) => tone(q, 0.35, 'sine', 0.06, i * 0.11));

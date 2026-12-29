@@ -186,7 +186,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     drag(end, { can: () => !busy, start: () => { x1 = ex; y1 = ey; }, move: (dx, dy) => put(clamp(x1 + dx, 70, 960), clamp(y1 + dy, 110, 750)), end: () => {
       if (busy) return; const tx = RX[k];
       if (ey < PY - 26 && Math.abs(ex - tx) < 84) {
-        tone(520, 0.2, 'sine', 0.04); glide(tx, SEATY - 30, 620, tx, () => { bell(600 + k * 80, 0.03, 0.2); hang(tx); marks[k].remove(); k++;
+        sfx('schaukel', { v: 0.7 }); glide(tx, SEATY - 30, 620, tx, () => { bell(600 + k * 80, 0.03, 0.2); hang(tx); marks[k].remove(); k++;
           if (k < 2) { home(); marks[1].classList.add('on'); ask(T.w7b); } else { end.remove(); sv.remove(); good(); step(8); V.later(me, 900, () => { clear(); treeKnots(); }); } });
         return;
       }
@@ -210,7 +210,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
   // Schritt 9: Opa probiert zuerst
   function treeTest() {
     tree(); const g = swing(true), m = me; ask(T.w9); let sit = null;
-    V.later(me, 1500, () => { if (MAN[OPAS()]) { opa.style.opacity = 0; sit = FK.img(g, OPAS(), PX, SEATY + 168, 196); sit.classList.add('op-rider'); } g.classList.add('test'); [0.4, 1.9, 3.4].forEach((d) => { tone(110, 0.25, 'triangle', 0.035, d); tone(98, 0.25, 'triangle', 0.035, d + 0.75); }); });
+    V.later(me, 1500, () => { if (MAN[OPAS()]) { opa.style.opacity = 0; sit = FK.img(g, OPAS(), PX, SEATY + 168, 196); sit.classList.add('op-rider'); } g.classList.add('test'); [0.4, 1.9, 3.4].forEach((d) => { sfx('schaukel', { w: d }); sfx('schaukel', { w: d + 0.75 }); }); });
     V.later(me, 6400, () => { g.classList.remove('test'); if (sit) sit.remove(); opa.style.opacity = 1; good(); ask(T.w9ok); step(10); if (!Array.isArray(TN.mem)) TN.mem = []; if (!TN.mem.some((x) => x.k === 'swing')) TN.mem.push({ k: 'swing', d: (TN.day && TN.day.n) || 1, w: WINTER ? 1 : 0 }); tnSave(); V.after(m, 2800, () => { clear(); treeDone(true); }); });
   }
   // fertig: sie schaukelt (jeder Tipp gibt Schwung). Beim ersten Mal macht Opa ein Foto für das Erinnerungsbuch.
@@ -229,7 +229,7 @@ if (window.__fk && window.__farm && window.__x32 && MAN.op_c_baum && MAN.op_c_sc
     poseSwing(true); G.sy = G.y; g.appendChild(girl); riding = true;
     const hh = parseFloat(gi.w_sit.style.height) || 300; G.sit = { sx: PX, sy: SEATY + FH * 0.385, ss: FH / hh, sf: 1 };
     const z = $('div', 'fv-zone', V.st); z.style.cssText = `left:${PX - 130}px;top:360px;width:260px;height:390px`;
-    z.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!V.live(m)) return; amp = Math.min(21, amp + 5.5); n++; tone(392 + Math.min(n, 6) * 30, 0.14, 'sine', 0.035);
+    z.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!V.live(m)) return; amp = Math.min(21, amp + 5.5); n++; sfx('schaukel');
       if (first && n === 3 && !shot) { shot = true; ask(T.w12); V.later(m, 1700, () => { const f = $('i', 'op-flash', V.v); sfx('kamera'); setTimeout(() => f.remove(), 700); V.later(m, 3200, () => ask(T.w11)); }); } });
     V.say(T.w10);
     (function tick(now) { if (!V.live(m) || !riding) return; if (!last) last = now; const dt = Math.min(0.05, (now - last) / 1000); last = now; ph += dt * 2.5; amp = Math.max(0, amp - dt * 1.3); g.style.transform = `rotate(${(amp * Math.sin(ph)).toFixed(2)}deg)`; requestAnimationFrame(tick); })(0);

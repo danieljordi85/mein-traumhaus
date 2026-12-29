@@ -158,7 +158,7 @@ if (window.__farm && window.__farm.wide && MAN.fm_c_stall && MAN.fm_cowside) (fu
       V.say(T.m1);
     }
     function tapCloth() {
-      if (ph !== 0) { K.shake(cloth); return; } ph = 0.5; bell(600, 0.02, 0.2); const x0 = cloth.cx, y0 = cloth.by; K.move(cloth, UX, UY + 60); cloth.classList.add('wipe');
+      if (ph !== 0) { K.shake(cloth); return; } ph = 0.5; sfx('stoff'); const x0 = cloth.cx, y0 = cloth.by; K.move(cloth, UX, UY + 60); cloth.classList.add('wipe');
       V.later(me, 1500, () => { cloth.classList.remove('wipe'); K.move(cloth, x0, y0); ph = 1; V.say(T.m2); });
     }
     function tapBucket() {

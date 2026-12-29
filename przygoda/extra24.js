@@ -58,7 +58,7 @@ const hsQ = (s) => hsv.querySelector(s);
 let HV = null;
 function hsDraw() {
   hsFace(hsQ('.hs-face'), HV.i, HV.s, HV.c, HV.j, 330, 768);
-  const st = hsQ('.hs-styles'); st.innerHTML = ''; for (let j = 0; j < 3; j++) { const b = $('div', 'hs-st' + (j === HV.s ? ' sel' : ''), st), in1 = $('div', '', b); hsFace(in1, HV.i, j, HV.c, 0, 104, 520); hsTap(b, () => { if (HV.lock) return; HV.s = j; tone(700, 0.08, 'triangle', 0.08); tone(1500, 0.04, 'square', 0.04, 0.05); hsDraw(); }); }
+  const st = hsQ('.hs-styles'); st.innerHTML = ''; for (let j = 0; j < 3; j++) { const b = $('div', 'hs-st' + (j === HV.s ? ' sel' : ''), st), in1 = $('div', '', b); hsFace(in1, HV.i, j, HV.c, 0, 104, 520); hsTap(b, () => { if (HV.lock) return; HV.s = j; sfx('schere'); hsDraw(); }); }
   const co = hsQ('.hs-cols'); co.innerHTML = ''; HS_C.forEach((c, k) => { const b = $('div', 'hs-co' + (k === HV.c ? ' sel' : ''), co); b.style.background = c[2]; hsTap(b, () => { if (HV.lock) return; HV.c = k; tone(500 + k * 60, 0.1, 'sine', 0.08); hsDraw(); }); });
   const jw = hsQ('.hs-jews'); jw.innerHTML = ''; HS_J.forEach((J, k) => { const b = $('div', 'hs-jw' + (k === HV.j ? ' sel' : ''), jw); b.innerHTML = J[0] ? '<img src="img/ac_' + J[0] + '.webp">' : '🚫'; hsTap(b, () => { if (HV.lock) return; HV.j = k; tone(1200, 0.08, 'sine', 0.07); hsDraw(); }); });
 }

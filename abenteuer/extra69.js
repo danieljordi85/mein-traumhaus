@@ -4,7 +4,7 @@
    1. Pflegen (Alltags-Arbeit, Stern höchstens 2 pro Tag): vier Werkzeuge in der richtigen Reihenfolge
       (Striegel, Bürste, Hufkratzer, Kamm), dazu je ein Satz wozu. Ab dem dritten Mal fragt die Stimme nur noch "welches jetzt?".
    2. Körperteile (Lernen, ruhiger Klang): "Wo ist die Mähne?" Die richtige Stelle am Pony antippen, dazu ein Satz Wissen.
-   3. Springreiten: Schritt, Trab, Galopp (die Gangarten werden angesagt), antippen = Sprung über das Hindernis.
+   3. Springreiten: Schritt, Trab, Galopp (die Gangarten werden angesagt), antippen auf dem goldenen Streifen = Sprung über das Hindernis.
       Fehlerfreier Ritt (höchstens 1 Abwurf) = Schleife und Stern (höchstens 2 pro Tag).
    Alle Sätze stehen in T. Stand: K.S.kuc = { n: wie oft gepflegt }. */
 Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},"gk_stajnia_w":{"w":842,"h":600,"box":[0,0,842,600]},"gk_kucyk":{"w":767,"h":560,"box":[0,0,767,560]},"gk_jazda":{"w":732,"h":520,"box":[0,0,732,520]},"gk_zgrzeblo":{"w":269,"h":220,"box":[0,0,269,220]},"gk_szczotka":{"w":273,"h":220,"box":[0,0,273,220]},"gk_kopystka":{"w":236,"h":220,"box":[0,0,236,220]},"gk_grzebien":{"w":268,"h":220,"box":[0,0,268,220]},"gk_przeszkoda":{"w":639,"h":320,"box":[0,0,639,320]},"gk_rozeta":{"w":184,"h":320,"box":[0,0,184,320]}}/*MAN69END*/);
@@ -143,29 +143,59 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
       ask();
     };
 
-    /* ===== 3. Springreiten ===== */
+    /* ===== 3. Springreiten =====
+       Das Pony ist eine Gelenk-Puppe (pony_lauf.js): Schritt, Trab, Galopp und Sprung sind echte Bewegungen.
+       Das Hindernis steht quer zum Weg: ein Ständer vorne (vor dem Pony), einer hinten, dazwischen die Stangen in die Tiefe.
+       Tippen: Der goldene Streifen im Sand zeigt, wann. Das Pony springt danach immer so ab, dass die höchste Stelle genau über den Stangen liegt.
+       Wer nicht tippt, dessen Pony hüpft zu flach, und die obere Stange fällt. */
     modes.ride = () => {
       const my = loop, ok = () => V.live(me) && loop === my;
       pony.style.display = 'none'; ride.style.display = 'block';
       const strip = $('div', 'gk-strip', ride);
-      for (let i = 0; i < 3; i++) { const t = $('div', 'gk-tile' + (i % 2 ? ' flip' : ''), strip); t.style.left = i * 1152 + 'px'; t.style.backgroundImage = `url(img/gk_bg_parkur${WIN ? '_w' : '_s'}.jpg)`; }
-      const RX = 280, GY = 712, RH = 350, m = MAN.gk_jazda, rw = RH * m.w / m.h;
-      const sh = $('div', 'gk-rsh', ride); sh.style.cssText = `left:${RX - rw * 0.36}px;top:${GY - 22}px;width:${rw * 0.72}px`;
-      const rider = $('img', 'gk-i gk-rider', ride); rider.src = 'img/gk_jazda.webp'; rider.alt = ''; rider.draggable = false; rider.style.cssText = `left:${RX - rw / 2}px;top:${GY - RH}px;width:${rw}px;height:${RH}px`;
+      for (let i = 0; i < 3; i++) { const t = $('div', 'gk-tile' + (i % 2 ? ' flip' : ''), strip); t.style.left = i * 1100 + 'px'; t.style.backgroundImage = `url(img/gk_bg_parkur${WIN ? '_w' : '_s'}.jpg)`; }
+      const RX = 280, GY = 682, PK = 0.349;
+      const sh = $('div', 'gk-rsh', ride); sh.style.cssText = `left:${RX - 125}px;top:${GY - 15}px;width:250px`;
+      const A = window.PonyLauf ? PonyLauf.get(PK) : null; let rider = null, wartet = 0;
+      if (A) { A.cv.style.left = RX - A.FX + 'px'; A.cv.style.top = GY - A.FY + 'px'; ride.appendChild(A.cv); Object.assign(A.st, { ph: 0.1, k: 0, amp: 0, windy: 0 }); }
+      const altesBild = () => { const m = MAN.gk_jazda, rw = 350 * m.w / m.h; rider = $('img', 'gk-i gk-rider', ride); rider.src = 'img/gk_jazda.webp'; rider.alt = ''; rider.style.cssText = `left:${RX - rw / 2}px;top:${GY - 350}px;width:${rw}px;height:350px`; };   /* Notlösung ohne WebGL: das alte, starre Bild */
+      if (!A) altesBild();
       const score = $('div', 'gk-rscore', ride); score.dataset.novo = 1;
-      const N = 8, JT = 0.92, JH = 205, om = MAN.gk_przeszkoda, OH = 150, ow = OH * om.w / om.h;
-      let dist = 0, v = 0, vt = 0, ph = 0, jump = 0, clean = 0, faults = 0, made = 0, t0 = performance.now(), last = t0, ended = false, lastS = 1;
-      const obs = [];
+      const hand = $('div', 'gk-rhand', ride); hand.dataset.novo = 1; hand.textContent = '👆';
+      const N = 8, OS = 0.28, OCX = 505, OCY = 800;            /* Hindernis-Bild: Grösse, Mitte und Boden auf der Spur des Ponys */
+      const LANG = 500, HOCH = 150, FRUEH = 760, AN = 620, SPAET = 205;   /* Sprungweite und -höhe; Abstand zum Hindernis: ab wann ein Tipp zählt, Streifen an, letzter Moment */
+      let dist = 0, v = 0, vt = 0, J = null, armed = 0, clean = 0, faults = 0, made = 0, t0 = performance.now(), last = t0, ended = false, js = 0, showHand = 2;
+      const obs = [], puffs = [];
       const draw = () => { score.textContent = '🏅 ' + clean + ' / ' + N; };
       draw();
-      const spawn = () => { if (!ok()) return; const el = $('img', 'gk-i gk-obs', ride); el.src = 'img/gk_przeszkoda.webp'; el.alt = ''; el.style.cssText = `left:0;top:${GY - OH + 8}px;width:${ow}px;height:${OH}px`; obs.push({ x: dist + 1024 + ow, el, done: false }); made++; };
+      const part = (n, b, p, z) => { const e = $('img', 'gk-i', p); e.src = 'img/' + n + '.webp'; e.alt = ''; e.draggable = false; e.style.cssText = `left:${(b[0] - OCX) * OS}px;top:${(b[1] - OCY) * OS}px;width:${(b[2] - b[0]) * OS}px;height:${(b[3] - b[1]) * OS}px;z-index:${z}`; return e; };
+      const spawn = () => {
+        if (!ok()) return; const o = { x: dist + 1024 + 110 - RX, done: false };          /* x = Weg, bei dem das Pony genau über den Stangen ist */
+        o.zone = $('div', 'gk-rzone', ride); o.zone.style.cssText = `left:${RX + 85 - AN}px;top:${GY - 24}px;width:${AN - SPAET}px`; o.zone.innerHTML = '<i></i><i></i><i></i>';
+        o.back = $('div', 'gk-obs', ride); o.back.style.cssText = `left:${RX}px;top:${GY}px;z-index:6`; $('div', 'gk-osh', o.back);
+        part('gk_hind_h', [401, 99, 791, 714], o.back, 1); o.pole = part('gk_stange', [400, 328, 648, 518], o.back, 2); o.pole.classList.add('gk-pole');
+        o.front = $('div', 'gk-obs', ride); o.front.style.cssText = `left:${RX}px;top:${GY}px;z-index:9`; part('gk_hind_v', [187, 258, 444, 987], o.front, 1);
+        obs.push(o); made++; place(o);
+      };
+      const place = (o) => { const t = `translateX(${(o.x - dist).toFixed(1)}px)`; o.back.style.transform = o.front.style.transform = o.zone.style.transform = t; };
+      ['gk_hind_v', 'gk_hind_h', 'gk_stange'].forEach((n) => { new Image().src = 'img/' + n + '.webp'; });
       /* Ablauf: [Sekunde, Aktion] */
-      const plan = [[0.6, () => V.tell(T.helmet)], [3.8, () => { V.tell(T.gait[0]); vt = 150; }], [7.4, () => V.tell(T.tapHint)],
-        [11.6, () => { V.tell(T.gait[1]); vt = 270; }], [12.6, spawn], [16.0, spawn], [19.4, spawn],
-        [23.0, () => { V.tell(T.gait[2]); vt = 400; }], [24.6, spawn], [27.3, spawn], [30.0, spawn], [32.7, spawn], [35.4, spawn]];
+      const plan = [[0.6, () => V.tell(T.helmet)], [3.8, () => { V.tell(T.gait[0]); vt = 130; }], [7.4, () => V.tell(T.tapHint)],
+        [11.6, () => { V.tell(T.gait[1]); vt = 290; }], [12.6, spawn], [16.0, spawn], [19.4, spawn],
+        [23.0, () => { V.tell(T.gait[2]); vt = 450; }], [24.6, spawn], [27.3, spawn], [30.0, spawn], [32.7, spawn], [35.4, spawn]];
       plan.forEach(([s, fn]) => V.later(me, s * 1000, () => { if (ok()) fn(); }));
-      const tapJump = (e) => { if (e) e.stopPropagation(); if (!ok() || ended || jump || v < 60) return; jump = performance.now(); K.boing(300, 540, 0.2); };
+      const next = () => obs.find((o) => !o.done && !o.taken);
+      const tapJump = (e) => {
+        if (e) e.stopPropagation(); if (!ok() || ended || armed || v < 60) return;
+        const o = next(), g = o ? o.x - dist : 1e9;
+        if (g <= FRUEH) {                                       /* Tipp zählt: das Pony macht sich bereit und springt an der richtigen Stelle ab */
+          o.taken = true; o.zone.classList.add('ok'); K.boing(300, 420, 0.12);
+          if (g < 470 && g > 290) { tone(1319, 0.3, 'sine', 0.045); V.fx('💛', RX + 90, GY - 330, 3); }        /* genau richtig */
+          armed = o;
+        } else if (!J) { J = { xc: dist + 1.6 * 105, half: 105, H: 42, hop: 1 }; js = 0; K.boing(260, 380, 0.14); }                       /* weit weg vom Hindernis: ein kleiner Freudenhüpfer */
+      };
       ride.addEventListener('pointerdown', tapJump);
+      const puff = (x, big) => { let e = puffs.find((q) => !q.on); if (!e) { if (puffs.length > 9) return; e = { el: $('div', 'gk-puff' + (WIN ? ' w' : ''), ride) }; puffs.push(e); } e.on = true; e.el.style.left = x - 17 + 'px'; e.el.style.top = GY - 16 + 'px'; e.el.style.setProperty('--v', -v * 0.55 + 'px'); e.el.style.setProperty('--g', big ? 2.4 : 1.2); K.wig(e.el, 'go'); setTimeout(() => { e.on = false; }, 560); };
+      const onHoof = (i) => { clop(); if (v > 200) puff(RX + (i % 2 ? 105 : -62) + (i > 1 ? 34 : 0), false); };
       function finish() {
         ended = true; vt = 0;
         V.later(me, 1500, () => {
@@ -174,20 +204,33 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
           else { K.whinny(); V.tell(T.rOk); }
         });
       }
-      (function frame() {
+      const frame = () => {
         if (!ok()) return; const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-        v += (vt - v) * Math.min(1, dt * 1.8); dist += v * dt; strip.style.transform = `translateX(${-(dist % 2304)}px)`;
-        let h = 0, rot = 0;
-        if (jump) { const jt = (now - jump) / 1000 / JT; if (jt >= 1) { jump = 0; clop(); } else { h = 4 * JH * jt * (1 - jt); rot = -15 + 28 * jt; } }
-        if (!jump && v > 20) { ph += dt * (4 + v / 60); const s = Math.sin(ph); h = Math.abs(s) * (v > 330 ? 16 : v > 200 ? 10 : 4); rot = s * (v > 330 ? 3 : 1.5); if (s * lastS < 0) clop(); lastS = s; }
-        rider.style.transform = `translateY(${-h}px) rotate(${rot}deg)`; sh.style.opacity = Math.max(0.15, 0.5 - h / 500); sh.style.scale = String(1 - h / 700);
-        for (const o of obs) {
-          const sx = o.x - dist; o.el.style.transform = `translateX(${sx - ow / 2}px)` + (o.down ? ' rotate(8deg) translateY(14px)' : '');
-          if (!o.done && sx < RX + 46) { o.done = true; if (h > 82) { clean++; draw(); tone(988, 0.25, 'sine', 0.05); V.fx('✨', RX + 60, GY - 300, 2); } else { faults++; o.down = true; o.el.classList.add('down'); tone(196, 0.2, 'sine', 0.06); } }
+        const near = J && !J.hop || armed, want = near && !ended ? Math.max(vt, 430) : vt;
+        v += (want - v) * Math.min(1, dt * (near ? 4.5 : ended ? 2.2 : 1.8)); if (ended && v < 3) v = 0;
+        dist += v * dt; strip.style.transform = `translateX(${-(dist % 2200)}px)`;
+        /* Absprung */
+        const o = armed || next(), g = o ? o.x - dist : 1e9;
+        if (armed && g <= LANG * 0.8 && (!J || J.hop)) { const half = Math.max(195, Math.min(LANG / 2, g - 12)); J = { xc: o.x, half, H: HOCH, o }; js = 0; armed = 0; sfx('hopp'); }
+        else if (!armed && o && g <= SPAET && (!J || J.hop)) { J = { xc: o.x, half: 195, H: 74, o, low: 1 }; js = 0; o.taken = true; o.zone.classList.add('off'); }
+        let w = 0, h = 0;
+        if (J) {
+          w = (dist - J.xc) / J.half; js = Math.min(1, js + dt * 9); h = Math.abs(w) < 1 ? J.H * (1 - w * w) : 0;
+          if (J.o && J.low && !J.o.down && w > -0.42) { J.o.down = true; J.o.pole.classList.add('down'); tone(196, 0.12, 'triangle', 0.09); tone(330, 0.07, 'square', 0.02, 0.02); tone(150, 0.12, 'triangle', 0.07, 0.42); tone(165, 0.08, 'triangle', 0.05, 0.58); }
+          if (J.o && !J.o.done && w > 0.1) { J.o.done = true; if (J.low) { faults++; showHand = Math.max(showHand, 1); } else { clean++; showHand--; draw(); tone(988, 0.25, 'sine', 0.05); tone(1319, 0.3, 'sine', 0.035, 0.1); V.fx('✨', RX + 60, GY - 420, 2); } }
+          if (!J.land && w >= 1) { J.land = true; clop(); setTimeout(clop, 90); if (!J.hop) { puff(RX + 90, true); puff(RX + 120, true); } }
+          if (w >= 1.6) J = null;
         }
-        if (!ended && made >= N && obs.every((o) => o.done) && obs[obs.length - 1].x - dist < RX - 200) finish();
+        if (A) { const gait = ended ? (v > 330 ? 2 : v > 190 ? 1 : 0) : vt > 400 ? 2 : vt > 200 ? 1 : 0; A.step(dt, v, gait, J ? { w, h, s: js * (J.hop ? 0.55 : 1) } : null, onHoof); }
+        if (A) { wartet = A.ready ? 0 : wartet + dt; if (wartet > 2 && !rider) altesBild(); if (rider) { rider.style.display = A.ready ? 'none' : ''; } }
+        if (rider) rider.style.transform = `translateY(${-h}px)`;
+        sh.style.opacity = Math.max(0.16, 0.5 - h / 420); sh.style.scale = String(1 - h / 520);
+        const z = next(), zg = z ? z.x - dist : 1e9, on = zg <= AN && zg > SPAET; if (z) z.zone.classList.toggle('on', on); hand.classList.toggle('on', on && showHand > 0 && !ended);
+        for (const q of obs) { if (q.gone) continue; place(q); if (q.x - dist < -RX - 260) { q.gone = true; q.back.remove(); q.front.remove(); q.zone.remove(); } }
+        if (!ended && made >= N && obs.every((q) => q.done) && !J) finish();
         requestAnimationFrame(frame);
-      })();
+      };
+      frame();
     };
 
     if (first) V.later(me, 300, () => set(first));
@@ -229,14 +272,34 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
 .gk-pzn.ok{box-shadow:0 0 0 5px rgba(120,220,140,.95),0 0 22px 8px rgba(120,220,140,.7)}
 .gk-ride{position:absolute;inset:0;z-index:6;overflow:hidden;display:none;cursor:pointer;touch-action:none}
 .gk-strip{position:absolute;left:0;top:0;width:3456px;height:768px;will-change:transform}
-.gk-tile{position:absolute;top:0;width:1153px;height:768px;background-size:100% 100%}
+.gk-tile{position:absolute;top:0;width:1100px;height:768px;background-size:1152px 768px;background-position:-27px 0}   /* Schnitt genau durch die Mitte eines Zaunpfostens: gespiegelt passt es ohne doppelten Pfosten */
 .gk-tile.flip{transform:scaleX(-1)}
 .gk-rider{z-index:8;transform-origin:50% 86%;will-change:transform;filter:drop-shadow(0 6px 5px rgba(60,40,0,.2))}
 .gk-rsh{position:absolute;height:26px;border-radius:50%;background:rgba(60,40,10,.35);filter:blur(5px);z-index:5}
-.gk-obs{z-index:7;transform-origin:50% 100%;will-change:transform}
-.gk-obs.down{opacity:.75}
+.gk-lauf{z-index:8;pointer-events:none}
+.gk-obs{position:absolute;width:0;height:0;will-change:transform}
+.gk-osh{position:absolute;left:-62px;top:-34px;width:150px;height:62px;border-radius:50%;background:rgba(70,45,10,.26);filter:blur(7px);rotate:-28deg}
+.gk-pole{transform-origin:50% 50%}
+.gk-pole.down{animation:gkpole .72s linear 1 both}
+@keyframes gkpole{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.9,.6)}55%{transform:translate(20px,98px) rotate(9deg);animation-timing-function:ease-out}72%{transform:translate(28px,80px) rotate(5deg);animation-timing-function:ease-in}88%{transform:translate(34px,99px) rotate(7deg)}100%{transform:translate(36px,99px) rotate(6deg)}}
+.gk-rzone{position:absolute;height:50px;z-index:4;display:flex;justify-content:space-evenly;align-items:center;border-radius:26px;transform-origin:0 0;background:linear-gradient(90deg,rgba(255,205,60,0),rgba(255,200,50,.62) 22%,rgba(255,190,40,.75) 100%);box-shadow:inset 0 0 0 3px rgba(255,246,200,.75);opacity:.8;transition:opacity .25s,background-color .25s;will-change:transform}
+.gk-rzone i{width:24px;height:24px;border:solid #fffbe6;border-width:7px 7px 0 0;rotate:45deg;scale:.75 1;opacity:.85}
+.gk-rzone.on{opacity:1;box-shadow:inset 0 0 0 4px #fff,0 0 26px 10px rgba(255,214,80,.85)}
+.gk-rzone.on i{animation:gkchev .5s ease-in-out infinite}
+.gk-rzone.on i:nth-child(2){animation-delay:.12s}
+.gk-rzone.on i:nth-child(3){animation-delay:.24s}
+@keyframes gkchev{50%{translate:8px 0;opacity:1}}
+.gk-rzone.ok{opacity:1;background:linear-gradient(90deg,rgba(130,225,150,0),rgba(120,220,140,.8) 22%,rgba(95,205,120,.9));box-shadow:inset 0 0 0 4px #fff,0 0 22px 8px rgba(130,230,150,.8)}
+.gk-rzone.off{opacity:.25}
+.gk-rhand{position:absolute;left:560px;top:300px;font-size:92px;z-index:21;opacity:0;transition:opacity .15s;pointer-events:none}
+.gk-rhand.on{opacity:1;animation:gkhand .55s ease-in-out infinite}
+@keyframes gkhand{50%{transform:translateY(-20px) scale(1.12)}}
+.gk-puff{position:absolute;width:34px;height:20px;border-radius:50%;opacity:0;z-index:9;pointer-events:none;background:radial-gradient(closest-side,rgba(222,182,116,.85),rgba(222,182,116,0))}
+.gk-puff.w{background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))}
+.gk-puff.go{animation:gkpuff .55s ease-out 1}
+@keyframes gkpuff{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:translate(var(--v),-14px) scale(var(--g))}}
 .gk-rscore{position:absolute;left:150px;top:92px;font-size:30px;font-weight:800;color:#7a1e55;background:#fff8e2;border:3px solid #e9b949;border-radius:18px;padding:2px 14px;z-index:20;pointer-events:none}
-.gk-roz{left:412px;top:210px;width:200px;height:auto;z-index:22;animation:gkroz .9s cubic-bezier(.2,1.6,.4,1) 1 both;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.gk-roz{left:600px;top:190px;width:200px;height:auto;z-index:22;animation:gkroz .9s cubic-bezier(.2,1.6,.4,1) 1 both;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
 @keyframes gkroz{from{scale:.1;rotate:-40deg;opacity:0}}
 `);
 })();

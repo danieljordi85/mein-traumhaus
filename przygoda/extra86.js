@@ -38,7 +38,7 @@
     U.act('uhglaeser', (x) => walkTo(x, 690, () => V.go(x, start))); U.glview = V; }
 
   /* ===================== Das Zimmer ===================== */
-  { const FL = floors[F], P1 = PW, P2 = PW * 2, P3 = PW * 3, K = U.klapp, blatt = () => { U.noise(0.3, 0.02, 3000); U.chime(784, 988); }, glas = () => { tone(1760, 0.25, 'sine', 0.05); tone(2349, 0.25, 'sine', 0.03, 0.08); };
+  { const FL = floors[F], P1 = PW, P2 = PW * 2, P3 = PW * 3, K = U.klapp, blatt = () => { U.noise(0.3, 0.02, 3000); U.chime(784, 988); }, glas = () => { sfx('glas'); };
     const bon = (x, y, n) => { for (let i = 0; i < n; i++) { const e = $('img', 'uh-korn', FL); e.src = 'img/uh_sp_bonbon.webp'; e.alt = ''; const w = -Math.PI / 2 + (i - (n - 1) / 2) * 0.32; e.style.cssText = `left:${x - 20 + U.rnd(-40, 40)}px;top:${y}px;filter:hue-rotate(${U.rnd(0, 360)}deg);--x:${Math.cos(w) * 190}px;--y:${Math.sin(w) * 130}px;animation-delay:${i * 45}ms`; setTimeout(() => e.remove(), 1700); setTimeout(() => U.plop(500 + i * 60), i * 45); } };
     U.lamps(F, [[P1 + 194, 288, 140, 98, 78], [P1 + 954, 288, 140, 98, 78], [P3 + 630, 195, 130, 100, 86]]);
     /* Riesen-Bowle: Schale antippen = Farben mischen, Treppe = hinauf und einen Schluck nehmen, Kelle = umrühren */

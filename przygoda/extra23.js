@@ -19,19 +19,19 @@ scLadSet();
 ACT.hatch = (x) => walkTo(x - 150, 700, () => {
   G.face = 1;
   if (SC.lad) return ACT.ladder(x);
-  SC.lad = 1; tnSave(); scLadSet(); [0, 0.15, 0.3, 0.45, 0.6, 0.75].forEach((w, i) => tone(300 - i * 20, 0.1, 'square', 0.05, w)); tone(140, 0.3, 'triangle', 0.1, 1.0);
+  SC.lad = 1; tnSave(); scLadSet(); sfx('tuer_knarr'); [0.5, 0.65, 0.8, 0.95].forEach((w) => sfx('leiter', { w }));
   fx('✨', x, 150, 2, 5); setTimeout(() => lgToast('Och! Tajemnicza drabina! Dokąd ona prowadzi?', 3600), 900);
 });
 ACT.ladder = (x) => walkTo(x, 668, () => {
   if (!SC.lad) return;
-  [0, 0.14, 0.28, 0.42].forEach((w, i) => tone(392 + i * 60, 0.1, 'triangle', 0.08, w));
+  [0, 0.16, 0.32, 0.48].forEach((w) => sfx('leiter', { w }));
   tnGo(8, 330, () => { if (!SC.seen) { SC.seen = 1; tnSave(); lgToast('Strych! Leży tu dużo starych rzeczy. Dotknij ich.', 4200); } });
 });
 
 // ===== Dachboden =====
 const scDown = $('div', 'sc-glow', floors[8]); scDown.style.cssText = `left:${330 - 120}px;top:${WALL + 150 - 96}px`;   // kein Schild mehr (Runde 22): durch die Ritzen der Luke scheint Licht von unten herauf
 const scHole = sp(8, 'ab_7', 330, WALL + 150, 150, { act: 'atdown', z: 601, cls: 'schole' }); scHole.dataset.x = 200;
-ACT.atdown = () => walkTo(260, 700, () => { [0, 0.14, 0.28, 0.42].forEach((w, i) => tone(570 - i * 60, 0.1, 'triangle', 0.08, w)); tnGo(2, SCX - 60); });
+ACT.atdown = () => walkTo(260, 700, () => { [0, 0.16, 0.32, 0.48].forEach((w) => sfx('leiter', { w })); tnGo(2, SCX - 60); });
 const AT = {};
 [['gram', 'at_0', 500, 300, 60], ['horse', 'at_1', 810, 270, 96], ['train', 'at_7', 1075, 104, 150], ['trunk', 'at_2', 1300, 215, 84], ['dress', 'at_3', 1560, 360, 62], ['books', 'at_4', 1790, 235, 70], ['tele', 'at_5', 1985, 330, 84], ['mirror', 'at_6', 2180, 410, 60]]
   .forEach(([k, img, x, h, dy]) => { AT[k] = sp(8, img, x, WALL + dy, h, { act: 'at_' + k, cls: 'sc-' + k }); });
@@ -48,7 +48,7 @@ ACT.at_gram = (x) => scNear(x, 170, () => {
 });
 ACT.at_horse = (x) => scNear(x, -170, () => { scAnim(AT.horse, 'scrock', 2400); [0, 0.5, 1, 1.5].forEach((w) => { tone(180, 0.08, 'square', 0.05, w); tone(150, 0.08, 'square', 0.05, w + 0.16); }); lgToast('Wio! Konik na biegunach się buja.', 2600); });
 ACT.at_train = (x) => scNear(x, -140, () => { scAnim(AT.train, 'scrun', 3000); [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((w) => tone(120, 0.1, 'sawtooth', 0.05, w)); tone(880, 0.35, 'sine', 0.08, 1.5); tone(880, 0.5, 'sine', 0.08, 1.95); lgToast('Ciuch, ciuch! Mała kolejka rusza.', 2600); });
-ACT.at_dress = (x) => scNear(x, -160, () => { scAnim(AT.dress, 'scturn', 1600); tone(784, 0.2, 'sine', 0.08); tone(1047, 0.3, 'sine', 0.08, 0.2); fx('✨', x, WALL - 320, 8, 4); lgToast('Kapelusz i sukienka prababci.', 3000); });
+ACT.at_dress = (x) => scNear(x, -160, () => { scAnim(AT.dress, 'scturn', 1600); sfx('stoff'); sfx('zauber', { w: 0.3 }); fx('✨', x, WALL - 320, 8, 4); lgToast('Kapelusz i sukienka prababci.', 3000); });
 const SC_DIARY = ['Drogi pamiętniku, dzisiaj ukryłam swój skarb.', 'Liczby na kufrze to tajemnica. Kto umie liczyć, ten go otworzy.', 'Za lustrem kryje się więcej, niż myślisz.', 'Mój klucz mieszka tam, gdzie gra muzyka.'];
 ACT.at_books = (x) => scNear(x, -160, () => { SC.dia = ((SC.dia || 0) % SC_DIARY.length) + 1; tnSave(); sfx('papier'); scBook(SC_DIARY[SC.dia - 1]); });
 
@@ -123,7 +123,7 @@ ACT.at_mirror = (x) => scNear(x, -210, () => {
   if (!SC.map) { scAnim(AT.mirror, 'scwob', 900); sfx('ruetteln', { v: 0.7 }); return lgToast('Stare lustro pod płachtą. Trochę się chwieje. Dziwne!', 3600); }
   const go = () => tnGo(9, 200, () => { if (!SC.pas) { SC.pas = 1; tnSave(); lgToast('Tajne przejście między ścianami! Idź za gwiazdkami.', 4000); } });
   if (SC.mir) return go();
-  SC.mir = 1; tnSave(); scMirSet(); [0, 0.2, 0.4, 0.6].forEach((w, i) => tone(200 - i * 20, 0.25, 'sawtooth', 0.05, w)); fx('✨', x, WALL - 330, 8, 6);
+  SC.mir = 1; tnSave(); scMirSet(); sfx('tuer_knarr'); sfx('zauber', { w: 0.8 }); fx('✨', x, WALL - 330, 8, 6);
   lgToast('Skrzyp! Lustro otwiera się jak drzwi!', 3000); setTimeout(go, 1900);
 });
 
@@ -147,7 +147,7 @@ ACT.chest = (x) => scNear(x, -200, () => {
     if (!SC.key) { scAnim(scChest, 'scwob', 900); sfx('ruetteln'); return lgToast(SC.rid ? 'Skrzynia jest zamknięta. Klucz leży tam, gdzie mieszka muzyka.' : 'Skrzynia jest zamknięta na klucz. Sprawdź, co jest napisane na ścianie.', 3800); }
     SC.gold = 1; SC.day = scToday(); SC.t0 = Date.now(); tnSave(); scChestSet(); scInv(); [0, 0.1, 0.2].forEach((w) => tone(900, 0.05, 'square', 0.08, w));
     for (let i = 0; i < 14; i++) setTimeout(() => { fx(i % 3 ? '🪙' : '💎', x - 60 + Math.random() * 120, WALL - 150, 9, 1); tone(1400 + Math.random() * 800, 0.08, 'sine', 0.06); }, 300 + i * 110);
-    setTimeout(() => { lgStar(10); lgToast('Skrzynia jest pełna złota! Znalazłaś skarb! +10 ⭐', 5000); [523, 659, 784, 1047, 1319].forEach((q, k) => tone(q, 0.4, 'triangle', 0.12, k * 0.13)); }, 900);
+    setTimeout(() => { lgStar(10); lgToast('Skrzynia jest pełna złota! Znalazłaś skarb! +10 ⭐', 5000); sfx('fanfare_gross'); }, 900);
     return;
   }
   if (SC.t0 && Date.now() - SC.t0 < 6500) return;      // gleich nach dem Öffnen: der Schatz-Text bleibt stehen

@@ -99,16 +99,16 @@ Object.assign(MAN, {"vl_heli":{"w":477,"h":420,"box":[0,0,477,420]},"vl_pin":{"w
   V.hot = (f, l, t, w, h, act, x, data) => { const d = tnHot(f, l, t, w, h, act, x === undefined ? l + w / 2 : x); if (data) Object.assign(d.dataset, data); return d; };
   /* Sitzplatz: sie geht hin und setzt sich (sx, sy = Mitte und Unterkante der Sitz-Figur, ss = Grösse) */
   V.seat = (f, l, t, w, h, sx, sy, ss, after) => { const d = V.hot(f, l, t, w, h, 'vlsit', sx); d.sx = sx; d.sy = sy; d.ss = ss || 0.86; d.vlAfter = after; return d; };
-  ACT.vlsit = (x, el) => walkTo(x, 690, () => { G.sit = el; G.sy = G.y; G.face = 1; fx('💗', x, el.sy - 300, G.f, 1); if (el.vlAfter) el.vlAfter(el); });
+  ACT.vlsit = (x, el) => walkTo(x, 690, () => { G.sit = el; G.sy = G.y; G.face = 1; sfx('stoff'); fx('💗', x, el.sy - 300, G.f, 1); if (el.vlAfter) el.vlAfter(el); });
   /* Geräusche */
   V.noise = (dur, vol, hp) => {
-    if (!AC) return; const n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    if (!AC) return; if (sfx('stoff', { v: 0.6 })) return; const n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = AC.createBufferSource(), g = AC.createGain(), fl = AC.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = hp || 800; g.gain.value = vol || 0.05; s.buffer = b; s.connect(fl).connect(g).connect(AC.destination); s.start();
   };
   V.clap = (n) => sfx((n || 14) > 12 ? 'applaus' : 'applaus_klein');
   V.chime = (f, w) => { tone(f, 0.5, 'sine', 0.06, w || 0); tone(f * 2.01, 0.3, 'sine', 0.02, w || 0); };
   V.wig = (el, c, ms) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); if (ms) setTimeout(() => el.classList.remove(c), ms); };
-  V.star = (key, text) => { if (typeof window.jobPay !== 'function' || window.jobPay(key)) { if (typeof lgStar === 'function') lgStar(); lgToast(text + ' +1 ⭐'); } else lgToast(text); };
+  V.star = (key, text) => { sfx('zauber'); if (typeof window.jobPay !== 'function' || window.jobPay(key)) { if (typeof lgStar === 'function') lgStar(); lgToast(text + ' +1 ⭐'); } else lgToast(text); };
   V.free = () => !G.busy && !(typeof XO !== 'undefined' && XO) && !window.EVON;
   /* Bild eines Dings in eine Nahansicht oder ins Stockwerk setzen: Mitte x, Unterkante y, Höhe h */
   V.img = (host, n, x, y, h, cls) => { const m = MAN[n], w = h * m.w / m.h, e = $('img', 'vl-spr ' + (cls || ''), host); e.src = 'img/' + n + '.webp'; e.style.cssText = `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`; e.draggable = false; return e; };

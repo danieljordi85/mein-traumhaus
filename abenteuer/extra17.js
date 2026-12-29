@@ -157,7 +157,7 @@ xtv.addEventListener('pointerdown', (e) => {
   if (XM.orn.length >= 120) { xtHint.textContent = 'Der Baum ist ganz voll!'; return; }
   const fit = xtFit((x - XTL) / xtW, (y - h * 0.38 - XTT) / XTH, h / XTH);
   if (!fit) { tone(500, 0.1, 'sine', 0.05); xtHint.classList.remove('on'); void xtHint.offsetWidth; xtHint.classList.add('on'); return; }
-  XM.orn.push([xtSel, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); tone(1320, 0.25, 'sine', 0.1); tone(1760, 0.3, 'sine', 0.07, 0.08);
+  XM.orn.push([xtSel, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); sfx('glas', { v: 0.8 }); tone(1047, 0.25, 'sine', 0.06);
   xmSave(); xtRe(); xtCheck();
 });
 xtOv.addEventListener('pointerdown', (e) => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) xtGrab(e, XM.orn[+i][0], +i); });
@@ -171,7 +171,7 @@ function xtDrop() {
   if (xtSel) xtPick(0);
   const full = XM.orn.length >= 120, fit = full ? null : xtFit(fx2, fy, d.h / XTH);
   if (full && xtFit(fx2, fy, d.h / XTH)) { xtMsg.textContent = 'Der Baum ist ganz voll! Nimm zuerst etwas ab.'; xtWi = null; setTimeout(() => { if (XO === 'xtree' && !xtWi) xtWish(); }, 3200); }
-  if (fit) { XM.orn.push([d.id, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); tone(1320, 0.25, 'sine', 0.1); tone(1760, 0.3, 'sine', 0.07, 0.08); }
+  if (fit) { XM.orn.push([d.id, Math.round(fit[0] * 1000) / 1000, Math.round(fit[1] * 1000) / 1000]); sfx('glas', { v: 0.8 }); tone(1047, 0.25, 'sine', 0.06); }
   else tone(500, 0.1, 'sine', 0.05);
   xmSave(); xtRe(); xtCheck();
 }

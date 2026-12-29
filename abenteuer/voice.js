@@ -625,4 +625,26 @@ let voFrom=null,voLastT='',voLastAt=0;function voBusy(){return !!voEl&&!voEl.pau
 function voHint(t,el,n){if(voLastT===t&&Date.now()-voLastAt<4000)return;/* gerade schon direkt gesprochen: nicht doppelt */if(voBusy()&&voFrom!==el&&n<40){setTimeout(()=>voHint(t,el,n+1),150);return;}if(n>0&&(!el.isConnected||(el.textContent||'').replace(/[⭐✨]/g,'').trim()!==t)){voSeen[t]=0;return;}if(voPlay(t))voFrom=el;}
 /* fn ausführen, sobald keine Stimme mehr läuft (frühestens nach min ms): für ein Wort, das NACH einem Hinweis-Satz kommen soll */
 function voAfter(fn,min,n){n=n||0;setTimeout(()=>{if(voBusy()&&n<60)return voAfter(fn,150,n+1);fn();},min);}
-const VO_HINT={'What is this?':1,'Find the food!':1};const voSeen={};new MutationObserver((ms)=>{for(const m of ms){const el=m.target.nodeType===3?m.target.parentElement:m.target;if(!el)continue;const raw=el.textContent||'';if(raw.length>120)continue;const t=raw.replace(/[⭐✨]/g,'').trim();if(!VO[t]||/^[a-z ]+$/.test(t))continue;const now=Date.now();if(voSeen[t]&&now-voSeen[t]<(t.length>14||VO_HINT[t]?90000:5000))continue;/* Daniel 10.12.: ein Hinweis-Satz, der bei jeder Aufgabe wieder da steht, wird nur noch alle 90 s gesprochen (vorher alle 5 s) */voSeen[t]=now;setTimeout(()=>voHint(t,el,0),450);}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+const VO_HINT={'What is this?':1,'Find the food!':1};const voSeen={};
+function voRein(t){return String(t==null?'':t).replace(/ ?\+1 ⭐/,'').replace(/[⭐✨]/g,'').trim();}
+/* Wann wird ein Satz (wieder) gesprochen? (29.12.2026, ersetzt "höchstens alle 90 Sekunden")
+   So redet ein Mensch, der daneben sitzt:
+   - Anweisungen und Erklärungen: beim ersten und zweiten Mal sofort. Danach kennt das Kind sie: nur noch, wenn es zögert (4,5 s kein Tippen), mit immer grösserem Abstand.
+   - Lob: einmal, dann 3 Minuten nur noch der Klang (vorher kam das Lob mit dem Stern bei jeder Ernte, bis 6 Mal nacheinander).
+   - War der Satz 90 s lang nicht mehr zu sehen, gilt er wieder als neu. Kurze Wörter: wie immer nach 5 s.
+   voSeen[t] = zuletzt gesprochen; 0 oder gelöscht = darf sofort (das nutzen extra43, extra52, extra71). voErinnert = es läuft gerade nur eine Erinnerung. */
+const VO_LOB=/^(Super|Bravo|Brawo|Toll|Prima|Geschafft|Juhu|Hurra|Wow|Klasse|Gut gemacht|Sehr gut|Świetnie|Wspaniale|Udało się|Hura|Pięknie|Znakomicie)(?![\wà-ž])[^?]*$/;
+const voZahl={},voDa={};let voTipp=0,voZ=null,voErinnert=false;
+document.addEventListener('pointerdown',()=>{voTipp=Date.now();},true);
+function voKurz(t){return t.length<=14&&!VO_HINT[t];}
+function voDarf(t,lob){const s=voSeen[t],d=Date.now()-s;if(!s)return true;if(voKurz(t))return d>=5000;if(lob||VO_LOB.test(t))return d>=180000;if(d>=90000)return true;if(VO_HINT[t])return false;return (voZahl[t]||0)<2&&d>=8000&&voTipp>s;}
+function voMerk(t){const n=Date.now();voSeen[t]=n;voZahl[t]=(voZahl[t]||0)+1;}
+function voNeu(t){const n=Date.now();if(n-(voDa[t]||0)>90000)voZahl[t]=0;voDa[t]=n;}
+function voSicht(el){if(!el||!el.isConnected)return false;const r=el.getBoundingClientRect();if(r.width<1||r.height<1||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;for(let e=el;e&&e.nodeType===1;e=e.parentElement){const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<0.05)return false;}return true;}
+/* Das Kind zögert: den Satz, der noch da steht, noch einmal sagen */
+function voZoeger(t,el,lob){if(!el||lob||voKurz(t)||VO_HINT[t]||VO_LOB.test(t))return;if(voZ&&voZ.t===t&&voZ.el===el&&voTipp<=voZ.at)return;if(voZ)clearTimeout(voZ.id);const z=voZ={t,el,at:Date.now(),id:0};
+  const los=()=>{if(voZ!==z)return;const s=voSeen[t]||0,n=Date.now();if(voTipp>z.at||voRein(el.textContent)!==t||!voSicht(el)){voZ=null;return;}if(voBusy()||n-s<Math.min(80000,10000*2**Math.max(1,(voZahl[t]||0)-1))){z.id=setTimeout(los,1000);return;}voZ=null;if(voTipp<=s)return;/* seit dem letzten Mal nichts getan: nicht drängeln */voMerk(t);voErinnert=true;try{voPlay(t);}finally{voErinnert=false;}};
+  z.id=setTimeout(los,4500);}
+/* Satz direkt sagen, aber nach derselben Regel (Lob mit Stern, gleicher Satz im gleichen Feld) */
+function voSag(t,el,lob){t=voRein(t);voNeu(t);if(voDarf(t,lob)){voMerk(t);return voPlay(t);}voZoeger(t,el,lob);return false;}
+new MutationObserver((ms)=>{for(const m of ms){const el=m.target.nodeType===3?m.target.parentElement:m.target;if(!el)continue;const raw=el.textContent||'';if(raw.length>120)continue;const t=raw.replace(/[⭐✨]/g,'').trim();if(!VO[t]||/^[a-z ]+$/.test(t))continue;voNeu(t);if(!voDarf(t)){voZoeger(t,el);continue;}voMerk(t);setTimeout(()=>voHint(t,el,0),450);}}).observe(document.body,{subtree:true,childList:true,characterData:true});

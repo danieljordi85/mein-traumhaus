@@ -85,7 +85,7 @@
       if (!inDog(x, y)) return; const now = Date.now();
       if (i === 0) {
         DS.spots.forEach((s) => { if (s.v > 0 && Math.hypot(s.x - x, s.y - y) < 70) { s.v = Math.max(0, s.v - 0.06); s.e.style.opacity = s.v; } });
-        if (now - lastW > 400) { lastW = now; sfx('schwamm'); if (Math.random() < 0.1) sfx('hund_freut', { w: 0.2, v: 0.7 }); } if (now - lastS > 90) { lastS = now; const f = $('i', 'vl-foam', dSt); f.style.left = x - 22 + (Math.random() * 30 - 15) + 'px'; f.style.top = y - 22 + (Math.random() * 30 - 15) + 'px'; DS.foam.push(f); }
+        if (now - lastW > 400) { lastW = now; sfx('schwamm'); if (Math.random() < 0.3) sfx('platsch', { v: 0.3 }); if (Math.random() < 0.1) sfx('hund_freut', { w: 0.2, v: 0.7 }); } if (now - lastS > 90) { lastS = now; const f = $('i', 'vl-foam', dSt); f.style.left = x - 22 + (Math.random() * 30 - 15) + 'px'; f.style.top = y - 22 + (Math.random() * 30 - 15) + 'px'; DS.foam.push(f); }
         if (DS.spots.every((s) => s.v <= 0)) { V.chime(784); setStep(1); }
       } else if (i === 1) {
         sfxHalt('dusche', 'dusche', { n: 420 });
@@ -108,7 +108,7 @@
       BOWS.forEach((h) => { const b = $('div', 'vl-btn', row); b.style.cssText = `position:relative;width:96px;height:96px;filter:hue-rotate(${h})`; b.textContent = '🎀';
         V.tap(b, () => {
           row.remove(); const bow = $('div', 'vl-ds-bow', dSt); bow.textContent = '🎀'; bow.style.filter = `hue-rotate(${h})`; S.bow = h; V.keep();
-          dMsg.textContent = 'Der Hund ist sauber und glücklich!'; [523, 659, 784, 1047].forEach((f, k) => V.chime(f, k * 0.14)); bark(); V.wig(dogI, 'vl-pop', 500);
+          dMsg.textContent = 'Der Hund ist sauber und glücklich!'; sfx('fanfare'); bark(); V.wig(dogI, 'vl-pop', 500);
           setTimeout(() => { closeX(); V.star('vldog', 'Der Hund ist sauber und glücklich!'); D.hop = 1; sparkle = Date.now() + 90000; }, 2200);
         }); });
     }

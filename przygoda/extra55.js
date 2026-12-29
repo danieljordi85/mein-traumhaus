@@ -128,7 +128,7 @@
   {
     const dz = zone(FS, 84, 0, 1040, 232, 'skdome', 576, 'sk-dome'); let at = [576, 120];
     dz.addEventListener('pointerdown', (e) => { const r = FL.getBoundingClientRect(), sc = stageSc(); at = [(e.clientX - r.left) / sc, (e.clientY - r.top) / sc]; });
-    ACT.skdome = () => { if (!night() || !free()) return; const s = $('div', 'pl-shoot', FL); s.style.left = at[0] + 'px'; s.style.top = at[1] + 'px'; chime(1568); tone(1175, 0.4, 'sine', 0.03, 0.12); setTimeout(() => s.remove(), 1300); };
+    ACT.skdome = () => { if (!night() || !free()) return; const s = $('div', 'pl-shoot', FL); s.style.left = at[0] + 'px'; s.style.top = at[1] + 'px'; sfx('zauber'); setTimeout(() => s.remove(), 1300); };
   }
 
   /* ----- die acht Sachen: ziehen, fallen lassen, antippen ----- */
@@ -180,7 +180,7 @@
     const move = (e) => {
       if (!d || e.pointerId !== d.id) return; const dx = (e.clientX - d.x) / d.sc, dy = (e.clientY - d.y) / d.sc, o = IT[d.k]; d.m = Math.max(d.m, Math.hypot(dx, dy));
       if (d.m < 12) return; e.stopPropagation();
-      if (!d.on) { d.on = 1; if (GL[d.k]) GL[d.k].classList.remove('an'); d.el.classList.add('zieh'); d.el.classList.remove('lieg'); d.el.style.width = o.w + 'px'; d.el.style.height = o.h + 'px'; if (G.sit === d.el) G.sit = null; tone(420, 0.05, 'triangle', 0.04); }
+      if (!d.on) { d.on = 1; if (GL[d.k]) GL[d.k].classList.remove('an'); d.el.classList.add('zieh'); d.el.classList.remove('lieg'); d.el.style.width = o.w + 'px'; d.el.style.height = o.h + 'px'; if (G.sit === d.el) G.sit = null; sfx('stoff', { v: 0.7 }); }
       const x = Math.max(o.w / 2, Math.min(1152 - o.w / 2, d.p[0] + dx)), y = Math.max(o.h + 6, Math.min(764, d.p[1] + dy));
       d.cur = [x, y]; d.el.style.left = x - o.w / 2 + 'px'; d.el.style.top = y - o.h + 'px';
     };

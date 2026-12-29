@@ -27,7 +27,7 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
   K.today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
   /* weiche Klänge (Klang-Regel: ruhig, nie schrill) */
   K.plop = (f) => { if (!AC) return; if (sfx('plopp', { r: Math.max(0.75, Math.min(1.4, 0.75 + (f || 520) / 1500)) })) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f || 520, t); o.frequency.exponentialRampToValueAtTime((f || 520) * 0.45, t + 0.16); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.22); };
-  K.boing = (f0, f1, d) => { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.06); };
+  K.boing = (f0, f1, d) => { if (!AC) return; if (sfx(f0 >= 240 || f1 >= 480 ? 'hopp' : 'trampolin')) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.06); };
   K.quack = (hi) => { [0, 0.13].forEach((d, i) => { tone((hi ? 620 : 430) - i * 40, 0.09, 'sawtooth', 0.035, d); tone((hi ? 930 : 650) - i * 60, 0.07, 'square', 0.012, d); }); };
   K.munch = () => { for (let i = 0; i < 5; i++) tone(170 + Math.random() * 90, 0.045, 'triangle', 0.06, i * 0.13); };
   K.good = () => { tone(659, 0.3, 'sine', 0.06); tone(988, 0.45, 'sine', 0.05, 0.14); };
@@ -39,7 +39,7 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
     const V = GV(name, bg);
     V.begin = () => { const me = V.reset(); V.msg = $('div', 'gk-msg', V.st); V.bar = $('div', 'gk-bar', V.st); return me; };
     V.fit = () => { const m = V.msg; if (!m) return; m.classList.remove('two'); m.style.fontSize = ''; let f = 27; while (m.offsetHeight > 66 && f > 22) { f--; m.style.fontSize = f + 'px'; } m.classList.toggle('two', m.offsetHeight > 66); };   /* lange Sätze: kleinere Schrift, sonst verdecken die Karten die zweite Zeile */
-    V.tell = (t) => { if (!V.msg) return; if (V.msg.textContent === t) { K.say(t); return; } V.msg.textContent = t; V.fit(); K.wig(V.msg, 'in'); };
+    V.tell = (t) => { if (!V.msg) return; if (V.msg.textContent === t) { if (typeof voSag === 'function') voSag(t, V.msg); return; } V.msg.textContent = t; V.fit(); K.wig(V.msg, 'in'); };
     V.btn = (ic, fn, cls) => { const b = $('div', 'gk-btn ' + (cls || ''), V.bar); b.textContent = ic; tap(b, () => fn(b)); return b; };
     V.img = (n, x, y, h, cls) => { const m = MAN[n], w = h * m.w / m.h, e = $('img', 'gk-i ' + (cls || ''), V.st); e.src = 'img/' + n + '.webp'; e.alt = ''; e.draggable = false; e.style.cssText = `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`; e.w = w; e.h = h; e.cx = x; e.by = y; return e; };
     V.put = (e, x, y) => { e.cx = x; e.by = y; e.style.left = x - e.w / 2 + 'px'; e.style.top = y - e.h + 'px'; };

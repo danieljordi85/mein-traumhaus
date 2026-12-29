@@ -259,23 +259,23 @@ let lampOn = true, discoOn = false, chan = 0, useTimer = 0;
 const FX = {
   music: (x) => { melody(); fx('🎵', x, WALL - 300, G.f, 4); },
   heart: (x) => fx('💗', x, WALL - 260, G.f, 1),
-  sleep: (x) => fx('💤', x - 60, WALL - 250, G.f, 2),
+  sleep: (x) => { sfx('stoff', { v: 0.5 }); fx('💤', x - 60, WALL - 250, G.f, 2); },
   cake: (x) => fx('🍰', x, WALL - 280, G.f, 1),
   sun: (x) => { fx('☀️', x, WALL - 330, G.f, 1); if (D.goal && !D.mov) fx('💤', 5990, WALL - 170, 0, 1); },
   splash: (x) => { fx('💦', x, WALL - 120, G.f, 3); sfx('platsch'); },
-  party: (x) => fx('🎉', x, WALL - 300, G.f, 2),
+  party: (x) => { fx('🎉', x, WALL - 300, G.f, 2); if (G.use) sfx(G.use.dataset.use === 'u_slide' ? 'rutsche' : 'hopp'); },
   bird: (x) => { fx('🐦', x + 60, WALL - 520, G.f, 2); tone(2100, 0.08, 'sine', 0.05); tone(2500, 0.1, 'sine', 0.05, 0.1); },
   door: (x) => { fx('👆', x + 70, WALL - 400, G.f, 1); tone(2100, 0.08, 'sine', 0.04); },
   flush: (x) => { fx('🧻', x, WALL - 260, G.f, 1); if (Date.now() - (FX.fl || 0) > 15000) { FX.fl = Date.now(); sfx('klo'); } },
   bubble: (x) => { fx('🫧', x, WALL - 260, G.f, 3); sfx(Math.random() < 0.6 ? 'platsch' : 'blasen', { v: 0.7 }); },
   book: (x) => { fx('📖', x, WALL - 300, G.f, 1); sfx('papier'); },
-  draw: (x) => fx('✏️', x, WALL - 320, G.f, 1),
-  sparkle: (x) => { fx('✨', x, WALL - 330, G.f, 3); tone(1568, 0.3, 'sine', 0.06); },
+  draw: (x) => { fx('✏️', x, WALL - 320, G.f, 1); sfx('stift'); },
+  sparkle: (x) => { fx('✨', x, WALL - 330, G.f, 3); sfx('zauber'); },
 };
 const ACT = {
   lift: () => walkTo(LIFTX, 660, rideLift),
   use: (x, el) => (G.use === el && el.dataset.inst === 'tree') ? goRoom(3, 330) : walkTo(x + (+el.dataset.off), 660, () => {
-    G.use = el; el.classList.add('used'); girl.style.visibility = 'hidden'; const f = FX[el.dataset.fx];
+    G.use = el; { const u = el.dataset.use || ''; sfx({ u_pool: 'platsch_gross', u_bathtub2: 'platsch_gross', u_swing: 'schaukel', u_treehouse: 'leiter', u_toilet: 'stoff' }[u] || 'stoff'); } el.classList.add('used'); girl.style.visibility = 'hidden'; const f = FX[el.dataset.fx];
     if (el.dataset.fx === 'sun') D.goal = { x: 5990, y: 652, hide: true };
     if (el.dataset.dog) { dog.style.opacity = 0; D.x = x - 60; D.y = 660; D.goal = { x: x - 60, y: 660, hide: true }; bark(); }
     if (el.dataset.inst === 'piano') openPiano(el, x);
@@ -287,16 +287,16 @@ const ACT = {
     else if (el.dataset.inst) startMusic(el, x);
     else if (f) { f(x); useTimer = setInterval(() => f(x), 2600); }
   }),
-  tv: (x) => walkTo(x + 230, 690, () => { chan = (chan + 1) % 3; tone(880, 0.08, 'square', 0.05); }),
-  sit: (x, el) => walkTo(x, 650, () => { G.sit = el; G.sy = G.y; fx('💗', x, WALL - 200, G.f, 1); }),
+  tv: (x) => walkTo(x + 230, 690, () => { chan = (chan + 1) % 3; sfx('fernseher'); }),
+  sit: (x, el) => walkTo(x, 650, () => { G.sit = el; G.sy = G.y; sfx('stoff'); fx('💗', x, WALL - 200, G.f, 1); }),
   lamp: (x) => walkTo(x - 110, 680, () => { lampOn = !lampOn; lampGlow.style.opacity = lampOn ? 1 : 0; sfx('schalter'); }),
   piano: (x) => walkTo(x - 150, 690, () => { melody(); fx('🎵', x, WALL - 260, G.f, 5); }),
   fish: (x) => walkTo(x - 140, 690, () => { fx('🫧', x, WALL - 220, G.f, 5); sfx('blasen'); }),
-  bed: (x) => walkTo(x, 660, () => fx('💤', x, WALL - 260, G.f, 3)),
-  mirror: (x) => walkTo(x, 680, () => { fx('✨', x, WALL - 280, G.f, 5); tone(1568, 0.3, 'sine', 0.08); }),
+  bed: (x) => walkTo(x, 660, () => { sfx('stoff'); fx('💤', x, WALL - 260, G.f, 3); }),
+  mirror: (x) => walkTo(x, 680, () => { fx('✨', x, WALL - 280, G.f, 5); sfx('zauber'); }),
   teddy: (x) => walkTo(x - 90, 690, () => fx('💗', x, WALL - 150, G.f, 4)),
   disco: (x) => walkTo(x, 700, () => { discoOn = !discoOn; discoL.classList.toggle('on', discoOn); disco.classList.toggle('spin', discoOn); if (discoOn) melody(); }),
-  poke: (x, el) => walkTo(x + (x > G.x ? -120 : 120), 700, () => { fx(el.dataset.poke, x, WALL - 220, G.f, 3); tone(1175, 0.18, 'sine', 0.07); tone(1568, 0.25, 'sine', 0.06, 0.1); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); }),
+  poke: (x, el) => walkTo(x + (x > G.x ? -120 : 120), 700, () => { fx(el.dataset.poke, x, WALL - 220, G.f, 3); if (!sfxEmo(el.dataset.poke)) sfx('zauber'); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); }),
   grill: (x, el) => walkTo(x - 150, 700, () => {
     fx('🔥', x, WALL - 250, 0, 2); sfxLoop('brutzeln', { m: 2.4 }); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing');
     setTimeout(() => { const w = $('div', 'treat', floors[0]); w.textContent = '🌭'; w.style.left = x - 20 + 'px'; w.style.top = WALL - 120 + 'px'; requestAnimationFrame(() => { w.style.left = D.x - 20 + 'px'; w.style.top = D.y - 130 + 'px'; }); setTimeout(() => { w.remove(); bark(); D.hop = 1; fx('💗', D.x, D.y - 190, 0, 3); }, 750); }, 900);

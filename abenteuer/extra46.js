@@ -54,7 +54,7 @@ if (window.__fk && MAN.fm_c_bee && MAN.fm_hive && MAN.fm_bee_q && MAN.fm_bg && M
       const top = hv.by - hv.h, bees = [0, 1, 2, 3, 4].map((i) => { const b = K.img(V.st, 'fm_bee_fly', hv.cx - 150 + i * 75, top + 30 - (i % 2) * 70, 50, 'bee-buzz'); b.style.animationDelay = -i * 0.37 + 's'; b.style.zIndex = 20; return b; });
       let step = 0, puffs = 0;
       K.tap(hat, () => {
-        if (!V.live(me) || step !== 0) return; step = 1; bell(700, 0.02, 0.2); hat.style.pointerEvents = 'none'; K.move(hat, 512, 170); hat.style.opacity = 0;
+        if (!V.live(me) || step !== 0) return; step = 1; sfx('stoff'); hat.style.pointerEvents = 'none'; K.move(hat, 512, 170); hat.style.opacity = 0;
         V.later(me, 520, () => { veilOn(); V.say(T.ib2, 'opa'); });
       });
       K.tap(smk, () => {

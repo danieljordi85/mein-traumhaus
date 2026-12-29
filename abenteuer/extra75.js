@@ -42,7 +42,7 @@
       if (run) return; run = true; [0, 200, 400].forEach((w) => setTimeout(() => { wupp(e); sfx('ruetteln', { v: 0.6 }); }, w));
       setTimeout(() => {
         const [n, h] = UEB[un++ % UEB.length], m = MAN[n] || (typeof ACCM !== 'undefined' && ACCM[n] && { w: ACCM[n][0], h: ACCM[n][1] }) || { w: 1, h: 1 }, i = $('img', 'at-ueb', floors[0]); i.src = `img/${n}.webp`; i.style.cssText = `height:${h}px;left:${x - h * m.w / m.h / 2}px;top:${y - h}px;z-index:${e.style.zIndex * 1 + 1}`;
-        [784, 988, 1319].forEach((f, q) => V.chime(f, q * 0.1)); fx('✨', x, y - 60, 0, 5); lgToast(T('Überraschung!', 'Niespodzianka!'), 2200); setTimeout(() => { i.remove(); run = false; }, 3300);
+        sfx('papier'); sfx('fanfare'); fx('✨', x, y - 60, 0, 5); lgToast(T('Überraschung!', 'Niespodzianka!'), 2200); setTimeout(() => { i.remove(); run = false; }, 3300);
       }, 750);
     };
     mach('x_gifts', (x, e) => near(x, () => surprise(x, WALL - 40, e)));
@@ -57,7 +57,7 @@
     /* Schneemann: Schneeballschlacht */
     let sb = false; const ball = (x0, y0, x1, y1, ms, then) => { const b = $('div', 'at-schnee', floors[0]), t0 = performance.now(); (function f(n) { const k = Math.min(1, (n - t0) / ms); b.style.transform = `translate(${x0 + (x1 - x0) * k - 13}px,${y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 90 - 13}px)`; if (k < 1) requestAnimationFrame(f); else { b.remove(); V.noise(0.12, 0.09, 1500); for (let i = 0; i < 7; i++) { const s = $('div', 'at-flock', floors[0]); s.style.cssText = `left:${x1}px;top:${y1}px;--x:${(i - 3) * 16}px;--y:${-30 - (i * 37) % 40}px`; setTimeout(() => s.remove(), 700); } then(); } })(t0); };
     mach('x_snowman', (x, e) => { const s = x > G.x ? -1 : 1; walkTo(x + s * 290, 706, () => {
-      if (sb || !V.free()) return; sb = true; G.face = -s; const gy = G.y - 190; tone(500, 0.1, 'sine', 0.05);
+      if (sb || !V.free()) return; sb = true; G.face = -s; const gy = G.y - 190; sfx('hopp');
       ball(G.x - s * 30, gy, x, WALL - 60, 620, () => { pop(e); tone(620, 0.1, 'triangle', 0.07); setTimeout(() => ball(x + s * 40, WALL - 70, G.x, G.y - 170, 640, () => { fx('❄️', G.x, G.y - 200, 0, 4); [659, 784, 988].forEach((f, i) => tone(f, 0.12, 'sine', 0.06, i * 0.09)); lgToast(T('Schneeballschlacht! Der Schneemann wirft zurück.', 'Bitwa na śnieżki! Bałwan odrzuca śnieżkę.'), 2800); sb = false; }), 500); });
     }); });
     /* Rentier: mit einer Karotte füttern */
@@ -213,15 +213,15 @@
     V.drag(gr, (x, y) => { if (fly) return; px = x - BX; py = y - BY; const d = Math.hypot(px, py), m = Math.min(d, 110); put(BX + (d ? px / d * m : 0), BY + (d ? py / d * m : 0)); const [a, b] = vel(); let s = ''; for (let i = 1; i < 12; i++) { const t = i * 0.055; s += `<i style="left:${BX + a * t}px;top:${BY + b * t + GRA * t * t / 2}px;opacity:${1 - i * 0.07}"></i>`; } pk.innerHTML = d > 26 ? s : ''; },
       () => { pk.innerHTML = ''; if (fly || Math.hypot(px, py) < 26) { put(BX, BY); return; } wurf(); }, () => !fly && thr < N);
     function wurf() {
-      fly = true; const me = rn; let [vx, vy] = vel(), x = BX, y = BY, t = performance.now(), sc = false, flo = 0; tone(300, 0.08, 'sine', 0.06);
+      fly = true; const me = rn; let [vx, vy] = vel(), x = BX, y = BY, t = performance.now(), sc = false, flo = 0; sfx('hopp');
       (function f(n) {
         if (me !== rn) return; let dt = Math.min(0.04, (n - t) / 1000 || 0.016); t = n;
         for (let s = 0; s < 4; s++) {
           const h = dt / 4, y0 = y; vy += GRA * h; x += vx * h; y += vy * h; rot += vx * h * 0.5;
-          if (!sc) [[RX - RR, RY], [RX + RR, RY]].forEach(([a, b]) => { const dx = x - a, dy = y - b, d = Math.hypot(dx, dy), m = R * 0.72; if (d < m && d > 0) { const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny; x = a + nx * m; y = b + ny * m; if (vn < 0) { vx -= 1.55 * vn * nx; vy -= 1.55 * vn * ny; tone(210, 0.07, 'square', 0.05); } } });
+          if (!sc) [[RX - RR, RY], [RX + RR, RY]].forEach(([a, b]) => { const dx = x - a, dy = y - b, d = Math.hypot(dx, dy), m = R * 0.72; if (d < m && d > 0) { const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny; x = a + nx * m; y = b + ny * m; if (vn < 0) { vx -= 1.55 * vn * nx; vy -= 1.55 * vn * ny; sfx('ball_ring'); } } });
           if (!sc && vy > 0 && y0 < RY && y >= RY && Math.abs(x - RX) < RR * 0.8) { sc = true; hit++; B.style.zIndex = 0; vx *= 0.15; vy *= 0.45; x += (RX - x) * 0.6; V.noise(0.18, 0.09, 1800); [784, 988, 1319].forEach((q, i) => V.chime(q, i * 0.08)); V.clap(8); V.wig(v.querySelector('.at-korb'), 'at-wipp', 500); show(); msg.textContent = T('Treffer!', 'Trafiony!'); }
-          if (y > FLB && vy > 0) { y = FLB; vy *= -0.55; vx *= 0.7; flo++; if (Math.abs(vy) > 60) tone(130, 0.08, 'triangle', 0.12); }
-          if (x < R && vx < 0) { x = R; vx *= -0.6; tone(150, 0.06, 'triangle', 0.08); }
+          if (y > FLB && vy > 0) { y = FLB; vy *= -0.55; vx *= 0.7; flo++; if (Math.abs(vy) > 60) sfx('ball_hupf'); }
+          if (x < R && vx < 0) { x = R; vx *= -0.6; sfx('ball_hupf', { v: 0.6 }); }
         }
         put(x, y); if (flo < 3 && x < 1090) { requestAnimationFrame(f); return; }
         thr++; show(); if (!sc) msg.textContent = T('Knapp daneben! Nochmal.', 'Prawie! Jeszcze raz.');
@@ -305,10 +305,10 @@ q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'P
       } else {
         min = 720; draw(); q.innerHTML = T('Stell die Uhr auf', 'Ustaw zegar:') + `<br><b>${say(h, m)}</b>`; msg.textContent = T('Dreh den langen Zeiger mit dem Finger!', 'Kręć długą wskazówką!'); const b = $('div', 'at-ub ok', uo); b.textContent = '✓ ' + T('Fertig', 'Gotowe');
         V.tap(b, () => { if (lock) return; if (((min % 720) + 720) % 720 === h % 12 * 60 + m) ok(); else { nope(b); setTimeout(() => b.classList.remove('nope'), 900); msg.textContent = T('Fast! Schau beide Zeiger genau an.', 'Prawie! Przyjrzyj się obu wskazówkom.'); } });
-        [[-60, '−1'], [60, '+1']].forEach(([d, t]) => { const p = $('div', 'at-ub kl', uo); p.innerHTML = `${t} <small>${T('Stunde', 'godzina')}</small>`; V.tap(p, () => { if (lock) return; min += d; draw(); tone(880, 0.04, 'square', 0.04); }); });
+        [[-60, '−1'], [60, '+1']].forEach(([d, t]) => { const p = $('div', 'at-ub kl', uo); p.innerHTML = `${t} <small>${T('Stunde', 'godzina')}</small>`; V.tap(p, () => { if (lock) return; min += d; draw(); sfx('uhr'); }); });
       }
     }
-    let roh = 0; V.drag(ug, (x, y) => { if (lock) return; const a = Math.atan2(x - CX, CY - y) * 30 / Math.PI; if (la === null) { la = a; roh = min; return; } let d = a - la; if (d > 30) d -= 60; if (d < -30) d += 60; la = a; roh += d; const n = Math.round(roh / 5) * 5; if (n !== min) { min = n; draw(); tone(1200, 0.02, 'square', 0.03); } }, () => { la = null; }, () => { la = null; return set && !lock; });
+    let roh = 0; V.drag(ug, (x, y) => { if (lock) return; const a = Math.atan2(x - CX, CY - y) * 30 / Math.PI; if (la === null) { la = a; roh = min; return; } let d = a - la; if (d > 30) d -= 60; if (d < -30) d += 60; la = a; roh += d; const n = Math.round(roh / 5) * 5; if (n !== min) { min = n; draw(); sfx('uhr', { v: 0.7 }); } }, () => { la = null; }, () => { la = null; return set && !lock; });
     ACT.atuhr = (x) => walkTo(150, 690, () => { if (V.free()) { G.face = -1; xOpen('atuhr', v, 90, () => { rn++; nr = 0; h = 0; auf(); }); } }); under(V.hot(4, 0, 92, 136, 172, 'atuhr', 90));
   }
   V.css(`

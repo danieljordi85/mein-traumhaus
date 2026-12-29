@@ -20,7 +20,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
   const say = (t) => { if (typeof voPlay === 'function') voPlay(t); };
   const toast = (t, ms) => { lgToast(t, ms || 3600); say(t); };
   const chime = (w) => [0, 0.11, 0.22].forEach((d, i) => tone([784, 988, 1319][i], 0.3, 'sine', 0.07, (w || 0) + d));
-  const fanfare = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 'triangle', 0.09, i * 0.13)); tone(1568, 0.7, 'sine', 0.08, 0.6); };
+  const fanfare = () => { sfx('fanfare'); };
 
   /* ===================== Zeichen (per Code gemalt) ===================== */
   const SYM = {
@@ -233,7 +233,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
       s += `<g class="ez-hour" transform="rotate(${ha} 200 200)"><line x1="200" y1="214" x2="200" y2="104" stroke="#4a3060" stroke-width="11" stroke-linecap="round"/><g transform="translate(176 66) scale(.8)" fill="#e5354a">${SYM.herz[1]}</g></g>`;
       s += '<circle cx="200" cy="200" r="13" fill="#c9962f"/></svg>';
       const box = $('div', 'ez-clockbox', st); box.innerHTML = s;
-      tap(box, () => { pop(box); tone(1800, 0.03, 'square', 0.04); tone(1500, 0.03, 'square', 0.04, 0.35); });
+      tap(box, () => { pop(box); sfx('uhr'); sfx('uhr', { w: 0.5 }); sfx('uhr', { w: 1 }); });
       UV_.later(me, 1600, () => { if (api.solve('uhr')) chime(); });
     };
     ACT.ezuhr = (x) => walkTo(x - 40, 690, () => { if (!free() || G.f !== 0) return; G.face = 1; UV_.open(x, uhrStart); });

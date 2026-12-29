@@ -1,6 +1,6 @@
 'use strict';
 // ---------- Logische Details: Pyjama, Familie schläft / isst, Hundenapf, Hände waschen, Kuchen nur wenn gebacken, TV und Lampe aus ----------
-function lgToast(t, ms = 3200) { qToast.textContent = t; if (t.includes('+1')) setTimeout(() => voPlay(t.replace(/ ?\+1 ⭐/, '')), 450); qToast.classList.add('on'); clearTimeout(lgToast.t); lgToast.t = setTimeout(() => qToast.classList.remove('on'), ms); }
+function lgToast(t, ms = 3200) { qToast.textContent = t; if (t.includes('+1')) setTimeout(() => voSag(t, null, true), 450); qToast.classList.add('on'); clearTimeout(lgToast.t); lgToast.t = setTimeout(() => qToast.classList.remove('on'), ms); }
 function lgStar(n = 1) { starCount += n; doneCount++; try { localStorage.setItem('thpa_probe_stars', starCount); } catch (_) {} calmTone(); }
 // Ein Bild genau über ein Möbel legen (gleiche Leinwand wie das Möbel)
 function lgOver(d, base, name, cls) {
@@ -21,7 +21,7 @@ function lgOver(d, base, name, cls) {
 const tvDark = $('div', 'tvdark', tv); let tvOff = false;
 function tvSet(off) { tvOff = off; tvDark.style.opacity = off ? 1 : 0; }
 function lampSet(on) { lampOn = on; lampGlow.style.opacity = on ? 1 : 0; }
-{ const tv0 = ACT.tv; ACT.tv = (x) => (tvOff ? walkTo(x + 230, 690, () => { tvSet(false); tone(880, 0.08, 'square', 0.05); }) : tv0(x)); }
+{ const tv0 = ACT.tv; ACT.tv = (x) => (tvOff ? walkTo(x + 230, 690, () => { tvSet(false); sfx('fernseher'); }) : tv0(x)); }
 
 // 2 Familie schläft in der Nacht
 const NZ = {

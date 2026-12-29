@@ -51,7 +51,7 @@
       const t = $('div', 'gk-tag', V.st); t.textContent = T.names[i]; t.dataset.novo = 1; t.style.left = x - 80 + 'px'; t.style.top = y + 6 + 'px'; tags.push(t);
       const h = $('div', 'gk-hearts', V.st); h.dataset.novo = 1; h.style.left = x - 70 + 'px'; h.style.top = y - BH - 46 + 'px'; hb.push(h);
       let lastPet = 0;
-      const pet = () => { if (mode !== 'pet') return; const now = performance.now(); if (now - lastPet < 260) return; lastPet = now; V.fx('💗', x + K.rnd(-40, 40), y - BH - 10, 1); tone(392 + i * 60, 0.25, 'sine', 0.035); K.wig(b, 'purr', 500); };
+      const pet = () => { if (mode !== 'pet') return; const now = performance.now(); if (now - lastPet < 260) return; lastPet = now; V.fx('💗', x + K.rnd(-40, 40), y - BH - 10, 1); sfx('stoff', { v: 0.5 }); tone(392 + i * 60, 0.25, 'sine', 0.025); K.wig(b, 'purr', 500); };
       K.tap(b, pet); b.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') pet(); });
     });
     const drawH = () => hb.forEach((h, i) => { h.textContent = '💗'.repeat(hearts[i]) + '🤍'.repeat(3 - hearts[i]); });

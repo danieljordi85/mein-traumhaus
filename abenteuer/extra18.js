@@ -5,7 +5,7 @@ const seBtn = $('div', '', stage); seBtn.id = 'seasonbtn'; seBtn.innerHTML = (WI
 /* Knopf ohne das Pfeil-Zeichen (Daniel 10.12.). Der Kommentar stand vorher mitten in der Zeile und schaltete das Antippen ab (Blindtest Runde 1, A1). */
 ACT.season = () => {
   if (G.use || G.sit || G.busy) return; try { localStorage.setItem('tha_season', WINTER ? 's' : 'w'); } catch (_) {}
-  tone(880, 0.12, 'sine', 0.09); tone(1320, 0.2, 'sine', 0.08, 0.1); lgToast(WINTER ? 'Der Sommer kommt!' : 'Der Winter kommt!', 1500);
+  sfx('zauber'); lgToast(WINTER ? 'Der Sommer kommt!' : 'Der Winter kommt!', 1500);
   const f = $('div', 'sefade', stage); f.textContent = WINTER ? '🌻' : '❄️'; requestAnimationFrame(() => f.classList.add('on')); setTimeout(() => location.reload(), 900);
 };
 if (WINTER) {

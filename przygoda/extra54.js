@@ -17,7 +17,7 @@
   const FK = 28, FC = 29, FT = 30, FB = 9, FR = 20;
   const free = GHX.free, night = () => typeof NIGHT !== 'undefined' && NIGHT, WIN = typeof WINTER !== 'undefined' && WINTER;
   const wig = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
-  const knock = (f, v) => [0, 0.16].forEach((w) => { tone(f, 0.07, 'triangle', v || 0.1, w); tone(f * 0.52, 0.12, 'sine', (v || 0.1) * 0.8, w + 0.01); });
+  const knock = (f) => { sfx('leiter', { r: f > 200 ? 0.8 : 1.15 }); sfx('leiter', { w: 0.2, r: f > 200 ? 0.8 : 1.15 }); };
   const duck = (then) => { G.busy = true; G.scale = 0.84; girl.style.transition = 'opacity .35s'; setTimeout(() => { girl.style.opacity = 0; }, 160); setTimeout(() => { G.busy = false; then(); }, 560); };
   const back = () => { G.scale = 1; girl.style.opacity = 1; };
 
@@ -89,7 +89,7 @@
   lightSet(0);
   // kleine Dinge zum Antippen: Einmachgläser klingen, Werkzeug klopft
   zone(FC, 430, 124, 258, 460, 'keglas', 560, 'ke-need'); zone(FC, 1440, 150, 392, 250, 'kewerk', 1640, 'ke-need');
-  ACT.keglas = (x) => walkTo(x + 150, 668, () => { if (!free() || !GH.light) return; G.face = -1; [0, 0.09, 0.2].forEach((w, i) => tone(1700 + i * 260 + Math.random() * 200, 0.12, 'sine', 0.05, w)); });
+  ACT.keglas = (x) => walkTo(x + 150, 668, () => { if (!free() || !GH.light) return; G.face = -1; sfx('glas'); sfx('glas', { w: 0.15 }); });
   ACT.kewerk = (x) => walkTo(x, 668, () => { if (!free() || !GH.light) return; [0, 0.22, 0.44].forEach((w) => { tone(420, 0.04, 'square', 0.06, w); tone(160, 0.08, 'triangle', 0.08, w + 0.01); }); });
   // die drei Fässer: klopfen, am Zapfhahn ziehen
   const BX = [1035, 1965, 2185], BH = 250, BY = 650, HOLLOW = 2, kB = BH / MAN.ke_fass.h, BW = MAN.ke_fass.w * kB;
@@ -171,7 +171,7 @@
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { o.el.releasePointerCapture(e.pointerId); } catch (_) {}
       if (Math.abs(o.dx) >= 14) o.el.pulled = 1;
-      if (e.type === 'pointerup' && Math.abs(o.dx) >= 60 && free() && G.f === 0) { const n = Math.max(-1, Math.min(1, (GH.rug || 0) + (o.dx > 0 ? 1 : -1))); if (n !== (GH.rug || 0)) { GH.rug = n; keep(); tone(140, 0.25, 'sawtooth', 0.02); if (o.el === dog) D.hop = 1; } }
+      if (e.type === 'pointerup' && Math.abs(o.dx) >= 60 && free() && G.f === 0) { const n = Math.max(-1, Math.min(1, (GH.rug || 0) + (o.dx > 0 ? 1 : -1))); if (n !== (GH.rug || 0)) { GH.rug = n; keep(); sfx('stoff'); if (o.el === dog) D.hop = 1; } }
       rugPut(rugPos());
     };
     [rz, dog].forEach((el) => { el.addEventListener('pointerdown', down(el)); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
@@ -268,7 +268,7 @@
   });
   ACT.kefr = () => walkTo(930, 660, () => {
     if (!free() || G.f !== FR || !GH.hand) return; G.face = 1;
-    if (!curt.dataset.on) { curtSet(true); tone(300, 0.25, 'sawtooth', 0.02); return; }
+    if (!curt.dataset.on) { curtSet(true); sfx('stoff'); return; }
     creak(); duck(() => tnGo(FT, 960, () => { back(); G.face = -1; }));
   });
 

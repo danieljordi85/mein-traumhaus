@@ -151,7 +151,7 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
   const RIDE = { t0: 0 };
   const AX = 4492, AY = 651, arch = add('pk_arch', AX, AY, 150, { act: 'pkarch', z: 520 }); let CLIMB = false;
   ACT.pkarch = () => walkTo(AX - 132, 655, async () => {                                 // über den Bogen klettern: hinauf, oben kurz stehen, hinunter
-    if (G.busy || !here()) return; G.busy = true; CLIMB = true; bell(262, 0.025, 0.2);
+    if (G.busy || !here()) return; G.busy = true; CLIMB = true; sfx('leiter'); sfx('leiter', { w: 0.5 }); sfx('leiter', { w: 1 });
     await go(AX - 70, AY - 62, 1); await go(AX, AY - 118, 1); G.face = 1; fx('💗', AX, AY - 420, F, 1); await wait(650); await go(AX + 70, AY - 62, 1); await go(AX + 132, 655, 1);
     CLIMB = false; G.scale = 1; G.busy = false;
   });

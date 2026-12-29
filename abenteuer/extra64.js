@@ -6,7 +6,7 @@
 (function () {
   const V = window.__vl; if (!V || !floors[34] || !V.hot) return;
   const F = 34, FL = floors[F], P1 = PW, P3 = PW * 3, P4 = PW * 4, S = V.S;
-  const boing = (f0, f1, d) => { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.06); };
+  const boing = (f0, f1, d) => { if (!AC) return; if (sfx(f1 >= 480 ? 'hopp' : 'trampolin')) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.06); };
 
   /* ===================== Kino ===================== */
   const dim = $('div', 'vl-dim', FL), scr = $('canvas', 'vl-scr', FL); scr.width = 312; scr.height = 138;
@@ -15,7 +15,7 @@
   const seat = V.seat(F, 470, 420, 200, 175, 570, 590, 0.84, () => { if (!filmOn) { film = (film + 1) % 3; filmOn = true; dim.classList.add('on'); scr.classList.add('on'); [392, 523, 659, 784].forEach((f, i) => tone(f, 0.4, 'triangle', 0.05, i * 0.18)); } });
   V.seat(F, 270, 420, 190, 175, 370, 590, 0.84); V.seat(F, 690, 420, 180, 175, 782, 590, 0.84);
   V.hot(F, 262, 126, 624, 282, 'vlscreen', 574);
-  ACT.vlscreen = (x) => { if (filmOn && G.sit === seat) { film = (film + 1) % 3; tone(880, 0.06, 'square', 0.04); } else ACT.vlsit(570, seat); };
+  ACT.vlscreen = (x) => { if (filmOn && G.sit === seat) { film = (film + 1) % 3; sfx('fernseher'); } else ACT.vlsit(570, seat); };
   V.hot(F, 955, 325, 180, 265, 'vlpop', 1040);
   ACT.vlpop = (x) => walkTo(x - 150, 700, () => {
     G.face = 1; sfx('popcorn'); for (let i = 0; i < 12; i++) setTimeout(() => { fx('🍿', x + Math.random() * 60 - 30, 380, F, 1); }, i * 110 + Math.random() * 80);
@@ -71,7 +71,7 @@
     ball.addEventListener('pointerup', (e) => { if (!st || B.busy) return; const r = stage.getBoundingClientRect(), k = 1024 / r.width, dx = (e.clientX - st.x) * k, dy = (st.y - e.clientY) * k; st = null; if (dy < 40) { bMsg.textContent = 'Wische die Kugel nach oben!'; return; } roll(Math.max(-0.9, Math.min(0.9, dx / dy * 1.1))); });
   }
   function roll(slope) {
-    B.busy = true; const ball = B.ball, t0 = performance.now(), dur = 1500; V.noise(1.4, 0.03, 120);
+    B.busy = true; const ball = B.ball, t0 = performance.now(), dur = 1500; sfx('bowl_roll');
     const step = (now) => {
       const p = Math.min(1, (now - t0) / dur), v = p * 1.02, u = slope * v + Math.sin(v * 3) * 0.02;
       const s = sc(Math.min(1, v)); ball.style.transform = `translate(${u * hw(Math.min(1, v))}px,${ys(Math.min(1, v)) - (LY0 - 10)}px) scale(${s}) rotate(${p * 720}deg)`; ball.style.zIndex = Math.round(1000 - v * 500 + 3);
@@ -82,13 +82,13 @@
   }
   function knock(q, u) {
     q.down = true; const dir = q.u >= u ? 1 : -1; q.e.style.transition = 'transform .5s ease-out, opacity .5s .4s'; q.e.style.transform = `translate(${dir * 30}px,-10px) rotate(${dir * 80}deg)`; q.e.style.opacity = 0.15;
-    tone(180 + Math.random() * 120, 0.12, 'square', 0.04); V.noise(0.1, 0.04, 1500);
+    if (performance.now() - (roll.t || 0) > 900) { roll.t = performance.now(); sfx(Math.random() < 0.4 ? 'bowl_strike' : 'bowl_pins'); }
     PINS.forEach((o) => { if (!o.down && o.v > q.v && Math.abs(o.u - q.u) < 0.25 && Math.random() < 0.65) setTimeout(() => { if (!o.down) knock(o, q.u); }, 90); });
   }
   function after() {
     const down = PINS.filter((p) => p.down).length, newDown = down - B.prev;
     B.prev = down; B.th++;
-    if (down === 10 && B.th === 1) { bMsg.textContent = 'Strike! Alle zehn!'; [523, 659, 784, 1047, 1319].forEach((f, k) => V.chime(f, k * 0.1)); B.pts += 10; return nextFrame(1800); }
+    if (down === 10 && B.th === 1) { bMsg.textContent = 'Strike! Alle zehn!'; sfx('fanfare', { w: 0.3 }); B.pts += 10; return nextFrame(1800); }
     if (B.th === 1) { bMsg.textContent = newDown ? newDown + ' umgeworfen! Noch einmal.' : 'Daneben! Noch einmal.'; B.pts += newDown; bScore(); return bSetup(false); }
     B.pts += newDown; bMsg.textContent = down === 10 ? 'Alle zehn umgeworfen!' : down + ' von 10 umgeworfen!'; if (down === 10) [659, 784, 1047].forEach((f, k) => V.chime(f, k * 0.12));
     nextFrame(1700);
@@ -142,7 +142,7 @@
       await wait(650); hit.e.remove(); CL.toys = CL.toys.filter((t) => t !== hit);
       const nm = PL.find(([p]) => p === hit.n), had = !!S.prize[hit.n]; S.prize[hit.n] = (S.prize[hit.n] || 0) + 1; S.miss = 0; V.keep();
       const big = V.img(cv, hit.n, 512, 520, 300, 'vl-cl-win'); setTimeout(() => big.remove(), 2400);
-      [523, 659, 784, 1047, 1319].forEach((f, k) => V.chime(f, k * 0.1)); cMsg.textContent = had ? `Noch einmal ${nm[1]}!` : `Du hast ${nm[1]} gewonnen!`; gotDraw();
+      sfx('fanfare', { w: 0.3 }); cMsg.textContent = had ? `Noch einmal ${nm[1]}!` : `Du hast ${nm[1]} gewonnen!`; gotDraw();
       shelf.forEach((e, i) => { e.style.display = S.prize[PL[i][0]] ? '' : 'none'; });
       if (PL.every(([p]) => S.prize[p]) && !had) setTimeout(() => { cMsg.textContent = 'Alle acht gesammelt! Sie sitzen im Regal.'; if (typeof doneCalm === 'function') doneCalm(cv); }, 2000);
       if (CL.toys.length < 5) setTimeout(fill, 2500);
@@ -157,8 +157,8 @@
 
   /* ===================== Flipper und Spielautomaten ===================== */
   V.hot(F, P3 + 325, 250, 180, 340, 'vlpin', P3 + 415); V.hot(F, P3 + 525, 250, 330, 340, 'vlarc', P3 + 690);
-  ACT.vlpin = (x) => walkTo(x, 700, () => { for (let i = 0; i < 12; i++) setTimeout(() => { tone(1200 + Math.random() * 1400, 0.06, 'square', 0.03); if (i % 3 === 0) fx('⭐', x + Math.random() * 80 - 40, 330, F, 1); }, i * 140 + Math.random() * 90); });
-  ACT.vlarc = (x) => walkTo(x, 700, () => { [523, 659, 784, 1047, 784, 659, 523, 784].forEach((f, i) => tone(f, 0.1, 'square', 0.03, i * 0.12)); fx('👾', x, 330, F, 2); setTimeout(() => fx('🕹️', x, 330, F, 1), 500); });
+  ACT.vlpin = (x) => walkTo(x, 700, () => { sfx('flipper'); for (let i = 0; i < 12; i++) setTimeout(() => { if (i % 3 === 0) fx('⭐', x + Math.random() * 80 - 40, 330, F, 1); }, i * 140 + Math.random() * 90); });
+  ACT.vlarc = (x) => walkTo(x, 700, () => { sfx('arcade'); fx('👾', x, 330, F, 2); setTimeout(() => fx('🕹️', x, 330, F, 1), 500); });
 
   /* ===================== Trampoline und Schaumstoffgrube ===================== */
   const TR = [P4 + 255, P4 + 670]; let TJ = null;

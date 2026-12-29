@@ -67,7 +67,7 @@ function dLeave() {
 ACT.dswitch = (x, el) => {
   const on10 = G.f === 10;
   walkTo(on10 ? 330 : DSX - 96, on10 ? 722 : 700, () => {
-    G.face = on10 ? -1 : 1; el.classList.add('press'); tone(180, 0.06, 'square', 0.08); tone(660, 0.12, 'sine', 0.1, 0.08); tone(990, 0.2, 'sine', 0.1, 0.18);
+    G.face = on10 ? -1 : 1; el.classList.add('press'); sfx('schalter'); sfx('zauber', { w: 0.15 });
     fx('✨', on10 ? 250 : DSX, on10 ? 200 : 330, G.f, 3);
     setTimeout(() => {
       el.classList.remove('press'); if (XO || G.use) return;

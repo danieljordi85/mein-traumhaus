@@ -48,7 +48,7 @@ Object.assign(MAN, /*MAN71*/{"gk_tablica":{"w":415,"h":640,"box":[0,0,415,640]},
   const mark = () => nw.classList.toggle('on', !!(S.odzN && S.odzN.length));
   mark();
 
-  const fanfare = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.6 : 0.24, 'sine', 0.05, i * 0.16)); };
+  const fanfare = () => { if (sfx('fanfare')) return; [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.6 : 0.24, 'sine', 0.05, i * 0.16)); };
   const due = () => BD.find((q) => !O[q.id] && q.cur() >= q.max);
   const grant = (b) => {
     O[b.id] = K.today(); (S.odzN = S.odzN || []).push(b.id); K.keep(); mark();

@@ -183,7 +183,7 @@ let tnSeat = false;
 function tnSeatUp() { if (!tnSeat) return; tnSeat = false; girl.style.clipPath = ''; mySeat.classList.remove('taken'); G.x = G.tx = 1550 - 140; G.y = G.ty = 700; }
 { const w0 = walkTo; walkTo = function (x, y, then) { if (tnSeat && !G.busy) tnSeatUp(); return w0(x, y, then); }; }
 ACT.myseat = (x) => {
-  if (tnSeat) { tnSeatUp(); tone(660, 0.1, 'sine', 0.07); return; }
+  if (tnSeat) { tnSeatUp(); sfx('stoff'); return; }
   walkTo(x - 140, 700, () => { tnSeat = true; G.x = G.tx = 1550; G.y = G.ty = 658; G.face = 1; girl.style.clipPath = 'polygon(-220px -420px,220px -420px,220px -134px,-220px -134px)'; mySeat.classList.add('taken'); lgToast('Du sitzt an deinem Platz. Die Stunde beginnt!', 2400); setTimeout(() => { if (tnSeat && !XO && G.f === 4 && !G.busy) lsOpen(); }, 1500); tone(784, 0.1, 'sine', 0.07); tone(1047, 0.16, 'sine', 0.07, 0.1); });
 };
 tnHot(4, 265, 82, 630, 353, 'lesson', 580);

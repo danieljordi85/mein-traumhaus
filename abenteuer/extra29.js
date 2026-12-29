@@ -174,7 +174,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         const wx = offLamp(c.x + c.dir * 130, c.dir, 60), w = actor('tn_wallet', wx, 442, 27);
         await wait(400); fx('✨', wx, 420, F, 2); await say('g', 'Da liegt ein Portemonnaie.');
         await choose([{ h: pic('tn_wallet', '🎒', 'Behalten'), no: 'Das gehört nicht mir.' }, { h: pic('tn_h_police', '➡️', 'Zur Polizei bringen'), ok: 1 }]);
-        await walk(wx - c.dir * 26, 438); G.face = c.dir; await wait(250); w.style.opacity = '0'; const cw = carry('tn_wallet', 21); S.bell(659, 0.03, 0.35); await wait(450);   // sie hebt es auf und trägt es in der Hand
+        await walk(wx - c.dir * 26, 438); G.face = c.dir; await wait(250); w.style.opacity = '0'; const cw = carry('tn_wallet', 21); sfx('stoff'); await wait(450);   // sie hebt es auf und trägt es in der Hand
         const px = offLamp(S.DOOR.police - 6, 1, 78), ph = hAd(430, 0.97);                                  // die Polizistin steht nicht hinter der Laterne
         await walk(px + 76, 434); G.face = -1;
         const pol = actor('tn_ev_police', px, 430, ph); await wait(600);
@@ -227,7 +227,7 @@ if (window.ST && MAN.tn_car_str && MAN.tn_ev_child) (function () {
         const i = await choose([{ h: pic('tn_nb_lady', '🤝', 'Tragen helfen'), ok: 1 }, { h: me('👟', 'Weitergehen'), ok: 1 }]);
         if (i === 0) {
           await say('g', 'Ich helfe Ihnen tragen.'); const sd = home > lx ? 1 : -1; let cb = null;
-          if (b3) { await walk(b3x - c.dir * 26, 438); G.face = c.dir; await wait(250); b3.style.opacity = '0'; cb = carry('tn_ev_bag', bh * 0.92, { hang: 1, dx: 0.17 }); S.bell(392, 0.03, 0.3); await wait(400); }   // sie nimmt die Tasche in die Hand
+          if (b3) { await walk(b3x - c.dir * 26, 438); G.face = c.dir; await wait(250); b3.style.opacity = '0'; cb = carry('tn_ev_bag', bh * 0.92, { hang: 1, dx: 0.17 }); sfx('stoff'); await wait(400); }   // sie nimmt die Tasche in die Hand
           if (Math.sign(G.x - lx) === sd) { await walk(G.x, S.BY1); G.face = -sd; }                         // steht sie der Nachbarin im Weg, macht sie zuerst Platz
           const a = slide(lady, home - sd * 10, 426, 105); await wait(Math.sign(G.x - lx) === sd ? 1500 : 500); await walk(home - sd * 104, 438); await a; G.face = sd;
           let be = null; if (cb) be = await give(cb, home - sd * 58, 437);                              // vor der Türe stellt sie die Tasche ab

@@ -39,7 +39,7 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
     const V = GV(name, bg);
     V.begin = () => { const me = V.reset(); V.msg = $('div', 'gk-msg', V.st); V.bar = $('div', 'gk-bar', V.st); return me; };
     V.fit = () => { const m = V.msg; if (!m) return; m.classList.remove('two'); m.style.fontSize = ''; let f = 27; while (m.offsetHeight > 66 && f > 22) { f--; m.style.fontSize = f + 'px'; } m.classList.toggle('two', m.offsetHeight > 66); };   /* lange Sätze: kleinere Schrift, sonst verdecken die Karten die zweite Zeile */
-    V.tell = (t) => { if (!V.msg) return; if (V.msg.textContent === t) { K.say(t); return; } V.msg.textContent = t; V.fit(); K.wig(V.msg, 'in'); };
+    V.tell = (t) => { if (!V.msg) return; if (V.msg.textContent === t) { if (typeof voSag === 'function') voSag(t, V.msg); return; } V.msg.textContent = t; V.fit(); K.wig(V.msg, 'in'); };
     V.btn = (ic, fn, cls) => { const b = $('div', 'gk-btn ' + (cls || ''), V.bar); b.textContent = ic; tap(b, () => fn(b)); return b; };
     V.img = (n, x, y, h, cls) => { const m = MAN[n], w = h * m.w / m.h, e = $('img', 'gk-i ' + (cls || ''), V.st); e.src = 'img/' + n + '.webp'; e.alt = ''; e.draggable = false; e.style.cssText = `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`; e.w = w; e.h = h; e.cx = x; e.by = y; return e; };
     V.put = (e, x, y) => { e.cx = x; e.by = y; e.style.left = x - e.w / 2 + 'px'; e.style.top = y - e.h + 'px'; };

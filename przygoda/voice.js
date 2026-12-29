@@ -27,16 +27,38 @@ function voAfter(fn,min,n){n=n||0;setTimeout(()=>{if(voBusy()&&n<80)return voAft
 /* sichtbar? (nicht in einer zugeklappten Ansicht, nicht ausserhalb des Bildschirms) */
 function voVis(el){if(!el.isConnected)return false;const r=el.getBoundingClientRect();if(r.width<1||r.height<1||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;for(let e=el,i=0;e&&e.nodeType===1&&i<14;e=e.parentElement,i++){const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<0.05)return false;}return true;}
 const voHQ=[];let voPumpOn=false;
-function voSame(a,b){return a===b||(a.length>3&&b.indexOf(a)>=0)||(b.length>3&&a.indexOf(b)>=0);}
+function voSame(a,b){if(Math.min(a.length,b.length)<0.6*Math.max(a.length,b.length))return false;/* ein Wort (Marchewka) ist nicht der Satz, in dem es vorkommt */return a===b||(a.length>3&&b.indexOf(a)>=0)||(b.length>3&&a.indexOf(b)>=0);}
 function voPump(){voPumpOn=false;if(!voHQ.length)return;if(!voBusy()){const h=voHQ.shift(),now=Date.now();if(now-h.at>=20000||!voVis(h.el))voSeen[h.t]=0;else if(voNorm(h.el.textContent||'')===h.t&&!(now-voLastAt<4000&&voSame(voLastT,h.t))){if(voPlay(h.t)){voFrom=h.el;voMark(h.el);}}}if(voHQ.length){voPumpOn=true;setTimeout(voPump,voBusy()?150:0);}}
 function voHint(t,el){t=voNorm(t);if(voBusy()&&voFrom===el){for(let i=voHQ.length-1;i>=0;i--)if(voHQ[i].el===el)voHQ.splice(i,1);voLastT='';if(voPlay(t)){voFrom=el;voMark(el);}return;}voHQ.push({t,el,at:Date.now()});if(!voPumpOn){voPumpOn=true;setTimeout(voPump,0);}}
 const VO_INLINE={B:1,I:1,EM:1,SMALL:1,SPAN:1,BR:1,IMG:1,U:1,S:1,STRONG:1};
 function voLeaf(el){for(const c of el.children)if(!VO_INLINE[c.tagName])return false;return true;}
 const VO_HINT={'What is this?':1,'Find the food!':1};const voSeen={};
+function voRein(t){return voNorm(t);}
+/* Wann wird ein Satz (wieder) gesprochen? (29.12.2026, ersetzt "höchstens alle 90 Sekunden")
+   So redet ein Mensch, der daneben sitzt:
+   - Anweisungen und Erklärungen: beim ersten und zweiten Mal sofort. Danach kennt das Kind sie: nur noch, wenn es zögert (4,5 s kein Tippen), mit immer grösserem Abstand.
+   - Lob: einmal, dann 3 Minuten nur noch der Klang (vorher kam das Lob mit dem Stern bei jeder Ernte, bis 6 Mal nacheinander).
+   - War der Satz 90 s lang nicht mehr zu sehen, gilt er wieder als neu. Kurze Wörter: wie immer nach 5 s.
+   voSeen[t] = zuletzt gesprochen; 0 oder gelöscht = darf sofort (das nutzen extra43, extra52, extra71). voErinnert = es läuft gerade nur eine Erinnerung. */
+const VO_LOB=/^(Super|Bravo|Brawo|Toll|Prima|Geschafft|Juhu|Hurra|Wow|Klasse|Gut gemacht|Sehr gut|Świetnie|Wspaniale|Udało się|Hura|Pięknie|Znakomicie)(?![\wà-ž])[^?]*$/;
+const voZahl={},voDa={};let voPlan=0,voTipp=0,voZ=null,voErinnert=false;
+document.addEventListener('pointerdown',()=>{voTipp=Date.now();},true);
+function voKurz(t){return t.length<=14&&!VO_HINT[t];}
+function voDarf(t,lob){const s=voSeen[t],d=Date.now()-s;if(!s)return true;if(voKurz(t))return d>=5000;if(lob||VO_LOB.test(t))return d>=180000;if(d>=90000)return true;if(VO_HINT[t])return false;return (voZahl[t]||0)<2&&d>=8000&&voTipp>s;}
+function voMerk(t){const n=Date.now();voSeen[t]=n;voZahl[t]=(voZahl[t]||0)+1;}
+function voNeu(t){const n=Date.now();if(n-(voDa[t]||0)>90000)voZahl[t]=0;voDa[t]=n;}
+function voSicht(el){if(!el||!el.isConnected)return false;const r=el.getBoundingClientRect();if(r.width<1||r.height<1||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;for(let e=el;e&&e.nodeType===1;e=e.parentElement){const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<0.05)return false;}return true;}
+/* Das Kind zögert: den Satz, der noch da steht, noch einmal sagen */
+function voZoeger(t,el,lob){if(!el||lob||voKurz(t)||VO_HINT[t]||VO_LOB.test(t))return;if(voZ&&voZ.t===t&&voZ.el===el&&voTipp<=voZ.at)return;if(voZ)clearTimeout(voZ.id);const z=voZ={t,el,at:Date.now(),id:0};
+  const los=()=>{if(voZ!==z)return;const s=voSeen[t]||0,n=Date.now();if(voTipp>z.at||voRein(el.textContent)!==t||!voSicht(el)){voZ=null;return;}if(voBusy()||n-s<Math.min(80000,10000*2**Math.max(1,(voZahl[t]||0)-1))){z.id=setTimeout(los,1000);return;}voZ=null;if(voTipp<=s)return;/* seit dem letzten Mal nichts getan: nicht drängeln */voMerk(t);voErinnert=true;try{voPlay(t);}finally{voErinnert=false;}};
+  z.id=setTimeout(los,4500);}
+/* Satz direkt sagen, aber nach derselben Regel (Lob mit Stern, gleicher Satz im gleichen Feld) */
+function voSag(t,el,lob){t=voRein(t);voNeu(t);if(voDarf(t,lob)){voMerk(t);return voPlay(t);}voZoeger(t,el,lob);return false;}
+
 /* true = dieses Element wird gesprochen (oder wurde eben erst gesprochen): seine Kinder dann nicht nochmals */
-function voSee(el,part){if(el.closest&&el.closest('[data-novo]'))return false;const raw=el.textContent||'';if(!raw||raw.length>420)return false;const t=voNorm(raw);if(!t)return false;const k=voKey(t);if(k){if(VO_NOAUTO[k])return false;}else if(!part||!voLeaf(el)||!voFind(t).length){if(window.__voDbg&&t.length>2&&voLeaf(el)&&/[a-ząćęłńóśźż]{3}/i.test(t))(window.__voNo=window.__voNo||{})[t]=1;return false;}const now=Date.now();if(voSeen[t]&&now-voSeen[t]<(t.length>14||VO_HINT[t]?90000:5000))return true;voSeen[t]=now;setTimeout(()=>voHint(t,el),450);return true;}
+function voSee(el,part){if(el.closest&&el.closest('[data-novo]'))return false;const raw=el.textContent||'';if(!raw||raw.length>420)return false;const t=voNorm(raw);if(!t)return false;const k=voKey(t);if(k){if(VO_NOAUTO[k])return false;}else if(!part||!voLeaf(el)||!voFind(t).length){if(window.__voDbg&&t.length>2&&voLeaf(el)&&/[a-ząćęłńóśźż]{3}/i.test(t))(window.__voNo=window.__voNo||{})[t]=1;return false;}const lob=/\+1 ⭐/.test(raw);if(lob)return true;/* Lob mit Stern sagt lgToast */voNeu(t);if(!voDarf(t)){voZoeger(t,el);return true;}voMerk(t);voPlan=Date.now();/* Tippen hat einen Satz ausgelöst: nur den Satz sagen, nicht zuerst das Wort */setTimeout(()=>voHint(t,el),450);return true;}
 /* Eine Ansicht geht auf (Klasse "on"): die sichtbaren Sätze darin der Reihe nach vorlesen */
 function voScan(root){setTimeout(()=>{if(!root.isConnected||!root.classList.contains('on')||voSee(root,true))return;const ds=root.querySelectorAll('*'),acc=[];for(let i=0;i<ds.length&&i<400&&acc.length<6;i++){const d=ds[i];if(acc.some((a)=>a.contains(d))||!d.firstChild||!voVis(d))continue;if(voSee(d,true))acc.push(d);}},350);}
 new MutationObserver((ms)=>{const acc=[],inAcc=(e)=>acc.some((a)=>a!==e&&a.contains(e));for(const m of ms){if(m.type==='attributes'){const c=m.target.classList;if(c&&c.contains('on')&&!/(^|\s)on(\s|$)/.test(m.oldValue||''))voScan(m.target);continue;}const el=m.target.nodeType===3?m.target.parentElement:m.target;if(!el||inAcc(el))continue;if(voSee(el,true)){acc.push(el);continue;}for(const a of m.addedNodes){if(a.nodeType!==1||inAcc(a))continue;if(voSee(a,true)){acc.push(a);continue;}const ds=a.querySelectorAll('*');for(let i=0;i<ds.length&&i<80;i++){if(inAcc(ds[i]))continue;if(voSee(ds[i],false))acc.push(ds[i]);}}}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
 /* Antippen zum Anhören: ein Wort, Schild oder Satz mit eigener Aufnahme wird gesprochen, wenn sonst nichts spricht */
-document.addEventListener('pointerdown',(e)=>{let el=e.target;for(let d=0;el&&el.nodeType===1&&d<3;d++,el=el.parentElement){if(!voLeaf(el))break;const raw=el.textContent||'';if(raw.length>420)break;const t=voNorm(raw);if(t&&voFind(t).length){const at=Date.now();setTimeout(()=>{if(voLastAt<at&&!voBusy()&&voPlay(t)&&el.isConnected)voMark(el);},320);break;}}},true);
+document.addEventListener('pointerdown',(e)=>{let el=e.target;for(let d=0;el&&el.nodeType===1&&d<3;d++,el=el.parentElement){if(!voLeaf(el))break;const raw=el.textContent||'';if(raw.length>420)break;const t=voNorm(raw);if(t&&voFind(t).length){const at=Date.now();setTimeout(()=>{if(voLastAt<at&&voPlan<at&&!voBusy()&&voPlay(t)&&el.isConnected)voMark(el);},320);break;}}},true);

@@ -294,7 +294,7 @@ const ACT = {
   fish: (x) => walkTo(x - 140, 690, () => { fx('🫧', x, WALL - 220, G.f, 5); sfx('blasen'); }),
   bed: (x) => walkTo(x, 660, () => { sfx('stoff'); fx('💤', x, WALL - 260, G.f, 3); }),
   mirror: (x) => walkTo(x, 680, () => { fx('✨', x, WALL - 280, G.f, 5); sfx('zauber'); }),
-  teddy: (x) => walkTo(x - 90, 690, () => fx('💗', x, WALL - 150, G.f, 4)),
+  teddy: (x) => walkTo(x - 90, 690, () => { sfx('teddy'); fx('💗', x, WALL - 150, G.f, 4); }),
   disco: (x) => walkTo(x, 700, () => { discoOn = !discoOn; discoL.classList.toggle('on', discoOn); disco.classList.toggle('spin', discoOn); if (discoOn) melody(); }),
   poke: (x, el) => walkTo(x + (x > G.x ? -120 : 120), 700, () => { fx(el.dataset.poke, x, WALL - 220, G.f, 3); if (!sfxEmo(el.dataset.poke)) sfx('zauber'); el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); }),
   grill: (x, el) => walkTo(x - 150, 700, () => {

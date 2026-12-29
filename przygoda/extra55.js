@@ -106,7 +106,7 @@
   /* nach dem Nachfahren: zurück auf dem Dachboden klickt das Fernrohr ein, dann geht der Spiegel auf (auch wenn sie die Ansicht selber schliesst) */
   setInterval(() => {
     if (!GH.star || mirOpen || G.f !== FA || !free()) return; mirOpen = true;
-    setTimeout(() => { clack(); [0.25, 0.37, 0.49, 0.61].forEach((w) => tone(300, 0.04, 'square', 0.04, w)); }, 250);
+    setTimeout(() => { clack(); sfx('schloss_auf', { w: 0.25 }); }, 250);
     setTimeout(() => { mirSet(true); creak(); fx('✨', MX, WALL - 330, FA, 6); }, 1150);
   }, 400);
   {
@@ -188,7 +188,7 @@
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { o.el.releasePointerCapture(e.pointerId); } catch (_) {}
       if (!o.on) return; o.el.pulled = 1; o.el.classList.remove('zieh');
       const t = e.type === 'pointerup' && o.cur ? land(o.k, o.cur[0], o.cur[1]) : o.p; P[o.k] = t; GH.sk[o.k] = t.map(Math.round); keep(); show(o.k);
-      if (t[2] === 2) { chime(o.k === 'mobile' ? 1319 : 988); wig(o.el, 'sk-sway', 2400); } else { tone(o.k === 'regal' ? 110 : 150, 0.08, 'triangle', 0.07, 0.2); tone(90, 0.1, 'sine', 0.05, 0.22); }
+      if (t[2] === 2) { chime(o.k === 'mobile' ? 1319 : 988); wig(o.el, 'sk-sway', 2400); } else { sfx(o.k === 'regal' ? 'kloetze' : 'landen', { w: 0.2 }); }
     };
     Object.values(EL).forEach((el) => { el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
   }

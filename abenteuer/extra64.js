@@ -127,10 +127,10 @@
     for (let i = 0; i < 9; i++) { const n = PL[(i + Math.floor(Math.random() * 8)) % 8][0], x = 140 + (i % 5) * 92 + Math.random() * 30 + (i > 4 ? 46 : 0), y = BH - 8 - (i > 4 ? 44 : 0) + Math.random() * 6, e = V.img(pile, n, x, y, 110); e.style.zIndex = Math.round(y); CL.toys.push({ n, x, y, e }); }
   }
   function cSet() { claw.style.transform = `translateX(${CL.x}px)`; rope.style.height = CL.d + 'px'; claw.querySelector('b').style.top = CL.d + 'px'; claw.classList.toggle('shut', !!CL.shut); }
-  const cTick = (now) => { if (XO === 'vlclaw' && CL && !CL.busy && mv) { CL.x = Math.max(110, Math.min(BW - 50, CL.x + mv * 5)); cSet(); if (Math.random() < 0.2) tone(220, 0.03, 'square', 0.02); } requestAnimationFrame(cTick); }; requestAnimationFrame(cTick);
+  const cTick = (now) => { if (XO === 'vlclaw' && CL && !CL.busy && mv) { CL.x = Math.max(110, Math.min(BW - 50, CL.x + mv * 5)); cSet(); sfxHalt('greif', 'greifer', { v: 0.8 }); } requestAnimationFrame(cTick); }; requestAnimationFrame(cTick);
   const anim = (from, to, ms, fn) => new Promise((res) => { const t0 = performance.now(); const st = (now) => { const p = Math.min(1, (now - t0) / ms); fn(from + (to - from) * p); if (p < 1) requestAnimationFrame(st); else res(); }; requestAnimationFrame(st); });
   async function drop() {
-    CL.busy = true; tone(330, 0.6, 'sine', 0.04);
+    CL.busy = true; { const gm = sfxLoop('greifer', { m: 0.9 }); void gm; }
     const hit = CL.toys.filter((t) => Math.abs(t.x - (CL.x + 30)) < 48).sort((a, b) => a.y - b.y)[0], bottom = hit ? hit.y - 120 : BH - 140;
     await anim(CL.d, bottom, 900, (v) => { CL.d = v; cSet(); }); CL.shut = true; cSet(); sfx('riegel', { v: 0.6 }); await wait(350);
     const luck = hit && Math.random() < 0.4 + (S.miss || 0) * 0.2;
@@ -138,7 +138,7 @@
       hit.e.style.zIndex = 900; const dy0 = hit.y;
       await anim(CL.d, 40, 900, (v) => { CL.d = v; cSet(); hit.e.style.transform = `translateY(${(v + 120) - dy0 + 10}px)`; });
       const x0 = CL.x; await anim(x0, 70, 900, (v) => { CL.x = v; cSet(); hit.e.style.transform = `translate(${v - x0}px,${CL.d + 130 - dy0}px)`; });
-      CL.shut = false; cSet(); tone(700, 0.08, 'square', 0.04); hit.e.style.transition = 'transform .6s ease-in'; hit.e.style.transform = `translate(${70 - x0 - (hit.x - x0 - 30) * 0}px,${BH + 120 - dy0}px)`;
+      CL.shut = false; cSet(); sfx('riegel', { v: 0.6 }); sfx('landen', { w: 0.5 }); hit.e.style.transition = 'transform .6s ease-in'; hit.e.style.transform = `translate(${70 - x0 - (hit.x - x0 - 30) * 0}px,${BH + 120 - dy0}px)`;
       await wait(650); hit.e.remove(); CL.toys = CL.toys.filter((t) => t !== hit);
       const nm = PL.find(([p]) => p === hit.n), had = !!S.prize[hit.n]; S.prize[hit.n] = (S.prize[hit.n] || 0) + 1; S.miss = 0; V.keep();
       const big = V.img(cv, hit.n, 512, 520, 300, 'vl-cl-win'); setTimeout(() => big.remove(), 2400);
@@ -184,7 +184,7 @@
   ACT.vlfoam = (x) => walkTo(P4 + 760, 690, async () => {
     if (!V.free()) return; G.busy = true; G.face = 1; const x0 = G.x, y0 = G.y, x1 = P4 + 985, y1 = 575; boing(200, 500, 0.3);
     await anim(0, 1, 650, (p) => { G.x = G.tx = x0 + (x1 - x0) * p; G.y = G.ty = y0 + (y1 - y0) * p; gin.style.translate = `0 ${-Math.sin(p * Math.PI) * 170}px`; });
-    foamFront.classList.add('on'); G.y = G.ty = y1; V.noise(0.4, 0.05, 400);
+    foamFront.classList.add('on'); G.y = G.ty = y1; sfx('landen'); sfx('stoff', { w: 0.1 });
     for (let i = 0; i < 8; i++) setTimeout(() => fx(['🟦', '🟨', '🟥', '🟩', '🟪'][i % 5], x1 + Math.random() * 160 - 80, 470, F, 1), i * 60);
     await anim(0, 1, 500, (p) => { gin.style.translate = `0 ${p * 120}px`; });
     await wait(900); fx('😄', x1, 330, F, 1);

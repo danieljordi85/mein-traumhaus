@@ -68,12 +68,12 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
   }
   const say = (t, ms) => FW.say(F, FX - 106, FY - 436, t, false, ms);
   // ----- Tragen: Kiste -> Auto, oder vom Auto zurück in die Kiste. Ein Tipp woandershin bricht nur den Weg ab; was sie hält, bleibt in der Hand.
-  const atTruck = () => { G.face = 1; if (CARRY < 0 || P.ph !== 0 || !here()) return; const r = CARRY; CARRY = -1; BACK = false; P.got[r] = Math.min(MAXN, P.got[r] + 1); HELP = [false, false, false]; tnSave(); paint(); bell(392, 0.025, 0.25); FW.pop(load.children[r]); };
+  const atTruck = () => { G.face = 1; if (CARRY < 0 || P.ph !== 0 || !here()) return; const r = CARRY; CARRY = -1; BACK = false; P.got[r] = Math.min(MAXN, P.got[r] + 1); HELP = [false, false, false]; tnSave(); paint(); sfx('kloetze'); FW.pop(load.children[r]); };
   ACT.fipile = (x, el) => {
     if (!free() || P.ph !== 0) return; const r = +el.dataset.r;
     walkTo(PX[r] - 60, 706, () => {
       G.face = 1; if (!here() || P.ph !== 0) return;
-      if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); bell(330, 0.02, 0.2); return; }       // zurückgelegt
+      if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); sfx('kloetze', { v: 0.7 }); return; }       // zurückgelegt
       if (P.got[r] >= MAXN) { FW.pop(load.children[r]); return; }                                       // mehr passt nicht ins Fach
       CARRY = r; BACK = false; paint(); bell(494, 0.02, 0.2); FW.pop(crates[r]);
       walkTo(LX, LY, atTruck);
@@ -85,7 +85,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
     walkTo(LX, LY, () => {
       G.face = 1; if (!here() || P.ph !== 0 || CARRY >= 0 || P.got[r] <= 0) return;
       P.got[r]--; CARRY = r; BACK = true; HELP = [false, false, false]; tnSave(); paint(); bell(494, 0.02, 0.2);
-      walkTo(PX[r] - 60, 706, () => { G.face = 1; if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); bell(330, 0.02, 0.2); } });
+      walkTo(PX[r] - 60, 706, () => { G.face = 1; if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); sfx('kloetze', { v: 0.7 }); } });
     });
   };
   // ----- Nachschauen: stimmt jede Zeile?
@@ -97,7 +97,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
   }
   ACT.fiman = () => {
     if (!free()) return;
-    if (CARRY >= 0 && P.ph === 0) { const r = CARRY; if (BACK) walkTo(PX[r] - 60, 706, () => { G.face = 1; if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); bell(330, 0.02, 0.2); } }); else walkTo(LX, LY, atTruck); return; }   // erst fertig tragen, dann schaut er nach
+    if (CARRY >= 0 && P.ph === 0) { const r = CARRY; if (BACK) walkTo(PX[r] - 60, 706, () => { G.face = 1; if (CARRY === r && BACK) { CARRY = -1; BACK = false; paint(); sfx('kloetze', { v: 0.7 }); } }); else walkTo(LX, LY, atTruck); return; }   // erst fertig tragen, dann schaut er nach
     walkTo(FX + 150, 690, () => { G.face = -1; if (!free()) return; if (P.ph >= 3) say(DONE); else if (P.ph === 1) phone(); else if (sum() === 0) say(HELLO); else check(); });
   };
   // ----- Notruf üben: Telefon mit Tasten (drei Ziffern, darum nicht das Zahlenfeld mit zwei Stellen)

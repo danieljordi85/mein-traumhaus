@@ -44,7 +44,7 @@
           e.stopPropagation(); if (lock || paid) return;
           if (here) { b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); return; }       // hier ist sie schon
           if (starCount < PRICE) { const p = q('.bus-pay'); p.classList.remove('no'); void p.offsetWidth; p.classList.add('no'); setQ('Potrzebujesz ⭐ ' + PRICE + '.'); S.bell(196, 0.03, 0.25); return; }
-          paid = true; view.classList.add('paid'); b.classList.add('go'); S.bell(523, 0.03, 0.3); S.bell(659, 0.03, 0.4, 0.14); starCount -= PRICE; try { localStorage.setItem('thpa_probe_stars', starCount); } catch (_) {} TN.busPend = PRICE; tnSave();   // bezahlt, aber noch nicht angekommen: lädt die Seite jetzt neu, gibt es die Sterne zurück
+          paid = true; view.classList.add('paid'); b.classList.add('go'); sfx('muenze'); sfx('muenze', { w: 0.2 }); S.bell(659, 0.03, 0.4, 0.4); starCount -= PRICE; try { localStorage.setItem('thpa_probe_stars', starCount); } catch (_) {} TN.busPend = PRICE; tnSave();   // bezahlt, aber noch nicht angekommen: lädt die Seite jetzt neu, gibt es die Sterne zurück
           if (typeof showStars === 'function') showStars(); q('.bus-mine').textContent = '⭐ ' + starCount; setTimeout(() => fin(k), 650);
         });
       });

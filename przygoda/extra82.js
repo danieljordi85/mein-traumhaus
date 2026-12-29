@@ -63,11 +63,11 @@
       G.face = 1; await U.climb(tx, ty0, tx, ty1, 1200); await weg(true); U.pose = null; await wait(250); { const [x, y] = set(P0); G.sit = null; U.sit(x, y - 8 + H + SB, 0.74); G.x = G.tx = x; U.free(); } await weg(false); fx('❗', x0 + 30, 170, F, 1); U.chime(523, 523, 784); await wait(500);
       const P1x = Math.min(0.97, (M.matte - x0) / len), q = G.sit; let zi = 0; sfx('seilbahn');
       await U.anim(3000, (p) => { const k = P0 + (P1x - P0) * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2), a = Math.sin(p * Math.PI * 3) * 7 * (1 - p * 0.5) - Math.sin(p * Math.PI) * 9; mal(k, true); const [x, y] = set(k, true, a), r = H + SB, w = a * Math.PI / 180; q.sx = G.x = G.tx = x - Math.sin(w) * r; q.sy = y - 8 + Math.cos(w) * r; gin.style.rotate = a + 'deg'; if (p * 30 > zi) { zi++; } });
-      const ax = q.sx, ay = q.sy; mal(0); gin.style.rotate = ''; sfx('hopp'); await U.anim(420, (p) => { q.sx = G.x = G.tx = ax + 26 * p; q.sy = ay + (600 - ay) * p * p; }); U.noise(0.25, 0.08, 300); fx('💨', q.sx, 560, F, 3); fx('🤩', q.sx, 330, F, 1); await wait(650);
+      const ax = q.sx, ay = q.sy; mal(0); gin.style.rotate = ''; sfx('hopp'); await U.anim(420, (p) => { q.sx = G.x = G.tx = ax + 26 * p; q.sy = ay + (600 - ay) * p * p; }); sfx('landen'); fx('💨', q.sx, 560, F, 3); fx('🤩', q.sx, 330, F, 1); await wait(650);
       U.anim(2000, (p) => set(P1x + (P0 - P1x) * p, false, 0)); })));
   }
   /* ===== Kletterwand: dieselbe Nahansicht wie im Spass-Keller ===== */
   if (ACT.asklet) U.hot(F, ...M.wand, 'asklet', M.wand[0] + 40);
-  { const mx = M.matte; U.act('uhmatte', () => walkTo(mx - 200, 690, () => U.go(async () => { const x0 = G.x; G.face = 1; U.boing(200, 500, 0.3); await U.anim(700, (p) => { U.at(x0 + 210 * p, G.y - 112 * p - Math.sin(p * Math.PI) * 130, 360 * p); }); gin.style.rotate = ''; U.noise(0.25, 0.07, 300); fx('🤸', G.x, 260, F, 1); await wait(400); }))); U.hot(F, mx - 190, 505, 380, 85, 'uhmatte', mx - 200); }
+  { const mx = M.matte; U.act('uhmatte', () => walkTo(mx - 200, 690, () => U.go(async () => { const x0 = G.x; G.face = 1; U.boing(200, 500, 0.3); await U.anim(700, (p) => { U.at(x0 + 210 * p, G.y - 112 * p - Math.sin(p * Math.PI) * 130, 360 * p); }); gin.style.rotate = ''; sfx('landen'); fx('🤸', G.x, 260, F, 1); await wait(400); }))); U.hot(F, mx - 190, 505, 380, 85, 'uhmatte', mx - 200); }
   U.css(`.uh-schatt{position:absolute;width:190px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(70,35,10,.38),rgba(70,35,10,0) 70%);z-index:4;pointer-events:none}`);
 })();

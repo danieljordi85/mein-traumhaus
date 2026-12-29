@@ -227,7 +227,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
           if (here()) say(F, SAYX, SAYY, inside >= 0 ? 'Tu już stoi książka.' : 'Ta półka jest na literę ' + SLOT[j] + '.');   /* Blindtest 3: das Buch sprang ohne Zeichen zurück. Die Bibliothekarin sagt, was an diesem Fach steht (das verrät das richtige Fach nicht). */
           const [hx, hy, hh] = hand(); setB(i, hx, hy, hh); word(i, hx + 86, hy - 34); await wait(440); e.classList.remove('fly'); e.classList.add('held'); HELD = i;
         } else {
-          LB.at[i] = j; tnSave(); home(i); e.style.zIndex = 998; bell(523, 0.03, 0.3); await wait(440); e.classList.remove('fly'); e.style.zIndex = ''; showLets(); pop(tags[j]); if (then) { BUSY = false; then(); return; }
+          LB.at[i] = j; tnSave(); home(i); e.style.zIndex = 998; sfx('kloetze'); await wait(440); e.classList.remove('fly'); e.style.zIndex = ''; showLets(); pop(tags[j]); if (then) { BUSY = false; then(); return; }
           if (allIn() && LB.done !== day) { LB.done = day; LB.n++; tnSave(); await wait(500); if (here()) say(F, SAYX, SAYY, 'Dziękuję! Teraz możesz posłuchać książki.'); }
         }
         BUSY = false;
@@ -506,7 +506,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     }
     async function brush(l, me) {
       ACTV = true; const x = parseFloat(l.style.left), y = parseFloat(l.style.top), t = fly('vt_4', 130, x - 20, y - 118, -18);
-      await wait(560); t.classList.add('sw'); bell(196, 0.02, 0.1); bell(220, 0.02, 0.1, 0.2); await wait(560);
+      await wait(560); t.classList.add('sw'); sfx('pinsel'); sfx('pinsel', { w: 0.25 }); await wait(560);
       l.classList.add('off'); await wait(380); l.remove(); t.remove();
       if (live(me) && !area.querySelector('.vt-leaf')) { V.b = 1; tnSave(); const d = area.querySelector('.vt-dog'); if (d) { d.classList.remove('shine'); void d.offsetWidth; d.classList.add('shine'); } bell(523, 0.03, 0.3); }
       if (live(me)) tray(me); ACTV = false;

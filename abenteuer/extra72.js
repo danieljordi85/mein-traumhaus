@@ -90,6 +90,9 @@
 
   /* ---- Startbildschirm ---- */
   if (navigator.webdriver && !window.__opTitle) return;   // automatische Tests starten direkt im Spiel
+  /* Lädt das Spiel mitten im Spielen neu (Jahreszeit, neue Version, zu wenig Speicher), geht es ohne Startbild dort weiter, wo sie war. Beim normalen Öffnen kommt das Startbild. */
+  const DA = (PL ? 'thpa_' : 'tha_') + 'da', da = () => { try { sessionStorage.setItem(DA, Date.now()); } catch (_) {} }, wach = () => { da(); setInterval(() => { if (!document.hidden) da(); }, 5000); addEventListener('pagehide', da); };
+  try { if (Date.now() - (+sessionStorage.getItem(DA) || 0) < 900000) { wach(); return; } } catch (_) {}
   const t = document.createElement('div'); t.id = 'op-title';
   t.innerHTML = '<div class="op-h"><h1>' + (PL ? 'Dom marzeń' : 'Mein Traumhaus') + '</h1><h2>' + (PL ? 'PRZYGODA' : 'ABENTEUER') + '</h2></div>'
     + '<div class="op-b"><span>▶</span>' + (PL ? 'Graj' : 'Spielen') + '</div>';
@@ -97,7 +100,7 @@
   document.body.appendChild(t);
   let gone = false;
   const go = (e) => {
-    e.preventDefault(); e.stopPropagation(); if (gone) return; gone = true;
+    e.preventDefault(); e.stopPropagation(); if (gone) return; gone = true; wach();
     try { if (typeof tone === 'function') [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.28, 'sine', 0.06, i * 0.09)); } catch (_) {}
     t.classList.add('out'); setTimeout(() => t.remove(), 800);
   };

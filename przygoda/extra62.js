@@ -137,7 +137,7 @@
   }
   COLS.forEach((c) => { const b = $('div', 'vl-na-col', nCols); b.style.setProperty('--c', c); V.tap(b, () => { cur.c = c; nCols.querySelectorAll('.vl-na-col').forEach((x) => x.classList.toggle('sel', x === b)); tone(700, 0.05, 'sine', 0.04); }); });
   PATS.forEach(([p, ic]) => { const b = $('div', 'vl-btn', nPats); b.style.cssText = 'position:relative;width:86px;height:76px'; b.textContent = ic; b.dataset.p = p; V.tap(b, () => { cur.p = p; nPats.querySelectorAll('.vl-btn').forEach((x) => x.classList.toggle('sel', x === b)); tone(760, 0.05, 'sine', 0.04); }); });
-  { const b = $('div', 'vl-btn', nPats); b.style.cssText = 'position:relative;width:86px;height:76px'; b.textContent = '🧴'; V.tap(b, () => { S.nails = [null, null, null, null, null]; V.keep(); nailEls.forEach((e) => look(e, null)); nMsg.textContent = 'Wybierz kolor i dotknij paznokcia!'; V.noise(0.3, 0.02, 1500); }); }
+  { const b = $('div', 'vl-btn', nPats); b.style.cssText = 'position:relative;width:86px;height:76px'; b.textContent = '🧴'; V.tap(b, () => { S.nails = [null, null, null, null, null]; V.keep(); nailEls.forEach((e) => look(e, null)); nMsg.textContent = 'Wybierz kolor i dotknij paznokcia!'; sfx('pinsel'); }); }
   ACT.vlnails = (x) => walkTo(x - 40, 700, () => { if (!V.free()) return; xOpen('vlnails', nv, x, () => {
     nCols.firstChild.classList.add('sel'); nPats.firstChild.classList.add('sel'); cur = { c: COLS[0], p: 'uni' };
     nailEls.forEach((e, i) => look(e, S.nails[i])); nMsg.textContent = S.nails.every(Boolean) ? 'Przepiękne paznokcie!' : 'Wybierz kolor i dotknij paznokcia!';

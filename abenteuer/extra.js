@@ -36,7 +36,7 @@ const DOLLS = [[0, 135, 150, 0], [1, 135, 330, 0], [2, 135, 650, 0], [3, 95, 250
     if (!drag) return; const moved = drag.moved; drag = null; el.classList.remove('held');
     if (!moved) { hop(d); tone(880 + i * 90, 0.12, 'sine', 0.1); return; }
     d.fy = d.y < 470 ? DH_FLOOR[0] : DH_FLOOR[1]; d.y = d.fy; if (Math.abs(d.x - 512) < 30) d.x = d.x < 512 ? 475 : 549;
-    el.classList.add('drop'); place(d); setTimeout(() => el.classList.remove('drop'), 300); tone(300, 0.08, 'triangle', 0.08);
+    el.classList.add('drop'); place(d); setTimeout(() => el.classList.remove('drop'), 300); sfx('kloetze', { v: 0.6 });
     if (d.wish >= 0 && roomOf(d) === d.wish) { d.wish = -1; bub.classList.remove('on'); hop(d); dhMsg.textContent = 'Danke!'; doneCalm(dhv); }
   };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -108,7 +108,7 @@ function newMemory() {
     const c = $('div', 'ty-card', tyGrid); c.innerHTML = `<div class="ty-in"><div class="ty-b">🎀</div><div class="ty-f">${t}</div></div>`; c.dataset.t = t;
     c.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); if (!TY || TY.lock || c.classList.contains('up')) return;
-      c.classList.add('up'); tone(700, 0.08, 'sine', 0.08); TY.open.push(c); if (TY.open.length < 2) return;
+      c.classList.add('up'); sfx('puzzle'); TY.open.push(c); if (TY.open.length < 2) return;
       const [a, b] = TY.open; TY.open = [];
       if (a.dataset.t === b.dataset.t) {
         a.classList.add('ok'); b.classList.add('ok'); tone(880, 0.15, 'sine', 0.1); tone(1175, 0.2, 'sine', 0.1, 0.1);

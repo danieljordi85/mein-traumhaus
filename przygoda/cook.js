@@ -40,7 +40,7 @@ function startRecipe() {
 function addIng(k, b) {
   if (!CK || CK.step !== 'add') return; const need = CK.r.need[k] || 0, have = CK.have[k] || 0;
   if (have >= need) { wobble(b); tone(220, 0.18, 'triangle', 0.08); ckMsg.textContent = need ? ING[k][0] + ': już wystarczy! Popatrz na przepis.' : ING[k][0] + ': tego nie potrzebujemy.'; return; }
-  CK.have[k] = have + 1; tone(660 + have * 110, 0.14, 'sine', 0.1); wobble(ckBowl);
+  CK.have[k] = have + 1; sfx('kloetze', { v: 0.5 }); tone(660 + have * 110, 0.14, 'sine', 0.06); wobble(ckBowl);
   const f = $('img', 'ck-fly', ck), a = b.getBoundingClientRect(), s = stage.getBoundingClientRect(), sc = s.width / 1024;
   f.src = 'img/x_' + k + '.webp'; f.style.left = (a.left - s.left) / sc + 'px'; f.style.top = (a.top - s.top) / sc + 'px';
   requestAnimationFrame(() => { f.style.left = '452px'; f.style.top = '470px'; f.style.opacity = 0.2; f.style.scale = 0.5; });

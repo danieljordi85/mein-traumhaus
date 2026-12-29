@@ -73,10 +73,10 @@
     if (G.busy) return; G.busy = true; window.EVON = true;
     girl.style.transition = dog.style.transition = 'opacity .5s'; G.tx = G.x; G.ty = G.y;
     setTimeout(() => { girl.style.opacity = 0; dog.style.opacity = 0; tone(700, 0.1, 'sine', 0.05); }, 200);
-    let k = 0; const rot = setInterval(() => { tone(90 + Math.min(60, k * 3), 0.07, 'sawtooth', 0.03); k++; }, 110);
+    let k = 0; const heliT = sfxLoop('heli', { f: 0.8 }), rot = setInterval(() => { k++; }, 110);
     setTimeout(() => heli.classList.add('go'), 900);
     setTimeout(() => {
-      clearInterval(rot); G.busy = false; window.EVON = false; girl.style.opacity = 1; dog.style.opacity = 1;
+      clearInterval(rot); heliT.stop(1.4); G.busy = false; window.EVON = false; girl.style.opacity = 1; dog.style.opacity = 1;
       try { go(); } catch (e) { console.error(e); tnGo(0, 3306); }
       setTimeout(() => heli.classList.remove('go'), 1200);
     }, 3300);

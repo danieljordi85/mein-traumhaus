@@ -101,7 +101,7 @@ if (window.__fk && MAN.fm_c_bee && MAN.fm_hive && MAN.fm_bee_q && MAN.fm_bg && M
         ph = 'fork'; turns = 0; filled = 0;
         fr = K.tap(K.img(V.st, 'fm_frame', P.frame[0], P.frame[1], P.frame[2]), () => {
           if (!V.live(me) || busy) return; if (ph === 'fork') { K.shake(fr); V.say(T.h1x, 'opa'); return; } if (ph !== 'frame') return;
-          ph = 'in'; fr.style.pointerEvents = 'none'; fr.classList.add('bee-small'); K.move(fr, ex.cx, ex.by - ex.h + 70); bell(500, 0.02, 0.2);
+          ph = 'in'; fr.style.pointerEvents = 'none'; fr.classList.add('bee-small'); K.move(fr, ex.cx, ex.by - ex.h + 70); sfx('kloetze');
           V.later(me, 700, () => { fr.style.opacity = 0; ph = 'spin'; V.say(T.h3); });
         }); fr.style.zIndex = 14;
         if (!fork) {

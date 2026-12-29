@@ -216,7 +216,7 @@ Object.assign(MAN, /*MAN69*/{"gk_stajnia":{"w":846,"h":600,"box":[0,0,846,600]},
         let w = 0, h = 0;
         if (J) {
           w = (dist - J.xc) / J.half; js = Math.min(1, js + dt * 9); h = Math.abs(w) < 1 ? J.H * (1 - w * w) : 0;
-          if (J.o && J.low && !J.o.down && w > -0.42) { J.o.down = true; J.o.pole.classList.add('down'); tone(196, 0.12, 'triangle', 0.09); tone(330, 0.07, 'square', 0.02, 0.02); tone(150, 0.12, 'triangle', 0.07, 0.42); tone(165, 0.08, 'triangle', 0.05, 0.58); }
+          if (J.o && J.low && !J.o.down && w > -0.42) { J.o.down = true; J.o.pole.classList.add('down'); sfx('leiter'); sfx('kloetze', { w: 0.42 }); sfx('kloetze', { w: 0.58, v: 0.6 }); }
           if (J.o && !J.o.done && w > 0.1) { J.o.done = true; if (J.low) { faults++; showHand = Math.max(showHand, 1); } else { clean++; showHand--; draw(); tone(988, 0.25, 'sine', 0.05); tone(1319, 0.3, 'sine', 0.035, 0.1); V.fx('✨', RX + 60, GY - 420, 2); } }
           if (!J.land && w >= 1) { J.land = true; clop(); setTimeout(clop, 90); if (!J.hop) { puff(RX + 90, true); puff(RX + 120, true); } }
           if (w >= 1.6) J = null;

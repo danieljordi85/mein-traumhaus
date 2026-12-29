@@ -47,7 +47,7 @@ ACT.at_gram = (x) => scNear(x, 170, () => {
   else if (!SC.rid) setTimeout(() => lgToast('Ein altes Grammophon. Es spielt noch!', 2800), 600);
 });
 ACT.at_horse = (x) => scNear(x, -170, () => { scAnim(AT.horse, 'scrock', 2400); [0, 0.5, 1, 1.5].forEach((w) => { tone(180, 0.08, 'square', 0.05, w); tone(150, 0.08, 'square', 0.05, w + 0.16); }); lgToast('Hü hott! Das Schaukelpferd wippt.', 2600); });
-ACT.at_train = (x) => scNear(x, -140, () => { scAnim(AT.train, 'scrun', 3000); [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((w) => tone(120, 0.1, 'sawtooth', 0.05, w)); tone(880, 0.35, 'sine', 0.08, 1.5); tone(880, 0.5, 'sine', 0.08, 1.95); lgToast('Tschu tschu! Die kleine Bahn fährt los.', 2600); });
+ACT.at_train = (x) => scNear(x, -140, () => { scAnim(AT.train, 'scrun', 3000); sfxLoop('zug', { m: 2.6 }); sfx('zug_pfiff', { w: 0.5 }); lgToast('Tschu tschu! Die kleine Bahn fährt los.', 2600); });
 ACT.at_dress = (x) => scNear(x, -160, () => { scAnim(AT.dress, 'scturn', 1600); sfx('stoff'); sfx('zauber', { w: 0.3 }); fx('✨', x, WALL - 320, 8, 4); lgToast('Ein Hut und ein Kleid von der Urgrossmutter.', 3000); });
 const SC_DIARY = ['Liebes Tagebuch, heute habe ich meinen Schatz versteckt.', 'Die Zahlen am Koffer sind ein Geheimnis. Wer rechnen kann, kommt hinein.', 'Hinter dem Spiegel ist mehr, als man denkt.', 'Mein Schlüssel wohnt dort, wo die Musik spielt.'];
 ACT.at_books = (x) => scNear(x, -160, () => { SC.dia = ((SC.dia || 0) % SC_DIARY.length) + 1; tnSave(); sfx('papier'); scBook(SC_DIARY[SC.dia - 1]); });
@@ -77,14 +77,14 @@ function tkStart() {
     const res = 1 + rnd(9); let q; if (i === 1) { const a = 1 + rnd(res); q = a + ' + ' + (res - a); } else { const b = 3 + rnd(Math.min(9, 20 - res - 2)); q = (res + b) + ' − ' + b; }
     const row = $('div', 'tk-row', r); row.innerHTML = `<span>${q} =</span><div class="tk-dn">−</div><b>0</b><div class="tk-up">+</div>`;
     const o = { res, v: 0, row, b: row.querySelector('b') }; TK.rows.push(o);
-    const set = (d) => { if (TK.lock) return; o.v = (o.v + d + 10) % 10; o.b.textContent = o.v; tone(700 + o.v * 40, 0.06, 'square', 0.05); };
+    const set = (d) => { if (TK.lock) return; o.v = (o.v + d + 10) % 10; o.b.textContent = o.v; sfx('zahlenschloss'); };
     scTap(row.querySelector('.tk-up'), () => set(1)); scTap(row.querySelector('.tk-dn'), () => set(-1)); scTap(o.b, () => set(1));
   }
 }
 scTap(tkv.querySelector('.tk-ok'), () => {
   if (!TK || TK.lock) return; const bad = TK.rows.filter((o) => o.v !== o.res);
   if (bad.length) { bad.forEach((o) => scShake(o.row)); tkv.querySelector('.tk-title').textContent = 'Das Schloss klemmt noch. Rechne die wackelnden Zeilen noch einmal.'; return; }
-  TK.lock = true; [0, 0.12, 0.24].forEach((w) => tone(900, 0.05, 'square', 0.08, w)); tone(1319, 0.3, 'sine', 0.1, 0.4);
+  TK.lock = true; sfx('schloss_auf'); sfx('truhe', { w: 0.6 });
   tkv.querySelector('.tk-img').classList.add('scopen'); tkv.querySelector('.tk-map').classList.add('on'); tkv.querySelector('.tk-title').textContent = 'Klick! Der Koffer ist offen. Darin liegt eine alte Schatzkarte!';
   SC.map = 1; tnSave(); doneCalm(tkv);
   const me = TK; setTimeout(() => { if (TK !== me || XO !== 'trunk') return; closeX(); setTimeout(() => scMap(1300), 700); }, 2800);
@@ -145,14 +145,14 @@ const scToday = () => { const d = new Date(); return d.getFullYear() + '-' + (d.
 ACT.chest = (x) => scNear(x, -200, () => {
   if (!SC.gold) {
     if (!SC.key) { scAnim(scChest, 'scwob', 900); sfx('ruetteln'); return lgToast(SC.rid ? 'Die Truhe ist zu. Der Schlüssel liegt dort, wo die Musik wohnt.' : 'Die Truhe ist abgeschlossen. Lies, was an der Wand steht.', 3800); }
-    SC.gold = 1; SC.day = scToday(); SC.t0 = Date.now(); tnSave(); scChestSet(); scInv(); [0, 0.1, 0.2].forEach((w) => tone(900, 0.05, 'square', 0.08, w));
-    for (let i = 0; i < 14; i++) setTimeout(() => { fx(i % 3 ? '🪙' : '💎', x - 60 + Math.random() * 120, WALL - 150, 9, 1); tone(1400 + Math.random() * 800, 0.08, 'sine', 0.06); }, 300 + i * 110);
+    SC.gold = 1; SC.day = scToday(); SC.t0 = Date.now(); tnSave(); scChestSet(); scInv(); sfx('schloss_auf'); sfx('truhe', { w: 0.35 });
+    for (let i = 0; i < 14; i++) setTimeout(() => { fx(i % 3 ? '🪙' : '💎', x - 60 + Math.random() * 120, WALL - 150, 9, 1); if (i % 4 === 0) sfx('muenzen'); }, 300 + i * 110);
     setTimeout(() => { lgStar(10); lgToast('Die Truhe ist voller Gold! Du hast den Schatz gefunden! +10 ⭐', 5000); sfx('fanfare_gross'); }, 900);
     return;
   }
   if (SC.t0 && Date.now() - SC.t0 < 6500) return;      // gleich nach dem Öffnen: der Schatz-Text bleibt stehen
   if (SC.day !== scToday()) { SC.day = scToday(); SC.t0 = Date.now(); tnSave(); fx('🪙', x, WALL - 150, 9, 3); lgStar(); return lgToast('Heute liegt eine neue Münze in der Truhe! +1 ⭐', 3600); }
-  scAnim(scChest, 'scwob', 900); tone(1400, 0.1, 'sine', 0.06); lgToast('Die Truhe glitzert. Morgen liegt wieder eine neue Münze darin.', 3400);
+  scAnim(scChest, 'scwob', 900); sfx('muenzen', { v: 0.7 }); lgToast('Die Truhe glitzert. Morgen liegt wieder eine neue Münze darin.', 3400);
 });
 if (G.f === 8 || G.f === 9) { secDog(); stage.classList.add('intown'); }
 window.__sc = { SC, tk: () => TK, st: () => ST };

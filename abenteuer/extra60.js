@@ -104,7 +104,7 @@
       if (!EMPTY.includes(k)) continue;
       tap(cell, () => {
         if (done || !V3.live(me)) return; const v = ((g[k] != null ? g[k] : -1) + 2) % 5 - 1; if (v < 0) delete g[k]; else g[k] = v; EZ.dkg = g; keep();
-        cell.textContent = v >= 0 ? SYM[v] : ''; wig(cell, 'ez-pr'); tone(500 + (v + 1) * 90, 0.05, 'triangle', 0.05);
+        cell.textContent = v >= 0 ? SYM[v] : ''; wig(cell, 'ez-pr'); sfx('kloetze', { v: 0.8 });
         if (check()) {
           done = true; V3.later(me, 500, () => {
             grid.classList.add('ok'); clack(); creak(); box.classList.add('ez-open');

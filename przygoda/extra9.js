@@ -51,7 +51,7 @@ ACT.ball = () => {
   walkTo(BL.x + (G.x < BL.x ? -70 : 70), Math.min(750, BL.y + 4), () => {
     if (BL.st) return; const dir = BL.x < 6500 ? 1 : BL.x > 16700 ? -1 : (G.x < BL.x ? 1 : -1);
     BL.st = 1; BL.t = 0; BL.x0 = BL.x; BL.y0 = BL.y; BL.tx = Math.max(5950, Math.min(17100, BL.x + dir * (380 + Math.random() * 260))); BL.ty = 700 + Math.random() * 45;
-    tone(520, 0.1, 'sine', 0.08); tone(780, 0.18, 'sine', 0.08, 0.08); D.goal = { x: BL.tx - dir * 20, y: BL.ty }; bark();
+    sfx('ball_kick'); D.goal = { x: BL.tx - dir * 20, y: BL.ty }; bark();
   });
 };
 setInterval(() => {
@@ -59,7 +59,7 @@ setInterval(() => {
   if (G.f !== 0 || D.f !== 0) { BL.st = 0; if (D.goal && !D.goal.hide) D.goal = null; ballPut(BALL0.x, BALL0.y); return; }
   if (BL.st === 1) {
     BL.t = Math.min(1, BL.t + 0.045); const t = BL.t; ballPut(BL.x0 + (BL.tx - BL.x0) * t, BL.y0 + (BL.ty - BL.y0) * t, Math.sin(t * Math.PI) * 240);
-    if (t >= 1) { BL.st = 2; tone(300, 0.08, 'sine', 0.06); }
+    if (t >= 1) { BL.st = 2; sfx('ball_kick', { v: 0.4 }); }
   } else if (BL.st === 2) {
     if (!D.goal || D.goal.hide) D.goal = { x: BL.tx, y: BL.ty };
     if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 75) { BL.st = 3; D.hop = 0.6; }

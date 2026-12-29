@@ -61,7 +61,7 @@
     const up = (e) => {
       if (!d || e.pointerId !== d.id) return; const o = d; d = null; try { rb.releasePointerCapture(e.pointerId); } catch (_) {} rb.classList.remove('drag');
       if (e.type === 'pointercancel' || o.m < 46) { rb.style.transform = ''; if (o.m < 8) { rb.classList.remove('tock'); void rb.offsetWidth; rb.classList.add('tock'); sfx('leiter'); } return; }
-      clack(); tone(70, 0.6, 'sawtooth', 0.035, 0.25);
+      clack(); sfx('stein', { w: 0.25 });
       if (!GH.book) { GH.book = 1; keep(); }
       setTimeout(() => { if (XO === 'books') closeX(); rb.style.transform = ''; setTimeout(() => { if (G.f === 0) shelfSet(true); }, 520); }, 620);
     };
@@ -294,7 +294,7 @@
   });
   function stairFound() {
     GH.st = 1; if (typeof SC !== 'undefined') SC.lad = 1; keep(); sfx('riegel', { w: 0.5 });
-    setTimeout(() => { if (piano()) closePiano(); setTimeout(() => { [0, 0.16, 0.32, 0.48, 0.64, 0.8].forEach((w, i) => tone(300 - i * 22, 0.1, 'square', 0.04, w)); tone(130, 0.35, 'triangle', 0.1, 1.2); luke.style.visibility = 'hidden'; stair.classList.add('out'); setTimeout(() => fx('✨', SX, 150, 2, 5), 1300); }, 750); }, 900);
+    setTimeout(() => { if (piano()) closePiano(); setTimeout(() => { sfx('tuer_knarr'); [0.4, 0.55, 0.7, 0.85].forEach((w) => sfx('leiter', { w })); sfx('landen', { w: 1.2 }); luke.style.visibility = 'hidden'; stair.classList.add('out'); setTimeout(() => fx('✨', SX, 150, 2, 5), 1300); }, 750); }, 900);
   }
   { let seq = []; const press0 = press; press = function (n) { press0(n); if (!piano()) return; seq.push(n); if (seq.length > 5) seq.shift(); if (!GH.st && seq.join() === TUNE.join()) { seq = []; stairFound(); } }; }
 

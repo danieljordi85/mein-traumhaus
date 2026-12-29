@@ -188,11 +188,11 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
       const c = $('div', 'ez-dbox', plate); c.innerHTML = sym(k) + '<div class="ez-dial"><b>' + dial[i] + '</b></div>';
       const d = c.querySelector('.ez-dial'), b = d.querySelector('b');
       tap(d, () => {
-        if (done || !TV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; EZ.dial = dial; wig(d, 'tick'); tone(620 + dial[i] * 36, 0.05, 'square', 0.05); tone(210, 0.05, 'triangle', 0.05, 0.03);
+        if (done || !TV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; EZ.dial = dial; wig(d, 'tick'); sfx('zahlenschloss');
         const my = ++chk; TV.later(me, 900, () => {
           if (my !== chk || done || !CODE.every((n, j) => dial[j] === n)) return; done = true; keep();
-          plate.classList.add('ok'); [0, 0.11, 0.22].forEach((w) => tone(880, 0.05, 'square', 0.07, w));
-          TV.later(me, 600, () => { creak(); img.src = 'img/ez_truhe_auf.webp'; img.classList.add('ez-open'); fanfare(); api.solve('truhe'); chestSet(); sparkle(st); });
+          plate.classList.add('ok'); sfx('schloss_auf');
+          TV.later(me, 600, () => { sfx('truhe'); img.src = 'img/ez_truhe_auf.webp'; img.classList.add('ez-open'); fanfare(); api.solve('truhe'); chestSet(); sparkle(st); });
           TV.later(me, 1500, () => { toast(TT.auf, 4500); });
         });
       });
@@ -344,7 +344,7 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, { ez_truhe: { w: 591, h: 520,
         if (!d || e.pointerId !== d.id) return; d = null; p.classList.remove('drag'); try { p.releasePointerCapture(e.pointerId); } catch (_) {}
         const x = parseFloat(p.style.left), y = parseFloat(p.style.top);
         if (Math.hypot(x - sx, y - sy) < 90) {
-          put(sx, sy); p.style.transform = ''; p.classList.add('ok'); EZ.pzl |= 1 << i; keep(); tone(660, 0.08, 'sine', 0.06); tone(880, 0.12, 'sine', 0.06, 0.07);
+          put(sx, sy); p.style.transform = ''; p.classList.add('ok'); EZ.pzl |= 1 << i; keep(); sfx('puzzle');
           if (--left === 0) { fr.classList.add('ok'); PV_.later(me, 400, () => { if (api.solve('pz')) { fanfare(); toast(PZT.ok, 3000); } }); }
         } else { const near = SLOT.findIndex(([a, b]) => Math.hypot(x - a, y - b) < 90); if (near >= 0) { rattle(); wig(p, 'no'); } p.style.transform = `rotate(${[-8, 6, 5, -7][i]}deg)`; }
       };

@@ -46,13 +46,13 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
     if (B.st || !here()) return;
     walkTo(B.x + (G.x < B.x ? -64 : 64), Math.min(750, B.y + 4), () => {
       if (B.st || !here()) return; const dir = B.x < BX0 + 260 ? 1 : B.x > BX1 - 260 ? -1 : (G.x < B.x ? 1 : -1);
-      B.st = 1; B.t = 0; B.x0 = B.x; B.y0 = B.y; B.tx = clamp(B.x + dir * rnd(340, 560), BX0, BX1); B.ty = rnd(664, 742); bell(392, 0.03, 0.2); bell(523, 0.03, 0.25, 0.08); D.goal = { x: B.tx - dir * 20, y: B.ty };
+      B.st = 1; B.t = 0; B.x0 = B.x; B.y0 = B.y; B.tx = clamp(B.x + dir * rnd(340, 560), BX0, BX1); B.ty = rnd(664, 742); sfx('ball_kick'); D.goal = { x: B.tx - dir * 20, y: B.ty };
     });
   };
   function ballTick() {
     if (!B.st) return;
     if (!here() || D.f !== F) { B.st = 0; if (D.goal && !D.goal.hide) D.goal = null; return; }
-    if (B.st === 1) { B.t = Math.min(1, B.t + 0.045); const t = B.t; ballPut(B.x0 + (B.tx - B.x0) * t, B.y0 + (B.ty - B.y0) * t, Math.sin(t * Math.PI) * 220); if (t >= 1) { B.st = 2; bell(196, 0.03, 0.12); } }
+    if (B.st === 1) { B.t = Math.min(1, B.t + 0.045); const t = B.t; ballPut(B.x0 + (B.tx - B.x0) * t, B.y0 + (B.ty - B.y0) * t, Math.sin(t * Math.PI) * 220); if (t >= 1) { B.st = 2; sfx('ball_kick', { v: 0.4 }); } }
     else if (B.st === 2) { if (!D.goal || D.goal.hide) D.goal = { x: B.tx, y: B.ty }; if (Math.hypot(D.x - D.goal.x, D.y - D.goal.y) < 75) { B.st = 3; D.hop = 0.6; } }
     else if (B.st === 3) {
       const side = D.x < G.x ? -1 : 1; D.goal = { x: G.x + side * 120, y: Math.min(750, G.y + 14) }; ballPut(D.x + D.face * 62, D.y, 58);
@@ -138,7 +138,7 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
   huts[2].sx = HX + 6; huts[2].sy = HY + 4; huts[2].ss = 0.66;
   const piles = [[2965, 718], [3345, 744], [3530, 702]].map(([x, y], i) => { const d = add('pk_sticks', x, y, 46, { act: 'pkstick', z: 7 }); d.classList.add('nb-sp'); if (i < PK.hut) d.style.display = 'none'; return d; });
   ACT.pkstick = (x, el) => walkTo(x - 58, Math.min(750, +el.style.top.replace('px', '') + 62), async () => {
-    if (G.busy || !here() || el.style.display === 'none' || PK.hut >= 3) return; G.busy = true; G.face = 1; el.style.display = 'none'; const c = carry('pk_sticks', 34, { dx: 0.12, dy: 0.42 }); bell(220, 0.03, 0.15);
+    if (G.busy || !here() || el.style.display === 'none' || PK.hut >= 3) return; G.busy = true; G.face = 1; el.style.display = 'none'; const c = carry('pk_sticks', 34, { dx: 0.12, dy: 0.42 }); sfx('kloetze');
     await wait(350); await go(HX + 150, 652); G.face = -1; await wait(250); drop(c);
     if (here()) { PK.hut = Math.min(3, PK.hut + 1); keep(); hutShow(); pop(huts[PK.hut - 1]); bell(262, 0.03, 0.25); bell(330, 0.03, 0.3, 0.14); if (PK.hut === 3) { bell(392, 0.03, 0.5, 0.3); fx('✨', HX, 330, F, 3); } }
     G.busy = false;

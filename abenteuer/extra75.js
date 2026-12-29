@@ -68,7 +68,7 @@
   const FAKT = PL ? ['Na globusie jest dużo niebieskiego. To woda: morza i oceany.', 'Ziemia obraca się w jeden dzień dookoła. Dlatego jest dzień i noc.', 'Na samej górze jest biegun północny. Tam mieszkają niedźwiedzie polarne.', 'Pingwiny żyją na południu Ziemi, a niedźwiedzie polarne na północy.', 'Największy ocean to Ocean Spokojny.', 'Afryka to ląd, na którym żyją dzikie słonie, lwy i żyrafy.']
     : ['Auf dem Globus ist ganz viel blau. Das ist Wasser: Meere und Ozeane.', 'Die Erde dreht sich in einem Tag einmal rundherum. Darum gibt es Tag und Nacht.', 'Ganz oben ist der Nordpol. Dort leben die Eisbären.', 'Pinguine leben im Süden der Erde, Eisbären im Norden.', 'Das grösste Meer heisst Pazifik.', 'In Afrika leben wilde Elefanten, Löwen und Giraffen.'];
   let fk = rnd2(6);
-  ACT.atglob = (x, el) => walkTo(x + (el.dataset.dx * 1 || 0), 700, () => { if (!V.free()) return; for (let i = 0; i < 6; i++) tone(520 + i * 60, 0.05, 'triangle', 0.04, i * 0.07); fx('🌍', x, el.offsetTop + 20, G.f, 3); lgToast(FAKT[fk++ % FAKT.length], 5200); });
+  ACT.atglob = (x, el) => walkTo(x + (el.dataset.dx * 1 || 0), 700, () => { if (!V.free()) return; sfx('saite'); fx('🌍', x, el.offsetTop + 20, G.f, 3); lgToast(FAKT[fk++ % FAKT.length], 5200); });
   ACT.atbooks = (x) => walkTo(x, 690, () => { if (V.free()) openBooks(x); });
   /* Schulzimmer */
   under(V.hot(4, 1868, 306, 330, 270, 'atbooks', 2030)); under(V.hot(4, 1888, 146, 122, 160, 'atglob', 1950));
@@ -151,7 +151,7 @@
     if (M.ac_krone) {
       const X = [463, 662, 862], Y = [344, 551], L = ['krone', 'einhorn', 'zauber', 'prinz', 'pirat', 'sternbr'];
       const kv = AS.wearView('atkv', 'at_kiste', L.map((n, i) => ['dek', n, X[i % 3], Y[i > 2 ? 1 : 0], 178, 178]), T('Verkleide dich! Tippe etwas an.', 'Przebierz się! Dotknij czegoś.'));
-      ACT.attruhe = (x) => walkTo(930, 660, () => { if (V.free()) { G.face = 1; V.noise(0.25, 0.05, 500); tone(196, 0.2, 'triangle', 0.06); xOpen('attruhe', kv.v, x, kv.start); } });
+      ACT.attruhe = (x) => walkTo(930, 660, () => { if (V.free()) { G.face = 1; sfx('truhe'); xOpen('attruhe', kv.v, x, kv.start); } });
       V.hot(20, 962, 322, 190, 178, 'attruhe', 1050);
     }
     /* Feuerwehr: Helm vom Haken nehmen; draussen hängt er wieder dort, und der alte Hut ist zurück */
@@ -174,10 +174,10 @@
       const p = shuf(IT).slice(0, 6), c = shuf(p.concat(p)); c.forEach(([n], i) => {
         const e = $('div', 'at-box', host); e.style.cssText = `left:${CX[i % 4] - BWD / 2}px;top:${CY[i >> 2] - 134}px`; e.innerHTML = `<img class="o" src="img/at_box_o.webp" draggable="false"><img class="s" src="img/${n}.webp" draggable="false"><img class="z" src="img/at_box_z.webp" draggable="false">`; e.n = n;
         V.tap(e, () => {
-          if (lock || e.classList.contains('auf')) return; e.classList.add('auf'); tone(520, 0.08, 'triangle', 0.07); V.noise(0.06, 0.04, 900); open.push(e); if (open.length < 2) return;
+          if (lock || e.classList.contains('auf')) return; e.classList.add('auf'); sfx('puzzle'); open.push(e); if (open.length < 2) return;
           const [a, b] = open, me = rn; open = [];
           if (a.n === b.n) { left--; V.chime(784, 0.15); V.chime(1175, 0.3); [a, b].forEach((q) => setTimeout(() => q.classList.add('gut'), 260)); msg.textContent = left ? T('Ein Paar!', 'Para!') : T('Alle Paare gefunden! Super!', 'Wszystkie pary znalezione! Super!'); if (!left) { lock = true; setTimeout(() => { if (me === rn && XO === 'atmem') doneCalm(v); }, 500); setTimeout(() => { if (me === rn && XO === 'atmem') { closeX(); setTimeout(() => V.star('atmem', T('Alle Schachteln sind aufgeräumt!', 'Wszystkie pudełka uporządkowane!')), 600); } }, 2600); } }
-          else { lock = true; msg.textContent = T('Nicht gleich. Merk dir, wo sie sind!', 'Nie takie same. Zapamiętaj, gdzie są!'); setTimeout(() => { if (me !== rn) return; a.classList.remove('auf'); b.classList.remove('auf'); tone(330, 0.08, 'triangle', 0.05); lock = false; }, 1150); }
+          else { lock = true; msg.textContent = T('Nicht gleich. Merk dir, wo sie sind!', 'Nie takie same. Zapamiętaj, gdzie są!'); setTimeout(() => { if (me !== rn) return; a.classList.remove('auf'); b.classList.remove('auf'); sfx('puzzle', { v: 0.6 }); lock = false; }, 1150); }
         });
       });
     }
@@ -195,9 +195,9 @@
     }
     function legen(c, b) {
       if (lock) return; if (c !== P[k]) { nope(b); setTimeout(() => b.classList.remove('nope'), 900); msg.textContent = T('Fast! Schau genau auf den Plan. Probier es nochmal.', 'Prawie! Przyjrzyj się planowi. Spróbuj jeszcze raz.'); return; }
-      const e = $('img', 'at-kt', turm); e.src = `img/at_kl_${FB[c]}.webp`; e.style.bottom = k * H + 'px'; e.style.setProperty('--r', (rnd(5) - 2) * 0.8 + 'deg'); k++; tone(260 + k * 60, 0.1, 'triangle', 0.1); V.noise(0.04, 0.06, 700); msg.textContent = '';
+      const e = $('img', 'at-kt', turm); e.src = `img/at_kl_${FB[c]}.webp`; e.style.bottom = k * H + 'px'; e.style.setProperty('--r', (rnd(5) - 2) * 0.8 + 'deg'); k++; sfx('kloetze'); msg.textContent = '';
       if (k < P.length) return; lock = true; const me = rn; [659, 784, 1047].forEach((f, i) => V.chime(f, 0.2 + i * 0.1)); msg.textContent = lv < 3 ? T('Der Turm steht! Jetzt kommt ein höherer.', 'Wieża stoi! Teraz będzie wyższa.') : T('Super gebaut! Und jetzt: umwerfen!', 'Świetnie zbudowane! A teraz: burzymy!');
-      setTimeout(() => { if (me !== rn || XO !== 'atklotz') return; if (lv < 3) { lv++; runde(); return; } turm.querySelectorAll('.at-kt').forEach((q, i) => { q.style.setProperty('--x', (i % 2 ? 1 : -1) * (90 + i * 26) + 'px'); q.style.setProperty('--y', i * H + 'px'); }); turm.classList.add('weg'); for (let i = 0; i < 7; i++) setTimeout(() => { tone(120 + rnd(80), 0.09, 'triangle', 0.13); V.noise(0.05, 0.08, 600); }, 350 + i * 80); setTimeout(() => { if (me === rn && XO === 'atklotz') { closeX(); setTimeout(() => V.star('atklotz', T('Vier Türme gebaut!', 'Zbudowane cztery wieże!')), 600); } }, 2200); }, 1700);
+      setTimeout(() => { if (me !== rn || XO !== 'atklotz') return; if (lv < 3) { lv++; runde(); return; } turm.querySelectorAll('.at-kt').forEach((q, i) => { q.style.setProperty('--x', (i % 2 ? 1 : -1) * (90 + i * 26) + 'px'); q.style.setProperty('--y', i * H + 'px'); }); turm.classList.add('weg'); for (let i = 0; i < 7; i++) setTimeout(() => { if (i === 0) sfx('turm_faellt'); }, 350 + i * 80); setTimeout(() => { if (me === rn && XO === 'atklotz') { closeX(); setTimeout(() => V.star('atklotz', T('Vier Türme gebaut!', 'Zbudowane cztery wieże!')), 600); } }, 2200); }, 1700);
     }
     ACT.atklotz = (x) => walkTo(x, 668, () => { if (V.free()) xOpen('atklotz', v, x, () => { rn++; lv = 0; runde(); }); }); under(V.hot(21, 500, 170, 345, 105, 'atklotz', 770));
   }
@@ -219,7 +219,7 @@
         for (let s = 0; s < 4; s++) {
           const h = dt / 4, y0 = y; vy += GRA * h; x += vx * h; y += vy * h; rot += vx * h * 0.5;
           if (!sc) [[RX - RR, RY], [RX + RR, RY]].forEach(([a, b]) => { const dx = x - a, dy = y - b, d = Math.hypot(dx, dy), m = R * 0.72; if (d < m && d > 0) { const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny; x = a + nx * m; y = b + ny * m; if (vn < 0) { vx -= 1.55 * vn * nx; vy -= 1.55 * vn * ny; sfx('ball_ring'); } } });
-          if (!sc && vy > 0 && y0 < RY && y >= RY && Math.abs(x - RX) < RR * 0.8) { sc = true; hit++; B.style.zIndex = 0; vx *= 0.15; vy *= 0.45; x += (RX - x) * 0.6; V.noise(0.18, 0.09, 1800); [784, 988, 1319].forEach((q, i) => V.chime(q, i * 0.08)); V.clap(8); V.wig(v.querySelector('.at-korb'), 'at-wipp', 500); show(); msg.textContent = T('Treffer!', 'Trafiony!'); }
+          if (!sc && vy > 0 && y0 < RY && y >= RY && Math.abs(x - RX) < RR * 0.8) { sc = true; hit++; B.style.zIndex = 0; vx *= 0.15; vy *= 0.45; x += (RX - x) * 0.6; sfx('ball_netz'); [784, 988, 1319].forEach((q, i) => V.chime(q, i * 0.08)); V.clap(8); V.wig(v.querySelector('.at-korb'), 'at-wipp', 500); show(); msg.textContent = T('Treffer!', 'Trafiony!'); }
           if (y > FLB && vy > 0) { y = FLB; vy *= -0.55; vx *= 0.7; flo++; if (Math.abs(vy) > 60) sfx('ball_hupf'); }
           if (x < R && vx < 0) { x = R; vx *= -0.6; sfx('ball_hupf', { v: 0.6 }); }
         }
@@ -276,7 +276,7 @@
         V.drag(e, (x, y) => { X = x; Y = y; at(x, y - 40, 1); }, () => {
           e.classList.remove('zug'); if (e.fest) return; let b = -1, bd = 1e9; HX.forEach((x, j) => { const d = Math.abs(X - x); if (d < bd) { bd = d; b = j; } });
           if (Y > 500 || bd > 90) { at(hx, hy, 0.86); return; }
-          if (n === zi && b === ho) { e.fest = 1; lock = true; e.style.pointerEvents = 'none'; at(HX[b], HY, 1); tone(420, 0.06, 'triangle', 0.1); V.chime(784, 0.1); V.chime(1175, 0.22); const me = rn; setTimeout(() => { if (me === rn) next(); }, 700); return; }
+          if (n === zi && b === ho) { e.fest = 1; lock = true; e.style.pointerEvents = 'none'; at(HX[b], HY, 1); sfx('puzzle'); V.chime(784, 0.1); V.chime(1175, 0.22); const me = rn; setTimeout(() => { if (me === rn) next(); }, 700); return; }
           at(hx, hy, 0.86); nope(hk[b]); const z = hk[b]; setTimeout(() => z.classList.remove('nope'), 1000); q.classList.remove('boing'); void q.offsetWidth; q.classList.add('boing');
 q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'Prawie! Przeczytaj jeszcze raz, co masz powiesić.') : T('Fast! Zähle die Haken nochmal.', 'Prawie! Policz haczyki jeszcze raz.'); const me = rn; clearTimeout(qt); qt = setTimeout(() => { if (me === rn && !lock) q.textContent = qs; }, 2200);
         }, () => { if (lock || e.fest) return false; e.classList.add('zug'); });

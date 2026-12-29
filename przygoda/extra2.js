@@ -35,7 +35,7 @@ Object.keys(MK).forEach((k) => {
   const [ic, , opts] = MK[k], row = $('div', 'mk-row', mkv.querySelector('.mk-panel')); $('div', 'mk-ic', row).textContent = ic;
   [['', '#fff']].concat(opts).forEach((o, i) => {
     const b = $('div', 'mk-sw' + ((MKS[k] || 0) === i ? ' sel' : ''), row); b.style.background = o[1]; if (!i) b.textContent = '🚫';
-    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); row.querySelectorAll('.mk-sw').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); if (k === 'hair' && typeof hsPick === 'function') hsPick(i); else MKS[k] = i; tone(880 + i * 40, 0.12, 'sine', 0.09); mkApply(); mkSpark(); });
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); row.querySelectorAll('.mk-sw').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); if (k === 'hair' && typeof hsPick === 'function') hsPick(i); else MKS[k] = i; sfx('pinsel'); mkApply(); mkSpark(); });
   });
 });
 {
@@ -46,7 +46,7 @@ Object.keys(MK).forEach((k) => {
     b.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); const on = !MKS.deco[n];
       if (on && grp) MK_DECO.forEach(([m, , g]) => { if (g === grp) { MKS.deco[m] = false; if (btn[m]) btn[m].classList.remove('sel'); } });
-      MKS.deco[n] = on; b.classList.toggle('sel', on); tone(on ? 1175 : 660, 0.12, 'sine', 0.09); mkApply(); if (on) mkSpark();
+      MKS.deco[n] = on; b.classList.toggle('sel', on); sfx('puzzle'); mkApply(); if (on) mkSpark();
     });
   });
 }

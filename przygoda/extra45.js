@@ -62,7 +62,7 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
     const V = K.view('cake', K.WB('fm_c_kueche')); let me = 0, ph = 0, need = [], got = [], row, note, bowl, spoon, stir = 0;
     const ING = [['fm_egg_w', (n) => n + plN(n, ' jajko', ' jajka', ' jajek')], ['fm_f_apple', (n) => n + plN(n, ' jabłko', ' jabłka', ' jabłek')], ['fm_butter', (n) => n + plN(n, ' kostka masła', ' kostki masła', ' kostek masła')], ['fm_flour', (n) => n + plN(n, ' szklanka mąki', ' szklanki mąki', ' szklanek mąki')], ['fm_jug', (n) => n + plN(n, ' szklanka mleka', ' szklanki mleka', ' szklanek mleka')]];
     function paint() {
-      row.innerHTML = ''; got.forEach((n, i) => { for (let k = 0; k < n; k++) { const im = $('img', '', row); im.src = 'img/' + ING[i][0] + '.webp'; im.style.height = '40px'; if (k === n - 1) im.style.marginRight = '14px'; im.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (ph !== 1 || !V.live(me)) return; got[i]--; bell(480, 0.02, 0.15); paint(); }); } });
+      row.innerHTML = ''; got.forEach((n, i) => { for (let k = 0; k < n; k++) { const im = $('img', '', row); im.src = 'img/' + ING[i][0] + '.webp'; im.style.height = '40px'; if (k === n - 1) im.style.marginRight = '14px'; im.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (ph !== 1 || !V.live(me)) return; got[i]--; sfx('kloetze', { v: 0.6 }); paint(); }); } });
       V.setOk(ph === 1 && got.some(Boolean) ? check : null);
     }
     function start() {
@@ -70,7 +70,7 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
       if (dn().cake) { K.img(V.st, 'fm_cake', C.bowl[0], C.bowl[1], 270); V.say(T.ck6); return; }
       note = $('div', 'fv-note', V.st); note.style.cssText = `left:${C.note[0]}px;top:${C.note[1]}px;width:${C.note[2]}px`; note.innerHTML = '<h4>Szarlotka</h4>' + ING.map((g, i) => `<div><img src="img/${g[0]}.webp">${g[1](r[i])}</div>`).join('');
       bowl = K.img(V.st, 'fm_bowl', C.bowl[0], C.bowl[1], C.bowl[2]); row = $('div', 'fv-row', V.st); row.style.cssText = `left:${C.row[0]}px;top:${C.row[1]}px`;
-      ING.forEach((g, i) => { const e = K.tap(K.img(V.st, g[0], C.ing[i][0], C.ing[i][1], C.ing[i][2]), () => { if (ph !== 1 || !V.live(me)) return; if (got[i] >= 9) { K.shake(e); return; } pop(e); got[i]++; bell(600 + i * 40, 0.02, 0.15); paint(); }); });
+      ING.forEach((g, i) => { const e = K.tap(K.img(V.st, g[0], C.ing[i][0], C.ing[i][1], C.ing[i][2]), () => { if (ph !== 1 || !V.live(me)) return; if (got[i] >= 9) { K.shake(e); return; } pop(e); got[i]++; sfx('kloetze', { v: 0.7 }); paint(); }); });
       ph = 1; paint(); V.say(T.ck1, 'oma');
     }
     function check() {

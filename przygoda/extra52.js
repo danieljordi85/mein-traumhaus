@@ -268,7 +268,7 @@
     const show = (b) => {
       dim.src = 'img/' + b[1] + '.webp'; dim.style.display = ''; nd.style.rotate = -120 + b[2] / 70 * 240 + 'deg'; num.textContent = b[2]; nam.textContent = b[0] + ': ' + b[2] + ' kg'; pop(dial);
       const f = b[2] / KG0; gw.className = 'pl-gw'; void gw.offsetWidth; gw.style.setProperty('--j', (f < 0.3 ? 150 : f < 0.6 ? 80 : 26) + 'px'); gw.classList.add(f < 0.97 ? 'jump' : f > 2 ? 'sink2' : f > 1.03 ? 'sink' : 'still');
-      if (f < 0.97) bell(700, 0.03, 0.3); else if (f > 1.03) tone(f > 2 ? 90 : 130, 0.4, 'sine', 0.07);
+      sfx(f < 0.97 ? 'hopp' : 'landen');
       seen[b[0]] = 1; const n = Object.keys(seen).length; WV.say(T[b[3] || (f < 1 ? 'w_l' : 'w_s')]);
       if (n >= 4 && !told) { told = true; WV.after(me, 2600, () => { WV.say(T.w9); PLX.done('waage'); }); }
     };
@@ -297,7 +297,7 @@
         if (n > 0) { RV.later(me, 520, next); return; }
         RV.later(me, 500, () => {
           RV.padOff(); cd.classList.add('go'); RV.say(T.r3); PLX.done('rakete');
-          tone(70, 3.2, 'sawtooth', 0.05); tone(55, 3.4, 'triangle', 0.06); tone(140, 2.6, 'sawtooth', 0.02, 0.4);
+          sfx('rakete');
           smoke.classList.add('on'); flame.classList.add('on'); rk.classList.add('shake');
           RV.later(me, 900, () => { rk.classList.remove('shake'); rk.classList.add('fly'); flame.classList.add('fly'); });
         });

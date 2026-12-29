@@ -60,11 +60,11 @@ wdv.querySelector('.wd-ok').addEventListener('pointerdown', (e) => {
   }
   if (wdSel === OUT && wdCol === cloIdx()) { closeX(); return; }          // nichts geändert
   if (wdSel === OUT) { cloSet(wdCol); wdShow(wdCol ? 'Popatrz! Twój strój ma nowy kolor.' : 'Popatrz! Twój strój ma znowu taki kolor jak na początku.'); return; }
-  // anderer Look: Farbe und Look merken, Seite neu laden (alle Bilder der Figur wechseln)
+  // anderer Look: Farbe und Look merken und gleich hier umziehen, ohne neu zu laden (Daniel 29.12.2026: sie soll bleiben, wo sie ist)
   CLO[wdSel] = wdCol; try { localStorage.setItem('thpa_clo', JSON.stringify(CLO)); localStorage.setItem('thpa_outfit', wdSel); } catch (_) {}
   tone(1047, 0.12, 'sine', 0.09); tone(1319, 0.12, 'sine', 0.09, 0.12); tone(1568, 0.25, 'sine', 0.09, 0.24);
-  save(); document.getElementById('fade').classList.add('on'); document.getElementById('fade').style.zIndex = 99;
-  setTimeout(() => location.reload(), 650);
+  save(); const neu = wdSel; closeX();
+  window.__x20.wear(neu).then(() => { for (let i = 0; i < 4; i++) setTimeout(() => fx('✨', G.x + (i - 1.5) * 50, G.y - 150 - (i % 2) * 120, G.f, 1), i * 200); });
 });
 ACT.outfit = (x) => walkTo(x + 150, 700, () => xOpen('outfit', wdv, x, wdStart));
 window.__x4 = { WD };

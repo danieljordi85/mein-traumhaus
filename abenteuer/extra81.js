@@ -9,7 +9,7 @@
   U.lamps(F, [[104, 178, 130], [530, 200, 120], [820, 252, 110], [980, 252, 110], [P1 + 40, 314, 120], [P3 + 422, 252, 120, 60, 80], [P3 + 700, 252, 120, 60, 80], [P3 + 922, 188, 120, 60, 80], [P3 + 1108, 194, 130, 70, 100]]);
 
   /* ===== Teddy: auf den Schoss sitzen und kuscheln ===== */
-  const brumm = () => { [150, 118, 132].forEach((q, i) => tone(q, 0.32, 'sawtooth', 0.035, i * 0.2)); };
+  const brumm = () => { sfx('teddy'); };
   U.seat(F, 160, 130, 470, 430, 398, 556, 0.8, () => { brumm(); U.fxs(['💗', '🧸'], 398, 200, 5); });
   /* ===== Pflanze giessen ===== */
   U.poke(F, 0, 205, 135, 355, (x) => { for (let i = 0; i < 7; i++) setTimeout(() => { fx('💧', x, 250 + i * 10, F, 1); if (i === 0) sfx('giessen', { d: 1.2 }); }, i * 110); setTimeout(() => { fx('🌿', x, 210, F, 2); U.chime(784, 988); }, 900); }, 130);
@@ -26,7 +26,7 @@
       const to = x0 + dist * d0; U.anim(1100, (p) => { const q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; o.x = x0 + (to - x0) * q; put(); if (Math.random() < 0.12) fx('💨', o.x - 40 * d0, o.y - 40, F, 1); }).then(() => wait(350)).then(() => { o.dir = -d0; put(); e.dataset.x = o.x; o.busy = false; }); });
     return e;
   };
-  const brrm = (q) => () => { for (let i = 0; i < 9; i++) tone(q + i * 9, 0.13, 'sawtooth', 0.025, i * 0.1); };
+  const brrm = (q) => () => { sfx('spielauto'); };
   rol('uh_sp_bagger', 215, 612, 104, 170, brrm(70)); rol('uh_sp_auto_lila', 590, 600, 100, 420, brrm(120)); rol('uh_sp_kipper', 800, 618, 112, 300, brrm(80));
 
   /* ===== Eisenbahn: fährt auf dem Oval, hinten kleiner und hinter der Villa durch ===== */
@@ -39,8 +39,8 @@
     let s = LEN * 0.27, last = performance.now();
     const put = () => { let d = 0; cars.forEach((e, i) => { const t = ang(s + d), sn = Math.sin(t), cs = Math.cos(t), k = 0.86 + 0.16 * sn, turn = Math.max(0.42, Math.abs(sn) > 0.5 ? 1 : 0.42 + Math.abs(sn) * 1.16); const x = CX + cs * RX, y = CY + sn * RY + 8 * k; e.style.transform = `translate(${x - e.w / 2}px,${y - e.h}px) scale(${(sn > 0 ? -1 : 1) * k * turn},${k})`; e.style.transformOrigin = '50% 100%'; e.style.zIndex = Math.round(y); e.fx = x; e.fy = y; d += (i ? 88 : 96) * k; }); };
     put();
-    (function tick(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (me0() && (v > 1 || vt)) { v += (vt - v) * Math.min(1, dt * 1.6); s -= v * dt; put(); puff += v * dt; if (puff > 170) { puff = 0; fx('☁️', cars[0].fx, cars[0].fy - 130, F, 1); tone(95, 0.07, 'sawtooth', 0.02); } } requestAnimationFrame(tick); })(last);
-    const pfiff = () => { [0, 0.28].forEach((d) => { tone(740, 0.22, 'triangle', 0.05, d); tone(932, 0.22, 'triangle', 0.04, d); }); };
+    (function tick(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (me0() && (v > 1 || vt)) { v += (vt - v) * Math.min(1, dt * 1.6); s -= v * dt; put(); puff += v * dt; if (puff > 170) { puff = 0; fx('☁️', cars[0].fx, cars[0].fy - 130, F, 1); sfxHalt('zug81', 'zug', { n: 1600, v: 0.7 }); } } requestAnimationFrame(tick); })(last);
+    const pfiff = () => { sfx('zug_pfiff'); };
     U.hot(F, P1 + 60, 500, 1000, 112, 'uhzug', P1 + 577).style.zIndex = 610;
     let lv = 0; U.act('uhzug', () => { pfiff(); lv = (lv + 1) % 3; vt = [0, 190, 380][lv]; });
     setInterval(() => { if (!me0() && vt) { vt = 0; lv = 0; } }, 1500);
@@ -127,12 +127,12 @@
   if (MAN.uh_sp_auto_rosa) {
     const CWD = 300, car = im(FL, 'uh_sp_auto_rosa', CWD, 'position:absolute;left:0;top:0;pointer-events:auto'), C = { x: P3 + 1010, y: 640, dir: -1, on: false }; car.dataset.act = 'uhauto'; car.dataset.x = C.x;
     const put = () => { car.style.transform = `translate(${C.x - CWD / 2}px,${C.y - car.h}px) scaleX(${C.dir})`; car.style.zIndex = Math.round(C.y) + 1; car.dataset.x = Math.round(C.x); }; put();
-    const hup = () => { tone(440, 0.16, 'square', 0.04); tone(554, 0.16, 'square', 0.04); tone(440, 0.2, 'square', 0.04, 0.22); tone(554, 0.2, 'square', 0.04, 0.22); };
+    const hup = () => { sfx('hupe'); };
     const raus = () => { if (!C.on) return; C.on = false; U.car = null; gin.style.translate = ''; gin.style.clipPath = ''; girl.classList.remove('uhcar'); G.y = G.ty = 715; G.x = G.tx = Math.max(60, Math.min(maxX(F) - 60, C.x - C.dir * 150)); };
     U.act('uhauto', () => { if (C.on) { hup(); raus(); return; } walkTo(C.x, 690, () => { if (!me0() || XO) return; C.on = true; U.car = C; G.x = G.tx = C.x; G.y = G.ty = 700; hup(); fx('💗', C.x, 330, F, 2); lgToast(L('Tippe irgendwohin, dann fährst du los. Tippe aufs Auto zum Aussteigen.', 'Dotknij podłogi, a pojedziesz. Dotknij auta, żeby wysiąść.'), 4200); }); });
     let sp1 = C.x, lt = performance.now();
     (function tick(now) { const dt = Math.min(0.05, (now - lt) / 1000); lt = now;
-      if (C.on) { if (!me0() || G.sit || G.use || (G.busy && !XO)) raus(); else { const mvg = Math.abs(G.tx - G.x) > 4; if (mvg) C.dir = G.tx > G.x ? 1 : -1; G.x = Math.max(180, G.x); C.x = G.x; C.y = G.y + 6; G.face = C.dir; put(); pose('w2'); gin.style.translate = `${-C.dir * 34}px ${46 + (mvg ? Math.sin(now / 45) * 1.6 : 0)}px`; gin.style.clipPath = U.clip(112); if (Math.abs(C.x - sp1) > 130) { sp1 = C.x; tone(85, 0.1, 'sawtooth', 0.02); } } }
+      if (C.on) { if (!me0() || G.sit || G.use || (G.busy && !XO)) raus(); else { const mvg = Math.abs(G.tx - G.x) > 4; if (mvg) C.dir = G.tx > G.x ? 1 : -1; G.x = Math.max(180, G.x); C.x = G.x; C.y = G.y + 6; G.face = C.dir; put(); pose('w2'); gin.style.translate = `${-C.dir * 34}px ${46 + (mvg ? Math.sin(now / 45) * 1.6 : 0)}px`; gin.style.clipPath = U.clip(112); if (Math.abs(C.x - sp1) > 130) { sp1 = C.x; sfxHalt('auto81', 'kinderauto', { n: 900 }); } } }
       requestAnimationFrame(tick); })(lt);
     addEventListener('uh-leave', raus); U.auto = C;
     { const w0 = walkTo; walkTo = function (x, y, then) { if (C.on && then && !G.busy) raus(); return w0(x, y, then); }; }

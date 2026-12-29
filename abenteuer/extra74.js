@@ -175,7 +175,7 @@
   ACT.aspalm = (x) => walkTo(400, 700, async () => {
     if (nut || !V.free()) return; nut = true; G.face = -1; const n = $('img', 'as-nut', floors[33]); n.src = 'img/as_kokos.webp'; let y = 190, vy = 0, xx = 215, r = 0, k = 0, t = performance.now();
     V.noise(0.2, 0.03, 2500);
-    await new Promise((ok) => { (function fall(q) { const dt = Math.min(0.04, (q - t) / 1000 || 0.016); t = q; vy += 1500 * dt; y += vy * dt; if (k) xx += 70 * dt; r += (k ? 260 : 60) * dt; if (y > 690 && vy > 0) { y = 690; vy *= -0.42; k++; tone(150, 0.12, 'triangle', 0.14); if (k > 3) return ok(); } n.style.transform = `translate(${xx - 29}px,${y - 60}px) rotate(${r}deg)`; requestAnimationFrame(fall); })(t); });
+    await new Promise((ok) => { (function fall(q) { const dt = Math.min(0.04, (q - t) / 1000 || 0.016); t = q; vy += 1500 * dt; y += vy * dt; if (k) xx += 70 * dt; r += (k ? 260 : 60) * dt; if (y > 690 && vy > 0) { y = 690; vy *= -0.42; k++; sfx('landen'); if (k > 3) return ok(); } n.style.transform = `translate(${xx - 29}px,${y - 60}px) rotate(${r}deg)`; requestAnimationFrame(fall); })(t); });
     await wait(350); tone(300, 0.08, 'square', 0.05); V.noise(0.12, 0.08, 900); n.remove(); fx('✨', xx, 640, 33, 3); hold('img/as_kokosd.webp', 40, 14000);
     lgToast(T('Eine Kokosnuss! Mmm, süsse Kokosmilch.', 'Kokos! Mmm, słodkie mleko kokosowe.'), 3000); sfx('trinken', { w: 0.9 }); nut = false;
   });

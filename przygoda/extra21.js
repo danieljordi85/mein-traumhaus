@@ -116,11 +116,11 @@ const kaQ = (s) => kav.querySelector(s), KA_M = [1, 2, 5, 10, 20];
 let KA = null;
 KA_M.forEach((m) => {
   const b = $('div', 'ka-m m' + m, kaQ('.ka-purse')); b.innerHTML = m + '<small>zł</small>';
-  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KA || KA.ph !== 1 || KA.on.length >= 7) return; KA.on.push(m); tone(1200 + m * 20, 0.08, 'triangle', 0.09); kaTray(); });
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!KA || KA.ph !== 1 || KA.on.length >= 7) return; KA.on.push(m); sfx('muenze'); kaTray(); });
 });
 function kaTray() {
   const o = kaQ('.ka-on'); o.innerHTML = '';
-  KA.on.forEach((m, i) => { const b = $('div', 'ka-m m' + m, o); b.innerHTML = m + '<small>zł</small>'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (KA.ph !== 1) return; KA.on.splice(i, 1); tone(500, 0.08, 'triangle', 0.08); kaTray(); }); });
+  KA.on.forEach((m, i) => { const b = $('div', 'ka-m m' + m, o); b.innerHTML = m + '<small>zł</small>'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (KA.ph !== 1) return; KA.on.splice(i, 1); sfx('muenze', { v: 0.7 }); kaTray(); }); });
   kaQ('.ka-sum').textContent = KA.miss >= 2 ? '= ' + KA.on.reduce((a, b) => a + b, 0) + ' zł' : '';
 }
 kaQ('.ka-ok').addEventListener('pointerdown', (e) => {

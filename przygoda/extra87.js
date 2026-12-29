@@ -11,10 +11,10 @@
   U.seat(F, 735, 475, 150, 102, 810, 592, 0.84); U.seat(F, P1 + 896, 446, 134, 118, P1 + 963, 562, 0.82); U.seat(F, P2 + 70, 440, 200, 140, P2 + 170, 580, 0.86);
   if (typeof mkv !== 'undefined') { U.act('uhschmink', (x) => walkTo(x, 690, () => { if (!XO && !G.busy) xOpen('makeup', mkv, x, () => {}); })); U.hot(F, P1 + 842, 180, 238, 250, 'uhschmink', P1 + 963); }
   U.viele(F, 0, [[690, 228, 125, 245, ['🌿', '💧'], blatt, -120]]);
-  U.viele(F, P1, [[60, 130, 190, 435, ['🌿', '💧', '🐞'], blatt], [640, 135, 200, 435, ['🌿', '💧', '🦋'], blatt, -130], [326, 130, 202, 166, ['🩰', '🎀', '✨'], [659, 784, 988, 1319], 130], [234, 240, 90, 128, ['🌸', '🦋'], [1175, 1397], 120], [412, 304, 142, 64, ['💜', '🌸', '✨'], () => { U.noise(0.35, 0.05, 4500); U.chime(1568, 2093); }]]);
+  U.viele(F, P1, [[60, 130, 190, 435, ['🌿', '💧', '🐞'], blatt], [640, 135, 200, 435, ['🌿', '💧', '🦋'], blatt, -130], [326, 130, 202, 166, ['🩰', '🎀', '✨'], [659, 784, 988, 1319], 130], [234, 240, 90, 128, ['🌸', '🦋'], [1175, 1397], 120], [412, 304, 142, 64, ['💜', '🌸', '✨'], () => { sfx('pinsel'); U.chime(1568, 2093); }]]);
   /* Teddy umarmen, weiche Wand als Klang-Wand */
-  U.poke(F, P2 + 855, 335, 210, 240, (x) => { [150, 118, 132].forEach((q, i) => tone(q, 0.32, 'sawtooth', 0.035, i * 0.2)); U.fxs(['💗', '🧸'], x, 320, 5); }, -130);
-  [[82, 88], [174, 88], [266, 84], [352, 86], [440, 82], [892, 84], [980, 88]].forEach(([l, w], i) => { const g = $('div', 'uh-polst', FL); g.style.cssText = `left:${P2 + l}px;top:280px;width:${w}px;height:${i < 5 ? 160 : 60}px`; U.poke(F, P2 + l, 280, w, i < 1 ? 155 : i < 4 ? 180 : 60, () => { g.classList.remove('an'); void g.offsetWidth; g.classList.add('an'); tone([262, 294, 330, 392, 440, 523, 587][i], 0.6, 'triangle', 0.09); U.noise(0.12, 0.03, 400); fx('🎵', P2 + l + w / 2, 270, F, 1); }, i > 4 ? -60 : 60); });
+  U.poke(F, P2 + 855, 335, 210, 240, (x) => { sfx('teddy'); U.fxs(['💗', '🧸'], x, 320, 5); }, -130);
+  [[82, 88], [174, 88], [266, 84], [352, 86], [440, 82], [892, 84], [980, 88]].forEach(([l, w], i) => { const g = $('div', 'uh-polst', FL); g.style.cssText = `left:${P2 + l}px;top:280px;width:${w}px;height:${i < 5 ? 160 : 60}px`; U.poke(F, P2 + l, 280, w, i < 1 ? 155 : i < 4 ? 180 : 60, () => { g.classList.remove('an'); void g.offsetWidth; g.classList.add('an'); tone([262, 294, 330, 392, 440, 523, 587][i], 0.6, 'triangle', 0.09); sfx('landen', { v: 0.4 }); fx('🎵', P2 + l + w / 2, 270, F, 1); }, i > 4 ? -60 : 60); });
   U.poke(F, P3 + 700, 220, 118, 340, (x) => { U.fxs(['🌿', '💧'], x, 240, 5); blatt(); }, -110);
 
   /* ===== Rutsche: rechts hoch, nach links hinunter ===== */
@@ -32,6 +32,6 @@
     addEventListener('uh-leave', ende); }
   /* ===== Sprossenwand: hoch, oben winken, wieder runter; Matte: Purzelbaum ===== */
   { const x = P3 + 955; U.hot(F, P3 + 825, 138, 265, 415, 'uhspr', x); U.act('uhspr', () => walkTo(x, 690, () => U.go(async () => { G.face = 1; await U.climb(x, 600, x, 432, 1500); U.pose = null; fx('👋', x, 130, F, 1); U.chime(784, 988, 1319); await wait(600); await U.climb(x, 432, x, 600, 1100); })));
-    U.hot(F, P3 + 750, 556, 340, 66, 'uhrolle', P3 + 800); U.act('uhrolle', () => walkTo(P3 + 800, 640, () => U.go(async () => { const x0 = G.x; G.face = 1; U.boing(240, 480, 0.25); await U.anim(900, (p) => { U.at(x0 + 230 * p, G.y - Math.sin(p * Math.PI) * 90, 360 * p); }); gin.style.rotate = ''; U.noise(0.2, 0.05, 300); fx('🤸', G.x, 260, F, 1); U.chime(784, 1047); await wait(350); }))); }
+    U.hot(F, P3 + 750, 556, 340, 66, 'uhrolle', P3 + 800); U.act('uhrolle', () => walkTo(P3 + 800, 640, () => U.go(async () => { const x0 = G.x; G.face = 1; U.boing(240, 480, 0.25); await U.anim(900, (p) => { U.at(x0 + 230 * p, G.y - Math.sin(p * Math.PI) * 90, 360 * p); }); gin.style.rotate = ''; sfx('landen'); fx('🤸', G.x, 260, F, 1); U.chime(784, 1047); await wait(350); }))); }
   U.css(`.uh-polst{position:absolute;z-index:2;border-radius:14px;pointer-events:none;opacity:0;background:rgba(255,255,255,.75)}.uh-polst.an{animation:uhpol .7s both}@keyframes uhpol{20%{opacity:.75}100%{opacity:0}}.uh-blink41{left:888px;top:195px;width:130px;height:320px;border-radius:60px 60px 0 0;transform:rotate(3deg)}`);
 })();

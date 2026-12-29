@@ -42,10 +42,10 @@
     CODE.forEach(([k], i) => {
       const c = $('div', 'ke-dialbox', pl); c.innerHTML = carve(k) + '<div class="ke-dial"><b>' + dial[i] + '</b></div>'; const d = c.querySelector('.ke-dial'), b = d.querySelector('b'); els.push(d);
       tap(d, () => {
-        if (done || !LV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; wig(d, 'tick'); tone(620 + dial[i] * 36, 0.05, 'square', 0.05); tone(210, 0.05, 'triangle', 0.05, 0.03);
+        if (done || !LV.live(me)) return; dial[i] = (dial[i] + 1) % 10; b.textContent = dial[i]; wig(d, 'tick'); sfx('zahlenschloss');
         const my = ++chk; LV.later(me, 850, () => {
           if (my !== chk || done || !CODE.every(([, n], j) => dial[j] === n)) return; done = true;
-          pl.classList.add('ok'); [0, 0.11, 0.22].forEach((w) => tone(880, 0.05, 'square', 0.07, w)); tone(1319, 0.35, 'sine', 0.09, 0.42);
+          pl.classList.add('ok'); sfx('schloss_auf'); tone(1047, 0.35, 'sine', 0.09, 0.6);
           GH.gate = 1; keep();
           LV.later(me, 1300, () => { closeX(); setTimeout(() => { gateSet(); creak(); }, 500); });
         });
@@ -76,7 +76,7 @@
     });
     crank.addEventListener('pointermove', (e) => {
       if (!d || e.pointerId !== d.id) return; e.stopPropagation(); const a = ang(e); let da = a - d.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; d.a = a; d.sum += da; cAng += da;
-      cim.style.transform = `rotate(${cAng}rad)`; const t = Math.floor(Math.abs(d.sum) / 0.52); if (t !== d.tick) { d.tick = t; tone(180 + (t % 6) * 14, 0.04, 'square', 0.03); }
+      cim.style.transform = `rotate(${cAng}rad)`; const t = Math.floor(Math.abs(d.sum) / 0.52); if (t !== d.tick) { d.tick = t; sfx('saite', { d: 0.3 }); }
       if (!GH.light) { const k = Math.abs(d.sum) / (4 * Math.PI); lightSet(k * 0.8); if (k >= 1) { GH.light = 1; keep(); lightSet(1); sfx('schalter'); tone(1047, 0.4, 'sine', 0.06, 0.14); } }
     });
     const up = (e) => {
@@ -113,7 +113,7 @@
     walkTo(x - 150, 690, () => {
       if (!free() || !GH.light || !el) return; G.face = 1; const i = +el.dataset.i;
       if (!pulled) { wig(el, 'no'); rattle(); return; }                              // nur antippen: der Hahn wackelt
-      wig(el, 'turn'); tone(520, 0.05, 'square', 0.05); tone(390, 0.06, 'square', 0.04, 0.08);
+      wig(el, 'turn'); sfx('saite', { d: 0.35 });
       if (i !== HOLLOW) { const dr = $('i', 'ke-drop', FLC); dr.style.cssText = `left:${x + 26}px;top:${BY - 34}px`; setTimeout(() => { sfx('tropfen'); }, 520); setTimeout(() => dr.remove(), 900); return; }
       setTimeout(() => { clack(); GH.fass = 1; keep(); fassSet(); creak(); }, 420);
     });
@@ -210,7 +210,7 @@
     if (!free() || G.f !== FB || Math.abs(G.x - x + 64) > 40) return; G.face = 1; G.busy = true; steps(true); girl.style.transition = 'opacity .4s'; const t0 = performance.now();
     (function climb() { const k = Math.min(1, (performance.now() - t0) / 520); G.x = G.tx = x - 64 + 60 * k; G.y = G.ty = 668 - 150 * k; if (k < 1) return requestAnimationFrame(climb); girl.style.opacity = 0; })();
     setTimeout(() => {
-      G.busy = false; const first = !GH.well; if (first) { GH.well = 1; keep(); tone(120, 0.5, 'sawtooth', 0.04); tone(90, 0.3, 'triangle', 0.08, 0.45); }
+      G.busy = false; const first = !GH.well; if (first) { GH.well = 1; keep(); sfx('stein'); }
       setTimeout(() => { wellSet(); tnGo(0, WX + 120, () => { back(); G.face = -1; G.y = G.ty = 690; }); }, first ? 700 : 0);
     }, 640);
   });

@@ -5,7 +5,7 @@
 // Am Morgen (oder am Kleiderschrank) zieht sie wieder ihr gewähltes Kleid an. Der Kopf bleibt frei, so passen Haarfarbe, Mützen und Schmuck weiter.
 {
   const COAT = !!(WINTER && MAN.girl_1_o9 && MAN.w8__o9), PYJ = !!(MAN.girl_1_o0 && MAN.w8__o0), FARM = !!(MAN.girl_1_of && MAN.w8__of);   /* FARM: auf dem Bauernhof (Etage 22) trägt sie von selbst Latzhose und Gummistiefel (Outfit f), im Winter den Mantel */
-  const LOOK_IN = OUT;                    /* ihr gewähltes Kleid (aus dem Schrank) */
+  let LOOK_IN = OUT;                      /* ihr gewähltes Kleid (aus dem Schrank) */
   let pyj = false, pyjT = 0;
   const isOut = () => (G.f === 0 && G.x > WW - 46) || G.f === 5 || G.f === 6 || (G.f >= 11 && G.f < 19) || G.f === 22 || G.f === 23 || G.f === 24;   /* auch in Bäckerei, Post und den anderen neuen Orten behält sie den Mantel an */
   /* Sitz- und Spielbilder (Sessel, Klavier, WC ...) auf den Look umstellen, den sie gerade trägt. Im Mantel bleibt alles, wie es war. */
@@ -71,7 +71,16 @@
     const o = pyj ? '0' : LOOK_IN; if (OUT === o) return false;
     setLook(o, !on); return OUT === o;
   };
-  window.__x20 = { setLook, isOut, pyj: pyjSet, pyjOn: () => pyj, base: LOOK_IN };
+  /* wear(look): neues Kleid aus dem Schrank, sofort und ohne Neuladen. Zuerst die neuen Bilder holen (höchstens 2,5 s), dann alles auf einmal tauschen, so blitzt nichts. */
+  const wear = async (o) => {
+    LOOK_IN = o; pyj = false; if (COAT && isOut()) return;   /* draussen im Winter bleibt der Mantel, drinnen trägt sie dann das neue Kleid */
+    const n = (b) => (o !== '1' && MAN[b + '_o' + o] ? b + '_o' + o : b), hair = (MKS.hair || 0) > 0, col = typeof CLO !== 'undefined' && CLO[o], w = n(hair ? 'wh_' : 'w8_'), L = [n('girl_1')];
+    for (let f = 0; f < 8; f++) L.push(w + f);
+    const src = []; L.forEach((b) => { src.push('img/' + b + '.webp'); if (hair) src.push('img/h/' + b + '.webp'); if (col) src.push('img/c/' + b + '.webp'); });
+    await Promise.race([Promise.all(src.map((u) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = u; }))), new Promise((ok) => setTimeout(ok, 2500))]);
+    if (LOOK_IN === o && !G.use) setLook(want(), true);      /* sitzt oder schläft sie gerade: der Takt oben zieht es ihr danach an */
+  };
+  window.__x20 = { setLook, isOut, pyj: pyjSet, pyjOn: () => pyj, wear, get base() { return LOOK_IN; } };
 }
 // Familie: im Winter warme Kleider (gleiche Bildgrössen wie im Sommer, darum nur die Bilder tauschen; auch später erzeugte)
 if (WINTER) {

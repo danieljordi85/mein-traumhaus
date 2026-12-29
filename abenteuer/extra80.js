@@ -6,6 +6,10 @@
    Ein Stock erscheint im Lift, sobald er in ON steht. Bilder: uh_* (werkzeug/bilder.py). Stand im Speicher: <pre>uh, Platz: <pre>uhpos. */
 (function () {
   const VL = window.__vl, GK = window.__gk; if (!VL || !VL.LV || !GK || floors.length < 35) { console.warn('Unterhaus: Kern fehlt'); return; }
+  /* Ausgeschaltet (Daniel 29.12.2026: erst zeigen, wenn auch die Stimmen da sind): leere Liste = Haus, Lift und Garten genau wie vorher.
+     Wieder einschalten: [1, 2, 3, 4, 5, 6, 7, 8]. Der Fortschritt dort (<pre>uh) bleibt im Speicher, nur der Platz <pre>uhpos wird vergessen: sie steht dann im Haus. */
+  const ON = /*ON*/[]/*ON*/;
+  if (!ON.length) { try { localStorage.removeItem((document.documentElement.lang === 'pl' ? 'thpa_' : 'tha_') + 'uhpos'); } catch (_) {} return; }
   const U = window.__uh = {}, PL = U.PL = document.documentElement.lang === 'pl', PRE = U.PRE = PL ? 'thpa_' : 'tha_';
   const L = U.L = (de, pl) => (PL ? pl : de);
   Object.assign(MAN, /*MAN*/{"uh_sp_auto_lila": {"box": [0, 0, 640, 366], "h": 366, "w": 640}, "uh_sp_auto_rosa": {"box": [0, 0, 640, 312], "h": 312, "w": 640}, "uh_sp_bagger": {"box": [0, 0, 640, 573], "h": 573, "w": 640}, "uh_sp_bonbon": {"box": [0, 0, 640, 292], "h": 292, "w": 640}, "uh_sp_flamingo": {"box": [0, 0, 640, 396], "h": 396, "w": 640}, "uh_sp_gabel": {"box": [0, 0, 140, 640], "h": 640, "w": 140}, "uh_sp_glas": {"box": [0, 0, 500, 640], "h": 640, "w": 500}, "uh_sp_gummibaer": {"box": [0, 0, 408, 640], "h": 640, "w": 408}, "uh_sp_kartoffel": {"box": [0, 0, 640, 525], "h": 525, "w": 640}, "uh_sp_kipper": {"box": [0, 0, 640, 396], "h": 396, "w": 640}, "uh_sp_kochloeffel": {"box": [0, 0, 158, 640], "h": 640, "w": 158}, "uh_sp_koi1": {"box": [0, 0, 640, 279], "h": 279, "w": 640}, "uh_sp_korn": {"box": [0, 0, 520, 640], "h": 640, "w": 520}, "uh_sp_krug_blau": {"box": [0, 0, 640, 637], "h": 637, "w": 640}, "uh_sp_krug_gelb": {"box": [0, 0, 640, 609], "h": 609, "w": 640}, "uh_sp_krug_rot": {"box": [0, 0, 640, 580], "h": 580, "w": 640}, "uh_sp_lifthaus": {"box": [0, 0, 640, 613], "h": 613, "w": 640}, "uh_sp_lifthaus_w": {"box": [0, 0, 640, 638], "h": 638, "w": 640}, "uh_sp_loeffel": {"box": [0, 0, 215, 640], "h": 640, "w": 215}, "uh_sp_lok": {"box": [0, 0, 640, 403], "h": 403, "w": 640}, "uh_sp_messer": {"box": [0, 0, 119, 640], "h": 640, "w": 119}, "uh_sp_nest": {"box": [0, 0, 412, 640], "h": 640, "w": 412}, "uh_sp_olive": {"box": [0, 0, 635, 640], "h": 640, "w": 635}, "uh_sp_paprika": {"box": [0, 0, 640, 624], "h": 624, "w": 640}, "uh_sp_pilz": {"box": [0, 0, 640, 587], "h": 587, "w": 640}, "uh_sp_popcorn": {"box": [0, 0, 640, 620], "h": 620, "w": 640}, "uh_sp_ruebli": {"box": [0, 0, 606, 640], "h": 640, "w": 606}, "uh_sp_salami": {"box": [0, 0, 625, 640], "h": 640, "w": 625}, "uh_sp_seilsitz": {"box": [0, 0, 232, 640], "h": 640, "w": 232}, "uh_sp_serviette": {"box": [0, 0, 640, 340], "h": 340, "w": 640}, "uh_sp_teller": {"box": [0, 0, 636, 640], "h": 640, "w": 636}, "uh_sp_tomate": {"box": [0, 0, 640, 626], "h": 626, "w": 640}, "uh_sp_tuete": {"box": [0, 0, 413, 640], "h": 640, "w": 413}, "uh_sp_wagen": {"box": [0, 0, 640, 269], "h": 269, "w": 640}, "uh_sp_zwiebel": {"box": [0, 0, 490, 640], "h": 640, "w": 490}}/*MAN*/);
@@ -19,7 +23,7 @@
     { n: 7, ic: '🤸', nm: L('Ankleide und Turnen', 'Garderoba i gimnastyka') },
     { n: 8, ic: '🏞️', nm: L('Garten-Höhle', 'Ogród w jaskini') },
   ];
-  const ON = U.ON = /*ON*/[1, 2, 3, 4, 5, 6, 7, 8]/*ON*/;
+  U.ON = ON;
   ALLF.forEach((a) => { a.f = 34 + a.n; a.lv = -1 - a.n; a.b = String(a.lv); a.name = `${a.ic} ${a.lv} · ${a.nm}`; a.lay = [0, 1, 2, 3].map((k) => `uh_s${a.n}_${k}`).concat('uh_lift_zu'); });
   const UF = U.UF = ALLF.filter((a) => ON.includes(a.n));
   U.is = (f) => UF.some((a) => a.f === f);

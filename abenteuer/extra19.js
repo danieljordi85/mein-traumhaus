@@ -106,24 +106,23 @@ function fnOpen(i) {
 
 // Pausenspiele mit den Freunden: Rätsel lesen, Reime finden, Mengen vergleichen
 const FQ_R = [['Ich bin gelb und krumm. Affen mögen mich.', ['🍌', '🍎', '🥕'], 0], ['Ich habe vier Beine und belle.', ['🐱', '🐶', '🐟'], 1], ['Ich scheine am Tag und bin sehr heiss.', ['🌙', '⭐', '☀️'], 2], ['Ich habe Blätter und einen Stamm.', ['🌳', '🚗', '🏠'], 0], ['Ich bin rund und du kannst mich werfen.', ['📖', '⚽', '🪑'], 1], ['Ich lebe im Wasser und kann schwimmen.', ['🐦', '🐴', '🐟'], 2], ['Du schläfst in mir.', ['🛏️', '🚌', '🎩'], 0], ['Ich bin kalt und falle im Winter vom Himmel.', ['🌧️', '❄️', '🍂'], 1], ['Ich habe Seiten und du kannst mich lesen.', ['👟', '🥛', '📖'], 2], ['Ich bin rot und wachse am Baum.', ['🍎', '🧀', '🥚'], 0], ['Ich mache Muh und gebe Milch.', ['🐷', '🐮', '🐸'], 1], ['Ich habe Räder und fahre auf der Strasse.', ['🐝', '🌸', '🚗'], 2]];
-const FQ_Y = [['Haus', ['Maus', 'Hund', 'Baum'], 0], ['Hose', ['Schuh', 'Rose', 'Hemd'], 1], ['Tisch', ['Stuhl', 'Bett', 'Fisch'], 2], ['Hand', ['Sand', 'Fuss', 'Arm'], 0], ['Kuchen', ['Brot', 'suchen', 'essen'], 1], ['Wand', ['Tür', 'Dach', 'Band'], 2], ['Sonne', ['Tonne', 'Mond', 'Stern'], 0], ['Katze', ['Hund', 'Tatze', 'Maus'], 1], ['Buch', ['Heft', 'Stift', 'Tuch'], 2], ['Bein', ['Stein', 'Arm', 'Kopf'], 0], ['Zahl', ['Wort', 'Wal', 'Bild'], 1], ['Nase', ['Mund', 'Ohr', 'Hase'], 2]];
+const FQ_Y = [['Haus', ['Maus', 'Hase', 'Haut'], 0], ['Hose', ['Hase', 'Rose', 'Hut'], 1], ['Tisch', ['Tasche', 'Stuhl', 'Fisch'], 2], ['Hand', ['Sand', 'Hund', 'Hemd'], 0], ['Kuchen', ['Küche', 'suchen', 'Knochen'], 1], ['Wand', ['Wind', 'Wald', 'Band'], 2], ['Sonne', ['Tonne', 'Sohn', 'Sommer'], 0], ['Katze', ['Kasse', 'Tatze', 'Karte'], 1], ['Buch', ['Bach', 'Busch', 'Tuch'], 2], ['Bein', ['Stein', 'Biene', 'Bett'], 0], ['Zahl', ['Zahn', 'Wal', 'Zelt'], 1], ['Nase', ['Nuss', 'Nest', 'Hase'], 2]];   // die falschen Wörter sehen ähnlich aus: genau lesen
 function fqMake(i) {
-  if (i === 0) { const r = FQ_R[rnd(FQ_R.length)]; return { head: 'Ich habe ein Rätsel für dich. Lies genau!', q: r[0] + ' Was bin ich?', o: r[1], ok: r[2], oc: 'pic' }; }
+  if (i === 0) { const R = RW.riddle(); if (R) return { head: 'Ich habe ein Rätsel für dich. Lies genau!', q: R.q + ' Was bin ich?', qc: 'satz', o: R.opts, ok: R.ok, oc: 'pic' }; const r = FQ_R[rnd(FQ_R.length)]; return { head: 'Ich habe ein Rätsel für dich. Lies genau!', q: r[0] + ' Was bin ich?', o: r[1], ok: r[2], oc: 'pic' }; }
   if (i === 1) { const r = FQ_Y[rnd(FQ_Y.length)]; return { head: 'Wir reimen! Welches Wort klingt fast gleich?', q: 'Was reimt sich auf ' + r[0] + '?', o: r[1], ok: r[2], oc: 'word' }; }
-  let a, b, r, op; if (Math.random() < 0.5) { a = 3 + rnd(13); b = 2 + rnd(19 - a); r = a + b; op = '+'; } else { a = 8 + rnd(13); b = 2 + rnd(a - 3); r = a - b; op = '−'; }   // Zahlenraum bis 20, Zahl selber eintippen
-  return { head: 'Ich wette, das schaffst du nicht! Rechne im Kopf.', q: a + ' ' + op + ' ' + b + ' = ?', num: r };
+  const t = RW.task({ text: true }); return { head: 'Ich wette, das schaffst du nicht! Rechne im Kopf.', q: t.q, qc: t.qc, num: t.num, help: t.help };   // Stufe wächst mit (rechnen.js)
 }
-const fqv = xView('fqv', '<img class="fr-big"><div class="fq-box"><small class="fq-name"></small><div class="fq-head"></div><div class="fq-q"></div></div><div class="fq-opts"></div>');
+const fqv = xView('fqv', '<img class="fr-big"><div class="fq-box"><small class="fq-name"></small><div class="fq-head"></div><div class="fq-q"></div><div class="fq-help"></div></div><div class="fq-opts"></div>');
 let fqLock = false;
 function fqOpen(i) {
   const f = TFR[i];
   const fqStart = () => {
     const t = fqMake(i); fqLock = false; fqv.querySelector('.fr-big').src = 'img/' + (WINTER ? f.img + '_w' : f.img) + '.webp';
-    fqv.querySelector('.fq-name').textContent = frName(i); fqv.querySelector('.fq-head').textContent = t.head; fqv.querySelector('.fq-q').textContent = t.q;
+    fqv.querySelector('.fq-name').textContent = frName(i); fqv.querySelector('.fq-head').textContent = t.head; { const q = fqv.querySelector('.fq-q'); q.className = 'fq-q ' + (t.qc || ''); q.textContent = t.q; fqv.querySelector('.fq-help').textContent = ''; }
     const c = fqv.querySelector('.fq-opts'); c.innerHTML = '';
     const fqRight = (b) => { fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Richtig!'; doneCalm(fqv);
       setTimeout(() => { if (XO !== 'fquiz') return; closeX(); setTimeout(() => { frSay(i, 5, ['Das war toll! Noch ein Rätsel?', 'Du reimst wie ein Profi!', 'Na gut, du hast gewonnen!'][i]); fx('⭐', f.yx, WALL - 250, 5, 3); }, 450); }, 1700); };
-    if (t.num !== undefined) { numPad(c, t.num, (b) => { if (!fqLock) fqRight(b); }, () => { tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
+    if (t.num !== undefined) { RW.pad(c, t, (b) => { if (!fqLock) fqRight(b); }, () => { tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Fast! Rechne nochmal.'; }, fqv.querySelector('.fq-help')); return; }
     pickOk(c, { opts: t.o, ok: t.ok, cls: 'fq-o', oc: t.oc, mean: null, speak: false, busy: () => fqLock || XO !== 'fquiz', right: (b) => fqRight(b),
       wrong: () => { fqv.querySelector('.fq-head').textContent = 'Fast! Probier es nochmal.'; } });   /* falsch: gleiche Frage, nochmal probieren */
   };
@@ -157,12 +156,7 @@ HP_POS.forEach(([c, r], k) => {
 });
 function hpProg() { let s = ''; for (let i = 0; i < 5; i++) s += `<i class="${i < HP.n ? 'on' : ''}"></i>`; hpv.querySelector('.hp-prog').innerHTML = s; }
 function hpNext() {
-  let n; do { n = 1 + rnd(10); } while (n === HP.want); HP.want = n; HP.lock = false; const k = rnd(4); let t;
-  if (k === 0) t = 'Hüpfe auf die ' + n + '.';
-  else if (k === 1) t = 'Hüpfe auf ' + HP_W[n] + '.';
-  else if (k === 2 && n > 1 && Math.random() < 0.5) { const a = 1 + rnd(n - 1); t = 'Hüpfe auf ' + a + ' + ' + (n - a) + '.'; }
-  else if (k === 2) { const b = 1 + rnd(20 - n); t = 'Hüpfe auf ' + (n + b) + ' − ' + b + '.'; }   // Zahlenraum bis 20
-  else t = n > 1 ? 'Hüpfe auf die Zahl nach ' + (n - 1) + '.' : 'Hüpfe auf die Zahl vor 2.';
+  let n; do { n = 1 + rnd(10); } while (n === HP.want); HP.want = n; HP.lock = false; const t = 'Hüpfe auf ' + RW.expr(n, { long: true }) + '.';   // jedes Feld muss ausgerechnet werden (rechnen.js)
   HP.t = t; hpB.querySelectorAll('.hp-f.was').forEach((x) => x.classList.remove('was', 'nope')); hpv.querySelector('.hp-title').textContent = t;
 }
 ACT.hop = (x) => walkTo(x - 150, 706, () => { G.face = 1; xOpen('hop', hpv, x, () => { HP = { n: 0, want: 0, lock: false }; hpShoe.style.left = '-70px'; hpShoe.style.top = '92px'; hpProg(); hpNext(); }); });
@@ -205,11 +199,11 @@ function lsBell(i) {
 }
 function lsNext() {
   const c = LS; c.lock = false;
-  if (c.k === 'mus') { const len = [2, 2, 3, 3, 4][c.n]; c.seq = []; for (let i = 0; i < len; i++) c.seq.push(rnd(4)); lsPlay(); return; }
-  const g = GAMES[c.k], t = c.t = g.make(); lsQ('.ls-head').textContent = g.hint; const q = lsQ('.ls-q'); q.className = 'ls-q ' + t.qc; q.textContent = t.q;
-  lsQ('.ls-dots').textContent = t.dots ? '●'.repeat(t.dots[0]) + '   ' + '●'.repeat(t.dots[1]) : '';
+  if (c.k === 'mus') { const len = [3, 4, 4, 5, 5][c.n]; c.seq = []; for (let i = 0; i < len; i++) c.seq.push(rnd(4)); lsPlay(); return; }
+  const g = GAMES[c.k], t = c.t = g.make(); lsQ('.ls-head').textContent = t.hint || g.hint; const q = lsQ('.ls-q'); q.className = 'ls-q ' + t.qc; q.textContent = t.q;
+  lsQ('.ls-dots').textContent = '';
   const o = lsQ('.ls-opts'); o.innerHTML = '';
-  if (t.num !== undefined) { numPad(o, t.num, () => { if (LS !== c || c.lock) return; c.lock = true; lsQ('.ls-head').textContent = 'Richtig!'; lsRight(); }, () => { tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Fast! Rechne nochmal.'; }); return; }
+  if (t.num !== undefined) { RW.pad(o, t, () => { if (LS !== c || c.lock) return; c.lock = true; lsQ('.ls-head').textContent = 'Richtig!'; lsRight(); }, () => { tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Fast! Rechne nochmal.'; }, lsQ('.ls-dots')); return; }
   pickOk(o, { opts: t.opts, ok: t.ok, cls: 'ls-o', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => LS !== c || c.lock || c.t !== t,
     right: (b) => { c.lock = true; b.classList.add('yes'); if (t.say) say(t.say); lsRight(); },
     wrong: () => { lsQ('.ls-head').textContent = 'Fast! Probier es nochmal.'; } });   /* falsch: gleiche Aufgabe, nochmal probieren */

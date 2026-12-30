@@ -11,10 +11,9 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
   const speak = (t) => { if (typeof voPlay === 'function') voPlay(t); };
 
   // ===================== 10. Hofladen: abwiegen und Rückgeld (Arbeit, 2 Sterne) =====================
-  const PR = { apple: ['fm_cr_apple', 'Äpfel', 2, 4], potato: ['fm_cr_potato', 'Kartoffeln', 1, 5], carrot: ['fm_cr_carrot', 'Rüebli', 1, 5] };   /* Bild, Wort, Franken pro Kilo, höchstens so viele Kilo */
-  Object.assign(T, { sd1: 'Wiege ab: tippe auf die richtige Kiste.', sd_no: 'Das stimmt noch nicht.', sd_q: 'Hier sind 10 Franken. Wie viel Geld gibst du zurück?', sd_bye: 'Danke! Auf Wiedersehen.', sd_end: 'Alle Kunden sind bedient.' });
+  const PR = { apple: ['fm_cr_apple', 'Äpfel', 4, 4], potato: ['fm_cr_potato', 'Kartoffeln', 3, 5], carrot: ['fm_cr_carrot', 'Rüebli', 2, 5] };   /* Bild, Wort, Franken pro Kilo, höchstens so viele Kilo */
+  Object.assign(T, { sd1: 'Wiege ab: tippe auf die richtige Kiste.', sd_no: 'Das stimmt noch nicht.', sd_sum: 'Wie viel kostet das zusammen?', sd_q20: 'Hier sind 20 Franken. Wie viel Geld gibst du zurück?', sd_q50: 'Hier sind 50 Franken. Wie viel Geld gibst du zurück?', sd_bye: 'Danke! Auf Wiedersehen.', sd_end: 'Alle Kunden sind bedient.' });
   Object.keys(PR).forEach((p) => { for (let n = 1; n <= PR[p][3]; n++) T['sdo_' + p + n] = 'Ich hätte gern ' + n + ' Kilo ' + PR[p][1] + '.'; });
-  for (let n = 1; n <= 8; n++) T['sdp' + n] = 'Das kostet ' + n + ' Franken.';
   K.SD = { crate: [[100, 642, 150], [260, 642, 150], [420, 642, 150]], scale: [884, 642, 220], disp: [809, 543, 150, 52], bag: [884, 448, 100], cust: [640, 742] };
   (function () {
     const V = K.view('stand', K.WB('fm_c_laden'), 250); let me = 0, left = 0, cust = null, want = null, on = { p: null, kg: 0 }, scale, disp, bag, tag = null, ph = 0, price = null, dots = null, who = [];
@@ -33,7 +32,7 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
     function next() {
       price.innerHTML = ''; dots.innerHTML = ''; V.padOff(); on = { p: null, kg: 0 }; show();
       if (!left) { dn().stand = 1; tnSave(); K.pay('stand', 2, V); K.sync(); V.say(T.sd_end); V.later(me, 3600, closeX); return; }
-      left--; const n = who[left % who.length], m = MAN[n], H = /child/.test(n) ? 400 : 560, w = H * m.w / m.h, p = shuf(Object.keys(PR))[0], kg = R(1, PR[p][3]);
+      left--; const n = who[left % who.length], m = MAN[n], H = /child/.test(n) ? 400 : 560, w = H * m.w / m.h, p = shuf(Object.keys(PR))[0], kg = R(2, PR[p][3]);
       want = { p, kg, cost: kg * PR[p][2], t: T['sdo_' + p + kg] };
       if (cust) cust.remove(); cust = K.img(V.st, n, K.SD.cust[0] + 300, K.SD.cust[1], w, 'tap'); cust.style.opacity = 0; cust.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (ph === 1 && V.live(me)) { pop(cust); V.say(want.t, 'cust'); speak(want.t); } });
       V.later(me, 60, () => { cust.style.opacity = 1; K.move(cust, K.SD.cust[0], K.SD.cust[1]); });
@@ -42,11 +41,15 @@ if (window.__fk && MAN.fm_c_laden && MAN.fm_scale) (function () {
     function check() {
       if (ph !== 1 || !V.live(me)) return;
       if (on.p !== want.p || on.kg !== want.kg) { K.shake(scale); V.setOk(null); V.say(T.sd_no, 'cust'); V.later(me, 2400, () => { if (ph === 1) { V.say(want.t, 'cust'); speak(want.t); show(); } }); return; }
-      ph = 2; V.setOk(null); good(); price.innerHTML = '<span>' + want.kg + ' kg ' + PR[want.p][1] + ': ' + want.cost + ' Fr.</span>'; V.say(T['sdp' + want.cost]);
-      V.later(me, 3000, () => {
-        ph = 3; price.innerHTML += '<span>💵 10 Fr.</span>'; V.say(T.sd_q, 'cust');
-        V.pad(10 - want.cost, () => { if (!V.live(me)) return; good(); V.padOff(); dots.innerHTML = ''; ph = 4; V.say(T.sd_bye, 'cust'); V.later(me, 2600, () => { cust.style.opacity = 0; K.move(cust, K.SD.cust[0] - 300, K.SD.cust[1]); V.later(me, 700, next); }); },
-          () => { if (!V.live(me)) return; dots.innerHTML = ''; for (let k = 0; k < 10; k++) { const d = $('i', k < want.cost ? 'x' : '', dots); d.style.animationDelay = k * 0.12 + 's'; } });   /* Hilfe: zehn Franken als Punkte, der Preis ist grau: die gelben zählt sie selbst */
+      ph = 2; V.setOk(null); good(); const pk = PR[want.p][2], nt = RW.lv() < 4 ? 20 : 50, w = want;   /* zuerst Kilo mal Preis, dann das Rückgeld */
+      price.innerHTML = '<span>1 kg ' + PR[w.p][1] + ': ' + pk + ' Fr.</span><span class="q">' + w.kg + ' kg: ? Fr.</span>'; V.say(T.sd_sum);
+      const pad = (t, ok) => { V.opts.style.display = 'flex'; RW.pad(V.opts, t, ok); };
+      pad({ num: w.cost, help: [w.kg + ' · ' + pk, Array(w.kg).fill(pk).join(' + ')] }, () => {
+        if (!V.live(me)) return; good(); V.padOff(); price.innerHTML = '<span>' + w.kg + ' kg ' + PR[w.p][1] + ': ' + w.cost + ' Fr.</span>';
+        V.later(me, 1500, () => {
+          ph = 3; price.innerHTML += '<span>💵 ' + nt + ' Fr.</span>'; V.say(T['sd_q' + nt], 'cust');
+          pad({ num: nt - w.cost, help: [w.cost + ' + ? = ' + nt] }, () => { if (!V.live(me)) return; good(); V.padOff(); ph = 4; V.say(T.sd_bye, 'cust'); V.later(me, 2600, () => { cust.style.opacity = 0; K.move(cust, K.SD.cust[0] - 300, K.SD.cust[1]); V.later(me, 700, next); }); });
+        });
       });
     }
     K.standStation = { V, start };

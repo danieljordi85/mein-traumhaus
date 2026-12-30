@@ -17,7 +17,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
     hello: 'Jak dobrze, że jesteś! Przyniesiesz jajka z kurnika?', thanks: 'Dziękuję! Upieczemy z nich ciasto.', tomorrow: 'Jutro kury znowu zniosą jajka.',
     hen: 'Kura znosi jajko prawie każdego dnia.', cow: 'Nasza krowa daje mleko, bo urodziła cielaka.',
     home: 'Chcesz wrócić do domu?', first: 'Najpierw zaniosę babci jajka.', have: 'Jajka już mam.',
-    collect: 'Zbierz wszystkie jajka.', under: 'Zajrzyj też pod kury.', count: 'Ile jajek zebrałaś?', miss: 'Ilu jajek brakuje, żeby pudełko było pełne?', full: 'Pudełko jest pełne!', bring: 'Zanieś jajka babci.',
+    collect: 'Zbierz wszystkie jajka.', under: 'Zajrzyj też pod kury.', count: 'Ile jajek zebrałaś?', miss: 'Ilu jajek brakuje, żeby pudełko było pełne?', full: 'Pudełko jest pełne!', more2: 'Babcia ma już dwa pełne pudełka po 10 jajek. Ile jajek jest razem z twoimi?', more3: 'Babcia ma już trzy pełne pudełka po 10 jajek. Ile jajek jest razem z twoimi?', more4: 'Babcia ma już cztery pełne pudełka po 10 jajek. Ile jajek jest razem z twoimi?', bring: 'Zanieś jajka babci.',
   };
   // ----- Zustand: jeden Spieltag liegen neue Eier in den Nestern. st: 0 = Eier holen, 1 = Schachtel in der Hand, 2 = bei Oma abgegeben
   const today = () => 'g' + ((TN.day && TN.day.n) || 1);
@@ -170,17 +170,21 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
     V.phase = 1; sayV(T.count); opts.style.display = 'flex';
     numPad(opts, V.N, () => {
       if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16);
-      if (V.N === 10) { sayV(T.full); setTimeout(() => { if (live(me)) finish(me); }, 2200); } else setTimeout(() => { if (live(me)) ask2(me); }, 900);
+      if (V.N === 10) { sayV(T.full); setTimeout(() => { if (live(me)) ask3(me); }, 2200); } else setTimeout(() => { if (live(me)) ask2(me); }, 900);
     }, () => { if (!live(me)) return; V.box.querySelectorAll('.fm-ce').forEach((e, k) => { e.classList.remove('cnt'); void e.offsetWidth; e.style.animationDelay = k * 0.34 + 's'; e.classList.add('cnt'); }); });   /* Hilfe: die Eier hüpfen der Reihe nach, zum Mitzählen (keine Zahl) */
   }
   function ask2(me) {
     V.phase = 2; sayV(T.miss); opts.style.display = 'flex';
     numPad(opts, 10 - V.N, () => {
-      if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16); setTimeout(() => { if (live(me)) finish(me); }, 900);
+      if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16); setTimeout(() => { if (live(me)) ask3(me); }, 900);
     }, () => {                                                       /* Hilfe: die leeren Mulden leuchten der Reihe nach auf */
       if (!live(me)) return; V.box.querySelectorAll('.fm-hole').forEach((e) => e.remove());
       for (let k = V.N; k < 10; k++) { const e = $('i', 'fm-hole', V.box), p = SLOT(k), d = BW * 0.13; e.style.cssText = `left:${p[0] * BW - d / 2}px;top:${p[1] * BW * CH - d / 2}px;width:${d}px;height:${d}px;animation-delay:${(k - V.N) * 0.34}s`; }
     });
+  }
+  function ask3(me) {                                                 /* zum Schluss rechnen: volle Schachteln und die eigenen Eier */
+    const k = 2 + Math.floor(Math.random() * 3); V.phase = 2; sayV(T['more' + k]); opts.style.display = 'flex';
+    RW.pad(opts, { num: k * 10 + V.N, help: [`${k} · 10 + ${V.N}`, `${k * 10} + ${V.N}`] }, () => { if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16); setTimeout(() => { if (live(me)) finish(me); }, 900); });
   }
   function finish(me) {
     V.phase = 3; opts.style.display = 'none'; opts.innerHTML = ''; FM.st = 1; tnSave(); sync(); sayV(T.bring);

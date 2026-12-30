@@ -151,32 +151,17 @@ window.__x2 = { mks: () => MKS, dr: () => DR, aq: () => AQ };
 
 // ===== Rätsel-Schatz im Baumhaus: logisches Denken =====
 const lgv = xView('lgv', '<div class="lg-msg"></div><div class="lg-row"></div><div class="lg-prog"></div><div class="lg-opts"></div>'); let LG = null;
-const LG_SH = ['🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '💗', '🌸'], LG_CAT = [['🐶', '🐱', '🐰', '🐴', '🐮', '🐷'], ['🍎', '🍌', '🍓', '🍇', '🍐', '🍒'], ['🚗', '🚌', '🚂', '🚲', '✈️', '⛵'], ['👕', '👖', '👗', '🧦', '🧢', '👟']];
-const lgPick = (a, n) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).slice(0, n).map((x) => x[1]);
-function lgMake() {
-  const t = Math.floor(Math.random() * 3);
-  if (t === 0) { // Muster fortsetzen
-    const [a, b, c] = lgPick(LG_SH, 3), pat = [[a, b], [a, a, b], [a, b, c], [a, b, b]][Math.floor(Math.random() * 4)], seq = []; for (let i = 0; i < 7; i++) seq.push(pat[i % pat.length]);
-    const ok = seq.pop(); return { msg: 'Was kommt als Nächstes?', row: seq.concat('❓'), opts: lgPick([a, b, c], 3), ok };
-  }
-  if (t === 1) { // Zahlenreihe
-    const step = [1, 2, 2, 5, -1][Math.floor(Math.random() * 5)], st = step < 0 ? 6 + Math.floor(Math.random() * 4) : step === 5 ? 5 : 1 + Math.floor(Math.random() * 3), seq = []; for (let i = 0; i < 5; i++) seq.push(st + i * step);
-    const ok = seq.pop(), s = new Set([ok]); while (s.size < 3) { const c = ok + Math.floor(Math.random() * 5) - 2; if (c >= 0) s.add(c); }
-    return { msg: 'Welche Zahl fehlt? Tippe sie ein.', row: seq.map(String).concat('❓'), opts: lgPick([...s], 3).map(String), ok: String(ok), num: true };
-  }
-  const [c1, c2] = lgPick(LG_CAT, 2), odd = lgPick(c2, 1)[0], row = lgPick(lgPick(c1, 3).concat(odd), 4); // Was passt nicht?
-  return { msg: 'Was passt nicht dazu? Tippe es an!', row: [], opts: row, ok: odd };
-}
+const lgMake = () => RW.logic();   // Muster, Zahlenreihen, Zahlenmauern, fehlende Zahlen, was passt nicht (rechnen.js)
 function lgNext() {
   const t = LG.t = lgMake(); LG.lock = false; lgv.querySelector('.lg-msg').textContent = t.msg;
-  lgv.querySelector('.lg-row').innerHTML = t.row.map((r) => `<span class="${t.num ? 'num' : ''}">${r}</span>`).join('');
+  const lr = lgv.querySelector('.lg-row'); lr.classList.toggle('lang', t.row.length > 6); lr.innerHTML = t.html || t.row.map((r) => `<span class="${t.num ? (/^[+−=]$/.test(r) ? 'op' : 'num') : ''}">${r}</span>`).join('');
   let pr = ''; for (let i = 0; i < 5; i++) pr += `<i class="${i < LG.n ? 'on' : ''}"></i>`; lgv.querySelector('.lg-prog').innerHTML = pr;
   const o = lgv.querySelector('.lg-opts'); o.innerHTML = '';
   const lgRight = () => { LG.lock = true; tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); LG.n++; const me = LG;
     if (LG.n < 5) { setTimeout(() => { if (LG === me) lgNext(); }, 900); return; }
     setTimeout(() => { if (LG !== me) return; lgv.querySelector('.lg-msg').textContent = 'Alle Rätsel sind gelöst.'; doneCalm(lgv); setTimeout(() => { if (LG === me) { me.n = 0; lgNext(); } }, 2600); }, 600); };
-  if (t.num) { numPad(o, +t.ok, () => { if (LG && !LG.lock) lgRight(); }, () => tone(220, 0.2, 'triangle', 0.08)); return; }   // Zahlenreihe: die Zahl selber eintippen
-  t.opts.forEach((v) => { const b = $('div', 'ln-opt ' + (t.num ? 'num' : 'pic'), o); b.textContent = v; if (t.opts.length > 3) b.style.width = '200px'; b.addEventListener('pointerdown', (e) => {
+  if (t.num) { RW.pad(o, { num: +t.ok }, () => { if (LG && !LG.lock) lgRight(); }, () => tone(220, 0.2, 'triangle', 0.08)); return; }   // Zahlenreihe: die Zahl selber eintippen
+  t.opts.forEach((v) => { const b = $('div', 'ln-opt ' + (/^\d/.test(v) ? 'num' : 'pic'), o); b.textContent = v; if (t.opts.length > 3) b.style.width = t.opts.length > 4 ? '172px' : '200px'; b.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); if (!LG || LG.lock) return;
     if (v !== t.ok) { b.classList.add('no'); nope(b); return; }
     LG.lock = true; b.classList.add('yes'); tone(784, 0.15, 'sine', 0.12); tone(1047, 0.25, 'sine', 0.12, 0.12); LG.n++; const me = LG;

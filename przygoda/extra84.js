@@ -38,7 +38,7 @@
       const me = V.begin(), st = V.st; const N = 8; let soll = [], wahl = 0, ist = [], lock = false, n = 0, fehl = false; const fl = $('div', 'uh-pz', st), zet = $('div', 'uh-rez uh-zet', st), glut = $('div', 'uh-glut', st), wn = [];
       BEL.forEach((b, i) => { const d = $('div', 'uh-bel', st); d.style.left = '872px'; d.style.top = 96 + i * 140 + 'px'; d.innerHTML = `<img src="img/${b}.webp" alt=""><small>${NAME[i]}</small>`; U.tap(d, () => { wahl = i; wn.forEach((e, j) => e.classList.toggle('sel', j === i)); tone(700 + i * 70, 0.07, 'sine', 0.05); }); wn.push(d); });
       const neu = () => { lock = false; glut.classList.remove('on'); fl.classList.remove('fertig'); const br = Math.random() < 0.5, a = U.pick(br ? A8 : A3), t = U.shuffle([0, 1, 2, 3]); fehl = false; soll = a.map((k, i) => [t[i], k, br ? BR[k + '/' + N] : U.expr(k)]); ist = Array(N).fill(-1);
-        zet.innerHTML = soll.map(([b, , z]) => `<p><b>${z}</b><img class="da" src="img/${BEL[b]}.webp" alt=""></p>`).join(''); fl.innerHTML = '';
+        zet.classList.toggle('drei', soll.length > 2); zet.innerHTML = soll.map(([b, , z]) => `<p><b>${z}</b><img class="da" src="img/${BEL[b]}.webp" alt=""></p>`).join(''); fl.innerHTML = '';
         for (let i = 0; i < N / 2; i++) { const l = $('div', 'uh-cut', fl); l.style.transform = `rotate(${i * 360 / N}deg)`; } wahl = soll[0][0]; wn.forEach((e, j) => e.classList.toggle('sel', j === wahl)); V.tell(T.leg); };
       const leg = (i, b) => { fl.querySelectorAll(`[data-s="${i}"]`).forEach((e) => e.remove()); ist[i] = b; if (b < 0) return; const w = 2 * Math.PI / N, m = [[0.42, 0], [0.7, -0.2], [0.7, 0.2], [0.9, 0]];
         m.forEach(([r, t], j) => { const a = (i + 0.5 + t) * w, e = $('img', '', fl), g = GR[b] * 0.86; e.src = `img/${BEL[b]}.webp`; e.alt = ''; e.dataset.s = i; e.style.cssText = `width:${g}px;left:${R + Math.cos(a) * r * R * 0.94 - g / 2}px;top:${R + Math.sin(a) * r * R * 0.94 - g / 2}px;--r:${(j * 77 + i * 31) % 360}deg;animation-delay:${j * 40}ms`; }); };
@@ -87,7 +87,7 @@
 .uh-pz img{position:absolute;transform:rotate(var(--r));animation:uhdrop .28s both;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(80,30,0,.35))}@keyframes uhdrop{from{transform:translateY(-60px) rotate(var(--r)) scale(1.3);opacity:0}}
 .uh-cut{position:absolute;left:-14px;right:-14px;top:253px;height:6px;border-radius:3px;background:linear-gradient(rgba(120,50,10,.55),rgba(255,240,200,.75));pointer-events:none}
 .uh-bel{position:absolute;width:122px;height:130px;border-radius:26px;background:#fffaf0;border:5px solid #ecd9b4;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:6;box-shadow:0 7px 14px rgba(80,40,0,.25)}.uh-bel img{height:70px;max-width:96px;object-fit:contain;pointer-events:none}.uh-bel small{font-size:20px;font-weight:700;color:#7a1f3d}.uh-bel.sel{border-color:#ff8a3c;background:#fff0d8;transform:scale(1.05)}
-.uh-zet{top:648px;padding:6px 20px}.uh-zet b{font-size:46px}.uh-zet img{height:50px}
+.uh-zet{top:648px;padding:6px 20px}.uh-zet b{font-size:46px}.uh-zet img{height:50px}.uh-zet.drei{gap:16px;padding:9px 16px;left:45%}.uh-zet.drei b{font-size:34px;margin-right:2px}.uh-zet.drei img{height:44px}
 .uh-glut{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .7s;background:radial-gradient(circle at 50% 47%,rgba(255,150,40,.35),rgba(200,60,0,.72))}.uh-glut.on{opacity:1}
 `);
   U.unter(38, 0, [[136, 462, 845, 165, ['🍿', '😋'], () => sfx('popp')]]);

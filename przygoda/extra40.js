@@ -41,7 +41,7 @@
 
   // ===================== 1 Perlenkette =====================
   const COL = ['#e8483f', '#f5b800', '#3d8fe0', '#3fb86a', '#a05ad8', '#ff8fc0'], TONE = [262, 294, 330, 392, 440, 523];
-  const PAT = [null, ['AB'], ['AAB', 'ABB'], ['ABC'], ['AABB', 'ABAC', 'ABCB'], ['ABCD', 'AABC', 'ABBC']];
+  const PAT = [null, ['ABC', 'AAB'], ['AABB', 'ABC'], ['ABAC', 'ABCB'], ['AABC', 'ABBC', 'ABAC'], ['ABCD', 'AABC', 'ABBC', 'ABCB']];
   const bv = xView('f1v', '<img class="fv-kid" src="img/fk1_cf_1.webp" alt=""><div class="fb-row"></div><div class="fb-bowls"></div>');
   const bRow = bv.querySelector('.fb-row'), bBowls = bv.querySelector('.fb-bowls'); let B = null;
   const bead = (c, cls, at) => `<div class="fb-b ${cls || ''}" ${at || ''} style="--c:${c >= 0 ? COL[c] : 'transparent'}"></div>`;
@@ -84,7 +84,7 @@
   chains();
 
   // ===================== 2 Klangstäbe =====================
-  const MT = [262, 294, 330, 392, 440], MC = ['#e8483f', '#f5b800', '#3fb86a', '#3d8fe0', '#a05ad8'], MLEN = [null, [3, 3, 4], [3, 4, 4], [4, 4, 5], [4, 5, 5], [5, 5, 6]];
+  const MT = [262, 294, 330, 392, 440], MC = ['#e8483f', '#f5b800', '#3fb86a', '#3d8fe0', '#a05ad8'], MLEN = [null, [3, 4, 4], [4, 4, 5], [4, 5, 5], [5, 5, 6], [5, 6, 7]];
   const mv = xView('f2v', '<img class="fv-kid" src="img/fk2_cf_1.webp" alt=""><div class="fm-prog"></div><div class="fm-ear">👂</div><div class="fm-bars">' + MC.map((c, i) => `<div class="fm-bar" data-t="${i}" style="--c:${c};height:${330 - i * 30}px"></div>`).join('') + '</div>');
   const mBars = mv.querySelector('.fm-bars'), mEar = mv.querySelector('.fm-ear'), mProg = mv.querySelector('.fm-prog'); let M = null;
   const mStop = () => { if (M) { M.tm.forEach(clearTimeout); M.tm = []; } };
@@ -120,18 +120,15 @@
   const tv = xView('f3v', '<img class="fv-kid" src="img/fk3_cf_1.webp" alt=""><div class="ft-rail"></div><div class="ft-train"><div class="ft-loco">🚂</div><div class="ft-slots"></div></div><div class="ft-tun"></div><div class="ft-rail d"></div><div class="ft-depot"></div>');
   const tTrain = tv.querySelector('.ft-train'), tSlots = tv.querySelector('.ft-slots'), tDepot = tv.querySelector('.ft-depot'); let T = null;
   function tNums() {
-    const l = lv(3), run = (s, d) => [0, 1, 2, 3, 4].map((i) => s + i * d), kind = l <= 2 ? -1 : l === 3 ? 0 : l === 4 ? 1 : R(3);
-    if (l === 1) return run(1 + R(6), 1);                            // fünf Zahlen der Reihe nach, bis 10
-    if (l === 2) return run(6 + R(10), 1);                           // der Reihe nach, bis 20
-    if (kind === 0) return run(1 + R(11), 2);                        // in Zweierschritten
-    if (kind === 1) return shuffle(Array.from({ length: 20 }, (_, i) => i + 1)).slice(0, 5).sort((a, b) => a - b);   // fünf beliebige Zahlen bis 20
-    return run(0, 5);                                                // in Fünferschritten
+    const l = lv(3), up = (a) => a.sort((x, y) => x - y), a = 2 + R(6), b = a + 1 + R(9 - a);
+    if (l === 1 || R(3) === 0) return up([a * 10 + b, b * 10 + a, a * 10, b * 10, (a - 1) * 10 + b]);   // Zahlen, die man leicht verwechselt: 36, 63, 30, 60, 26
+    return up(shuffle(Array.from({ length: 90 }, (_, i) => i + 10)).slice(0, 5));                  // fünf Zahlen bis 100; ab Stufe 3 stehen Rechnungen auf den Wagen
   }
-  const dots = (n) => '<u>' + Array.from({ length: n }, (_, i) => `<s class="${i % 10 >= 5 ? 'b' : ''}"></s>`).join('') + '</u>';
-  const wagon = (i, at) => `<div class="ft-w" ${at} style="--c:${WC[i]}"><b>${T.dep[i]}</b>${T.tries >= 2 ? dots(T.dep[i]) : ''}</div>`;   // Hilfe: Punkte in Fünfer-Reihen zeigen, wie viel die Zahl ist
+  const dots = (n) => '<u>' + '<s class="z"></s>'.repeat(Math.floor(n / 10)) + '<s></s>'.repeat(n % 10) + '</u>';
+  const wagon = (i, at) => `<div class="ft-w" ${at} style="--c:${WC[i]}"><b class="${T.lab ? 'x' : ''}">${T.lab ? T.lab[i] : T.dep[i]}</b>${T.tries >= 2 ? dots(T.dep[i]) : ''}</div>`;   // Hilfe: Zehner als Stäbe, Einer als Punkte
   function tStart() {
     const nums = tNums(); let dep; do { dep = shuffle(nums.slice()); } while (dep.every((v, i) => v === nums[i]));
-    T = { nums, dep, slot: Array(5).fill(-1), tries: 0, lock: false }; T.slot[0] = dep.indexOf(nums[0]);   // Runde 21: der kleinste Wagen hängt schon an der Lok, so sieht sie, in welche Richtung die Zahlen grösser werden
+    T = { nums, dep, lab: lv(3) >= 3 ? dep.map((n) => RW.expr(n)) : null, slot: Array(5).fill(-1), tries: 0, lock: false }; T.slot[0] = dep.indexOf(nums[0]);   // Runde 21: der kleinste Wagen hängt schon an der Lok, so sieht sie, in welche Richtung die Zahlen grösser werden
     tTrain.classList.remove('go'); tPaint();
   }
   function tPaint() {

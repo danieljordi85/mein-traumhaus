@@ -108,22 +108,21 @@ function fnOpen(i) {
 const FQ_R = [['Jestem żółty i wygięty. Lubią mnie małpy.', ['🍌', '🍎', '🥕'], 0], ['Mam cztery łapy i szczekam.', ['🐱', '🐶', '🐟'], 1], ['Świecę w dzień i jestem bardzo gorące.', ['🌙', '⭐', '☀️'], 2], ['Mam liście i pień.', ['🌳', '🚗', '🏠'], 0], ['Jestem okrągła i możesz mną rzucać.', ['📖', '⚽', '🪑'], 1], ['Mieszkam w wodzie i umiem pływać.', ['🐦', '🐴', '🐟'], 2], ['Kładziesz się do mnie spać.', ['🛏️', '🚌', '🎩'], 0], ['Jestem zimny i zimą spadam z nieba.', ['🌧️', '❄️', '🍂'], 1], ['Mam strony i możesz mnie czytać.', ['👟', '🥛', '📖'], 2], ['Jestem czerwone i rosnę na drzewie.', ['🍎', '🧀', '🥚'], 0], ['Robię muu i daję mleko.', ['🐷', '🐮', '🐸'], 1], ['Mam koła i jeżdżę po ulicy.', ['🐝', '🌸', '🚗'], 2]];
 const FQ_Y = [['koza 🐐', ['róża 🌹', 'krowa 🐄', 'tulipan 🌷'], 0], ['sok 🧃', ['mleko 🥛', 'smok 🐉', 'wąż 🐍'], 1], ['sowa 🦉', ['ptak 🐦', 'koń 🐴', 'krowa 🐄'], 2], ['ptak 🐦', ['rak 🦀', 'ryba 🐟', 'pióro 🪶'], 0], ['buty 👟', ['skarpety 🧦', 'nuty 🎵', 'gitara 🎸'], 1], ['baran 🐏', ['jabłko 🍎', 'owca 🐑', 'banan 🍌'], 2], ['słoń 🐘', ['koń 🐴', 'mysz 🐭', 'żyrafa 🦒'], 0], ['kaczka 🦆', ['kura 🐔', 'paczka 📦', 'list ✉️'], 1], ['kotek 🐱', ['piesek 🐶', 'klucz 🔑', 'młotek 🔨'], 2], ['góra ⛰️', ['chmura ☁️', 'słońce ☀️', 'drzewo 🌳'], 0], ['noga 🦵', ['ręka ✋', 'droga 🛣️', 'auto 🚗'], 1], ['lód 🧊', ['śnieg ❄️', 'pszczoła 🐝', 'miód 🍯'], 2]];
 function fqMake(i) {
-  if (i === 0) { const r = FQ_R[rnd(FQ_R.length)]; return { head: 'Mam dla ciebie zagadkę. Posłuchaj uważnie!', q: r[0] + ' Czym jestem?', o: r[1], ok: r[2], oc: 'pic' }; }
+  if (i === 0) { const R = RW.riddle(); if (R) return { head: 'Mam dla ciebie zagadkę. Posłuchaj uważnie!', q: R.q + ' Czym jestem?', qc: 'satz', o: R.opts, ok: R.ok, oc: 'pic' }; const r = FQ_R[rnd(FQ_R.length)]; return { head: 'Mam dla ciebie zagadkę. Posłuchaj uważnie!', q: r[0] + ' Czym jestem?', o: r[1], ok: r[2], oc: 'pic' }; }
   if (i === 1) { const r = FQ_Y[rnd(FQ_Y.length)]; return { head: 'Rymujemy! Które słowo brzmi prawie tak samo?', q: 'Co się rymuje ze słowem: ' + r[0] + '?', o: r[1], ok: r[2], oc: 'word' }; }
-  let a, b, r, op; if (Math.random() < 0.5) { a = 3 + rnd(13); b = 2 + rnd(19 - a); r = a + b; op = '+'; } else { a = 8 + rnd(13); b = 2 + rnd(a - 3); r = a - b; op = '−'; }   // Zahlenraum bis 20, Zahl selber eintippen
-  return { head: 'Założę się, że nie dasz rady! Policz w głowie.', q: a + ' ' + op + ' ' + b + ' = ?', num: r };
+  const t = RW.task({ text: true }); return { head: 'Założę się, że nie dasz rady! Policz w głowie.', q: t.q, qc: t.qc, num: t.num, help: t.help };   // Stufe wächst mit (rechnen.js)
 }
-const fqv = xView('fqv', '<img class="fr-big"><div class="fq-box"><small class="fq-name"></small><div class="fq-head"></div><div class="fq-q"></div></div><div class="fq-opts"></div>');
+const fqv = xView('fqv', '<img class="fr-big"><div class="fq-box"><small class="fq-name"></small><div class="fq-head"></div><div class="fq-q"></div><div class="fq-help"></div></div><div class="fq-opts"></div>');
 let fqLock = false;
 function fqOpen(i) {
   const f = TFR[i];
   const fqStart = () => {
     const t = fqMake(i); fqLock = false; fqv.querySelector('.fr-big').src = 'img/' + (WINTER ? f.img + '_w' : f.img) + '.webp';
-    fqv.querySelector('.fq-name').textContent = frName(i); fqv.querySelector('.fq-head').textContent = t.head; fqv.querySelector('.fq-q').textContent = t.q;
+    fqv.querySelector('.fq-name').textContent = frName(i); fqv.querySelector('.fq-head').textContent = t.head; { const q = fqv.querySelector('.fq-q'); q.className = 'fq-q ' + (t.qc || ''); q.textContent = t.q; fqv.querySelector('.fq-help').textContent = ''; }
     const c = fqv.querySelector('.fq-opts'); c.innerHTML = '';
     const fqRight = (b) => { fqLock = true; b.classList.add('yes'); fqv.querySelector('.fq-head').textContent = 'Brawo!'; doneCalm(fqv);
       setTimeout(() => { if (XO !== 'fquiz') return; closeX(); setTimeout(() => { frSay(i, 5, ['To było super! Jeszcze jedna zagadka?', 'Rymujesz jak mistrzyni!', 'No dobrze, wygrałaś!'][i]); fx('⭐', f.yx, WALL - 250, 5, 3); }, 450); }, 1700); };
-    if (t.num !== undefined) { numPad(c, t.num, (b) => { if (!fqLock) fqRight(b); }, () => { tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Prawie! Policz jeszcze raz.'; }); return; }
+    if (t.num !== undefined) { RW.pad(c, t, (b) => { if (!fqLock) fqRight(b); }, () => { tone(220, 0.2, 'triangle', 0.08); fqv.querySelector('.fq-head').textContent = 'Prawie! Policz jeszcze raz.'; }, fqv.querySelector('.fq-help')); return; }
     pickOk(c, { opts: t.o, ok: t.ok, cls: 'fq-o', oc: t.oc, mean: null, speak: false, busy: () => fqLock || XO !== 'fquiz', right: (b) => fqRight(b),
       wrong: () => { fqv.querySelector('.fq-head').textContent = 'Prawie! Spróbuj jeszcze raz.'; } });   /* falsch: gleiche Frage, nochmal probieren */
   };
@@ -157,12 +156,7 @@ HP_POS.forEach(([c, r], k) => {
 });
 function hpProg() { let s = ''; for (let i = 0; i < 5; i++) s += `<i class="${i < HP.n ? 'on' : ''}"></i>`; hpv.querySelector('.hp-prog').innerHTML = s; }
 function hpNext() {
-  let n; do { n = 1 + rnd(10); } while (n === HP.want); HP.want = n; HP.lock = false; const k = rnd(4); let t;
-  if (k === 0) t = 'Skocz na ' + n + '.';
-  else if (k === 1) t = 'Skocz na ' + HP_W[n] + '.';
-  else if (k === 2 && n > 1 && Math.random() < 0.5) { const a = 1 + rnd(n - 1); t = 'Policz i skocz na wynik: ' + a + ' + ' + (n - a) + '.'; }
-  else if (k === 2) { const b = 1 + rnd(20 - n); t = 'Policz i skocz na wynik: ' + (n + b) + ' − ' + b + '.'; }   // Zahlenraum bis 20
-  else t = n > 1 ? 'Skocz na liczbę, która jest po ' + (n - 1) + '.' : 'Skocz na liczbę, która jest przed 2.';
+  let n; do { n = 1 + rnd(10); } while (n === HP.want); HP.want = n; HP.lock = false; const t = 'Policz i skocz na wynik: ' + RW.expr(n, { long: true }) + '.';   // jedes Feld muss ausgerechnet werden (rechnen.js)
   HP.t = t; hpB.querySelectorAll('.hp-f.was').forEach((x) => x.classList.remove('was', 'nope')); hpv.querySelector('.hp-title').textContent = t;
 }
 ACT.hop = (x) => walkTo(x - 150, 706, () => { G.face = 1; xOpen('hop', hpv, x, () => { HP = { n: 0, want: 0, lock: false }; hpShoe.style.left = '-70px'; hpShoe.style.top = '92px'; hpProg(); hpNext(); }); });
@@ -205,11 +199,11 @@ function lsBell(i) {
 }
 function lsNext() {
   const c = LS; c.lock = false;
-  if (c.k === 'mus') { const len = [2, 2, 3, 3, 4][c.n]; c.seq = []; for (let i = 0; i < len; i++) c.seq.push(rnd(4)); lsPlay(); return; }
-  const g = GAMES[c.k], t = c.t = g.make(); lsQ('.ls-head').textContent = g.hint; const q = lsQ('.ls-q'); q.className = 'ls-q ' + t.qc; q.textContent = t.q;
-  lsQ('.ls-dots').textContent = t.dots ? '●'.repeat(t.dots[0]) + '   ' + '●'.repeat(t.dots[1]) : '';
+  if (c.k === 'mus') { const len = [3, 4, 4, 5, 5][c.n]; c.seq = []; for (let i = 0; i < len; i++) c.seq.push(rnd(4)); lsPlay(); return; }
+  const g = GAMES[c.k], t = c.t = g.make(); lsQ('.ls-head').textContent = t.hint || g.hint; const q = lsQ('.ls-q'); q.className = 'ls-q ' + t.qc; q.textContent = t.q;
+  lsQ('.ls-dots').textContent = '';
   const o = lsQ('.ls-opts'); o.innerHTML = '';
-  if (t.num !== undefined) { numPad(o, t.num, () => { if (LS !== c || c.lock) return; c.lock = true; lsQ('.ls-head').textContent = 'Brawo!'; lsRight(); }, () => { tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Prawie! Policz jeszcze raz.'; }); return; }
+  if (t.num !== undefined) { RW.pad(o, t, () => { if (LS !== c || c.lock) return; c.lock = true; lsQ('.ls-head').textContent = 'Brawo!'; lsRight(); }, () => { tone(220, 0.2, 'triangle', 0.08); lsQ('.ls-head').textContent = 'Prawie! Policz jeszcze raz.'; }, lsQ('.ls-dots')); return; }
   pickOk(o, { opts: t.opts, ok: t.ok, cls: 'ls-o', oc: t.oc, mean: t.mean, speak: !!t.say, busy: () => LS !== c || c.lock || c.t !== t,
     right: (b) => { c.lock = true; b.classList.add('yes'); if (t.say) say(t.say); lsRight(); },
     wrong: () => { lsQ('.ls-head').textContent = 'Prawie! Spróbuj jeszcze raz.'; } });   /* falsch: gleiche Aufgabe, nochmal probieren */

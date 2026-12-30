@@ -60,7 +60,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
   place('bakery', F, 215, 600);                                    // das Schild steht dort, wo es immer im Bild ist (der Raum ist breiter als das Bild)
   if (!TN.bak) TN.bak = { bag: null, n: 0 };
   const BK = TN.bak;
-  const FOOD = [['Bułka', 1], ['Precel', 2], ['Rogalik', 2], ['Jabłko', 1], ['Ciasto', 3], ['Kanapka', 4]];   // Name, Preis in Franken
+  const FOOD = [['Bułka', 2], ['Precel', 3], ['Rogalik', 4], ['Jabłko', 1], ['Ciasto', 6], ['Kanapka', 8]];   // Name, Preis in Franken
   const baker = sp(F, 'tn_w_baker', 716, 566, 470, { z: 300 }); baker.style.clipPath = 'inset(0 0 34% 0)';   // hinter der Theke: Beine und Schuhe sieht man nicht
   sp(F, 'bk_counter', C.x + C.w / 2, C.y + C.h, C.h, { z: 560 });   // die Theke steht vor der Bäckerin
   const BX = (i) => 348 + i * 97;                                   // sechs Fächer in der Vitrine
@@ -93,32 +93,31 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
   // ----- Kasse: zusammenzählen, bezahlen, Rückgeld
   const bav = xView('bav', '<img class="ka-lady" src="img/tn_w_baker.webp"><div class="ka-say"></div><div class="ka-bill bk-bill"></div><div class="ka-opts"></div>');
   const q = (s) => bav.querySelector(s); let PAY = null;
-  const dots = (n) => '<u>' + Array(n).fill('<s></s>').join('') + '</u>';
-  const coins = (n) => { const out = []; [10, 5, 2, 1].forEach((m) => { while (n >= m) { out.push(m); n -= m; } }); return out.map((m) => `<div class="ka-m m${m}">${m}<small>zł</small></div>`).join(''); };
+  const coins = (n) => { const out = []; [20, 10, 5, 2, 1].forEach((m) => { while (n >= m) { out.push(m); n -= m; } }); return out.map((m) => `<div class="ka-m m${m}">${m}<small>zł</small></div>`).join(''); };
   function payStart() {
     const cnt = {}; ON.forEach((o) => { cnt[o.i] = (cnt[o.i] || 0) + 1; });
-    const tot = ON.reduce((s, o) => s + FOOD[o.i][1], 0), note = tot < 5 ? 5 : tot < 10 ? 10 : 20, me = PAY = { ph: 0, tot, note };
+    const tot = ON.reduce((s, o) => s + FOOD[o.i][1], 0), note = tot < 10 && RW.lv() < 3 ? 10 : tot < 20 ? 20 : 50, me = PAY = { ph: 0, tot, note };
     const bill = q('.ka-bill'), c = q('.ka-opts'); c.style.display = 'flex';
-    bill.innerHTML = Object.keys(cnt).map((i) => `<div class="it"><img src="img/bk_f${i}.webp"><span>${cnt[i]} × ${FOOD[i][0]}</span>${dots(cnt[i] * FOOD[i][1])}<i>${cnt[i] * FOOD[i][1]} zł</i></div>`).join('') + '<div class="ka-tot"><span>Razem</span><i>? zł</i></div>';
+    bill.innerHTML = Object.keys(cnt).map((i) => `<div class="it"><img src="img/bk_f${i}.webp"><span>${cnt[i]} × ${FOOD[i][0]}</span><i>${cnt[i] > 1 ? cnt[i] + ' · ' + FOOD[i][1] + '<em> = ' + cnt[i] * FOOD[i][1] + '</em>' : FOOD[i][1]} zł</i></div>`).join('') + '<div class="ka-tot"><span>Razem</span><i>? zł</i></div>';
     q('.ka-say').textContent = ''; q('.ka-say').textContent = 'Ile to kosztuje razem?';
-    numPad(c, tot, () => {
+    RW.pad(c, { num: tot }, () => {
       if (PAY !== me || me.ph !== 0) return; me.ph = 1; bell(523, 0.03, 0.3); q('.ka-tot i').textContent = tot + ' zł';
       setTimeout(() => {
         if (PAY !== me || XO !== 'bak') return;
         bill.querySelectorAll('.it').forEach((d) => d.remove());
         bill.insertAdjacentHTML('beforeend', `<div class="gv"><span>Dajesz</span><div class="ka-m m${note}">${note}<small>zł</small></div></div><div class="up"></div><div class="bk-back"><span>Reszta</span><i>? zł</i></div>`);
         q('.ka-say').textContent = ''; q('.ka-say').textContent = 'Ile reszty dostaniesz?';
-        numPad(c, note - tot, () => {
+        RW.pad(c, { num: note - tot, help: [`${tot} + ? = ${note}`] }, () => {
           if (PAY !== me || me.ph !== 1) return; me.ph = 2; sfx('kasse'); sfx('muenze', { w: 0.5 });
           q('.bk-back i').innerHTML = coins(note - tot) + '<em>' + (note - tot) + ' zł</em>'; c.style.display = 'none';
           q('.ka-say').textContent = ''; q('.ka-say').textContent = 'Dziękuję! Smacznego.';
           BK.bag = (BK.bag || []).concat(ON.map((o) => o.i)).slice(0, 8); BK.n++; tnSave(); ON.forEach((o) => o.e.remove()); ON = [];
           setTimeout(() => { if (PAY === me && XO === 'bak') closeX(); }, 3400);
         }, () => {                                                   // Hilfe: von der Summe weiter zählen bis zur Note
-          if (PAY !== me) return; const u = q('.up'); if (!u.innerHTML) u.innerHTML = '<span>' + tot + '</span>' + Array.from({ length: note - tot }, (_, k) => '<s>' + (tot + k + 1) + '</s>').join('');
+          if (PAY !== me) return; const u = q('.up'), z = Math.ceil((tot + 1) / 10) * 10; if (!u.innerHTML) u.innerHTML = '<span>' + tot + '</span>' + (z < note ? '<em>➜</em><span>' + z + '</span>' : '') + '<em>➜</em><span>' + note + '</span>';
         });
       }, 1100);
-    }, () => { if (PAY !== me) return; if (bill.classList.contains('help')) return; bill.classList.add('help'); let cn = 0; bill.querySelectorAll('.it u s').forEach((d) => { d.addEventListener('pointerdown', () => { if (PAY !== me || d.textContent) return; d.textContent = ++cn; d.classList.add('cnt'); bell(294, 0.02, 0.1); }); }); });        // Hilfe: die Punkte bei jedem Preis werden gross und farbig; eine Zahl bekommt ein Punkt erst, wenn sie ihn antippt (selber zählen, die Summe steht nirgends)
+    }, () => { if (PAY === me) bill.classList.add('help'); });        // Hilfe: bei jeder Zeile steht, was sie kostet; zusammenzählen muss sie selbst
   }
   ACT.bkpay = () => walkTo(842, 652, () => {
     if (!here() || G.busy) return; G.face = -1;
@@ -290,17 +289,9 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     const KIND = ['po_m0', 'po_m1', 'po_m4'];                         // weisser Brief, rosa Brief, Postkarte (Pakete passen nicht in den Briefkasten)
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-    function newMail() {                                              // sechs Rechnungen mit sechs verschiedenen Ergebnissen von 1 bis 20
-      const T = [], used = {};
-      const add = (mk) => { for (let n = 0; n < 60; n++) { const t = mk(); if (t.r >= 1 && t.r <= 20 && !used[t.r]) { used[t.r] = 1; t.k = T.length % 3; T.push(t); return; } } };
-      add(() => { const a = R(2, 5), b = R(1, 4); return { a, b, op: '+', r: a + b }; });            // bis 10
-      add(() => { const a = R(6, 10), b = R(1, a - 1 > 5 ? 5 : a - 1); return { a, b, op: '-', r: a - b }; });
-      add(() => { const b = R(1, 9); return { a: 10, b, op: '+', r: 10 + b }; });                    // Zehner und Einer
-      add(() => { const a = R(5, 9), b = R(11 - a, 9); return { a, b, op: '+', r: a + b }; });       // über den Zehner
-      add(() => { const a = R(11, 15), b = R(1, 4); return { a, b, op: '+', r: a + b }; });
-      add(() => { const a = R(12, 20), b = R(2, 9); return { a, b, op: '-', r: a - b }; });
-      for (let k = T.length - 1; k > 0; k--) { const r = R(0, k); [T[k], T[r]] = [T[r], T[k]]; }
-      return T;
+    function newMail() {                                              // sechs Rechnungen mit sechs verschiedenen Ergebnissen von 1 bis 20; wie schwer sie sind, bestimmt die Stufe (rechnen.js)
+      const T = RW.mix(Array.from({ length: 6 }, (_, i) => i + 1)).slice(0, 2).concat(RW.mix(Array.from({ length: 14 }, (_, i) => i + 7)).slice(0, 4));
+      return RW.mix(T).map((r, i) => { const [a, o, b] = RW.expr(r).split(' '); return { a: +a, b: +b, op: o === '−' ? '-' : o, r, k: i % 3 }; });
     }
     if (!TN.post || TN.post.day !== day || !TN.post.tasks) TN.post = { day, tasks: newMail(), at: [0, 0, 0, 0, 0, 0], done: 0, n: (TN.post && TN.post.n) || 0 };
     const P = TN.post, left = () => P.at.filter((a) => !a).length;
@@ -354,6 +345,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     const next = () => P.at.findIndex((a) => !a);
     const dots = (n, cls) => { let h = ''; for (let k = 0; k < n; k++) h += '<s class="' + cls + (k % 5 === 4 ? ' g' : '') + '"></s>'; return h; };
     function showHelp(t) {                                            // Punkte zum Zählen: zwei Farben beim Plus, durchgestrichene beim Minus (immer in Fünfer-Gruppen)
+      if (Math.max(t.a, t.b) > 20 || (t.op !== '+' && t.op !== '-')) { help.innerHTML = '<b>💡 ' + RW.help(t.a, t.op === '-' ? '−' : t.op, t.b) + '</b>'; help.classList.add('on'); return; }   // grosse Zahlen: die Rechnung in kleinen Schritten
       help.innerHTML = t.op === '+' ? '<div>' + dots(t.a, 'a') + '</div><div>' + dots(t.b, 'b') + '</div>' : '<div>' + dots(t.a - t.b, 'a') + dots(t.b, 'x') + '</div>';
       help.classList.add('on');
     }
@@ -364,7 +356,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     function task() {
       CUR = next(); TRY = 0; help.classList.remove('on'); help.innerHTML = '';
       if (CUR < 0) { card.classList.remove('on'); return; }
-      const t = P.tasks[CUR]; card.querySelector('i').style.backgroundImage = 'url(img/' + KIND[t.k] + '.webp)'; card.querySelector('b').textContent = t.a + ' ' + (t.op === '+' ? '+' : '−') + ' ' + t.b;
+      const t = P.tasks[CUR]; card.querySelector('i').style.backgroundImage = 'url(img/' + KIND[t.k] + '.webp)'; card.querySelector('b').textContent = t.a + ' ' + (t.op === '-' ? '−' : t.op) + ' ' + t.b;
       card.classList.remove('on'); void card.offsetWidth; card.classList.add('on');
       vq('.po-rest').innerHTML = Array(left() - 1 > 0 ? left() - 1 : 0).fill('<s></s>').join('');
     }
@@ -372,7 +364,7 @@ if (window.ST && MAN.in_bakery && floors[13]) (function () {
     function drop(n) {
       if (XO !== 'post' || LOCK || CUR < 0) return; const t = P.tasks[CUR];
       if (n !== t.r) { pop(cdiv[n]); TRY++; showHelp(t); return; }    // anderes Fach: der Brief bleibt in der Hand, die Punkte helfen beim Rechnen
-      LOCK = true; P.at[CUR] = 1; tnSave(); sfx('stempel'); bell(523, 0.03, 0.3); card.classList.remove('on'); fill(); pop(cdiv[n]); showRoom();
+      LOCK = true; P.at[CUR] = 1; RW.done(!TRY); tnSave(); sfx('stempel'); bell(523, 0.03, 0.3); card.classList.remove('on'); fill(); pop(cdiv[n]); showRoom();
       setTimeout(() => {
         if (XO !== 'post') { LOCK = false; return; }
         if (left()) { LOCK = false; task(); return; }

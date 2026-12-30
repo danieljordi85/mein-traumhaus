@@ -5,13 +5,13 @@ const TB_ITEMS = [['Talerzyk', '<i class="tb-pl"></i>', 'talerz'], ['Kubek', '�
 const tbv = xView('tbv', '<div class="tb-msg"></div><div class="tb-table"></div><div class="tb-stack"></div><div class="tb-ok">✓<small>Gotowe</small></div><div class="tb-back">↩<small>Cofnij</small></div>'); let TB = null;
 function tbStep() {
   const it = TB_ITEMS[TB.step]; TB.count = 0;
-  const g = TB.n - 4, who = '<span class="tb-who">👩 👨 👦 👧' + (g ? ' <i>+</i> ' + Array(g).fill('🧒').join(' ') : '') + '</span>';
+  const g = TB.n - 4, who = '<span class="tb-who">👩 👨 👦 👧' + (g ? ' <i>+</i> ' + '<b>' + RW.expr(g) + '</b> 🧒' : '') + '</span>';
   const tbSay = (TB.step === 2 ? 'Połóż' : 'Postaw') + ' dla każdego ' + it[2] + '!'; tbv.querySelector('.tb-msg').innerHTML = 'Dziś przy stole jedzą: ' + who + `<br>${TB.step === 2 ? 'Połóż' : 'Postaw'} dla każdego <b>${it[2]}</b>!`;
   const tbMe = TB, tbGo = () => { if (TB === tbMe && XO === 'table' && typeof voPlay === 'function') voPlay(tbSay); }; if (typeof voAfter === 'function') voAfter(tbGo, 500); else setTimeout(tbGo, 500);   /* Anweisung vorlesen (Clip kommt mit texte14) */
   const st = tbv.querySelector('.tb-stack'); st.innerHTML = it[1]; st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
 }
 function tbStart() {
-  TB = { n: 4 + Math.floor(Math.random() * 5), step: 0, count: 0, placed: [] }; tbv.querySelector('.tb-table').innerHTML = ''; tbStep();
+  TB = { n: 5 + Math.floor(Math.random() * 4), step: 0, count: 0, placed: [] }; tbv.querySelector('.tb-table').innerHTML = ''; tbStep();
 }
 tbv.querySelector('.tb-stack').addEventListener('pointerdown', (e) => {
   e.stopPropagation(); if (!TB || TB.lock || TB.count >= 8) return; const it = TB_ITEMS[TB.step], k = TB.count++;

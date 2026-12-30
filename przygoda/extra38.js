@@ -57,9 +57,11 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_fire && MAN.fg_0 && M
     man.style.transition = 'top .7s linear, transform .7s linear'; man.style.top = FY - 430 + 'px'; man.style.transform = 'none'; await W(730); if (!live(id)) return false;
     man.style.zIndex = FY; man.style.transition = 'left .9s linear'; man.style.left = FX - mw / 2 + 'px'; await W(950); return live(id);
   };
+  let EXD = '', EX = [];   // die Zahlen auf der Liste sind Rechnungen; sie bleiben gleich, solange der Auftrag gleich bleibt
   function paint() {
+    { const k = P.d + JSON.stringify(P.list); if (k !== EXD) { EXD = k; EX = P.list.map(([, n]) => RW.expr(n)); } }
     crates.forEach((c, r) => { c.querySelector('i').style.backgroundImage = `url(img/${KIND[P.list[r][0]][0]}.webp)`; c.classList.toggle('empty', P.ph >= 1); });   /* alles eingeladen: die Kisten sind leer (Blindtest 3: die Sachen standen nach dem Alarm noch da) */
-    list.innerHTML = P.list.map(([k, n], r) => `<div class="fi-row${P.ph >= 1 ? ' ok' : ''}${HELP[r] ? ' help' : ''}" data-r="${r}"><i style="background-image:url(img/${KIND[k][0]}.webp)"></i><b>${n}</b><span>${HELP[r] ? '<s></s>'.repeat(n) : ''}</span><u>✓</u></div>`).join('') + '<div class="fi-118">🔥 Numer alarmowy <b>112</b></div>';
+    list.innerHTML = P.list.map(([k, n], r) => `<div class="fi-row${P.ph >= 1 ? ' ok' : ''}${HELP[r] ? ' help' : ''}" data-r="${r}"><i style="background-image:url(img/${KIND[k][0]}.webp)"></i><b>${P.ph >= 1 ? n : EX[r]}</b><span>${HELP[r] ? '<s></s>'.repeat(n) : ''}</span><u>✓</u></div>`).join('') + '<div class="fi-118">🔥 Numer alarmowy <b>112</b></div>';
     list.classList.toggle('done', P.ph >= 3);
     load.innerHTML = P.list.map(([k], r) => `<div class="fi-lrow" data-act="fiback" data-x="${LX}" data-r="${r}">${`<i style="background-image:url(img/${KIND[k][0]}.webp)${TM ? ';width:' + Math.min(48, Math.floor((LW - 6 - 2 * (P.got[r] - 1)) / Math.max(1, P.got[r]))) + 'px' : ''}"></i>`.repeat(P.got[r])}</div>`).join('');
     truck.classList.toggle('shut', P.ph >= 1);

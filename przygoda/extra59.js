@@ -327,10 +327,10 @@ if (typeof MAN !== 'undefined') Object.assign(MAN, {
     const glass = (c, lv, w, h) => { const y = 4 + 80 * (1 - lv), lx = 8 + 5 * (y - 4) / 80, rx = 52 - 5 * (y - 4) / 80;
       return `<svg viewBox="0 0 60 90" width="${w}" height="${h}"><path d="M8 4h44l-5 80H13z" fill="rgba(220,240,255,.45)" stroke="#9cc4dc" stroke-width="3"/><path d="M${lx} ${y}H${rx}L47 84H13z" fill="${c}" opacity=".75"/><path d="M14 10l3 60" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/></svg>`; };
     const gg = el(0, 'ez-glsm', GR[0], GR[1], GR[2], GR[3], +TBL.style.zIndex + 1, 'ezglas', TBL.base.l + tw / 2); gg.innerHTML = GO.map((k) => '<img src="img/ez_o_glas_' + k + '.webp" draggable="false">').join('');
-    const V = GV('ez_glas'), RL = [3, 4, 5];
+    const V = GV('ez_glas'), RL = [4, 5, 6];
     function start() {
       const me = V.reset(), st = V.st; seen('gl'); E.focus('gl'); let done = !!EZ.done.gl, r = 0, inp = [], playing = false;
-      const seq = []; for (let i = 0; i < 5; i++) { let k; do { k = Math.floor(Math.random() * 4); } while (i && k === seq[i - 1]); seq.push(k); }
+      const seq = []; for (let i = 0; i < 6; i++) { let k; do { k = Math.floor(Math.random() * 4); } while (i && k === seq[i - 1]); seq.push(k); }
       window.__glseq = seq;
       const tbl = $('div', 'ez-gtab', st);
       const gs = GC.map((c, i) => { const d = $('div', 'ez-gl', st); d.style.left = 222 + i * 160 + 'px'; d.innerHTML = '<img src="img/ez_o_glas_' + GO[i] + '.webp" draggable="false">'; return d; });

@@ -74,7 +74,7 @@ function tkStart() {
   TK = { rows: [], lock: false }; const r = tkv.querySelector('.tk-rows'); r.innerHTML = ''; tkv.querySelector('.tk-map').classList.remove('on'); tkv.querySelector('.tk-img').classList.remove('scopen');
   tkv.querySelector('.tk-title').textContent = 'Der Koffer hat ein Zahlenschloss. Rechne und stelle die Zahlen ein.';
   for (let i = 0; i < 3; i++) {
-    const res = 1 + rnd(9); let q; if (i === 1) { const a = 1 + rnd(res); q = a + ' + ' + (res - a); } else { const b = 3 + rnd(Math.min(9, 20 - res - 2)); q = (res + b) + ' − ' + b; }
+    const res = 1 + rnd(9), q = RW.expr(res);
     const row = $('div', 'tk-row', r); row.innerHTML = `<span>${q} =</span><div class="tk-dn">−</div><b>0</b><div class="tk-up">+</div>`;
     const o = { res, v: 0, row, b: row.querySelector('b') }; TK.rows.push(o);
     const set = (d) => { if (TK.lock) return; o.v = (o.v + d + 10) % 10; o.b.textContent = o.v; sfx('zahlenschloss'); };
@@ -103,9 +103,11 @@ function scMap(x) { xOpen('scmap', smv, x, () => sfx('papier')); }
 const stv = xView('stv', '<div class="sh-title st-title"></div><div class="st-sky"></div><div class="st-opts"></div>');
 let ST = null;
 function stStart() {
-  const n = 5 + rnd(8); ST = { n, lock: false }; const sky = stv.querySelector('.st-sky'); sky.innerHTML = '';
-  const pts = []; let guard = 0; while (pts.length < n && guard++ < 900) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 190, x = 230 + Math.cos(a) * r, y = 230 + Math.sin(a) * r; if (pts.every((p) => Math.hypot(p[0] - x, p[1] - y) > 62)) pts.push([x, y]); }
-  ST.n = pts.length; pts.forEach(([x, y]) => { const s = $('i', '', sky); s.textContent = '⭐'; s.style.left = x - 20 + 'px'; s.style.top = y - 22 + 'px'; });
+  // Sternbilder: mehrere Gruppen mit gleich vielen Sternen und ein paar einzelne. Wer geschickt rechnet (5 mal 4 und noch 2), ist schneller als beim Abzählen.
+  const g = 3 + rnd(4), k = 3 + rnd(3), one = rnd(4), pts = [], sky = stv.querySelector('.st-sky'), t0 = Math.random() * 6.28; ST = { n: 0, lock: false }; sky.innerHTML = '';
+  for (let i = 0; i < g; i++) { const mid = g > 5 && i === 0, a = t0 + (i / (g > 5 ? g - 1 : g)) * 6.283, R = mid ? 0 : 148, t1 = Math.random() * 6.28; for (let j = 0; j < k; j++) { const b = t1 + j / k * 6.283; pts.push([230 + Math.cos(a) * R + Math.cos(b) * 31, 230 + Math.sin(a) * R + Math.sin(b) * 31]); } }
+  let guard = 0, z = 0; while (z < one && guard++ < 900) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 205, x = 230 + Math.cos(a) * r, y = 230 + Math.sin(a) * r; if (pts.every((p) => Math.hypot(p[0] - x, p[1] - y) > 48)) { pts.push([x, y]); z++; } }
+  ST.n = pts.length; pts.forEach(([x, y]) => { const s = $('i', '', sky); s.textContent = '⭐'; s.style.left = x - 13 + 'px'; s.style.top = y - 15 + 'px'; });
   stv.querySelector('.st-title').textContent = 'Du schaust durch das Fernrohr. Wie viele Sterne siehst du? Tippe die Zahl ein.';
   const c = stv.querySelector('.st-opts'); c.innerHTML = '';
   numPad(c, ST.n, (b) => {   // die Zahl selber eintippen

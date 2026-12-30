@@ -231,8 +231,9 @@
     const FLB = 650;
     function frage() {
       gr.style.display = 'none'; const me = rn; if (hit) B.style.opacity = 0; if (!hit) { msg.textContent = T('Heute wollte der Ball nicht. Versuch es nochmal!', 'Dziś piłka nie chciała wpaść. Spróbuj jeszcze raz!'); setTimeout(() => { if (me === rn && XO === 'atbasket') start(); }, 2200); return; }
-      msg.textContent = PL ? `Trafienia: ${hit}. Każde to 2 punkty. Ile punktów masz?` : `${hit} Treffer. Jeder gibt 2 Punkte. Wie viele Punkte hast du?`;
-      numPad(pad, hit * 2, () => { msg.textContent = PL ? `Dobrze! ${hit} razy 2 to ${hit * 2}.` : `Richtig! ${hit} mal 2 gibt ${hit * 2}.`; doneCalm(v); setTimeout(() => { if (me === rn && XO === 'atbasket') { closeX(); setTimeout(() => V.star('atbasket', T('Tolles Spiel!', 'Świetny mecz!')), 600); } }, 2000); }, (b) => { nope(b); setTimeout(() => b.classList.remove('nope'), 750); msg.textContent = PL ? `Prawie! Policz: ${Array(hit).fill(2).join(' + ')}` : `Fast! Rechne: ${Array(hit).fill(2).join(' + ')}`; });
+      const pt = 3 + Math.floor(Math.random() * 3);   // 3, 4 oder 5 Punkte pro Treffer
+      msg.textContent = PL ? `Trafienia: ${hit}. Każde to ${pt} ${pt < 5 ? 'punkty' : 'punktów'}. Ile punktów masz?` : `${hit} Treffer. Jeder gibt ${pt} Punkte. Wie viele Punkte hast du?`;
+      RW.pad(pad, { num: hit * pt }, () => { msg.textContent = PL ? `Dobrze! ${hit} razy ${pt} to ${hit * pt}.` : `Richtig! ${hit} mal ${pt} gibt ${hit * pt}.`; doneCalm(v); setTimeout(() => { if (me === rn && XO === 'atbasket') { closeX(); setTimeout(() => V.star('atbasket', T('Tolles Spiel!', 'Świetny mecz!')), 600); } }, 2000); }, (b) => { nope(b); setTimeout(() => b.classList.remove('nope'), 750); msg.textContent = PL ? `Prawie! Policz: ${Array(hit).fill(pt).join(' + ')}` : `Fast! Rechne: ${Array(hit).fill(pt).join(' + ')}`; });
     }
     ACT.atbasket = (x) => walkTo(960, 668, () => { if (V.free()) { G.face = 1; xOpen('atbasket', v, x, start); } }); V.hot(21, 1015, 362, 130, 126, 'atbasket', 1070);
   }

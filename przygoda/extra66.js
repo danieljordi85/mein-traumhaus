@@ -3,7 +3,7 @@
    Nahansicht mit drei Spielen, unten rechts umschaltbar:
      🌾 Füttern: Wasser antippen = Körner werfen, die Enten schwimmen hin. Nach fünf Mal sind sie satt (Alltags-Arbeit: Stern, höchstens 2 pro Tag).
         Dabei lernt sie: Enten bekommen Körner und Haferflocken, kein Brot.
-     🙈 Verstecken (Rechnen, Ergänzen bis 5 / 7 / 10): Mama Ente hat N Küken, ein paar tauchen ab. Wie viele fehlen?
+     🙈 Verstecken (Rechnen bis 20, Daniel 30.12.2026: 5 Enten waren viel zu leicht): Mama Ente hat 10 bis 20 Küken, viele tauchen ab. Der Rest rückt zusammen, damit man die Lücken nicht zählen kann. Wie viele fehlen?
      🐸 Frosch (Merkspiel, nur im Sommer): der Frosch springt über die Seerosenblätter, sie tippt die Blätter in derselben Reihenfolge.
    Im Winter ist der Teich gefroren: die Enten rutschen über das Eis, der Frosch schläft.
    Stand: K.S.staw = { lv (Stufe Verstecken), fr (längste Frosch-Reihe) }. */
@@ -85,30 +85,30 @@
 
     /* ---------- Verstecken: wie viele fehlen? ---------- */
     let hr = null;
-    const numRow = $('div', 'gk-num', V.st); numRow.style.display = 'none';
+    const numRow = $('div', 'gk-pad20', V.st); numRow.style.display = 'none';
+    const line = (ks) => { const h = ks.length > 10 ? Math.ceil(ks.length / 2) : ks.length > 6 ? Math.ceil(ks.length / 2) : ks.length; ks.forEach((d, i) => { const row = i < h ? 0 : 1, c = row ? i - h : i, cnt = row ? ks.length - h : h; d.tx = 560 + (c - (cnt - 1) / 2) * 62; d.ty = 330 + row * 116; d.rush = true; }); };   /* zwei ordentliche Reihen zum Zählen */
     function hideRound() {
       if (!V.live(me) || mode !== 'hide') return; lock = true;
-      const lv = Math.min(2, P.lv), n = lv === 0 ? 5 : lv === 1 ? 6 + Math.floor(Math.random() * 2) : 8 + Math.floor(Math.random() * 3);
+      const lv = Math.min(2, P.lv), n = lv === 0 ? 10 + Math.floor(Math.random() * 3) : lv === 1 ? 13 + Math.floor(Math.random() * 4) : 16 + Math.floor(Math.random() * 5);
       setKids(n); const ks = kids(); ks.forEach((d) => { d.hid = false; });
-      /* alle schön verteilt in zwei Reihen, damit man sie zählen kann */
-      mama.tx = 190; mama.ty = 400; ks.forEach((d, i) => { const per = Math.ceil(n / 2), r = i < per ? 0 : 1, c = r ? i - per : i, cnt = r ? n - per : per; d.tx = 560 + (c - (cnt - 1) / 2) * 96; d.ty = 330 + r * 130; d.rush = true; });
+      mama.tx = 190; mama.ty = 400; line(ks);
       numRow.style.display = 'none'; V.tell(T.h1 + ' ' + n);
-      const miss = 1 + Math.floor(Math.random() * Math.min(n - 1, lv === 0 ? 3 : 5));
+      const miss = 3 + Math.floor(Math.random() * (n - 6));
       hr = { n, miss, tries: 0 };
       V.later(me, 4200, () => {
         if (mode !== 'hide') return;
-        K.shuffle(ks).slice(0, miss).forEach((d, i) => setTimeout(() => { if (!V.live(me)) return; d.hid = true; sfx(WIN ? 'schneeball' : 'platsch', { v: 0.7 }); V.fx(WIN ? '❄️' : '💦', d.x, d.y - 70, 1); }, i * 260));
-        V.later(me, miss * 260 + 700, () => {
-          if (mode !== 'hide') return; V.tell(T.h2); numRow.innerHTML = ''; numRow.style.display = '';
-          for (let i = 0; i <= Math.min(n, lv === 0 ? 5 : n); i++) { const b = $('div', '', numRow); b.textContent = i; b.dataset.novo = 1; K.tap(b, () => guess(i, b)); }
+        const sh = K.shuffle(ks.slice()); sh.slice(0, miss).forEach((d, i) => setTimeout(() => { if (!V.live(me)) return; d.hid = true; sfx(WIN ? 'schneeball' : 'platsch', { v: 0.7 }); V.fx(WIN ? '❄️' : '💦', d.x, d.y - 70, 1); }, i * 160));
+        V.later(me, miss * 160 + 450, () => { if (mode === 'hide') line(sh.slice(miss)); });
+        V.later(me, miss * 160 + 1500, () => {
+          if (mode !== 'hide') return; V.tell(T.h2); numRow.style.display = ''; const me2 = hr;
+          RW.pad(numRow, { num: miss, help: [`? + ? = ${n}`, `${n - miss} + ? = ${n}`] }, () => { if (hr === me2) right(); }, () => { hr.tries++; V.tell(T.h4); });
           lock = false;
         });
       });
     }
-    function guess(i, b) {
+    function right() {
       if (lock || !hr || mode !== 'hide') return;
-      if (i !== hr.miss) { hr.tries++; K.nope(); K.wig(b, 'no', 450); V.tell(T.h4); return; }
-      lock = true; b.classList.add('ok'); K.good(); kids().forEach((d, k) => { if (d.hid) setTimeout(() => { d.hid = false; K.quack(true); V.fx('✨', d.x, d.y - 90, 1); }, 200 + k * 120); });
+      lock = true; K.good(); numRow.style.display = 'none'; kids().forEach((d, k) => { if (d.hid) setTimeout(() => { d.hid = false; K.quack(true); V.fx('✨', d.x, d.y - 90, 1); }, 200 + k * 60); });
       V.tell(T.h3); P.ok = (hr.tries ? 0 : (P.ok || 0) + 1); P.rounds = (P.rounds || 0) + 1;
       if (P.ok >= 3 && P.lv < 2) { P.lv++; P.ok = 0; } K.keep();
       const five = P.rounds % 5 === 0;
@@ -149,7 +149,7 @@
       pads.concat(frog ? [frog] : []).forEach((e) => { e.style.opacity = m === 'hide' ? 0 : 1; e.style.pointerEvents = m === 'frog' && e !== frog ? 'auto' : 'none'; });   /* beim Zählen stören Blätter und Frosch */
       if (m === 'feed') { setKids(4); V.tell(T.feed); }
       if (m === 'hide') hideRound();
-      if (m === 'frog') { setKids(2); ducks.forEach((d) => { d.tx = K.rnd(120, 300); d.ty = K.rnd(520, 580); }); frogNew(Math.max(2, Math.min(4, (P.fr || 2) - 1))); }
+      if (m === 'frog') { setKids(2); ducks.forEach((d) => { d.tx = K.rnd(120, 300); d.ty = K.rnd(520, 580); }); frogNew(Math.max(3, Math.min(5, (P.fr || 4) - 1))); }
     }
     B.feed = V.btn('🌾', () => setMode('feed')); B.hide = V.btn('🙈', () => setMode('hide'));
     if (!WIN) B.frog = V.btn('🐸', () => setMode('frog'));
@@ -171,6 +171,8 @@
 .gk-pad{filter:drop-shadow(0 5px 4px rgba(0,60,90,.3))}
 .gk-pad.dip{animation:gkdip .4s ease-out 1}
 @keyframes gkdip{40%{transform:translateY(7px) scale(1.06,.92)}}
+/* Zahlen-Feld beim Verstecken */
+.gk-pad20{position:absolute;left:26px;width:576px;bottom:18px;height:140px;z-index:32;display:flex}.gk-pad20 .np{gap:12px}.gk-pad20 .np-box{flex-basis:112px;font-size:68px}.gk-pad20 .np-k{font-size:40px}
 .gk-pad.no{animation:fvno .42s ease-in-out 1}
 .gk-frog{filter:drop-shadow(0 5px 4px rgba(0,60,90,.3))}
 .gk-btn.zz{filter:grayscale(.8);opacity:.75}

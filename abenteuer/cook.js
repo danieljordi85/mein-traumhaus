@@ -29,12 +29,13 @@ function drawRecipe() {
   const r = CK.r; ckQ('.ck-card h2').textContent = r.name; ckLines.innerHTML = '';
   Object.keys(r.need).forEach((k) => {
     const n = r.need[k], have = CK.have[k] || 0, row = $('div', 'ck-line' + (have >= n ? ' ok' : ''), ckLines);
-    let dots = ''; for (let i = 0; i < n; i++) dots += `<i class="${i < have ? 'on' : ''}"></i>`;
-    row.innerHTML = `<b>${n}</b><img src="img/x_${k}.webp"><span>${ING[k][n === 1 ? 1 : 0]}</span><em>${dots}</em>`;
+    let dots = ''; for (let i = 0; i < have; i++) dots += '<i class="on"></i>';   // nur was schon drin ist: wie viel es braucht, muss sie ausrechnen
+    row.innerHTML = `<b>${n / 2} · 2</b><img src="img/x_${k}.webp"><span>${ING[k][n === 1 ? 1 : 0]}</span><em>${dots}</em>`;
   });
 }
 function startRecipe() {
-  CK.r = RECIPES[recNo++ % RECIPES.length]; CK.have = {}; CK.step = 'add'; CK.stir = 0;
+  { const r = RECIPES[recNo++ % RECIPES.length], need = {}; Object.keys(r.need).forEach((k) => { need[k] = r.need[k] * 2; }); CK.r = Object.assign({}, r, { need }); }   // doppeltes Rezept für viele Gäste
+  CK.have = {}; CK.step = 'add'; CK.stir = 0;
   ck.classList.remove('stir', 'bake', 'done'); ckCake.removeAttribute('src'); ckMsg.textContent = 'Lies das Rezept. Gib alles in die Schüssel!'; drawRecipe();
 }
 function addIng(k, b) {

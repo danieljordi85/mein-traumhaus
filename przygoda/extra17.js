@@ -128,7 +128,7 @@ const xtCnt = (id) => XM.orn.filter((o) => o[0] === id).length;
 function xtRe() { xtDraw(xtOv, XTH, xtW); xTreeApply(); }
 function xtWish() {
   let w, n; do { w = XW[Math.floor(Math.random() * XW.length)]; n = 2 + Math.floor(Math.random() * 5); } while (xtCnt(w[0]) === n || (xtWi && xtWi.id === w[0]));
-  xtWi = { id: w[0], n }; xtMsg.innerHTML = `Życzenie: <img src="img/x_o${w[0]}.webp"> <b>${w[1]}</b>. Powieś na choince dokładnie tyle: <b>${n}</b>.`;
+  xtWi = { id: w[0], n }; xtMsg.innerHTML = `Życzenie: <img src="img/x_o${w[0]}.webp"> <b>${w[1]}</b>. Powieś na choince dokładnie tyle: <b>${RW.expr(n)}</b>.`;
 }
 function xtCheck() {
   if (!xtWi || xtWi.done || xtCnt(xtWi.id) !== xtWi.n) return; xtWi.done = 1; XM.wn = (XM.wn || 0) + 1; xmSave();
@@ -205,14 +205,14 @@ function xcDraw() {
       xcAsk(d); }); });
 }
 function xcAsk(d, att = 0) {
-  xcCur = d; const box = xcv.querySelector('.xc-task'), q = box.querySelector('.xc-q'), an = box.querySelector('.xc-ans'), r = (k, m) => (d * k + 3) % m; let opts, right;
-  if (d % 3 === 0) { const a = 4 + r(7, 9), b = 2 + r(5, 7); if (d % 2) { q.innerHTML = `Policz! <b>${a + b} − ${b} = ?</b>`; right = a; } else { q.innerHTML = `Policz! <b>${a} + ${b} = ?</b>`; right = a + b; } opts = [right, right + 1 + (d % 2), right - 1 - (d % 4 ? 0 : 1)]; }
+  xcCur = d; const box = xcv.querySelector('.xc-task'), q = box.querySelector('.xc-q'), an = box.querySelector('.xc-ans'), r = (k, m) => (d * k + 3) % m; let opts, right, xt;
+  if (d % 3 === 0) { xt = RW.calc(); q.innerHTML = `Policz! <b>${xt.q}</b>`; right = xt.num; opts = [right]; }
   else if (d % 3 === 1) { const i = (r(1, XCW.length) + att * 2) % XCW.length; q.innerHTML = `Posłuchaj słowa! <b>${XCW[i][0]}</b>`; plSeq(['Posłuchaj słowa!', XCW[i][0]], () => xcCur === d && XO === 'xcal'); right = XCW[i][1]; opts = [right, XCW[(i + 2) % XCW.length][1], XCW[(i + 5) % XCW.length][1]]; }
   else { const i = (r(1, XCE.length) + att * 3) % XCE.length; q.innerHTML = `What is this? <b class="xc-big">${XCE[i][1]}</b>`; if (typeof say === 'function') setTimeout(() => { if (xcCur === d && XO === 'xcal') say('What is this?'); }, 500); right = XCE[i][0]; opts = [right, XCE[(i + 3) % XCE.length][0], XCE[(i + 6) % XCE.length][0]]; }
   for (let k = 0; k < (d + att) % 3; k++) opts.push(opts.shift());
   const xcOk = () => { xcCur = 0; XM.cal[d] = 1; xmSave(); box.classList.remove('on'); xcDraw(); xCalApply(); doneCalm(xcv); xcv.querySelector('.xc-title').textContent = 'Brawo! To dla ciebie: ' + XC_GIFT[d - 1]; setTimeout(() => { if (XO === 'xcal' && !xcCur) xcTitle(); }, 3200); };
   if (d % 3 === 0) {   // Rechnen: die Zahl selber eintippen
-    numPad(an, right, () => { if (xcCur === d) setTimeout(xcOk, 500); }, () => { tone(220, 0.2, 'triangle', 0.08); q.innerHTML = q.innerHTML.replace(/^(Policz!|Prawie! Policz jeszcze raz\.)/, 'Prawie! Policz jeszcze raz.'); });
+    RW.pad(an, xt, () => { if (xcCur === d) setTimeout(xcOk, 500); }, () => { tone(220, 0.2, 'triangle', 0.08); q.innerHTML = q.innerHTML.replace(/^(Policz!|Prawie! Policz jeszcze raz\.)/, 'Prawie! Policz jeszcze raz.'); });
     box.classList.add('on'); tone(880, 0.1, 'sine', 0.08); return;
   }
   // Lesen und Englisch (Daniel 10.12.): antippen = auswählen, ein englisches Wort wird dabei GESPROCHEN. Erst der grüne Knopf prüft.

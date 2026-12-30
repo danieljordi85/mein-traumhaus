@@ -17,7 +17,7 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
     hello: 'Schön, dass du da bist! Holst du die Eier aus dem Hühnerhaus?', thanks: 'Danke! Daraus backen wir einen Kuchen.', tomorrow: 'Morgen legen die Hühner wieder Eier.',
     hen: 'Ein Huhn legt fast jeden Tag ein Ei.', cow: 'Unsere Kuh gibt Milch, weil sie ein Kalb bekommen hat.',
     home: 'Möchtest du nach Hause?', first: 'Zuerst bringe ich Oma die Eier.', have: 'Die Eier habe ich schon.',
-    collect: 'Sammle alle Eier ein.', under: 'Schau auch unter den Hühnern nach.', count: 'Wie viele Eier hast du gesammelt?', miss: 'Wie viele Eier fehlen, bis die Schachtel voll ist?', full: 'Die Schachtel ist voll!', bring: 'Bring die Eier zu Oma.',
+    collect: 'Sammle alle Eier ein.', under: 'Schau auch unter den Hühnern nach.', count: 'Wie viele Eier hast du gesammelt?', miss: 'Wie viele Eier fehlen, bis die Schachtel voll ist?', full: 'Die Schachtel ist voll!', more2: 'Oma hat schon zwei volle Schachteln mit je 10 Eiern. Wie viele Eier sind es mit deinen zusammen?', more3: 'Oma hat schon drei volle Schachteln mit je 10 Eiern. Wie viele Eier sind es mit deinen zusammen?', more4: 'Oma hat schon vier volle Schachteln mit je 10 Eiern. Wie viele Eier sind es mit deinen zusammen?', bring: 'Bring die Eier zu Oma.',
   };
   // ----- Zustand: jeden Spieltag liegen neue Eier in den Nestern. st: 0 = Eier holen, 1 = Schachtel in der Hand, 2 = bei Oma abgegeben
   const today = () => 'g' + ((TN.day && TN.day.n) || 1);
@@ -170,17 +170,21 @@ if (window.ST && window.__x32 && window.__x32.FW && MAN.in_farm && MAN.fm_nest &
     V.phase = 1; sayV(T.count); opts.style.display = 'flex';
     numPad(opts, V.N, () => {
       if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16);
-      if (V.N === 10) { sayV(T.full); setTimeout(() => { if (live(me)) finish(me); }, 2200); } else setTimeout(() => { if (live(me)) ask2(me); }, 900);
+      if (V.N === 10) { sayV(T.full); setTimeout(() => { if (live(me)) ask3(me); }, 2200); } else setTimeout(() => { if (live(me)) ask2(me); }, 900);
     }, () => { if (!live(me)) return; V.box.querySelectorAll('.fm-ce').forEach((e, k) => { e.classList.remove('cnt'); void e.offsetWidth; e.style.animationDelay = k * 0.34 + 's'; e.classList.add('cnt'); }); });   /* Hilfe: die Eier hüpfen der Reihe nach, zum Mitzählen (keine Zahl) */
   }
   function ask2(me) {
     V.phase = 2; sayV(T.miss); opts.style.display = 'flex';
     numPad(opts, 10 - V.N, () => {
-      if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16); setTimeout(() => { if (live(me)) finish(me); }, 900);
+      if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16); setTimeout(() => { if (live(me)) ask3(me); }, 900);
     }, () => {                                                       /* Hilfe: die leeren Mulden leuchten der Reihe nach auf */
       if (!live(me)) return; V.box.querySelectorAll('.fm-hole').forEach((e) => e.remove());
       for (let k = V.N; k < 10; k++) { const e = $('i', 'fm-hole', V.box), p = SLOT(k), d = BW * 0.13; e.style.cssText = `left:${p[0] * BW - d / 2}px;top:${p[1] * BW * CH - d / 2}px;width:${d}px;height:${d}px;animation-delay:${(k - V.N) * 0.34}s`; }
     });
+  }
+  function ask3(me) {                                                 /* zum Schluss rechnen: volle Schachteln und die eigenen Eier */
+    const k = 2 + Math.floor(Math.random() * 3); V.phase = 2; sayV(T['more' + k]); opts.style.display = 'flex';
+    RW.pad(opts, { num: k * 10 + V.N, help: [`${k} · 10 + ${V.N}`, `${k * 10} + ${V.N}`] }, () => { if (!live(me)) return; bell(523, 0.03, 0.3); bell(659, 0.03, 0.4, 0.16); setTimeout(() => { if (live(me)) finish(me); }, 900); });
   }
   function finish(me) {
     V.phase = 3; opts.style.display = 'none'; opts.innerHTML = ''; FM.st = 1; tnSave(); sync(); sayV(T.bring);

@@ -12,8 +12,8 @@
   const dim = $('div', 'vl-dim', FL), scr = $('canvas', 'vl-scr', FL); scr.width = 312; scr.height = 138;
   const sg = scr.getContext('2d'); let film = -1, filmOn = false, popOn = !!S.pop;
   const pop = V.img(FL, 'vl_popcorn', 700, 596, 90); pop.style.zIndex = 596; pop.style.display = popOn ? '' : 'none';
-  const seat = V.seat(F, 470, 420, 200, 175, 570, 590, 0.84, () => { if (!filmOn) { film = (film + 1) % 3; filmOn = true; dim.classList.add('on'); scr.classList.add('on'); [392, 523, 659, 784].forEach((f, i) => tone(f, 0.4, 'triangle', 0.05, i * 0.18)); } });
-  V.seat(F, 270, 420, 190, 175, 370, 590, 0.84); V.seat(F, 690, 420, 180, 175, 782, 590, 0.84);
+  const seat = V.seat(F, 470, 420, 200, 175, 570, 632, 0.84, () => { if (!filmOn) { film = (film + 1) % 3; filmOn = true; dim.classList.add('on'); scr.classList.add('on'); [392, 523, 659, 784].forEach((f, i) => tone(f, 0.4, 'triangle', 0.05, i * 0.18)); } });
+  V.seat(F, 270, 420, 190, 175, 370, 632, 0.84); V.seat(F, 690, 420, 180, 175, 782, 632, 0.84);
   V.hot(F, 262, 126, 624, 282, 'vlscreen', 574);
   ACT.vlscreen = (x) => { if (filmOn && G.sit === seat) { film = (film + 1) % 3; sfx('fernseher'); } else ACT.vlsit(570, seat); };
   V.hot(F, 955, 325, 180, 265, 'vlpop', 1040);

@@ -53,7 +53,7 @@
 
   // ----- Vorplatz (23): Reisecar links, Glastüre in der Mitte, zwei Kinder aus der Klasse
   if (WIN) floors[FO].querySelectorAll('.panel img').forEach((im) => { im.src = 'img/pl_aussen_w.jpg'; });
-  const car = sp(FO, 'ks_car' + (WIN ? '_w' : ''), 262, 748, 196, { act: 'plcar', z: 748 }); car.classList.add('pl-car');
+  const car = sp(FO, 'ks_car' + (WIN ? '_w' : ''), 52, 716, 336, { act: 'plcar', z: 600 }); car.classList.add('pl-car'); car.dataset.x = 322;   /* so gross wie ein echter Reisecar: er ragt links aus dem Bild, sie steht davor */
   hot(FO, 478, 396, 226, 196, 'plin', 590);
   const kidO = [sp(FO, 'fk2' + W + '_cf_1', 842, 664, 262, { act: 'plkid', z: 664 }), sp(FO, 'fk3' + W + '_cb_1', 742, 648, 250, { act: 'plkid', z: 648 })];
   ACT.plin = (x) => walkTo(x, 644, () => { if (free()) tnGo(FH, 150, () => { G.face = 1; if (!PL.hi || PL.hi !== dayN()) { PL.hi = dayN(); keep(); setTimeout(() => { if (G.f === FH && free()) { say(FH, TX, TY, T.hello, false, 4600); speak(T.hello); } }, 700); } }); });

@@ -11,7 +11,7 @@
   if (typeof voPlay !== 'function' || typeof voBusy !== 'function') return;
   const PL = typeof voNorm === 'function';
   const TAIL = 250, STALL = 2500, MAX = 30000, WRONG = [900, 1600, 2400];
-  const FREE = '.xv-x,.ck-x,.dh-x,.bk-x,.ty-x,.cb-x,.pl-home,#cu,.gk-ride,#floorno,#rsbox';
+  const FREE = '.fa-chip,#farv .trk,.xv-x,.ck-x,.dh-x,.bk-x,.ty-x,.cb-x,.pl-home,#cu,.gk-ride,#floorno,#rsbox';
   const FREE_ACT = { gktramp: 1, vltramp: 1 };
   const QUIET = '[data-novo],.bk-page,.lb-tx';                     // Geschichten liest sie selbst, im eigenen Tempo
   const E = window.__erst = { off: false, blocked: 0 };

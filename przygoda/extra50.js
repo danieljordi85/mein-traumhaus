@@ -176,7 +176,7 @@
     else if (!inB && mIn) { mIn.remove(); mIn = null; }
     if (M.task === 'ks' && !mOut && !mWait && !KS.esc && now - mT > 8000 && !busy) mHome();   // sie ist doch nicht mitgekommen: Mama geht zurück
     // Einladung: Mama ruft sie, wenn es wieder Zeit dafür ist (tellDue)
-    if (inv() && home && !busy && !night() && now - lastTell > 6000 && tellDue()) tell();
+    if (inv() && KS.st !== 1 && home && !busy && !night() && now - lastTell > 6000 && tellDue()) tell();
     // Stufe 1: mit Mama beim Bäcker gewesen und wieder zu Hause
     if (KS.st === 1 && KS.esc) {
       if (f === 13 && !KS.got) { KS.got = 1; keep(); }
@@ -192,10 +192,10 @@
     }
     // Der Tag geht weiter, auch wenn ein Ruf liegen bleibt (nie stecken bleiben, Schlafen ist kein Muss)
     if (KS.st >= 2 && !inv() && !KS.esc) {
-      if (DY.ph < 2 && KS.kd === (DY.n || 1)) { X36.next(2); idle = 0; }   // am Tag mit Mama beim Bäcker schickt sie Mama nicht noch einmal einkaufen
+      if (DY.ph < 2 && !X36.list() && KS.kd === (DY.n || 1)) { X36.next(2); idle = 0; }   // am Tag mit Mama beim Bäcker schickt sie Mama nicht noch einmal einkaufen
       if (DY.ph === 0 && KS.st < 3) { X36.next(1); idle = 0; }             // noch keine Schule: der Tag beginnt mit dem Nachmittag
       if (DY.ph !== idlePh) { idlePh = DY.ph; idle = 0; }
-      if (idle >= NEED.wait && !busy && !night()) {
+      if (idle >= NEED.wait && !busy && !night() && !(window.__fa && window.__fa.on())) {
         const m = typeof meal !== 'undefined' ? meal : 0;
         if (DY.ph === 0) X36.next(1);                                      // heute keine Schule: der Nachmittag beginnt
         else if (DY.ph === 1) { if (X36.list() && idle < NEED.wait * 2) return; X36.next(2); }   // mit Einkaufszettel wartet Mama doppelt so lang
@@ -205,9 +205,9 @@
       }
     }
     // Stufe 3: bleibt die Einladung zum ersten Schultag den ganzen Morgen liegen, geht der Tag trotzdem weiter
-    if (KS.st === 3 && !KS.esc && inv() && idle >= NEED.wait * 2 && !busy) { X36.next(1); idle = 0; if (CALM.free()) mama(X49.free((DY.n || 1) + 1) ? T.sch2 : T.sch3); }   /* am Freitag ist morgen keine Schule (Testrunde 1, B1) */
+    if (KS.st === 3 && !KS.esc && inv() && idle >= NEED.wait * 2 && !busy && !(window.__fa && window.__fa.on())) { X36.next(1); idle = 0; if (CALM.free()) mama(X49.free((DY.n || 1) + 1) ? T.sch2 : T.sch3); }   /* am Freitag ist morgen keine Schule (Testrunde 1, B1) */
     // Mama ist nicht mehr dabei
-    if (X39 && X39.K.n === 4 && !KS.esc) X39.leave();
+    if (X39 && X39.K.n === 4 && !KS.esc && !(window.__fa && window.__fa.on())) X39.leave();   /* extra77.js: Ausflug mit Mama */
     if (mOut && !KS.esc) mBack(false);                                     // nach dem Abschied bei der Schule ist sie wieder zu Hause
     if (mWait && came) { mWait = false; setTimeout(mHome, KS.st === 2 ? 5200 : 1500); }
     if (mWait && home && !KS.esc && now - mT > 12000) { mWait = false; mHome(); }

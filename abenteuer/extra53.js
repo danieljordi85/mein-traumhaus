@@ -90,9 +90,11 @@
   const LX = { [F0]: 257, [F1]: 267, [F2]: 300, [FK]: 252 };
   [[F0, 176, 40, 164, 380, F1, 'gh-need'], [F0, 150, 424, 216, 216, FK, 'gh-need'], [F1, 190, 44, 156, 286, F2, ''], [F1, 150, 334, 220, 300, F0, ''], [F2, 214, 190, 176, 470, F1, ''], [FK, 170, 30, 180, 600, F0, '']].filter((z) => z[0] !== FK && z[5] !== FK || floors[FK])
     .forEach(([f, l, t, w, h, to, cls]) => { const z = zone(f, l, t, w, h, 'ghlad', LX[f], cls); z.dataset.to = to; });
+  const LAD = { [F0]: { x: 259, foot: 618, top: 66, hole: 624, side: 118 }, [F1]: { x: 272, foot: 618, top: 66, hole: 624, side: 118 }, [F2]: { x: 304, foot: 640, top: -100, hole: 652, side: 118 }, [FK]: { x: 256, foot: 622, top: 66, hole: 900, side: 118 } };
   ACT.ghlad = (x, el) => walkTo(x + 78, 648, () => {
     if (!free() || !el || Math.abs(G.x - x - 78) > 40) return; const to = +el.dataset.to, up = to === FK ? false : G.f === FK ? true : to > G.f;
     if (G.f === F0 && !GH.lamp) return;
+    const kl = window.__po; if (kl && kl.has('po_kl')) { kl.ladOut(LAD[G.f], up).then(() => tnGo(to, LX[to] + 118, () => kl.ladIn(LAD[to], up))); return; }
     G.busy = true; G.face = -1; steps(up); girl.style.transition = 'opacity .35s'; const t0 = performance.now();
     (function climb() { const k = Math.min(1, (performance.now() - t0) / 420); G.x = G.tx = x + 78 - 70 * k; G.y = G.ty = 648 - (up ? 110 : -24) * k; if (k < 1) return requestAnimationFrame(climb); girl.style.opacity = 0; })();
     setTimeout(() => { G.busy = false; tnGo(to, LX[to] + 118, () => { girl.style.opacity = 1; G.face = 1; }); }, 560);
@@ -289,8 +291,9 @@
   const stairSet = () => { stair.classList.toggle('out', !!GH.st); luke.style.visibility = GH.st ? 'hidden' : ''; }; stairSet();
   ACT.ghluke = (x) => walkTo(x - 150, 700, () => { if (!free()) return; G.face = 1; luke.classList.remove('scno'); void luke.offsetWidth; luke.classList.add('scno'); rattle(); });
   ACT.ghstair = (x) => walkTo(x, 668, () => {
-    if (!free() || !GH.st) return; steps(true);
-    tnGo(8, 486, () => { G.face = 1; if (typeof SC !== 'undefined' && !SC.seen) { SC.seen = 1; tnSave(); lgToast('Der Dachboden! Hier liegen viele alte Sachen. Tippe sie an.', 4200); } });
+    if (!free() || !GH.st) return; const kl = window.__po, da = () => { G.face = 1; if (typeof SC !== 'undefined' && !SC.seen) { SC.seen = 1; tnSave(); lgToast('Der Dachboden! Hier liegen viele alte Sachen. Tippe sie an.', 4200); } };
+    if (kl && kl.has('po_kl')) { kl.ladOut(LAD2, true).then(() => tnGo(8, 486, () => kl.ladIn(LAD8, true).then(da))); return; }
+    steps(true); tnGo(8, 486, da);
   });
   function stairFound() {
     GH.st = 1; if (typeof SC !== 'undefined') SC.lad = 1; keep(); sfx('riegel', { w: 0.5 });

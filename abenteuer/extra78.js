@@ -47,7 +47,25 @@
   const air = (on) => { if (on) set('po_sp'); else if (OV === 'po_sp') set(null); };
   /* solange G.busy gilt, steht der Hund still: hier läuft er selber an seinen Platz */
   const dogGo = (x, y) => { const x0 = D.x, y0 = D.y, d = Math.hypot(x - x0, y - y0); if (d < 12 || D.f !== G.f) return; anim(d / 0.3, (p) => { if (!G.busy) return; D.x = x0 + (x - x0) * p; D.y = y0 + (y - y0) * p; D.face = p < 1 ? (x > x0 ? 1 : -1) : 1; dogPose(p < 1 ? Math.floor(d * p / 24) % 8 : -1); }); };
-  window.__po = { has, set, pz, climb, hopTo, at, size, norm, air, anim, P };
+  /* Leitern durch Luken: L = { x, foot, top: Unterkante der Luke oben, hole: Vorderkante des Lochs im Boden, side: wohin sie nachher tritt }.
+     Was hinter der Decke oder unter dem Boden ist, wird abgeschnitten: so verschwindet sie wirklich in der Luke. */
+  let CL = null; const clipRun = () => {
+    if (!CL) { gin.style.clipPath = ''; return; }
+    const s = (G.scale || 1) * (0.9 + (G.y - 640) / 110 * 0.14), h = gin.offsetHeight, up = CL.top === undefined ? 700 : (G.y - CL.top) / s, dn = CL.hole === undefined ? -60 : Math.max(-60, (G.y - CL.hole) / s);
+    gin.style.clipPath = up <= dn + 2 ? 'inset(0 0 100% 100%)' : `inset(${h - up}px -300px ${dn}px -300px)`; requestAnimationFrame(clipRun);
+  };
+  const clip = (c) => { const was = CL; CL = c; if (c && !was) clipRun(); };
+  const LS = 0.93, dim = (p) => { girl.style.transition = ''; girl.style.opacity = p; };
+  async function ladOut(L, up) {
+    G.busy = true; pz(700); set('po_kl'); await hopTo([L.x, L.foot], LS, 6, 260);
+    clip(up ? { top: L.top } : { hole: L.hole }); const to = up ? L.foot - 330 : L.foot + 290;
+    climb([L.x, L.foot], [L.x, to], LS, LS, 5, 270); await wait(1050); await anim(300, (p) => dim(1 - p)); clip(null); norm(); G.busy = false;
+  }
+  async function ladIn(L, up) {
+    G.busy = true; dim(1); pz(700); set('po_kl'); const y = up ? L.foot + 240 : L.foot - 290; at(L.x, y, LS); clip(up ? { hole: L.hole } : { top: L.top });
+    await climb([L.x, y], [L.x, L.foot], LS, LS, 4, 270); clip(null); set(null); G.face = L.side > 0 ? 1 : -1; await hopTo([L.x + L.side, 690], 0.9 + 50 / 110 * 0.14, 14, 380); norm(); G.busy = false;
+  }
+  window.__po = { ladOut, ladIn, has, set, pz, climb, hopTo, at, size, norm, air, anim, P };
 
   /* Möbel wissen, welches Bild sie benutzen (ACT.use in game.js sucht danach das Geräusch aus: Schaukel, Pool, Leiter) */
   Object.keys(SPR).forEach((n) => SPR[n].forEach((d) => { if (d.useO && !d.dataset.use) d.dataset.use = d.useO.n[0]; }));

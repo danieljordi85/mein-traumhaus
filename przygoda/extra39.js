@@ -14,7 +14,7 @@
   if (!TN.fr || typeof TN.fr.on !== 'number') TN.fr = { on: 0 };
   const FR = TN.fr, keep = () => tnSave();
   const pre = (n) => 'fk' + n + (WIN ? 'w' : '') + '_', POSES = ['wk_0', 'wk_1', 'wk_2', 'wk_3', 'cf_0', 'cf_1', 'cf_2', 'cf_3', 'cb_0', 'cb_1', 'cb_2', 'cb_3', 'sit'];
-  const SZ = () => ({ 4: 1.19, 5: 1.24, 6: 1.045 }[K.n] || 0.96);   /* 5 Papa, 6 Bruder (extra77.js) */
+  const SZ = () => ({ 4: 1.19, 5: 1.24, 6: 1.045 }[K.n] || 0.96);   /* 5 Papa, 6 Bruder (familie.js) */
   const WITH = [6, 7, 12, 13, 14, 15, 16, 17, 18, 22], withF = (f) => f === F || f === PF || (K.n > 3 && WITH.includes(f) && window.__fa && window.__fa.on());   /* die Familie kommt auf Ausflügen auch mit hinein */
                          // ein Freund ist ein wenig kleiner als sie, Mama (4, extra50.js) ist grösser
 

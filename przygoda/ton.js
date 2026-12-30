@@ -3,6 +3,9 @@
    TONB (ton_bank.js, Musik und Stimmungen in ton_bank2.js, gebaut mit ton-traumhaus/werkzeug/bank.py): Name -> { a: [mp3 als base64, ...], l: [loopStart, loopEnd] oder nichts, g: Lautstärke }
    sfx(name, o)      ein Geräusch; bei mehreren Aufnahmen jedes Mal eine andere. o = { v: Lautstärke, w: später in s, r: Tempo/Höhe, i: feste Aufnahme, d: höchstens so lang }
    sfxLoop(name, o)  läuft, bis stop() gerufen wird; o = { v, f: Einblenden in s, m: höchstens so lang in s, mus: Musik }
+                     o.at: wo es klingt, [x, Stock] oder eine Funktion dafür. Ohne Angabe: dort, wo sie steht, wenn es anfängt. at: 0 = überall gleich laut.
+                     Je weiter weg sie geht, desto leiser (Daniel 30.12.2026); auf einem anderen Stock ist es still.
+   sfxNah(x, f)      dieselbe Rechnung für eigene Melodien: 1 = daneben, 0 = weit weg
    sfxHalt(key, name, o)  Dauergeräusch beim Reiben und Ziehen: solange es immer wieder gerufen wird, läuft es, danach hört es weich auf
    sfxEmo(zeichen)   passendes Geräusch zu einem Bildzeichen, true wenn es eines gibt
    tone(f, d, art, v, when) spielt jetzt echte Instrumente (Marimba mit Celesta, Harfe, Marimba); die Melodien bleiben gleich. */
@@ -65,15 +68,25 @@
       fire(name, i, o); return true;
     } catch (_) { return false; }
   };
+  /* ----- Entfernung: bis 450 Punkte voll, dann immer leiser, nach drei Bildschirmen still ----- */
+  const FREI = /^(lift_fahrt|schlitten|kinderauto|heli|wind|mus_laufsteg|amb_)/, LIVE = new Set();
+  const nah = window.sfxNah = (x, f) => { if (typeof G === 'undefined' || !G) return 1; if (f !== undefined && f !== G.f) return 0; const d = Math.abs(x - G.x); return d < 450 ? 1 : Math.pow(Math.max(0, 1 - (d - 450) / 2600), 1.8); };
+  const seite = (x) => Math.max(-0.7, Math.min(0.7, (x - G.x) / 1500));
+  setInterval(() => { if (!AC || !LIVE.size) return; LIVE.forEach((h) => h.fern()); }, 120);
   window.sfxLoop = function (name, o) {
-    o = o || {}; let dead = false, s = null, g = null, tm = 0;
-    const h = { name, stop(f) { if (dead) return; dead = true; clearTimeout(tm); if (e) e.use = Math.max(0, (e.use || 1) - 1); if (!g) return; const t = AC.currentTime, d = f === undefined ? 0.35 : f; try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, d / 3); s.stop(t + d + 0.1); setTimeout(() => { try { g.disconnect(); } catch (_) {} }, d * 1000 + 300); } catch (_) {} },
-      vol(v, f) { if (g && !dead) g.gain.setTargetAtTime(v * (B[name].g || 1), AC.currentTime, f || 0.2); h.v = v; }, get on() { return !dead; } };
+    o = o || {}; let dead = false, s = null, g = null, tm = 0, pan = null;
+    let at = o.at; if (at === undefined && !FREI.test(name) && !(typeof XO !== 'undefined' && XO) && typeof G !== 'undefined' && G) at = [G.x, G.f];
+    const wo = () => (typeof at === 'function' ? at() : at), nk = () => { const p = at ? wo() : null; return p ? Math.max(o.min || 0, nah(p[0], p[1])) : 1; };
+    const h = { name, stop(f) { if (dead) return; dead = true; LIVE.delete(h); clearTimeout(tm); if (e) e.use = Math.max(0, (e.use || 1) - 1); if (!g) return; const t = AC.currentTime, d = f === undefined ? 0.35 : f; try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, d / 3); s.stop(t + d + 0.1); setTimeout(() => { try { g.disconnect(); } catch (_) {} }, d * 1000 + 300); } catch (_) {} },
+      vol(v, f) { h.v = v; if (g && !dead) g.gain.setTargetAtTime(v * nk() * (B[name].g || 1), AC.currentTime, f || 0.2); },
+      fern() { if (!g || dead) return; const p = wo(), k = nk(); if (Math.abs(k - h.k) > 0.004) { h.k = k; g.gain.setTargetAtTime(h.v * k * (B[name].g || 1), AC.currentTime, 0.12); } if (pan && p) pan.pan.setTargetAtTime(seite(p[0]), AC.currentTime, 0.15); }, setAt(a) { at = a; }, get on() { return !dead; } };
     let e = null; if (!has(name) || !on()) { dead = true; return h; }
     h.v = o.v === undefined ? 1 : o.v; e = load(name, (o.i || 0) % B[name].a.length); e.use = (e.use || 0) + 1;
     e.p.then((b) => {
       if (!b || dead) return; s = AC.createBufferSource(); g = AC.createGain(); s.buffer = b; const l = B[name].l; if (l) { s.loop = true; s.loopStart = l[0]; s.loopEnd = l[1]; } if (o.r) s.playbackRate.value = o.r;
-      const t = AC.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(h.v * (B[name].g || 1), t + (o.f === undefined ? 0.15 : o.f)); s.connect(g).connect(soft); s.start(t, l ? l[0] : 0);
+      const t = AC.currentTime; g.gain.setValueAtTime(0.0001, t); h.k = nk(); g.gain.linearRampToValueAtTime(h.v * h.k * (B[name].g || 1), t + (o.f === undefined ? 0.15 : o.f)); s.connect(g);
+      if (at && AC.createStereoPanner) { pan = AC.createStereoPanner(); const p = wo(); if (p) pan.pan.value = seite(p[0]); g.connect(pan).connect(soft); } else g.connect(soft);
+      if (at) setTimeout(() => { if (!dead) LIVE.add(h); }, (o.f === undefined ? 0.15 : o.f) * 1000 + 40); s.start(t, l ? l[0] : 0);
       if (o.m) tm = setTimeout(() => h.stop(0.6), o.m * 1000);
     });
     return h;
@@ -133,7 +146,7 @@
   }
   setInterval(() => {
     if (!AC || !on()) return; const w = AC.state === 'running' ? want() : '';
-    if (w !== ambN) { if (amb) amb.stop(1.4); amb = null; ambN = w; if (w && has(w)) amb = sfxLoop(w, { v: 1, f: 2 }); }
+    if (w !== ambN) { if (amb) amb.stop(1.4); amb = null; ambN = w; if (w && has(w)) amb = sfxLoop(w, w === 'wasserfall' ? { v: 1, f: 2, at: [PW + 480, 42], min: 0.12 } : { v: 1, f: 2, at: 0 }); }
     soft.gain.setTargetAtTime(talk() ? 0.4 : 1, AC.currentTime, 0.15);
     if (amb) { const x = typeof XO !== 'undefined' && XO || G.use && G.use.dataset.inst ? 0.25 : 1; if (amb.v !== x) amb.vol(x, 0.5); }
   }, 400);

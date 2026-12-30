@@ -43,7 +43,7 @@
       if (!DY.q) { DY.q = newList(); DY.heard = 1; keep(); say(SAY[1]); paint(); list.classList.remove('boing'); void list.offsetWidth; list.classList.add('boing'); return; }
       if (complete()) {                                               // sie bringt alles: Mama nimmt die Sachen aus der Tüte
         const bag = BK().bag.slice(); DY.q.forEach(([i, n]) => { for (let k = 0; k < n; k++) bag.splice(bag.indexOf(i), 1); }); BK().bag = bag.length ? bag : null;
-        { const pv = DY.pv === 0 || DY.pv === 3 ? DY.pv : 2; DY.q = null; DY.ph = pv; DY.heard = pv === DY.pv && DY.pvh ? pv : -1; DY.cl = DY.heard; delete DY.pv; delete DY.pvh; }   /* zurück zu dem, was vor dem Einkaufen dran war (extra77.js) */ DY.shop = (DY.shop || 0) + 1; keep(); say('Dziękuję za zakupy!'); fx('💗', M.x, WALL - M.h + 60, M.f, 3);
+        { const pv = DY.pv === 0 || DY.pv === 3 ? DY.pv : 2; DY.q = null; DY.ph = pv; DY.heard = pv === DY.pv && DY.pvh ? pv : -1; DY.cl = DY.heard; delete DY.pv; delete DY.pvh; }   /* zurück zu dem, was vor dem Einkaufen dran war (familie.js) */ DY.shop = (DY.shop || 0) + 1; keep(); say('Dziękuję za zakupy!'); fx('💗', M.x, WALL - M.h + 60, M.f, 3);
         if (typeof lgStar === 'function') { lgStar(2); fx('⭐', M.x + 60, WALL - M.h + 20, M.f, 2); if (typeof showStars === 'function') showStars(); }
         quiet = performance.now() + 14000; paint(); return;   // das Abendessen ruft sie erst nach einer kleinen Pause
       }

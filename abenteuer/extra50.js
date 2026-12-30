@@ -207,7 +207,7 @@
     // Stufe 3: bleibt die Einladung zum ersten Schultag den ganzen Morgen liegen, geht der Tag trotzdem weiter
     if (KS.st === 3 && !KS.esc && inv() && idle >= NEED.wait * 2 && !busy && !(window.__fa && window.__fa.on())) { X36.next(1); idle = 0; if (CALM.free()) mama(X49.free((DY.n || 1) + 1) ? T.sch2 : T.sch3); }   /* am Freitag ist morgen keine Schule (Testrunde 1, B1) */
     // Mama ist nicht mehr dabei
-    if (X39 && X39.K.n === 4 && !KS.esc && !(window.__fa && window.__fa.on())) X39.leave();   /* extra77.js: Ausflug mit Mama */
+    if (X39 && X39.K.n === 4 && !KS.esc && !(window.__fa && window.__fa.on())) X39.leave();   /* familie.js: Ausflug mit Mama */
     if (mOut && !KS.esc) mBack(false);                                     // nach dem Abschied bei der Schule ist sie wieder zu Hause
     if (mWait && came) { mWait = false; setTimeout(mHome, KS.st === 2 ? 5200 : 1500); }
     if (mWait && home && !KS.esc && now - mT > 12000) { mWait = false; mHome(); }

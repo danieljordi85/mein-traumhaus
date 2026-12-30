@@ -149,7 +149,7 @@
     hot(1, 180, 400, 150, 186, () => { stueck(1, 180, 400, 150, 186, 'pop', 600); sfx('stange', { v: 0.6 }); }); hot(1, 85, 225, 950, 175, () => ACT.uhgmaul());
     const pilz = (l, t, w, h, n) => hot(1, l, t, w, h, (x) => { stueck(1, l, t, w, h, 'wack', 900); sfx('hopp'); tone(n, 0.4, 'triangle', 0.08); tone(n * 1.5, 0.4, 'triangle', 0.07, 0.14); U.fxs(['✨', '🍄'], x, t, 2); }, 90); pilz(452, 498, 66, 78, 392); pilz(502, 530, 42, 48, 523); pilz(768, 538, 42, 48, 659);
     hot(1, 606, 510, 146, 76, (x) => { const e = $('img', 'uh-ghuegel', FL); e.src = 'img/uh_sp_maulwurf.webp'; e.alt = ''; e.style.left = x - 46 + 'px'; sfx('schaufel'); setTimeout(() => { sfx('plopp'); fx('💛', x, 420, F, 2); }, 500); setTimeout(() => e.remove(), 2600); }, -120);
-    U.seat(F, P(1) + 796, 495, 220, 92, P(1) + 905, 610, 0.84); hot(1, 552, 60, 116, 150, () => sfx('blaetter')); hot(1, 762, 60, 100, 115, () => sfx('blaetter')); }
+    U.seat(F, P(1) + 796, 495, 220, 92, P(1) + 905, 610, 0.84); const laub = (l, t, w, h) => hot(1, l, t, w, h, (x) => { stueck(1, l, t, w, h, 'wack', 900); sfx('blaetter'); U.fxs(['🍃', '🍂'], x, t + h, 3); }); laub(552, 60, 116, 150); laub(762, 60, 100, 115); }
   /* Kristallhöhle: jeder Kristall klingt, die Türe dahinter ist das Rätsel */
   { U.hot(F, P(2) + 110, 200, 920, 410, 'uhgkrist', P(2) + 576); lampe(2, 95, 88, 72, 156); lampe(2, 965, 88, 76, 156); }
   /* Bibliothek: Leiter, Buch, Globus, Lampe, Eule, Uhr zeigt nach dem Rätsel die richtige Zeit */

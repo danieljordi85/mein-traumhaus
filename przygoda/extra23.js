@@ -31,7 +31,8 @@ ACT.ladder = (x) => walkTo(x, 668, () => {
 // ===== Dachboden =====
 const scDown = $('div', 'sc-glow', floors[8]); scDown.style.cssText = `left:${330 - 120}px;top:${WALL + 150 - 96}px`;   // kein Schild mehr (Runde 22): durch die Ritzen der Luke scheint Licht von unten herauf
 const scHole = sp(8, 'ab_7', 330, WALL + 150, 150, { act: 'atdown', z: 601, cls: 'schole' }); scHole.dataset.x = 200;
-ACT.atdown = () => walkTo(260, 700, () => { [0, 0.16, 0.32, 0.48].forEach((w) => sfx('leiter', { w })); tnGo(2, SCX - 60); });
+const LAD2 = { x: SCX, foot: 654, top: 74, hole: 900, side: -130 }, LAD8 = { x: 330, foot: 726, top: -100, hole: 734, side: 156 };   /* Klapptreppe im Musikzimmer, Luke im Dachboden (extra53.js) */
+ACT.atdown = () => walkTo(G.x > 330 ? 462 : 200, 700, () => { const kl = window.__po; if (kl && kl.has('po_kl')) { if (!G.busy) kl.ladOut(LAD8, false).then(() => tnGo(2, SCX - 60, () => kl.ladIn(LAD2, false))); return; } [0, 0.16, 0.32, 0.48].forEach((w) => sfx('leiter', { w })); tnGo(2, SCX - 60); });
 const AT = {};
 [['gram', 'at_0', 500, 300, 60], ['horse', 'at_1', 810, 270, 96], ['train', 'at_7', 1075, 104, 150], ['trunk', 'at_2', 1300, 215, 84], ['dress', 'at_3', 1560, 360, 62], ['books', 'at_4', 1790, 235, 70], ['tele', 'at_5', 1985, 330, 84], ['mirror', 'at_6', 2180, 410, 60]]
   .forEach(([k, img, x, h, dy]) => { AT[k] = sp(8, img, x, WALL + dy, h, { act: 'at_' + k, cls: 'sc-' + k }); });

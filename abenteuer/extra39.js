@@ -51,7 +51,7 @@
     let gx, gy, vmax, pose = '';
     if (K.bye) { gx = K.bye.x; gy = K.bye.y; vmax = 250; }
     else if (!st && X31 && X31.SEE.on && f === PF && (K.n < 4 || (K.n === 6 && IM.sit))) {                             // Wippe: er setzt sich gegenüber
-      if (K.seat) { const r = X31.seat(1, X31.SEE.a); K.x = r.x + 14; K.y = r.y + 80; K.face = 1; K.h = 335 * SZ() * 0.66; show('sit'); return; }
+      if (K.seat) { const r = X31.seat(1, X31.SEE.a); const br = K.n === 6; K.x = r.x + (br ? 11 : 14); K.y = r.y + (br ? 65 : 80); K.face = 1; K.h = br ? 186 : 335 * SZ() * 0.66; show('sit'); return; }
       gx = X31.SX + 122; gy = 744; vmax = 330;
       if (Math.hypot(gx - K.x, gy - K.y) < 10) { K.seat = true; return; }
     } else if (heel) {                                               // am Rand und auf dem Streifen: dicht neben ihr, auf der anderen Seite als der Hund
@@ -59,7 +59,7 @@
       if (Math.abs(gx - G.x) < 44 * k) gy = G.y - 9;                 // kein Platz daneben: einen halben Schritt dahinter
       vmax = 340 * (G.spd || 1);
     } else {
-      gx = G.x + G.face * (K.n === 4 || K.n === 5 ? 126 : 104) * k; if (!st && f !== PF && f !== 22) { gx = G.x - G.face * 140; if (gx < 70 || gx > maxX(f) - 70) gx = G.x + G.face * 140; }   /* in den Läden steht sie hinter ihr, damit nichts verdeckt ist */ gy = ground(f, G.y - 4 * k);
+      gx = G.x + G.face * (K.n === 5 ? 156 : K.n === 4 ? 126 : 104) * k; if (!st && f !== PF && f !== 22) { gx = G.x - G.face * 140; if (gx < 70 || gx > maxX(f) - 70) gx = G.x + G.face * 140; }   /* in den Läden steht sie hinter ihr, damit nichts verdeckt ist */ gy = ground(f, G.y - 4 * k);
       if (st) {
         gx = clampN(gx, 50, S.WORLD - 50);
         if (S.sideOf(gy) === 'b') { const sg = S.BSEG[S.segOf(G.x)]; gx = clampN(gx, sg[0], sg[1]); }   // hinten gibt es nicht überall ein Trottoir

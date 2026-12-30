@@ -21,6 +21,7 @@
   const star = (key, n, x, y) => { if (typeof jobPay === 'function' && !jobPay(key)) return false; lgStar(n); fx('⭐', x, y, G.f, n); if (typeof showStars === 'function') showStars(); return true; };
 
   const chime = () => { V.chime(784); V.chime(1047, 0.12); };
+  Object.assign(MAN, {"fk5_wk_0":{"w":265,"h":430,"box":[0,0,407,661],"ax":0.442},"fk5_wk_1":{"w":146,"h":430,"box":[0,0,225,661],"ax":0.486},"fk5_wk_2":{"w":273,"h":430,"box":[0,0,420,661],"ax":0.469},"fk5_wk_3":{"w":134,"h":430,"box":[0,0,206,661],"ax":0.488},"fk5_cf_0":{"w":147,"h":430,"box":[0,0,239,700],"ax":0.484},"fk5_cf_1":{"w":146,"h":430,"box":[0,0,238,700],"ax":0.494},"fk5_cf_2":{"w":141,"h":430,"box":[0,0,230,700],"ax":0.487},"fk5_cf_3":{"w":148,"h":430,"box":[0,0,242,700],"ax":0.494},"fk5_cb_0":{"w":155,"h":430,"box":[0,0,252,700],"ax":0.536},"fk5_cb_1":{"w":134,"h":430,"box":[0,0,218,700],"ax":0.497},"fk5_cb_2":{"w":150,"h":430,"box":[0,0,244,700],"ax":0.525},"fk5_cb_3":{"w":131,"h":430,"box":[0,0,214,700],"ax":0.498},"fk5w_wk_0":{"w":259,"h":430,"box":[0,0,400,664],"ax":0.425},"fk5w_wk_1":{"w":148,"h":430,"box":[0,0,229,664],"ax":0.472},"fk5w_wk_2":{"w":269,"h":430,"box":[0,0,415,664],"ax":0.451},"fk5w_wk_3":{"w":130,"h":430,"box":[0,0,200,664],"ax":0.472},"fk5w_cf_0":{"w":157,"h":430,"box":[0,0,256,700],"ax":0.509},"fk5w_cf_1":{"w":158,"h":430,"box":[0,0,257,700],"ax":0.504},"fk5w_cf_2":{"w":156,"h":430,"box":[0,0,254,700],"ax":0.506},"fk5w_cf_3":{"w":158,"h":430,"box":[0,0,257,700],"ax":0.499},"fk5w_cb_0":{"w":156,"h":430,"box":[0,0,253,700],"ax":0.5},"fk5w_cb_1":{"w":149,"h":430,"box":[0,0,242,700],"ax":0.5},"fk5w_cb_2":{"w":151,"h":430,"box":[0,0,245,700],"ax":0.5},"fk5w_cb_3":{"w":146,"h":430,"box":[0,0,237,700],"ax":0.498},"fk6_cf_0":{"w":143,"h":430,"box":[0,0,233,700],"ax":0.487},"fk6_cf_1":{"w":141,"h":430,"box":[0,0,230,700],"ax":0.507},"fk6_cf_2":{"w":146,"h":430,"box":[0,0,237,700],"ax":0.503},"fk6_cf_3":{"w":136,"h":430,"box":[0,0,222,700],"ax":0.498},"fk6_cb_0":{"w":144,"h":430,"box":[0,0,235,700],"ax":0.522},"fk6_cb_1":{"w":129,"h":430,"box":[0,0,210,700],"ax":0.498},"fk6_cb_2":{"w":146,"h":430,"box":[0,0,238,700],"ax":0.52},"fk6_cb_3":{"w":129,"h":430,"box":[0,0,210,700],"ax":0.498},"fk6w_wk_0":{"w":226,"h":430,"box":[0,0,355,675],"ax":0.436},"fk6w_wk_1":{"w":119,"h":430,"box":[0,0,187,675],"ax":0.534},"fk6w_wk_2":{"w":233,"h":430,"box":[0,0,366,675],"ax":0.452},"fk6w_wk_3":{"w":118,"h":430,"box":[0,0,186,675],"ax":0.538},"fk6w_cf_0":{"w":136,"h":430,"box":[0,0,221,700],"ax":0.497},"fk6w_cf_1":{"w":136,"h":430,"box":[0,0,221,700],"ax":0.502},"fk6w_cf_2":{"w":135,"h":430,"box":[0,0,220,700],"ax":0.497},"fk6w_cf_3":{"w":135,"h":430,"box":[0,0,219,700],"ax":0.493},"fk6w_cb_0":{"w":150,"h":430,"box":[0,0,244,700],"ax":0.512},"fk6w_cb_1":{"w":143,"h":430,"box":[0,0,233,700],"ax":0.502},"fk6w_cb_2":{"w":149,"h":430,"box":[0,0,242,700],"ax":0.51},"fk6w_cb_3":{"w":143,"h":430,"box":[0,0,233,700],"ax":0.502},"fk6_sit":{"w":201,"h":430,"box":[0,0,420,900]},"fk6w_sit":{"w":217,"h":430,"box":[0,0,455,900]},"fk6_wk_0":{"w":251,"h":430,"box":[0,0,275,471],"ax":0.487},"fk6_wk_1":{"w":138,"h":430,"box":[0,0,151,471],"ax":0.483},"fk6_wk_2":{"w":256,"h":430,"box":[0,0,280,471],"ax":0.483},"fk6_wk_3":{"w":129,"h":430,"box":[0,0,141,471],"ax":0.436},"fa_auto_mama":{"w":470,"h":198,"box":[0,0,1100,463]},"fa_auto_papa":{"w":470,"h":197,"box":[0,0,1100,462]},"fa_land":{"w":1152,"h":768,"box":[0,0,1536,1024]},"fa_land_w":{"w":1152,"h":768,"box":[0,0,1536,1024]}});   /* Bilder: Papa (fk5) und Bruder (fk6) draussen, Autos, Landschaft */
   const T = {
     ask: L('Was machen wir zusammen?', 'Co robimy razem?'),
     come: { mom: L('Schön, ich komme mit.', 'Dobrze, idę z tobą.'), dad: L('Super Idee! Ich komme mit.', 'Świetny pomysł! Idę z tobą.'), boy: L('Au ja! Los geht es!', 'O tak! Ruszamy!') },
@@ -182,14 +183,15 @@
   const goal = () => (!on() || FA.car ? null : FA.k === 'shop' ? (TN.shop && TN.shop.bag ? 'home' : 'shop') : FA.k === 'park' ? (FA.did ? 'home' : 'park') : null);
 
   /* ===================== Autofahrt: Tiere auf der Wiese zählen ===================== */
-  const dv = xView('fadv', '<div class="fd-w"></div><img class="fd-car"><div class="fd-say"></div><div class="fd-q"><div class="fd-t"></div><div class="fd-p"></div></div>');
+  const dv = xView('fadv', '<div class="fd-w"></div><div class="fd-car"><img></div><div class="fd-say"></div><div class="fd-q"><div class="fd-t"></div><div class="fd-p"></div></div>');
   V.css(`
   #fadv{background:#bfe3ff;overflow:hidden}#fadv .xv-stars{display:none}
   #fadv .fd-w{position:absolute;left:0;top:0;height:768px;width:0;will-change:transform}
   #fadv .fd-w>.g{position:absolute;top:0;width:1153px;height:768px}
   #fadv .fd-a{position:absolute;transform-origin:50% 100%}
-  #fadv .fd-car{position:absolute;left:230px;bottom:46px;width:470px}
-  #fadv .fd-wh{position:absolute;border-radius:50%;background-repeat:no-repeat}
+  #fadv .fd-car{position:absolute;left:230px;bottom:40px;width:500px;z-index:3}#fadv .fd-car>img{display:block;width:100%}
+  #fadv .fd-car::before{content:'';position:absolute;left:5%;right:3%;bottom:-9px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,18,30,.55),rgba(20,18,30,0));z-index:-1}
+  #fadv .fd-wh{position:absolute}#fadv .fd-wh i{display:block;width:100%;height:100%;border-radius:50%;background-repeat:no-repeat;will-change:transform}
   #fadv .fd-say{position:absolute;left:50%;top:74px;transform:translateX(-50%);max-width:760px;padding:14px 26px;border-radius:26px;background:#fffaf2;border:4px solid #f0c75e;font-size:30px;font-weight:800;color:#7a1f5c;text-align:center;box-shadow:0 8px 20px rgba(60,20,60,.25)}
   #fadv .fd-q{position:absolute;left:112px;right:112px;top:60px;padding:18px 24px 20px;border-radius:32px;background:#fffaf2;border:5px solid #f0c75e;box-shadow:0 10px 26px rgba(60,20,60,.3);display:none}
   #fadv .fd-q.on{display:block}#fadv .fd-t{font-size:30px;font-weight:800;color:#7a1f5c;text-align:center;margin-bottom:14px;line-height:1.25}
@@ -210,11 +212,11 @@
       const say1 = home ? L('Wir fahren nach Hause.', 'Jedziemy do domu.') : plain ? L('Wir fahren in die Stadt.', 'Jedziemy do miasta.') : L('Zähle die Tiere auf der Wiese!', 'Policz zwierzęta na łące!');
       W.innerHTML = ''; qb.classList.remove('on'); say.textContent = say1; say.style.display = '';
       const tiles = [0, 1, 2].map(() => { const i = $('img', 'g', W); i.src = 'img/' + land + '.jpg'; return i; });
-      const cn = MAN[CARN(w)] ? CARN(w) : pic('tn_car_dad'), cm = MAN[cn]; car.src = 'img/' + cn + '.webp'; car.style.transform = home ? 'scaleX(-1)' : ''; const wh = wheels(cn);
+      const cn = MAN[CARN(w)] ? CARN(w) : pic('tn_car_dad'), cm = MAN[cn]; car.firstChild.src = 'img/' + cn + '.webp'; car.style.transform = home ? 'scaleX(-1)' : ''; const wh = wheels(cn, car);
       let x = 0, v = 0, last = performance.now(), asked = false, dead = false, AN = [], endX = 1e9, gen = 0;
       const put = () => {                                                // die Herden stehen weiter vorne an der Strasse, Gruppe nach Gruppe
         AN.forEach((e) => e.remove()); AN = []; let px = x + 1180;
-        [[A, a], [B, b]].forEach(([o, n]) => { for (let i = 0; i < n; i++) { const e = $('img', 'fd-a', W), row = i % 2, h = o.h * (row ? 1 : 0.82); e.src = 'img/' + o.im + '.webp'; e.style.height = h + 'px'; e.style.left = px + 'px'; e.style.top = (row ? 548 : 470) - h + R(-8, 8) + 'px'; e.style.zIndex = row + 1; if (R(0, 1)) e.style.transform = 'scaleX(-1)'; px += R(98, 124); AN.push(e); } px += 200; });
+        [[A, a], [B, b]].forEach(([o, n]) => { for (let i = 0; i < n; i++) { const e = $('img', 'fd-a', W), row = i % 2, h = o.h * (row ? 1 : 0.82); e.src = 'img/' + o.im + '.webp'; e.style.height = h + 'px'; e.style.left = px + 'px'; e.style.top = (row ? 508 : 436) - h + R(-8, 8) + 'px'; e.style.zIndex = row + 1; if (R(0, 1)) e.style.transform = 'scaleX(-1)'; px += R(98, 124); AN.push(e); } px += 200; });
         endX = px - 250;
       };
       XO = 'fadrive'; dv.classList.add('on'); sfx('autotuer'); const eng = sfxLoop('motor', { v: 0.5, f: 0.4 }); speak(say1); if (!plain) setTimeout(() => { if (!dead) put(); }, 900);
@@ -228,18 +230,24 @@
       DR = { fin, Q, state: () => ({ x, asked, a, b, t }) };
       (function run(now) {
         if (dead) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; v += ((asked ? 170 : 300) - v) * Math.min(1, dt * 1.4); x += v * dt;
-        const s = home ? -1 : 1; W.style.transform = `translateX(${home ? x - 1024 * 0 : -x}px)`;
+        W.style.transform = `translateX(${home ? x : -x}px)`;
         const base = home ? -Math.ceil(x / 1152) : Math.floor(x / 1152); tiles.forEach((i, j) => { const q = base + j; i.style.left = q * 1152 + 'px'; i.style.transform = (q % 2 + 2) % 2 ? 'scaleX(-1)' : ''; });
-        wh.forEach((e) => { e.style.transform = `rotate(${(s * 0 + x / (e.r * 1) * 57.3).toFixed(1)}deg)`; });
-        car.style.marginBottom = Math.sin(now / 170) * 1.6 + 'px'; wh.forEach((e) => { e.style.marginBottom = car.style.marginBottom; });
+        wh.forEach((e) => { e.style.transform = `rotate(${(x / 40 * 57.3 % 360).toFixed(1)}deg)`; });
+        car.style.marginBottom = Math.sin(now / 170) * 1.6 + 'px';
         if (plain ? x > 1150 : !asked && x > endX) { if (plain) { fin(); return; } ask(); }
         requestAnimationFrame(run);
       })(last);
     });
   }
-  /* die Räder drehen sich: ein runder Ausschnitt aus dem Auto-Bild liegt genau auf jedem Rad (Masse WHL: Mitte x, Mitte y, Radius in Anteilen der Bildbreite) */
-  const WHL = {};
-  function wheels(n) { dv.querySelectorAll('.fd-wh').forEach((e) => e.remove()); return []; }
+  /* die Räder drehen sich: ein runder Ausschnitt aus dem Auto-Bild liegt genau auf jeder Felge (Mitte x, Mitte y, Radius in Anteilen der Bildbreite, Höhe : Breite) */
+  const WHL = {'fa_auto_mama': [[0.2086, 0.3355, 0.0605, 1.023], [0.8118, 0.3355, 0.061, 1.015]], 'fa_auto_papa': [[0.2032, 0.3341, 0.0615, 1.015], [0.8114, 0.3336, 0.0615, 1.023]]};
+  function wheels(n, car) {
+    car.querySelectorAll('.fd-wh').forEach((e) => e.remove()); const cw = 500, m = MAN[n];
+    return (WHL[n] || []).map(([x, y, r, q]) => {
+      const b = $('div', 'fd-wh', car), i = $('i', '', b), R0 = r * cw; b.style.cssText = `left:${x * cw - R0}px;top:${y * cw - R0}px;width:${2 * R0}px;height:${2 * R0}px;transform:scaleY(${q})`;
+      i.style.cssText = `background-image:url(img/${n}.webp);background-size:${cw}px ${cw * m.h / m.w / q}px;background-position:${R0 - x * cw}px ${R0 - y * cw / q}px`; return i;
+    });
+  }
   dv.querySelector('.xv-x').addEventListener('pointerdown', (e) => { e.stopImmediatePropagation(); if (DR) DR.fin(); }, true);
 
   /* ===================== Zusammen backen, Paare suchen ===================== */

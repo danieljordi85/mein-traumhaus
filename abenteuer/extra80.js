@@ -135,17 +135,48 @@
   U.klapp = (x) => { sfx(Math.random() < 0.5 ? 'schublade' : 'schrank'); };
   U.seat = (f, l, t, w, h, sx, sy, ss, after) => VL.seat(f, l, t, w, h, sx, sy, ss, after);
   /* Figur frei bewegen (klettern, rutschen, Seilbahn): x = Stockwerk-Punkt, y = Füsse. Der Boden-Punkt G.y bleibt, nur das Bild hebt sich. */
-  U.at = (x, y, deg) => { G.x = G.tx = x; const a = (deg || 0) * Math.PI / 180, h = 150 * (G.scale || 1), dx = deg === undefined ? 0 : -h * Math.sin(a), dy = deg === undefined ? 0 : -h * (1 - Math.cos(a)); gin.style.translate = `${dx.toFixed(1)}px ${(y - G.y + dy).toFixed(1)}px`; gin.style.rotate = deg ? deg + 'deg' : ''; };   /* deg: Überschlag um die Körpermitte */
+  let frei = 0;   /* U.free räumt die Haltung erst im nächsten Bild ab, zusammen mit der neuen Stelle aus der Spielschleife: so blitzt sie nirgends kurz falsch auf */
+  U.at = (x, y, deg) => { frei++; if (tuN) U.turnAus(); G.x = G.tx = x; const a = (deg || 0) * Math.PI / 180, h = 150 * (G.scale || 1), dx = deg === undefined ? 0 : -h * Math.sin(a), dy = deg === undefined ? 0 : -h * (1 - Math.cos(a)); gin.style.translate = `${dx.toFixed(1)}px ${(y - G.y + dy).toFixed(1)}px`; gin.style.rotate = deg ? deg + 'deg' : ''; };   /* deg: Überschlag um die Körpermitte */
   U.skal = (k) => { if (U.sk0 === undefined) U.sk0 = G.scale || 1; G.scale = U.sk0 * k; };
   { const w0 = window.__walkFix; window.__walkFix = () => { if (w0) w0(); if (U.pose && !G.sit) { pose(U.pose); if (girl.className) girl.className = ''; } }; }
-  U.free = () => { U.pose = null; gin.style.translate = ''; gin.style.rotate = ''; gin.style.clipPath = ''; if (U.sk0 !== undefined) { G.scale = U.sk0; U.sk0 = undefined; } };
+  /* Turn-Figur (Bilder uh_sf_*, as_kl_*: Turnkleider, eigene Haltungen fürs Klettern, Rutschen, Springen): steht an Stelle der normalen Figur, bis U.free().
+     o = { h: Höhe des Bildes, ax/ay: Punkt im Bild, der auf x/y liegt (0 bis 1), d: Drehung um diesen Punkt, f: -1 gespiegelt, z: Ebene, c: clip-path } */
+  const TU = {}; let tuN = null;
+  U.warmTu = (...l) => l.forEach((n) => { if (TU[n] || !MAN[n]) return; const e = TU[n] = $('img', 'uh-i uh-tu', floors[G.f]); e.draggable = false; e.alt = ''; e.style.display = 'none'; e.src = 'img/' + n + '.webp'; if (e.decode) e.decode().catch(() => {}); });
+  U.turn = (n, x, y, o) => { frei++; o = o || {}; U.warmTu(n); const e = TU[n], m = MAN[n]; if (!e) return; if (e.parentNode !== floors[G.f]) floors[G.f].appendChild(e); if (tuN && tuN !== n) TU[tuN].style.display = 'none'; tuN = n;
+    const h = o.h || 300, w = h * m.w / m.h, ax = o.ax === undefined ? 0.5 : o.ax, ay = o.ay === undefined ? 1 : o.ay;
+    e.style.cssText = `display:block;position:absolute;left:0;top:0;width:${w}px;height:${h}px;max-width:none;pointer-events:none;z-index:${o.z || Math.round(G.y)};transform-origin:${ax * 100}% ${ay * 100}%;transform:translate(${(x - w * ax).toFixed(1)}px,${(y - h * ay).toFixed(1)}px) rotate(${(o.d || 0).toFixed(2)}deg) scale(${o.f || 1},${o.s || 1});opacity:${o.a === undefined ? 1 : o.a};${o.c ? 'clip-path:' + o.c : ''}`;
+    G.x = G.tx = x; gin.style.visibility = 'hidden'; };
+  U.turnAus = () => { if (tuN) TU[tuN].style.display = 'none'; tuN = null; gin.style.visibility = ''; };
+  /* Turnkleider an und wieder aus: kurzer Glitzer */
+  U.zieh = async (x, y) => { sfx('stoff'); fx('✨', x, (y || G.y) - 230, G.f, 3); await wait(160); };
+  /* von hinten eine Leiter, ein Netz oder eine Wand hoch und hinunter: abwechselnd linke und rechte Hand */
+  U.klettern = async (x0, y0, x1, y1, o) => { o = o || {}; const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / (o.w || 38))), h = o.h || 330; for (let i = 0; i < n; i++) { sfx('leiter', { v: 0.8 }); await U.anim(o.t || 250, (p) => { const e = p < 0.7 ? p / 0.7 : 1, k = (i + (3 - 2 * e) * e * e) / n; U.turn((i & 1) ? 'as_kl_b' : 'as_kl_a', x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, { h, z: o.z }); }); } };
+  /* von uns weg (cb) oder auf uns zu (cf) gehen, dabei kleiner oder grösser werden */
+  U.rueck = (hin) => { let ok = false; try { ok = window.__xv && window.__xv(); } catch (_) {} return !ok ? 'w' : hin ? 'cb' : 'cf'; };
+  U.weg = async (x0, y0, x1, y1, o) => { o = o || {}; const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / 26)), v = U.rueck(y1 < y0), s0 = o.s0 || 1, s1 = o.s1 || 1; let k = -1;
+    await U.anim(o.ms || n * 150, (p) => { const i = Math.floor(p * n); U.at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); U.skal(s0 + (s1 - s0) * p); U.pose = v + i % (v === 'w' ? 8 : 4); if (i !== k && i % 2 === 0) { k = i; sfx(o.ton || 'schritt_holz', { v: 0.5 }); } }); };
+  /* auf dem Po eine Rutsche hinunter: pts = Punkte der Rutschfläche von oben nach unten */
+  U.rutsch = async (pts, o) => { const Z = { h: 250, ax: 0.36, ay: 0.72, f: o.f || 1, z: o.z, ...o }; let l = 0; const seg = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); l += d; return d; }), NEIG = 30; let w = null;
+    const bei = (s) => { let i = 0; while (i < seg.length - 1 && s > seg[i]) s -= seg[i++]; const k = Math.min(1, s / seg[i]), A = pts[i], B = pts[i + 1], g = Math.atan2(B[1] - A[1], Math.abs(B[0] - A[0])) * 180 / Math.PI; w = w === null ? g : w + (g - w) * 0.18; return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, (w - NEIG) * (Z.f < 0 ? -1 : 1)]; };
+    { const [x, y, d] = bei(0); await U.anim(240, (p) => U.turn('uh_sf_rutsch', x, y, { ...Z, d, a: p })); fx('👋', x, y - 220, G.f, 1); U.chime(784, 988, 1175); await wait(420); } sfx('rutsche');
+    await U.anim(Math.max(1000, l * 2.6), (p) => { const [x, y, d] = bei(Math.pow(p, 1.6) * l); U.turn('uh_sf_rutsch', x, y, { ...Z, d }); }); sfx('landen'); fx('😄', G.x, 330, G.f, 2); await wait(420); };
+  U.blass = (ms) => { const e = tuN && TU[tuN]; return U.anim(ms || 220, (p) => { if (e) e.style.opacity = 1 - p; }); };
+  /* mit den Turnkleidern hüpfen: Bogen von a nach b, dabei auf Wunsch ein Überschlag (dreh = Anzahl) */
+  U.hopp = (a, b, hoch, o) => U.anim(o.ms || 620, (p) => { const d = (o.dreh || 0) * 360 * p, x = a[0] + (b[0] - a[0]) * p, y = a[1] + (b[1] - a[1]) * p - Math.sin(p * Math.PI) * hoch, h = o.h || 310; if (o.dreh) U.turn('uh_sf_salto', x, y - h * 0.32, { h: h * 0.62, ay: 0.5, d, z: o.z, f: o.f }); else U.turn('uh_sf_sprung', x, y, { h, z: o.z }); });
+  /* irgendwo bleiben (Bällebad, Bonbon-Bad, Trampolin), bis sie woanders hin tippt: tick(jetzt) zeichnet, raus() ist der Weg hinaus */
+  U.bleib = (x, tick, raus) => { const me = U.bl = {}, y0 = G.y, f0 = G.f; G.x = G.tx = x; G.ty = y0;
+    const st = (now) => { if (U.bl !== me) return; if (G.f !== f0) { U.bl = null; U.free(); return; }
+      if (Math.abs(G.tx - x) > 4 || Math.abs(G.ty - y0) > 4 || G.sit || G.busy) { const z = [G.tx, G.ty, G.then]; U.bl = null; if (G.busy || G.sit) { U.free(); return; } G.x = G.tx = x; G.y = G.ty = y0; G.then = null; U.go(raus).then(() => { if (!G.busy) walkTo(z[0], z[1], z[2]); }); return; }
+      tick(now); requestAnimationFrame(st); }; st(performance.now()); return me; };
+  U.free = () => { U.pose = null; if (U.sk0 !== undefined) { G.scale = U.sk0; U.sk0 = undefined; } const id = ++frei; requestAnimationFrame(() => { if (id !== frei) return; U.turnAus(); gin.style.translate = ''; gin.style.rotate = ''; }); };
   U.climb = async (x0, y0, x1, y1, ms) => { let k = -1; await U.anim(ms, (p) => { const w = Math.floor(p * ms / 150); U.at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); U.pose = p < 1 ? 'w' + w % 8 : null; if (w % 2 === 0 && w !== k) { k = w; sfx('leiter'); } }); };
   /* sitzend bewegen: q = { sx, sy, ss, sf, dataset } wird jedes Bild gelesen */
   U.sit = (x, y, ss, sf) => { const q = { sx: x, sy: y, ss: ss || 0.86, sf: sf || 1, dataset: { x } }; G.sy = G.y; G.sit = q; return q; };
   /* sitzend eine Rutsche hinunter: pts = Punkte der Rutschfläche */
   U.gleit = async (pts, ss) => { const q = U.sit(pts[0][0], pts[0][1], ss); U.free(); sfx('rutsche'); let l = 0; const seg = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); l += d; return d; });
     await U.anim(Math.max(900, l * 1.9), (p) => { let s = Math.pow(p, 1.5) * l, i = 0; while (i < seg.length - 1 && s > seg[i]) s -= seg[i++]; const k = Math.min(1, s / seg[i]), A = pts[i], B = pts[i + 1]; q.sx = G.x = G.tx = A[0] + (B[0] - A[0]) * k; q.sy = A[1] + (B[1] - A[1]) * k; gin.style.rotate = Math.atan((B[1] - A[1]) / (B[0] - A[0])) * 0.35 * (1 - p) + 'rad'; }); gin.style.rotate = ''; sfx('landen'); await wait(260); };
-  U.go = async (fn) => { if (G.busy || XO || !U.is(G.f)) return; G.busy = true; try { await fn(); } catch (e) { console.warn(e); } if (G.sit && G.sit.dataset && !G.sit.tagName) { G.y = G.ty = G.sy; G.sit = null; } U.free(); G.busy = false; };
+  U.go = async (fn) => { if (G.busy || XO || !U.is(G.f)) return; G.busy = true; D.mov = false; dogPose(-1); try { await fn(); } catch (e) { console.warn(e); } if (G.sit && G.sit.dataset && !G.sit.tagName) { G.y = G.ty = G.sy; G.sit = null; } U.free(); G.busy = false; };
   U.chime = (...ns) => ns.forEach((q, i) => tone(q, 0.35, 'sine', 0.06, i * 0.11));
   /* Ausschnitt eines Zimmerbildes noch einmal VOR die Figur legen (Rand vom Bällebad, Wasser, Zelt) */
   U.front = (f, panel, l, t, w, h, z, clip) => { const d = $('div', 'uh-front', floors[f]), n = ALLF[f - 35].lay[panel]; d.style.cssText = `left:${panel * PW + l}px;top:${t}px;width:${w}px;height:${h}px;z-index:${z};background-image:url(img/${n}.webp);background-position:-${l}px -${t}px;${clip ? 'clip-path:' + clip : ''}`; return d; };

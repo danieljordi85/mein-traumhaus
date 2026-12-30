@@ -9,8 +9,8 @@
     bed: [290, 335, 580, 230, 575, 540], vorh: [[272, 115, 110, 210], [770, 115, 110, 210]], nacht: [[175, 410, 110, 130], [865, 410, 120, 130]], pfl: [[45, 280, 150, 265], [P1 + 305, 180, 190, 280]],
     dose: [P1 + 130, 335, 180, 70], kom: [P1 + 80, 405, 245, 165], bild: [P1 + 128, 170, 170, 155], hase: [P1 + 402, 470, 100, 110], pouf: [P1 + 503, 473, 142, 100],
     nest: [P1 + 897, 190, 512, 250],              /* Mitte x, Seil oben y, Unterkante y, Breite der Tippfläche */
-    leiter: [P2 + 212, 595, P2 + 240, 440], rutsche: [[P2 + 612, 392], [P2 + 655, 455], [P2 + 720, 535], [P2 + 775, 590], [P2 + 815, 622]], fenster: [P2 + 330, 215, 125, 90],
-    turm: [P2 + 975, 595, 470], netze: [[P2 + 700, 165, 155, 340, P2 + 780], [P2 + 372, 370, 250, 170, P2 + 500]],
+    leiter: [P2 + 212, 595, P2 + 240, 440], rutsche: [[P2 + 655, 350], [P2 + 700, 402], [P2 + 745, 465], [P2 + 800, 530], [P2 + 850, 568], [P2 + 885, 582]], fenster: [P2 + 330, 215, 125, 90],
+    turm: [P2 + 975, 595, 470], netze: [[P2 + 700, 165, 155, 340, P2 + 822], [P2 + 372, 370, 250, 170, P2 + 822]],
     seil: [P2 + 1008, 200, P3 + 604, 262], matte: P3 + 285, turm2: [P3 + 690, 595, 420], wand: [P3 + 812, 110, 300, 465], sack: [P3 + 382, 402, 200, 158]
   }; U.M36 = M;
 
@@ -42,14 +42,14 @@
   }
 
   /* ===== Kletterhaus: Leiter hoch, durchs Häuschen, oben auf der Rutsche sitzen und hinunter ===== */
-  const weg = async (on) => { girl.style.transition = 'opacity .25s'; girl.style.opacity = on ? 0 : 1; await wait(270); };
-  U.act('uhrutsch', () => walkTo(M.leiter[0], 690, () => U.go(async () => { const [lx, y0, lx1, y1] = M.leiter; G.face = 1; await U.climb(lx, y0, lx1, y1, 1300); await weg(true); U.pose = null; fx('✨', M.fenster[0] + 60, M.fenster[1] + 10, F, 2); await wait(500);
-    const p0 = M.rutsche[0], q = U.sit(p0[0], p0[1], 0.74); G.x = G.tx = p0[0]; U.free(); await weg(false); U.chime(784, 988, 1175); fx('👋', p0[0] + 40, p0[1] - 250, F, 1); await wait(500); G.sit = null; await U.gleit(M.rutsche, 0.74); fx('😄', G.x, 330, F, 2); })));
+  const KH = 292;
+  U.act('uhrutsch', () => { U.warmTu('as_kl_a', 'as_kl_b', 'uh_sf_rutsch'); walkTo(M.leiter[0], 690, () => U.go(async () => { const [lx, y0, lx1, y1] = M.leiter; await U.weg(lx, G.y, lx, 625, { s0: 1, s1: 0.9 }); await U.zieh(lx); await U.klettern(lx, y0, lx1, y1, { h: KH, z: 480 }); await U.blass();
+    fx('✨', M.fenster[0] + 60, M.fenster[1] + 10, F, 2); sfx('leiter'); await wait(550); await U.rutsch(M.rutsche, { h: 215, z: 560 }); await U.zieh(G.x, 640); })); });
   U.hot(F, M.rutsche[0][0] - 50, 300, 330, 300, 'uhrutsch', M.leiter[0]); U.hot(F, M.leiter[0] - 45, 320, 130, 265, 'uhrutsch', M.leiter[0]);
   { const h = M.fenster; U.poke(F, ...h, (x) => { sfx('leiter'); sfx('leiter', { w: 0.2 }); setTimeout(() => { fx(['🐿️', '🦉', '🐭', '🐦'][Math.floor(Math.random() * 4)], x, h[1] + 30, F, 1); U.plop(700); }, 550); }); }
   /* Netze: ein Stück hinauf und wieder hinunter */
-  const kraxel = (x, y0, y1) => U.go(async () => { G.face = 1; await U.climb(x, y0, x, y1, 1300); U.pose = null; fx('💪', x, y1 - 330, F, 1); U.chime(784, 988); await wait(500); await U.climb(x, y1, x, y0, 900); });
-  U.act('uhnetz', (x) => walkTo(x, 690, () => kraxel(x, 600, 450))); M.netze.forEach((r) => U.hot(F, r[0], r[1], r[2], r[3], 'uhnetz', r[4]));
+  const kraxel = (x, y0, y1) => U.go(async () => { await U.weg(x, G.y, x, Math.max(y0 + 30, 615), { s0: 1, s1: 0.9 }); await U.zieh(x); await U.klettern(x, y0, x, y1, { h: KH, z: 480 }); fx('💪', x, y1 - 320, F, 1); U.chime(784, 988, 1319); await wait(600); await U.klettern(x, y1, x, y0, { h: KH, z: 480, t: 190 }); await U.zieh(x); await U.weg(x, Math.max(y0 + 30, 615), x, G.y, { s0: 0.9, s1: 1 }); });
+  U.act('uhnetz', (x) => walkTo(x, 690, () => kraxel(x, 548, 432))); M.netze.forEach((r) => U.hot(F, r[0], r[1], r[2], r[3], 'uhnetz', r[4]));
   { const [x, y0, y1] = M.turm2; U.act('uhturm2', () => walkTo(x, 690, () => kraxel(x, y0, y1))); U.hot(F, x - 100, 120, 200, 455, 'uhturm2', x); }
 
   /* ===== Seilbahn ===== */
@@ -68,7 +68,7 @@
   }
   /* ===== Kletterwand: dieselbe Nahansicht wie im Spass-Keller ===== */
   if (ACT.asklet) U.hot(F, ...M.wand, 'asklet', M.wand[0] + 40);
-  { const mx = M.matte; U.act('uhmatte', () => walkTo(mx - 200, 690, () => U.go(async () => { const x0 = G.x; G.face = 1; U.boing(200, 500, 0.3); await U.anim(700, (p) => { U.at(x0 + 210 * p, G.y - 112 * p - Math.sin(p * Math.PI) * 130, 360 * p); }); gin.style.rotate = ''; sfx('landen'); fx('🤸', G.x, 260, F, 1); await wait(400); }))); U.hot(F, mx - 190, 505, 380, 85, 'uhmatte', mx - 200); }
+  { const mx = M.matte; U.act('uhmatte', () => walkTo(mx - 200, 690, () => { U.warmTu('uh_sf_sprung', 'uh_sf_salto'); U.go(async () => { const x0 = G.x, y0 = G.y; await U.zieh(x0); U.boing(200, 500, 0.3); await U.hopp([x0, y0], [mx - 60, 565], 130, { z: 600 }); sfx('landen'); U.boing(240, 560, 0.3); await U.hopp([mx - 60, 565], [mx + 80, 565], 190, { dreh: 1, ms: 800, z: 600 }); sfx('landen'); fx('🤸', mx + 80, 230, F, 1); U.chime(784, 1047); U.boing(200, 480, 0.25); await U.hopp([mx + 80, 565], [mx + 150, y0], 90, { z: 700 }); sfx('landen'); await U.zieh(mx + 150); }); })); U.hot(F, mx - 190, 505, 380, 85, 'uhmatte', mx - 200); }
   U.css(`.uh-schatt{position:absolute;width:190px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(70,35,10,.38),rgba(70,35,10,0) 70%);z-index:4;pointer-events:none}`);
   U.unter(36, 0, [[385, 115, 385, 215, ['✨', '💗', '🌸'], () => sfx('stoff')]]);
   U.unter(36, PW, [[496, 315, 72, 150, ['🌿', '💧'], () => sfx('blaetter')], [718, 155, 365, 420, 'uhnest', 900]]);

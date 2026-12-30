@@ -90,4 +90,7 @@
 .uh-zet{top:648px;padding:6px 20px}.uh-zet b{font-size:46px}.uh-zet img{height:50px}
 .uh-glut{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .7s;background:radial-gradient(circle at 50% 47%,rgba(255,150,40,.35),rgba(200,60,0,.72))}.uh-glut.on{opacity:1}
 `);
+  U.unter(38, 0, [[136, 462, 845, 165, ['🍿', '😋'], () => sfx('popp')]]);
+  U.unter(38, PW, [[485, 405, 250, 225, ['☕', '🥐', '🍓'], () => sfx('porzellan')]]);
+  U.unter(38, PW * 3, [[270, 400, 565, 205, ['🔪', '🥕', '🍅'], () => { for (let i = 0; i < 4; i++) sfx('hacken', { w: i * 0.17 }); }], [465, 160, 100, 150, ['💨', '🍲'], () => sfx('wind', { d: 1.2 })], [825, 170, 255, 78, ['🧺', '🥣', '🍪'], U.klapp, -130]]);
 })();

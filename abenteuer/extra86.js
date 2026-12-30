@@ -85,4 +85,5 @@
 .uh-pf{position:absolute;top:72px;width:60px;text-align:center;font-size:44px;color:#e8408a;z-index:9;text-shadow:0 3px 0 #fff;animation:uhpf .7s infinite alternate;pointer-events:none}@keyframes uhpf{to{transform:translateY(10px)}}
 .uh-gnum{bottom:84px}
 `);
+  U.unter(40, PW, [[270, 440, 615, 135, ['🍬', '🎀', '🍭'], () => sfx('stoff')]]);
 })();

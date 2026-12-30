@@ -126,6 +126,8 @@
   U.poke = (f, l, t, w, h, fn, dx, x) => { const n = 'uhp' + (U.poke.n = (U.poke.n || 0) + 1), cx = x === undefined ? l + w / 2 : x; ACT[n] = () => walkTo(cx + (dx || 0), 700, () => { if (!U.is(G.f)) return; if (dx) G.face = dx < 0 ? 1 : -1; fn(cx, t); }); return U.hot(f, l, t, w, h, n, cx); };
   /* viele kleine Reaktionen eines Zimmers: [links, oben, breit, hoch, Zeichen, Töne oder Funktion, Abstand der Figur] */
   U.viele = (f, base, list) => list.forEach(([l, t, w, h, em, kl, dx]) => U.poke(f, base + l, t, w, h, (x) => { if (em) U.fxs(em, x, t + 10, Math.min(5, em.length + 2)); if (typeof kl === 'function') kl(x); else { const s = em && sfxEmo(em[0]); if (!s || kl) U.chime(...(kl || [988, 1319])); } }, dx || 110));
+  /* Grosse Flächen (Spielhaus, Tische, Regale): liegen unter allen kleineren Stellen, damit nirgends eine Lücke bleibt. Eintrag wie bei viele, oder statt der Bilder der Name einer Aktion + x */
+  U.unter = (f, base, list) => list.forEach((q) => { const FL = floors[f], vor = new Set(FL.children); if (typeof q[4] === 'string') U.hot(f, base + q[0], q[1], q[2], q[3], q[4], base + q[5]); else U.viele(f, base, [q]); const d = [...FL.children].find((e) => !vor.has(e)), erst = [...FL.children].find((e) => e !== d && e.className === d.className); if (erst) FL.insertBefore(d, erst); });
   U.klapp = (x) => { sfx(Math.random() < 0.5 ? 'schublade' : 'schrank'); };
   U.seat = (f, l, t, w, h, sx, sy, ss, after) => VL.seat(f, l, t, w, h, sx, sy, ss, after);
   /* Figur frei bewegen (klettern, rutschen, Seilbahn): x = Stockwerk-Punkt, y = Füsse. Der Boden-Punkt G.y bleibt, nur das Bild hebt sich. */

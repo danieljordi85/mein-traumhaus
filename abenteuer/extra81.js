@@ -156,4 +156,7 @@
 .uh-taf{position:absolute;left:92px;top:120px;width:840px;text-align:center;color:#fff;z-index:5;pointer-events:none}.uh-taf b{font-size:120px;font-weight:700;text-shadow:0 0 3px rgba(255,255,255,.7)}.uh-taf i{font-style:normal;color:#ffe27a}.uh-taf p{margin:18px auto 0;max-width:660px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.uh-taf u{width:44px;height:44px;border-radius:50%;background:#ffe27a;box-shadow:inset 0 0 8px rgba(0,0,0,.25)}.uh-taf u.n{background:#ffa6cf}.uh-taf u.weg{opacity:.28}
 .uh-num{bottom:206px!important}.uh-num div{position:relative}
 `);
+  U.unter(35, PW, [[623, 222, 282, 150, ['🏰', '🚂', '🪆'], () => sfx('kloetze')]]);
+  U.unter(35, PW * 2, [[940, 216, 200, 215, ['🚗', '🏠', '🧸'], () => sfx('kloetze'), -120]]);
+  U.unter(35, PW * 3, [[245, 105, 130, 295, ['🌿', '💧'], () => sfx('blaetter')], [845, 230, 205, 280, ['🌿', '🐦', '💧'], () => sfx('blaetter'), -120]]);
 })();

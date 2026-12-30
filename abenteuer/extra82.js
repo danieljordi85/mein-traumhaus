@@ -70,4 +70,7 @@
   if (ACT.asklet) U.hot(F, ...M.wand, 'asklet', M.wand[0] + 40);
   { const mx = M.matte; U.act('uhmatte', () => walkTo(mx - 200, 690, () => U.go(async () => { const x0 = G.x; G.face = 1; U.boing(200, 500, 0.3); await U.anim(700, (p) => { U.at(x0 + 210 * p, G.y - 112 * p - Math.sin(p * Math.PI) * 130, 360 * p); }); gin.style.rotate = ''; sfx('landen'); fx('🤸', G.x, 260, F, 1); await wait(400); }))); U.hot(F, mx - 190, 505, 380, 85, 'uhmatte', mx - 200); }
   U.css(`.uh-schatt{position:absolute;width:190px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(70,35,10,.38),rgba(70,35,10,0) 70%);z-index:4;pointer-events:none}`);
+  U.unter(36, 0, [[385, 115, 385, 215, ['✨', '💗', '🌸'], () => sfx('stoff')]]);
+  U.unter(36, PW, [[496, 315, 72, 150, ['🌿', '💧'], () => sfx('blaetter')], [718, 155, 365, 420, 'uhnest', 900]]);
+  U.unter(36, PW * 2, [[300, 125, 400, 240, 'uhrutsch', 240]]);
 })();

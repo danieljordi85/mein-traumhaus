@@ -14,7 +14,9 @@
   if (!TN.fr || typeof TN.fr.on !== 'number') TN.fr = { on: 0 };
   const FR = TN.fr, keep = () => tnSave();
   const pre = (n) => 'fk' + n + (WIN ? 'w' : '') + '_', POSES = ['wk_0', 'wk_1', 'wk_2', 'wk_3', 'cf_0', 'cf_1', 'cf_2', 'cf_3', 'cb_0', 'cb_1', 'cb_2', 'cb_3', 'sit'];
-  const SZ = () => (K.n === 4 ? 1.19 : 0.96);                        // ein Freund ist ein wenig kleiner als sie, Mama (4, extra50.js) ist grösser
+  const SZ = () => ({ 4: 1.19, 5: 1.24, 6: 1.045 }[K.n] || 0.96);   /* 5 Papa, 6 Bruder (familie.js) */
+  const WITH = [6, 7, 12, 13, 14, 15, 16, 17, 18, 22], withF = (f) => f === F || f === PF || (K.n > 3 && WITH.includes(f) && window.__fa && window.__fa.on());   /* die Familie kommt auf Ausflügen auch mit hinein */
+                         // ein Freund ist ein wenig kleiner als sie, Mama (4, extra50.js) ist grösser
 
   // ----- die Figur
   const el = $('div', 'fr-k', null), IM = {}, bub = $('div', 'ev-say fr-b', null);
@@ -37,8 +39,8 @@
 
   function join(n, x, y) {
     K.n = n; K.seat = false; K.bye = null; K.fade = false; K.dist = 0; K.still = 1; dress(n);
-    const f = G.f === PF ? PF : F; K.f = f; floors[f].appendChild(el); el.style.opacity = ''; el.style.transition = '';
-    if (x == null) { const out = G.f === F || G.f === PF; K.x = out ? G.x + 90 : -9999; K.y = ground(f, out ? G.y : 430); } else { K.x = x; K.y = y; }
+    const f = G.f !== F && withF(G.f) ? G.f : F; K.f = f; floors[f].appendChild(el); el.style.opacity = ''; el.style.transition = '';
+    if (x == null) { const out = withF(G.f); K.x = out ? G.x + 90 : -9999; K.y = ground(f, out ? G.y : 430); } else { K.x = x; K.y = y; }
     show('cf_1'); if (FR.on !== n) { FR.on = n; keep(); }
   }
   function leave() { K.n = 0; K.on = false; K.seat = false; K.bye = null; el.remove(); hush(); if (FR.on) { FR.on = 0; keep(); } }
@@ -48,16 +50,16 @@
     const st = f === F, k = st ? Math.min(1, S.SC(G.y) / 0.9) : 1, heel = st && !K.bye ? S.heel() : null;
     let gx, gy, vmax, pose = '';
     if (K.bye) { gx = K.bye.x; gy = K.bye.y; vmax = 250; }
-    else if (!st && X31 && X31.SEE.on && K.n !== 4) {                             // Wippe: er setzt sich gegenüber
-      if (K.seat) { const r = X31.seat(1, X31.SEE.a); K.x = r.x + 14; K.y = r.y + 80; K.face = 1; K.h = 335 * SZ() * 0.66; show('sit'); return; }
+    else if (!st && X31 && X31.SEE.on && f === PF && (K.n < 4 || (K.n === 6 && IM.sit))) {                             // Wippe: er setzt sich gegenüber
+      if (K.seat) { const r = X31.seat(1, X31.SEE.a); const br = K.n === 6; K.x = r.x + (br ? 11 : 14); K.y = r.y + (br ? 65 : 80); K.face = 1; K.h = br ? 186 : 335 * SZ() * 0.66; show('sit'); return; }
       gx = X31.SX + 122; gy = 744; vmax = 330;
       if (Math.hypot(gx - K.x, gy - K.y) < 10) { K.seat = true; return; }
     } else if (heel) {                                               // am Rand und auf dem Streifen: dicht neben ihr, auf der anderen Seite als der Hund
-      gx = clampN(G.x + heel.dir * (K.n === 4 ? 84 : 70) * k, heel.c.x0 + 34, heel.c.x1 - 34); gy = G.y - 2;
+      gx = clampN(G.x + heel.dir * (K.n === 4 || K.n === 5 ? 84 : 70) * k, heel.c.x0 + 34, heel.c.x1 - 34); gy = G.y - 2;
       if (Math.abs(gx - G.x) < 44 * k) gy = G.y - 9;                 // kein Platz daneben: einen halben Schritt dahinter
       vmax = 340 * (G.spd || 1);
     } else {
-      gx = G.x + G.face * (K.n === 4 ? 126 : 104) * k; gy = ground(f, G.y - 4 * k);
+      gx = G.x + G.face * (K.n === 5 ? 156 : K.n === 4 ? 126 : 104) * k; if (!st && f !== PF && f !== 22) { gx = G.x - G.face * 140; if (gx < 70 || gx > maxX(f) - 70) gx = G.x + G.face * 140; }   /* in den Läden steht sie hinter ihr, damit nichts verdeckt ist */ gy = ground(f, G.y - 4 * k);
       if (st) {
         gx = clampN(gx, 50, S.WORLD - 50);
         if (S.sideOf(gy) === 'b') { const sg = S.BSEG[S.segOf(G.x)]; gx = clampN(gx, sg[0], sg[1]); }   // hinten gibt es nicht überall ein Trottoir
@@ -76,7 +78,7 @@
       K.still += dt;
       if (K.still > 0.2) pose = heel && heel.look && S.sideOf(K.y) === 'f' ? 'cb_1' : 'cf_1';       // am vorderen Rand schaut er wie sie zur Strasse
       if (K.bye && K.still > 0.25 && !K.fade) {                       // an seiner Türe: winken und hinein
-        K.fade = true; if (!K.bye.quiet) { say('Pa! Do zobaczenia.', 1900); fx('👋', K.x, K.y - K.h - 30, K.f, 1); }
+        K.fade = true; if (!K.bye.quiet) { say('Tschüss! Bis bald.', 1900); fx('👋', K.x, K.y - K.h - 30, K.f, 1); }
         setTimeout(() => { el.style.transition = 'opacity .45s'; el.style.opacity = '0'; }, 1500); setTimeout(() => { if (K.fade) leave(); }, 2000);
       }
     }
@@ -90,7 +92,7 @@
     if (FR.on && !K.n) join(FR.on);                                  // neu geladen: er ist noch dabei
     if (K.n) {
       if (HOMEF.includes(f)) leave();                                // sie ist zu Hause: er ist heimgegangen
-      else if (f === F || f === PF) {
+      else if (withF(f)) {
         if (K.f !== f) { K.f = f; floors[f].appendChild(el); K.seat = false; K.bye = null; K.x = clampN(G.x + 90, 60, maxX(f) - 60); K.y = ground(f, G.y); hush(); }
         else if (!K.seat && !K.bye && Math.abs(K.x - G.x) > 760) { K.x = clampN(G.x + G.face * 100, 60, maxX(f) - 60); K.y = ground(f, G.y); }   // nach der Busfahrt steht er wieder bei ihr
         move(dt, f);
@@ -105,7 +107,7 @@
     prevF = f; requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
-  if (X31 && X31.SEE) X31.SEE.fr = () => !!K.n && K.n !== 4 && K.f === PF && !K.bye;
+  if (X31 && X31.SEE) X31.SEE.fr = () => !!K.n && (K.n < 4 || (K.n === 6 && !!IM.sit)) && K.f === PF && !K.bye;
 
   // ----- klingeln
   const DY = () => TN.day || { ph: 1 }, night = () => typeof NIGHT !== 'undefined' && NIGHT;
@@ -130,10 +132,10 @@
           return;
         }
         if (night() || DY().ph === 3) { fx('💤', x, 236, F, 3); return; }                           // am Abend schlafen alle
-        if (DY().ph === 0) { lgToast('Nikogo nie ma w domu.', 2600); setTimeout(() => fx('🏫', x, 236, F, 1), 500); return; }   // am Morgen sind sie in der Schule
-        if (K.n) { atDoor(n, x, d, 'Cześć!', 2600); setTimeout(() => fx('👋', x + 34, 250, F, 1), 500); return; }                 // es kommt immer nur einer mit
+        if (DY().ph === 0) { lgToast('Niemand ist zu Hause.', 2600); setTimeout(() => fx('🏫', x, 236, F, 1), 500); return; }   // am Morgen sind sie in der Schule
+        if (K.n) { atDoor(n, x, d, 'Hallo!', 2600); setTimeout(() => fx('👋', x + 34, 250, F, 1), 500); return; }                 // es kommt immer nur einer mit
         if (window.__x40) return pick(n, x, d);                                                     // mit Zimmern: sie wählt, draussen spielen oder hinein
-        RING = true; atDoor(n, x, d, 'Cześć! Idę z tobą.', 2300, () => { RING = false; if (G.f === F && !K.n) { join(n, x + 44, S.BY0 + 4); fx('💗', x + 44, 250, F, 2); } });
+        RING = true; atDoor(n, x, d, 'Hallo! Ich komme mit.', 2300, () => { RING = false; if (G.f === F && !K.n) { join(n, x + 44, S.BY0 + 4); fx('💗', x + 44, 250, F, 2); } });
       }, 1300);
     });
   };
@@ -144,7 +146,7 @@
     const dh = +d.dataset.h || 150, ph = dh * 0.8, nb = sp(F, pre(n) + 'cf_1', x + 34, 407, ph, { z: 403, cls: 'q-nb' }); requestAnimationFrame(() => nb.classList.add('on'));
     const mk = (c, ch, px, cls) => { const e = $('div', 'fr-pick ' + cls, S.FL); e.textContent = ch; e.style.left = px + 'px'; e.style.top = '292px'; e.dataset.act = 'frpick'; e.dataset.x = x; e.dataset.c = c; return e; };
     RING = true; PICK = { n, x, d, nb, els: [mk('out', '🌳', x - 118, 'a'), mk('in', '🧸', x + 186, 'b')], t: setTimeout(() => { const p = pickEnd(); if (p && G.f === F && Math.abs(G.x - x) < 220 && !K.n) come(p); }, 9000) };
-    setTimeout(() => { if (PICK && FWK) FWK.say(F, x + 34, 400 - ph, 'Cześć!', false, 8000); }, 350);
+    setTimeout(() => { if (PICK && FWK) FWK.say(F, x + 34, 400 - ph, 'Hallo!', false, 8000); }, 350);
   }
   const come = (p) => { join(p.n, p.x + 44, S.BY0 + 4); fx('💗', p.x + 44, 250, F, 2); };
   ACT.frpick = (x, e) => {
@@ -153,7 +155,7 @@
   };
   // nach Hause: er sagt Tschüss (im Haus ist er dann nicht mehr dabei)
   const home0 = ACT.sthome;
-  ACT.sthome = (x, d) => { if (K.n && K.n !== 4 && K.on && !K.bye) { say('Pa!', 2200); fx('👋', K.x, K.y - K.h - 30, F, 1); } return home0(x, d); };
+  ACT.sthome = (x, d) => { if (K.n && K.n < 4 && K.on && !K.bye) { say('Tschüss!', 2200); fx('👋', K.x, K.y - K.h - 30, F, 1); } return home0(x, d); };
 
   window.__x39 = { K, FR, DOORS, join, leave, say, hush, pick: () => PICK, pose: () => K.pose, ring: (n) => ACT.stbell(+DOORS[n - 1].dataset.x, DOORS[n - 1]) };
 })();

@@ -78,14 +78,14 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
   {
     const TX = K.X.tramp, TY = 588; let TJ = null;
     const cnt = $('div', 'gk-cnt', floors[0]); cnt.dataset.novo = 1; cnt.style.left = TX - 60 + 'px';
-    const stop = () => { if (!TJ) return; TJ.on = false; TJ = null; gin.style.translate = ''; gin.style.rotate = ''; cnt.classList.remove('on'); K.tramp.style.translate = ''; };
+    const stop = () => { if (!TJ) return; TJ.on = false; TJ = null; gin.style.translate = ''; gin.style.rotate = ''; cnt.classList.remove('on'); K.tramp.style.translate = ''; if (window.__po) window.__po.air(false); if (D.goal && D.goal.tag === 'tr') D.goal = null; };
     ACT.gktramp = () => {
       if (TJ && TJ.on) { TJ.flip = true; return; }
       walkTo(TX - 230, 700, () => {
         if (!K.free() || G.f !== 0) return;
-        G.busy = true; const x0 = G.x, y0 = G.y, t0 = performance.now(); K.boing(200, 460, 0.28); G.face = 1;
+        G.busy = true; const x0 = G.x, y0 = G.y, t0 = performance.now(); K.boing(200, 460, 0.28); G.face = 1; D.goal = { x: TX - 262, y: 716, tag: 'tr' };   /* der Hund schaut von unten zu */
         (function up(now) {                                        /* mit einem Satz hinauf auf das Tuch */
-          const p = Math.min(1, (now - t0) / 520); G.x = G.tx = x0 + (TX - x0) * p; G.y = G.ty = y0 + (TY - y0) * p; gin.style.translate = `0 ${-Math.sin(p * Math.PI) * 150}px`;
+          const p = Math.min(1, (now - t0) / 520); G.x = G.tx = x0 + (TX - x0) * p; G.y = G.ty = y0 + (TY - y0) * p; gin.style.translate = `0 ${-Math.sin(p * Math.PI) * 150}px`; if (window.__po) window.__po.air(p > 0.12 && p < 0.88);
           if (p < 1) return requestAnimationFrame(up);
           G.busy = false; gin.style.translate = ''; TJ = { on: true, t0: performance.now(), n: 0, flip: false, fs: -1, c: 0 }; cnt.textContent = ''; cnt.classList.add('on'); requestAnimationFrame(st);
         })(t0);
@@ -101,7 +101,7 @@ Object.assign(MAN, {"gk_staw":{"w":1038,"h":420,"box":[0,0,1038,420]},"gk_tramp"
         if (j % 3 === 2) D.hop = 1;
         if (J.c === 20) { fx('🎉', G.x, 160, 0, 3); if (K.note) K.note('tramp'); if (typeof doneCalm === 'function') doneCalm(); }
       }
-      const amp = Math.min(170, 80 + j * 20) * (J.fs === j ? 1.3 : 1), s = Math.sin(ph * Math.PI);
+      const amp = Math.min(170, 80 + j * 20) * (J.fs === j ? 1.3 : 1), s = Math.sin(ph * Math.PI); if (window.__po) window.__po.air(ph > 0.14 && ph < 0.86);
       const fl = J.fs === j, a = fl ? ph * 6.2832 : 0, hh = 168 * (parseFloat(gin.style.scale) || 1);      /* Salto um die Körpermitte, nicht um die Füsse: Drehung plus Ausgleich im Versatz (transform selbst gehört der Atem-Animation) */
       gin.style.translate = `${(-hh * Math.sin(a)).toFixed(1)}px ${(-s * amp - hh * (1 - Math.cos(a))).toFixed(1)}px`; gin.style.rotate = fl ? `${ph * 360}deg` : '';
       K.tramp.style.translate = `0 ${ph < 0.08 || ph > 0.92 ? 5 : 0}px`;      /* das Tuch gibt beim Landen kurz nach */

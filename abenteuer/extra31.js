@@ -167,16 +167,19 @@ if (window.ST && MAN.pk_bg && floors[12] && window.__x30) (function () {
   function playTick(now) {
     // Federtier
     const ride = G.sit === rider, ra = ride ? Math.sin((now - RIDE.t0) / 300) * 8 : 0; rider.im.style.transform = ra ? `rotate(${ra}deg)` : '';
-    if (ride) { const r = ra * Math.PI / 180, R = RH * 0.5; rider.sx = RX - 8 + Math.sin(r) * R; rider.sy = RY - R * Math.cos(r) + RH * 0.44; rider.ss = 0.7; rider.sf = 1; }
+    if (ride) { const r = ra * Math.PI / 180, R = RH * 0.5; rider.sx = RX - 8 + Math.sin(r) * R; rider.sy = RY - R * Math.cos(r) + RH * 0.44; rider.ss = 0.7; rider.sf = 1;
+      const po = window.__po; rider.po = 'po_rs'; if (po && po.has('po_rs')) { const q = RH * 0.53; rider.sx = RX - 10 + Math.sin(r) * q; rider.sy = RY - q * Math.cos(r); rider.ss = 0.78; po.pz(640); gin.style.rotate = ra + 'deg'; RIDE.r = 1; } }   /* sie sitzt im Sattel und wippt mit */
+    else if (RIDE.r) { RIDE.r = 0; gin.style.rotate = ''; if (window.__po) window.__po.pz(0); }
     // Wippe
     if (SEE.on && G.sit !== see) { SEE.on = false; if (D.goal && D.goal.tag === 'see') D.goal = null; D.y = Math.min(750, Math.max(D.y, 700)); }   // sie steht auf: der Hund springt ab und kommt wieder mit
     if (D.goal && D.goal.tag === 'hut' && G.sit !== huts[2]) D.goal = null;                // sie verlässt die Hütte: der Hund kommt wieder mit
     const target = SEE.on ? Math.sin((now - SEE.t0) / 620) * 9 - 0.01 : 9; SEE.a += (target - SEE.a) * 0.18; board.style.transform = `rotate(${SEE.a}deg)`;       // ohne Kinder liegt das Brett rechts auf
     if (SEE.on) {
       const l = seat(-1, SEE.a), r = seat(1, SEE.a); see.sx = l.x + 4; see.sy = l.y + 74; see.ss = 0.66; see.sf = 1;
+      if (window.__po && window.__po.has('po_rs')) { see.po = 'po_rs'; see.sx = l.x - 2; see.sy = l.y - 4; see.ss = 0.68; window.__po.pz(720); gin.style.rotate = SEE.a + 'deg'; SEE.r = 1; } else see.po = '';
       if (SEE.fr && SEE.fr()) { SEE.dog = false; if (D.goal && D.goal.tag === 'see') D.goal = null; }   // ein Freund ist dabei: er sitzt gegenüber (extra39.js), der Hund schaut zu
       else if (Math.hypot(D.x - (SX + 86), D.y - (SY - 2)) < 90 || SEE.dog) { SEE.dog = true; D.x = r.x + 6; D.y = r.y + 30; D.face = -1; D.goal = { x: D.x, y: D.y, tag: 'see' }; }
-    } else SEE.dog = false;
+    } else { SEE.dog = false; if (SEE.r) { SEE.r = 0; gin.style.rotate = ''; if (window.__po) window.__po.pz(0); } }
     if (CLIMB) G.scale = 0.93 / (0.9 + (G.y - 640) / 110 * 0.14);
   }
 

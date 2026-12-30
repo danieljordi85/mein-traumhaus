@@ -43,12 +43,13 @@
   const tub = $('div', 'vl-tub', FL); tub.style.cssText = `left:${P3 + 370}px;top:352px;width:400px;height:86px`;
   for (let i = 0; i < 22; i++) { const b = $('i', '', tub); b.style.left = 4 + Math.random() * 92 + '%'; b.style.animationDelay = -Math.random() * 2 + 's'; b.style.animationDuration = 1.2 + Math.random() * 1.2 + 's'; }
   let jets = false, jetT = 0, jetL = null, spa = null;
-  const jetsSet = (on) => { if (on === jets) return; jets = on; tub.classList.toggle('on', on); clearInterval(jetT); if (jetL) { jetL.stop(0.9); jetL = null; } if (spa) { spa.stop(1.6); spa = null; } if (on) { sfx('schalter'); sfx('platsch_gross', { v: 0.6 }); jetL = sfxLoop('whirlpool', { f: 1 }); spa = sfxLoop('mus_spa', { f: 2.5, v: 0.6 }); jetT = setInterval(() => { if (G.f !== F || G.sit !== tubSeat) jetsSet(false); }, 300); } };
-  let liege = null; setInterval(() => { if (liege && (G.f !== F || !G.sit || G.sit === tubSeat)) { liege.stop(1.6); liege = null; } }, 400);
+  const jetsSet = (on) => { if (on === jets) return; jets = on; tub.classList.toggle('on', on); clearInterval(jetT); if (jetL) { jetL.stop(0.9); jetL = null; } if (spa) { spa.stop(1.6); spa = null; } if (on) { sfx('schalter'); sfx('platsch_gross', { v: 0.6 }); jetL = sfxLoop('whirlpool', { f: 1 }); spa = sfxLoop('mus_spa', { f: 2.5, v: 0.6 }); jetT = setInterval(() => { if (G.f !== F || (G.sit !== tubSeat && G.use !== tubSeat)) jetsSet(false); }, 300); } };
+  let liege = null; setInterval(() => { if (liege && (G.f !== F || (G.sit !== V.spa.liege && G.use !== V.spa.liege))) { liege.stop(1.6); liege = null; } }, 400);
   const tubSeat = V.seat(F, P3 + 330, 340, 470, 200, P3 + 600, 548, 0.84, () => { if (!jets) jetsSet(true); fx('🫧', P3 + 600, 330, F, 4); });
   tubSeat.dataset.act = 'vltub';
+  V.spa = { tub, tubSeat, jets: jetsSet, on: () => jets };   /* extra76.js: im Whirlpool baden, auf der Liege liegen */
   ACT.vltub = (x, el) => { if (G.sit === el) { const an = !jets; jetsSet(an); if (!an) sfx('schalter'); return; } ACT.vlsit(x, el); };
-  V.seat(F, P3 + 40, 380, 290, 170, P3 + 175, 548, 0.84, () => { fx('🥒', P3 + 160, 260, F, 2); setTimeout(() => fx('😌', P3 + 190, 250, F, 1), 700); liege = sfxLoop('mus_spa', { f: 1.5, v: 0.8 }); });
+  V.spa.liege = V.seat(F, P3 + 40, 380, 290, 170, P3 + 175, 548, 0.84, () => { setTimeout(() => fx('😌', P3 + 190, 250, F, 1), 700); liege = sfxLoop('mus_spa', { f: 1.5, v: 0.8 }); });
   const glows = [[P3 + 290, 380], [P3 + 860, 380]].map(([x, y]) => { const g = $('div', 'vl-candle on', FL); g.style.cssText = `left:${x - 60}px;top:${y - 60}px`; return g; });
   V.hot(F, P3 + 250, 345, 90, 70, 'vlcandle', P3 + 290, { i: 0 }); V.hot(F, P3 + 820, 345, 90, 70, 'vlcandle', P3 + 860, { i: 1 });
   ACT.vlcandle = (x, el) => walkTo(x, 690, () => { const g = glows[+el.dataset.i]; g.classList.toggle('on'); sfx(g.classList.contains('on') ? 'streichholz' : 'pusten'); });

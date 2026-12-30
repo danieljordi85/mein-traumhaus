@@ -10,7 +10,7 @@
 
   /* ===== Teddy: auf den Schoss sitzen und kuscheln ===== */
   const brumm = () => { sfx('teddy'); };
-  U.seat(F, 160, 130, 470, 430, 398, 556, 0.8, () => { brumm(); U.fxs(['💗', '🧸'], 398, 200, 5); });
+  U.seat(F, 160, 130, 470, 430, 398, 566, 0.8, () => { brumm(); U.fxs(['💗', '🧸'], 398, 200, 5); });
   /* ===== Pflanze giessen ===== */
   U.poke(F, 0, 205, 135, 355, (x) => { for (let i = 0; i < 7; i++) setTimeout(() => { fx('💧', x, 250 + i * 10, F, 1); if (i === 0) sfx('giessen', { d: 1.2 }); }, i * 110); setTimeout(() => { fx('🌿', x, 210, F, 2); U.chime(784, 988); }, 900); }, 130);
   [[652, 152, 135, 182], [856, 158, 100, 104], [P3 + 458, 172, 210, 158]].forEach(([l, t, w, h], i) => { if (i < 2) U.poke(F, l, t, w, h, (x) => { fx('✨', x, t + 20, F, 3); U.chime(1047, 1319); }, -90); });
@@ -94,7 +94,7 @@
   const flieg = (x, y, n) => { for (let i = 0; i < n; i++) { const b = $('div', 'uh-ball', FL); b.style.background = `radial-gradient(circle at 32% 28%,#fff 0 8%,${BALL[i % 6]} 34%,${BALL[i % 6]} 70%,rgba(0,0,0,.35))`; const vx = U.rnd(-190, 190), vy = U.rnd(230, 470); U.anim(1100, (p) => { b.style.transform = `translate(${x + vx * p}px,${y - vy * p * 2 * (1 - p) * 1.6}px)`; b.style.opacity = p > 0.85 ? (1 - p) * 6 : 1; }).then(() => b.remove()); } };
   const pool = U.front(F, 2, 462, 494, 645, 92, 612, 'polygon(0 22%,8% 16%,20% 30%,35% 38%,50% 41%,65% 38%,80% 30%,92% 16%,100% 22%,100% 100%,0 100%)'); pool.classList.add('aus');
   /* Sie hüpft über den Rand, sitzt bis zum Bauch in den Bällen und bleibt, bis sie woanders hin tippt; nochmals tippen = Bälle werfen */
-  { let wurf = 0, drin = null; const BY = 556, BH = 196, sitz = (x, dy, d) => U.turn('uh_sf_ball', x, BY + (dy || 0), { h: BH, z: 600, d: d || 0 });
+  { let wurf = 0, drin = null; const BY = 556, BH = 196, sitz = (x, dy, d) => U.turn('uh_sf_ball', x, BY + (dy || 0), { h: BH, z: 600, d: d || 0, c: dy > 14 ? `inset(-60px -60px ${dy - 14}px -60px)` : '' });
     const toben = (x) => { wurf = performance.now(); sfx('baelle'); flieg(x, 505, 12); fx(U.pick(['😄', '🤩', '💛']), x, 300, F, 1); };
     const hopp = (x0, y0, x1, y1, hoch, z) => U.anim(620, (p) => { U.turn('uh_sf_sprung', x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * hoch, { h: 300, z: p < 0.5 ? z[0] : z[1] }); });
     U.act('uhbaelle', (a) => { if (U.bl && U.bl === drin) { toben(G.x); return; } const x = Math.max(P2 + 590, Math.min(P2 + 980, a || P2 + 780)); U.warmTu('uh_sf_sprung', 'uh_sf_ball');

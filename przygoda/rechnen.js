@@ -55,7 +55,7 @@ window.RW = (() => {
     if (l === 2 && k < 0.2) { const n = R(6, 25); return Q(`${n} + ${n} = ?`, 2 * n, hAdd(n, n)); }
     if (l >= 3 && k < 0.3) { const [a, b] = mal(l); return Q(`${a} · ${b} = ?`, a * b, hMul(a, b)); }
     if (l >= 3 && k < 0.45) { const r = l === 3 ? R(2, 9) * 10 : R(4, 10) * 10, b = R(3, l === 3 ? 9 : r - 12); return Q(`${r - b} + ? = ${r}`, b, `${r} − ${r - b}`); }
-    if (l >= 5 && k < 0.58) { const [a, b] = mal(l); return R(0, 1) ? Q(`? · ${b} = ${a * b}`, a, `${b}, ${2 * b}, ${3 * b} … ${a * b}`) : Q(`${a * b} : ${b} = ?`, a, `? · ${b} = ${a * b}`); }
+    if (l >= 5 && k < 0.58) { const [a, b] = mal(l); return R(0, 1) ? Q(`? · ${b} = ${a * b}`, a, a > 4 ? `${b}, ${2 * b}, ${3 * b} … ${a * b}` : Array.from({ length: a }, (_, i) => (i + 1) * b).join(', ')) : Q(`${a * b} : ${b} = ?`, a, `? · ${b} = ${a * b}`); }
     if (l >= 6 && k < 0.72) { const [a, b] = mal(5), c = R(2, 9); return Q(`${a} · ${b} + ${c} = ?`, a * b + c, `${a * b} + ${c}`); }
     if (l >= 4 && k < 0.7) { const u = R(2, 8), a = R(1, 5) * 10 + u, c = R(1, 3) * 10 + 10 - u, b = R(3, 9); return Q(`${a} + ${b} + ${c} = ?`, a + b + c, `${a} + ${c} = ${a + c}`, `${a + c} + ${b}`); }
     if (Math.random() < 0.5) { const [a, b] = plus(l); return Q(`${a} + ${b} = ?`, a + b, hAdd(a, b)); }

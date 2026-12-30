@@ -8,7 +8,7 @@
   const VL = window.__vl, GK = window.__gk; if (!VL || !VL.LV || !GK || floors.length < 35) { console.warn('Unterhaus: Kern fehlt'); return; }
   /* Ausgeschaltet (Daniel 29.12.2026: erst zeigen, wenn auch die Stimmen da sind): leere Liste = Haus, Lift und Garten genau wie vorher.
      Wieder einschalten: [1, 2, 3, 4, 5, 6, 7, 8]. Der Fortschritt dort (<pre>uh) bleibt im Speicher, nur der Platz <pre>uhpos wird vergessen: sie steht dann im Haus. */
-  const ON = /*ON*/[]/*ON*/;
+  const ON = /*ON*/[1, 2, 3, 4, 5, 6, 7, 8]/*ON*/;
   if (!ON.length) { try { localStorage.removeItem((document.documentElement.lang === 'pl' ? 'thpa_' : 'tha_') + 'uhpos'); } catch (_) {} return; }
   const U = window.__uh = {}, PL = U.PL = document.documentElement.lang === 'pl', PRE = U.PRE = PL ? 'thpa_' : 'tha_';
   const L = U.L = (de, pl) => (PL ? pl : de);

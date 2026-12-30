@@ -3,10 +3,10 @@
 // Mama gibt einen Einkaufszettel mit (lesen, Zahlwörter). Am Regal die Sachen in den Korb legen, an der Kasse
 // zusammenzählen und passend in Franken bezahlen (bis 20). Zu Hause kommen die Einkäufe in den Kühlschrank.
 const SH = [ // [eins, Mehrzahl oder null, Preis, kurzer Name]
-  ['ein Apfel', 'Äpfel', 1, 'Apfel'], ['eine Banane', 'Bananen', 1, 'Banane'], ['eine Milch', null, 2, 'Milch'], ['ein Brot', null, 3, 'Brot'],
-  ['ein Käse', null, 3, 'Käse'], ['eine Schachtel Eier', null, 3, 'Eier'], ['ein Rüebli', 'Rüebli', 1, 'Rüebli'], ['eine Tomate', 'Tomaten', 1, 'Tomate'],
-  ['eine Butter', null, 2, 'Butter'], ['ein Joghurt', 'Joghurts', 1, 'Joghurt'], ['eine Schokolade', null, 2, 'Schokolade'], ['ein Orangensaft', null, 3, 'Saft'],
-  ['eine Packung Nudeln', null, 2, 'Nudeln'], ['ein Korb Erdbeeren', null, 3, 'Erdbeeren'], ['eine Gurke', 'Gurken', 1, 'Gurke'], ['ein Glas Honig', null, 3, 'Honig'],
+  ['ein Apfel', 'Äpfel', 1, 'Apfel'], ['eine Banane', 'Bananen', 1, 'Banane'], ['eine Milch', null, 2, 'Milch'], ['ein Brot', null, 4, 'Brot'],
+  ['ein Käse', null, 7, 'Käse'], ['eine Schachtel Eier', null, 6, 'Eier'], ['ein Rüebli', 'Rüebli', 1, 'Rüebli'], ['eine Tomate', 'Tomaten', 2, 'Tomate'],
+  ['eine Butter', null, 4, 'Butter'], ['ein Joghurt', 'Joghurts', 3, 'Joghurt'], ['eine Schokolade', null, 3, 'Schokolade'], ['ein Orangensaft', null, 5, 'Saft'],
+  ['eine Packung Nudeln', null, 3, 'Nudeln'], ['ein Korb Erdbeeren', null, 6, 'Erdbeeren'], ['eine Gurke', 'Gurken', 2, 'Gurke'], ['ein Glas Honig', null, 9, 'Honig'],
 ];
 const SH_W = ['', 'ein', 'zwei', 'drei', 'vier'];
 if (!TN.shop) TN.shop = { list: null, bk: {}, bag: null, n: 0 };
@@ -14,11 +14,11 @@ const SS = TN.shop;
 const shLine = ([id, n]) => (n === 1 ? SH[id][0] : SH_W[n] + ' ' + SH[id][1]);
 const shSum = (l) => l.reduce((s, [id, n]) => s + SH[id][2] * n, 0);
 function shNew() {
-  const cnt = SS.n < 2 ? 3 : 4, maxN = SS.n < 3 ? 3 : 4;
+  const lv = RW.lv(), cnt = SS.n < 2 && lv < 3 ? 3 : 4, maxN = SS.n < 3 && lv < 3 ? 3 : 4;
   for (let tries = 0; tries < 200; tries++) {
     const ids = new Set(); while (ids.size < cnt) ids.add(rnd(16));
     const l = [...ids].map((id) => [id, SH[id][1] ? 1 + rnd(maxN) : 1]);
-    const tot = shSum(l); if (tot > 20 || tot < 5 || !l.some((x) => x[1] > 1)) continue;
+    const tot = shSum(l); if (tot > 24 + lv * 6 || tot < 8 + lv * 2 || !l.some((x) => x[1] > 1)) continue;
     SS.list = l; SS.bk = {}; tnSave(); return;
   }
   SS.list = [[0, 2], [2, 1], [3, 1]]; SS.bk = {}; tnSave();
@@ -121,6 +121,7 @@ KA_M.forEach((m) => {
 function kaTray() {
   const o = kaQ('.ka-on'); o.innerHTML = '';
   KA.on.forEach((m, i) => { const b = $('div', 'ka-m m' + m, o); b.innerHTML = m + '<small>Fr.</small>'; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (KA.ph !== 1) return; KA.on.splice(i, 1); sfx('muenze', { v: 0.7 }); kaTray(); }); });
+  { const w = [...o.children].reduce((a, b) => a + b.offsetWidth - 12, 0); o.style.transform = w > 480 ? `scale(${480 / w})` : ''; }   // viele Noten: alles etwas kleiner, damit es auf den Teller passt
   kaQ('.ka-sum').textContent = KA.miss >= 2 ? '= ' + KA.on.reduce((a, b) => a + b, 0) + ' Fr.' : '';
 }
 kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
@@ -137,13 +138,13 @@ kaQ('.ka-ok').addEventListener('pointerdown', (e) => {
 });
 function kaStart() {
   const tot = shSum(SS.list); KA = { ph: 0, tot, on: [], miss: 0 };
-  kaQ('.ka-bill').innerHTML = '<b>🧾 Kassenzettel</b>' + SS.list.map(([id, n]) => `<div><img src="img/sh_${id}.webp"><span>${n} × ${SH[id][3]}</span><i>${n > 1 ? Array(n).fill(SH[id][2]).join(' + ') + ' = ' : ''}${SH[id][2] * n} Fr.</i></div>`).join('') + '<div class="ka-tot"><span>Zusammen</span><i>? Fr.</i></div>';
+  kaQ('.ka-bill').innerHTML = '<b>🧾 Kassenzettel</b>' + SS.list.map(([id, n]) => `<div><img src="img/sh_${id}.webp"><span>${n} × ${SH[id][3]}</span><i>${n > 1 ? n + ' · ' + SH[id][2] + '<em> = ' + SH[id][2] * n + '</em>' : SH[id][2]} Fr.</i></div>`).join('') + '<div class="ka-tot"><span>Zusammen</span><i>? Fr.</i></div>';
   kaQ('.ka-say').textContent = 'Alles da! Wie viel kostet es zusammen? Tippe die Zahl ein.';
   const c = kaQ('.ka-opts'); c.innerHTML = ''; c.style.display = 'flex'; kaQ('.ka-pay').style.display = 'none';
-  numPad(c, tot, () => {   // die Summe selber eintippen
+  kaQ('.ka-bill').classList.remove('help'); RW.pad(c, { num: tot }, () => {   // die Summe selber eintippen
     if (KA.ph !== 0) return; ding(); kaQ('.ka-tot i').textContent = tot + ' Fr.';
     setTimeout(() => { if (!KA || KA.tot !== tot || KA.ph !== 0) return; KA.ph = 1; c.style.display = 'none'; kaQ('.ka-pay').style.display = 'block'; kaTray(); kaQ('.ka-say').textContent = 'Richtig, ' + tot + ' Franken! Lege genau so viel Geld auf den Teller.'; }, 900);
-  }, () => { tone(220, 0.2, 'triangle', 0.08); kaQ('.ka-say').textContent = 'Fast! Zähle alle Preise noch einmal zusammen.'; });
+  }, () => { kaQ('.ka-bill').classList.add('help'); tone(220, 0.2, 'triangle', 0.08); kaQ('.ka-say').textContent = 'Fast! Zähle alle Preise noch einmal zusammen.'; });
 }
 ACT.kasse = (x) => walkTo(1500, 700, () => {
   G.face = 1; tone(990, 0.1, 'sine', 0.06);

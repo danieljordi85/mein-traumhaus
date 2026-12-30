@@ -8,7 +8,7 @@
   const VL = window.__vl, GK = window.__gk; if (!VL || !VL.LV || !GK || floors.length < 35) { console.warn('Unterhaus: Kern fehlt'); return; }
   /* Ausgeschaltet (Daniel 29.12.2026: erst zeigen, wenn auch die Stimmen da sind): leere Liste = Haus, Lift und Garten genau wie vorher.
      Wieder einschalten: [1, 2, 3, 4, 5, 6, 7, 8]. Der Fortschritt dort (<pre>uh) bleibt im Speicher, nur der Platz <pre>uhpos wird vergessen: sie steht dann im Haus. */
-  const ON = /*ON*/[1, 2, 3, 4, 5, 6, 7, 8]/*ON*/;
+  const ON = /*ON*/[]/*ON*/;
   if (!ON.length) { try { localStorage.removeItem((document.documentElement.lang === 'pl' ? 'thpa_' : 'tha_') + 'uhpos'); } catch (_) {} return; }
   const U = window.__uh = {}, PL = U.PL = document.documentElement.lang === 'pl', PRE = U.PRE = PL ? 'thpa_' : 'tha_';
   const L = U.L = (de, pl) => (PL ? pl : de);
@@ -117,10 +117,6 @@
   }, 120);
 
   /* ===== Werkzeug ===== */
-  /* Rechnen auf dem Niveau 1. bis 2. Klasse: die mitwachsende Stufe kommt aus rechnen.js (window.RW); ohne sie gilt der Ersatz hier */
-  U.expr = (n) => { if (window.RW && RW.expr) return RW.expr(n); const b = 2 + Math.floor(Math.random() * 8); return n > 4 && Math.random() < 0.4 ? `${n - 2} + 2` : `${n + b} − ${b}`; };
-  U.task = () => { if (window.RW && RW.task) return RW.task(); const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), art = r(0, 3); if (art === 0) { const a = r(4, 9), b = r(11 - a, 9); return { q: `${a} + ${b}`, num: a + b }; } if (art === 1) { const b = r(4, 9), n = r(11, 9 + b); return { q: `${n} − ${b}`, num: n - b }; } if (art === 2) { const a = r(2, 7) * 10 + r(1, 5), b = r(2, 4); return { q: `${a} + ${b}`, num: a + b }; } const b = r(3, 9), n = r(11, 9 + b); return { q: `${n - b} + ? = ${n}`, num: b }; };
-  U.rok = (ok) => { if (window.RW && RW.done) RW.done(ok); };
   U.say = GK.say; U.boing = GK.boing; U.plop = GK.plop; U.good = GK.good; U.nope = GK.nope; U.rnd = GK.rnd; U.pick = GK.pick; U.shuffle = GK.shuffle; U.wig = GK.wig; U.noise = VL.noise; U.tap = GK.tap; U.drag = VL.drag;
   U.star = (key, perDay, text) => { const d = GK.today(), o = S.st = S.st || {}; if (!o[key] || o[key][0] !== d) o[key] = [d, 0]; if (o[key][1] >= perDay) { if (typeof doneCalm === 'function') doneCalm(); return false; } o[key][1]++; U.keep(); lgStar(1); if (text) lgToast(text + ' +1 ⭐', 3800); return true; };
   U.anim = (ms, fn) => new Promise((res) => { const t0 = performance.now(); (function st(now) { const p = Math.max(0, Math.min(1, (now - t0) / ms)); fn(p); if (p < 1) requestAnimationFrame(st); else res(); })(t0); });
@@ -130,8 +126,6 @@
   U.poke = (f, l, t, w, h, fn, dx, x) => { const n = 'uhp' + (U.poke.n = (U.poke.n || 0) + 1), cx = x === undefined ? l + w / 2 : x; ACT[n] = () => walkTo(cx + (dx || 0), 700, () => { if (!U.is(G.f)) return; if (dx) G.face = dx < 0 ? 1 : -1; fn(cx, t); }); return U.hot(f, l, t, w, h, n, cx); };
   /* viele kleine Reaktionen eines Zimmers: [links, oben, breit, hoch, Zeichen, Töne oder Funktion, Abstand der Figur] */
   U.viele = (f, base, list) => list.forEach(([l, t, w, h, em, kl, dx]) => U.poke(f, base + l, t, w, h, (x) => { if (em) U.fxs(em, x, t + 10, Math.min(5, em.length + 2)); if (typeof kl === 'function') kl(x); else { const s = em && sfxEmo(em[0]); if (!s || kl) U.chime(...(kl || [988, 1319])); } }, dx || 110));
-  /* Grosse Flächen (Spielhaus, Tische, Regale): liegen unter allen kleineren Stellen, damit nirgends eine Lücke bleibt. Eintrag wie bei viele, oder statt der Bilder der Name einer Aktion + x */
-  U.unter = (f, base, list) => list.forEach((q) => { const FL = floors[f], vor = new Set(FL.children); if (typeof q[4] === 'string') U.hot(f, base + q[0], q[1], q[2], q[3], q[4], base + q[5]); else U.viele(f, base, [q]); const d = [...FL.children].find((e) => !vor.has(e)), erst = [...FL.children].find((e) => e !== d && e.className === d.className); if (erst) FL.insertBefore(d, erst); });
   U.klapp = (x) => { sfx(Math.random() < 0.5 ? 'schublade' : 'schrank'); };
   U.seat = (f, l, t, w, h, sx, sy, ss, after) => VL.seat(f, l, t, w, h, sx, sy, ss, after);
   /* Figur frei bewegen (klettern, rutschen, Seilbahn): x = Stockwerk-Punkt, y = Füsse. Der Boden-Punkt G.y bleibt, nur das Bild hebt sich. */

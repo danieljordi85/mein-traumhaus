@@ -77,5 +77,4 @@
 .uh-rosen{position:absolute;width:420px;height:90px;z-index:4;pointer-events:none;background-size:1152px 768px;background-position:-225px -500px;-webkit-mask:url(img/uh_m_teich.webp) 0 0/420px 90px no-repeat;mask:url(img/uh_m_teich.webp) 0 0/420px 90px no-repeat}
 .uh-teich{position:absolute;z-index:3;overflow:hidden;border-radius:50%;pointer-events:none}.uh-futter{position:absolute;width:9px;height:9px;border-radius:50%;background:#b5651d;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 `);
-  U.unter(42, PW, [[886, 380, 165, 175, 'uhpool', 940]]);
 })();

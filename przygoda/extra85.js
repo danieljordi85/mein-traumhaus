@@ -74,6 +74,4 @@
 @keyframes uhschat{from{opacity:0;transform:scaleX(var(--m,1)) scale(1.5)}to{opacity:.62;transform:scaleX(var(--m,1))}}
 .uh-tier{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:16px;z-index:9}.uh-tier>div{width:172px;height:140px;border-radius:26px;background:#fffdf4;border:5px solid #e9b949;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 7px 14px rgba(60,30,0,.28)}.uh-tier b{font-size:66px;line-height:1.05}.uh-tier small{font-size:19px;font-weight:700;color:#7a1f3d;text-align:center}.uh-tier .ok{background:#d9f7c8;border-color:#58b13c}
 `);
-  U.unter(39, PW, [[187, 400, 785, 185, 'uhgedeck', 580]]);
-  U.unter(39, PW * 3, [[250, 135, 600, 420, 'uhzelt', 565]]);
 })();

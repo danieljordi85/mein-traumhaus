@@ -19,6 +19,7 @@ function npcGo(k, tx, spd, cb) {
 }
 // Steht an der Stelle x ein Ding zum Antippen (Aquarium, Haustüre ...)? Dort bleibt die Familie nicht stehen, sonst nimmt sie ihm den Tipp weg.
 function nwBlocked(n, x) {
+  if (window.__wach) __wach(n.f);   /* fluss.js: ein anderes Stockwerk kann gerade ausgeblendet sein */
   const fl = floors[n.f], fr = fl.getBoundingClientRect(), k = fr.width / fl.offsetWidth || 1;
   return [...fl.querySelectorAll('[data-act]')].some((e) => {
     if (e.dataset.npc || e === dog || e.dataset.act === 'poke') return false;

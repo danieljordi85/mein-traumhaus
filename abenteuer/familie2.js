@@ -41,7 +41,7 @@
     ];
     const v = view('famv', '<img class="sp1 mum"><div class="rail"></div>');
     V.css(`
-    #famv .mum{left:96px;bottom:74px;height:560px}#famv .hg{position:absolute;top:250px;height:330px;width:136px}#famv .hg img{position:absolute;left:50%;top:0;height:100%;max-width:150px;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 6px 8px rgba(40,10,40,.3))}
+    #famv .bg{left:-80px;top:-40px;width:1313px;height:875px}#famv .mum{left:248px;top:112px;height:470px;translate:-50% 0}#famv .hg{position:absolute;top:186px;height:316px;width:110px}#famv .hg img{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);filter:drop-shadow(0 6px 8px rgba(40,10,40,.3))}
     #famv .hg b{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;padding:5px 12px;border-radius:14px;background:#fffaf2;border:3px solid #e9b949;font-size:21px;color:#7a1f5c}
     `);
     const run = async () => {
@@ -53,7 +53,7 @@
         await new Promise((res) => {
           const iv = setInterval(() => { if (!on()) { clearInterval(iv); res(); } }, 300);
           set.forEach((j, k) => {
-            const h = $('div', 'hg', rail); h.style.left = 408 + k * 150 + 'px'; const im = $('img', '', h); ds(im, 'fa_b' + (j + 1)); h.dataset.j = j; h.dataset.ok = j === i ? 1 : 0;
+            const h = $('div', 'hg', rail); h.style.left = 517 + k * 111 + 'px'; const im = $('img', '', h); ds(im, 'fa_b' + (j + 1)); h.dataset.j = j; h.dataset.ok = j === i ? 1 : 0;
             h.addEventListener('pointerdown', (e) => {
               e.stopPropagation(); if (rail.lock) return; sfx('buegel');
               if (j !== i) { wig(h, 'fx-no'); setTimeout(() => h.classList.remove('fx-no'), 900); sfx('ruetteln', { v: 0.3 }); return; }
@@ -77,26 +77,28 @@
   }
 
   /* ===================== Seifenkiste bauen mit Papa (in der Werkstatt im Keller) ===================== */
-  if (has('fa_kiste1', 'fa_kiste2', 'fa_kiste3', 'fa_rad1', 'fa_rad4', 'fa_tf6', 'fa_kiste_sie')) {
+  if (has('fa_brett', 'fa_kiste1', 'fa_kiste2', 'fa_kiste3', 'fa_rad1', 'fa_rad4', 'fa_tf6', 'fa_kiste_sie')) {
     const v = view('fakv', '<img class="sp1 pa"><img class="sp1 ka"><div class="wk"></div>');
     V.css(`
-    #fakv .bg{left:-128px}#fakv .pa{left:26px;bottom:40px;height:520px}#fakv .ka{left:380px;bottom:70px;width:520px}
-    #fakv .wk>*{position:absolute}#fakv .saw{width:300px;touch-action:none;filter:drop-shadow(0 8px 8px rgba(40,10,20,.35))}
+    #fakv .bg{left:-128px}#fakv .pa{left:26px;bottom:40px;height:520px}#fakv .ka{left:330px;bottom:70px;width:520px}#fakv .pan{left:236px;right:80px;top:96px;bottom:auto}
+    #fakv .wk>*{position:absolute}#fakv .saw{left:720px;width:300px;transform-origin:130px 118px;touch-action:none;filter:drop-shadow(0 8px 8px rgba(40,10,20,.35))}
     #fakv .scr{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8);border:4px solid #e9b949;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;color:#7a1f5c;box-shadow:0 6px 12px rgba(40,10,20,.35);transition:transform .7s}
     #fakv .scr.ok{background:radial-gradient(circle at 35% 30%,#f1ffee,#7fce86 60%,#3c8a47);border-color:#2f7a3a;transform:rotate(360deg)}#fakv .wh{height:150px}#fakv .wh img{height:150px;display:block}
     #fakv .wh.ok{outline:6px solid #58c26a;border-radius:50%}
     #fakv .pot{width:112px;height:112px;display:flex;align-items:center;justify-content:center;border-radius:26px}#fakv .pot img{max-width:100%;max-height:100%;filter:drop-shadow(0 6px 8px rgba(40,10,20,.4))}#fakv .pot.on{outline:6px solid #58c26a;background:rgba(255,250,242,.7)}
-    #fakv .bar{left:420px;bottom:40px;width:440px;height:20px;border-radius:12px;background:rgba(255,250,242,.7);overflow:hidden}#fakv .bar i{display:block;height:100%;width:0;background:linear-gradient(#8fe08a,#4fbf5a)}
+    #fakv .rest{left:850px;top:620px;width:120px;transition:transform .5s ease-in,opacity .4s .35s}#fakv .rest.ab{transform:translate(12px,34px) rotate(16deg);opacity:0}#fakv .ritz{left:847px;top:620px;width:5px;height:0;background:#4a230d;border-radius:0 0 3px 3px}
+    #fakv .bar{left:380px;bottom:30px;width:440px;height:20px;border-radius:12px;background:rgba(255,250,242,.7);overflow:hidden}#fakv .bar i{display:block;height:100%;width:0;background:linear-gradient(#8fe08a,#4fbf5a)}
     `);
     const run = async () => {
-      const on = () => XO === 'fakv', ka = v.querySelector('.ka'), wk = v.querySelector('.wk'), say = (t) => sayIn(v, t); v.querySelector('.bg').src = 'img/ke_bg1.jpg'; v.querySelector('.pa').src = NPC.dad.el.im.src; v.querySelector('.pan').classList.remove('on'); wk.innerHTML = ''; ds(ka, 'fa_kiste1');
+      const on = () => XO === 'fakv', ka = v.querySelector('.ka'), wk = v.querySelector('.wk'), say = (t) => sayIn(v, t); v.querySelector('.bg').src = 'img/ke_bg1.jpg'; v.querySelector('.pa').src = NPC.dad.el.im.src; v.querySelector('.pan').classList.remove('on'); wk.innerHTML = '<img class="rest" src="img/fa_brett.webp"><div class="ritz"></div>'; ds(ka, 'fa_kiste1');
       const l = lvl(), need = R(6, 9) * 10, cut = l <= 1 ? R(3, 9) : l <= 3 ? R(6, 24) : R(18, 47);
       await ask(v, L(`Das Brett ist ${need + cut} Zentimeter lang. Wir brauchen ${need} Zentimeter. Wie viel sägen wir ab?`, `Deska ma ${need + cut} centymetrów. Potrzebujemy ${need} centymetrów. Ile odcinamy?`), cut, [`${need + cut} − ${need}`, `${need} + ? = ${need + cut}`]); if (!on()) return false;
       say(L('Jetzt sägen! Schieb die Säge hin und her.', 'Teraz piłujemy! Przesuwaj piłę tam i z powrotem.'));
       await new Promise((res) => {
-        const s = $('img', 'saw', wk), b = $('div', 'bar', wk), i = $('i', '', b); ds(s, 'op_saege'); s.draggable = false; let x0 = 560, sum = 0, lx = null, dir = 0, done = false; const put = (x) => { s.style.left = x + 'px'; s.style.top = 392 + sum / 60 + 'px'; }; put(x0);
+        const s = $('img', 'saw', wk), b = $('div', 'bar', wk), i = $('i', '', b), rz = wk.querySelector('.ritz'), rest = wk.querySelector('.rest'); ds(s, 'op_saege'); s.draggable = false; let d = 0, sum = 0, lx = null, dir = 0, done = false;
+        const put = () => { const t = Math.min(1, sum / 2000) * 46; rz.style.height = t + 'px'; s.style.top = 502 + t + 'px'; s.style.transform = `rotate(-42deg) translateX(${d.toFixed(1)}px)`; }; put();   // die Säge steht schräg im Brett und schneidet sich nach unten
         const iv = setInterval(() => { if (!on()) { clearInterval(iv); res(); } }, 300);
-        V.drag(s, (x) => { if (done) return; const nx = Math.max(440, Math.min(690, x - 220)); if (lx !== null) { const d = nx - lx; if (d) { sum += Math.abs(d); const nd = Math.sign(d); if (nd !== dir) { dir = nd; sfx('saege', { v: 0.6 }); } } } lx = nx; put(nx); i.style.width = Math.min(100, sum / 24) + '%'; if (sum > 2400) { done = true; clearInterval(iv); sfx('kloetze'); chime(); setTimeout(() => { wk.innerHTML = ''; res(); }, 700); } }, () => { lx = null; });
+        V.drag(s, (x) => { if (done) return; if (lx !== null) { const n = Math.max(-95, Math.min(55, d + (x - lx) / 0.74)), q = n - d; d = n; if (q) { sum += Math.abs(q); const nd = Math.sign(q); if (nd !== dir) { dir = nd; sfx('saege', { v: 0.6 }); } } } lx = x; put(); i.style.width = Math.min(100, sum / 20) + '%'; if (sum > 2000) { done = true; clearInterval(iv); s.style.opacity = 0; rz.style.opacity = 0; rest.classList.add('ab'); setTimeout(() => sfx('kloetze'), 400); chime(); setTimeout(() => { wk.innerHTML = ''; res(); }, 1300); } }, () => { lx = null; });
       }); if (!on()) return false;
       // Sitz anschrauben: die Schrauben nach der Grösse der Ergebnisse, die kleinste zuerst
       ds(ka, 'fa_kiste2'); wig(ka, 'fx-pop'); say(L('Der Sitz muss halten. Dreh die Schrauben fest: zuerst die kleinste Zahl.', 'Siedzenie musi się trzymać. Dokręć śruby, zaczynając od najmniejszej liczby.'));
@@ -107,12 +109,12 @@
       say(L('Such vier Räder, die gleich gross und ganz sind.', 'Znajdź cztery koła, które są tak samo duże i całe.'));
       await new Promise((res) => {
         const set = mix([1, 1, 1, 1, 2, 2, 3, 4]); let ok = 0; const iv = setInterval(() => { if (!on()) { clearInterval(iv); res(); } }, 300);
-        set.forEach((n, k) => { const e = $('div', 'wh', wk), m = $('img', '', e); ds(m, 'fa_rad' + n); const h = n === 2 ? 112 : 150; m.style.height = h + 'px'; e.style.height = h + 'px'; e.style.left = 330 + (k % 4) * 168 + (150 - h) / 2 + 'px'; e.style.top = 104 + Math.floor(k / 4) * 164 + (150 - h) / 2 + 'px'; e.dataset.n = n; e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); if (e.classList.contains('ok')) return; if (n !== 1) { wig(e, 'fx-no'); setTimeout(() => e.classList.remove('fx-no'), 800); sfx('ruetteln', { v: 0.3 }); return; } e.classList.add('ok'); sfx('schleifen', { v: 0.4 }); if (++ok === 4) { clearInterval(iv); chime(); setTimeout(() => { wk.innerHTML = ''; res(); }, 900); } }); });
+        set.forEach((n, k) => { const e = $('div', 'wh', wk), m = $('img', '', e); ds(m, 'fa_rad' + n); const h = 150; m.style.height = h + 'px'; e.style.height = h + 'px'; e.style.left = 330 + (k % 4) * 168 + (150 - h) / 2 + 'px'; e.style.top = 106 + Math.floor(k / 4) * 156 + (150 - h) / 2 + 'px'; e.dataset.n = n; e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); if (e.classList.contains('ok')) return; if (n !== 1) { wig(e, 'fx-no'); setTimeout(() => e.classList.remove('fx-no'), 800); sfx('ruetteln', { v: 0.3 }); return; } e.classList.add('ok'); sfx('schleifen', { v: 0.4 }); if (++ok === 4) { clearInterval(iv); chime(); setTimeout(() => { wk.innerHTML = ''; res(); }, 900); } }); });
       }); if (!on()) return false;
       ds(ka, 'fa_kiste3'); wig(ka, 'fx-pop'); sfx('hammer'); say(L('Sie soll rosa werden. Welche zwei Farben mischen wir?', 'Ma być różowy. Które dwie farby zmieszamy?'));
       await new Promise((res) => {
         const P = mix(['r', 'w', 'b', 'y', 'k', 'g'].map((c, i) => [c, i + 1])), pick = []; const iv = setInterval(() => { if (!on()) { clearInterval(iv); res(); } }, 300);
-        P.forEach(([c, h], k) => { const e = $('div', 'pot', wk); ds($('img', '', e), 'fa_tf' + h); e.dataset.c = c; e.style.left = 350 + k * 108 + 'px'; e.style.top = '210px'; e.addEventListener('pointerdown', (ev) => {
+        P.forEach(([c, h], k) => { const e = $('div', 'pot', wk); ds($('img', '', e), 'fa_tf' + h); e.dataset.c = c; e.style.left = 350 + k * 108 + 'px'; e.style.top = '112px'; e.addEventListener('pointerdown', (ev) => {
           ev.stopPropagation(); if (pick.length > 1 || pick.includes(e)) return; pick.push(e); e.classList.add('on'); sfx('pinsel'); if (pick.length < 2) return; const g = pick.map((x) => x.dataset.c).sort().join('');
           if (g !== 'rw') setTimeout(() => { pick.forEach((x) => { x.classList.remove('on'); wig(x, 'fx-no'); setTimeout(() => x.classList.remove('fx-no'), 800); }); sfx('ruetteln', { v: 0.3 }); pick.length = 0; }, 450); else { clearInterval(iv); chime(); setTimeout(() => { wk.innerHTML = ''; res(); }, 800); }
         }); });
@@ -127,20 +129,22 @@
 
   /* ===================== Seifenkisten-Rennen gegen den Bruder: drei Spuren, durch das richtige Tor fahren ===================== */
   if (has('fa_kiste_sie', 'fa_kiste_er', 'fa_bahn', 'fa_tor')) {
-    const v = view('farv', '<div class="trk"></div><img class="k er"><img class="k sie"><div class="prog"><i class="a"></i><i class="b"></i></div><div class="end"></div>');
+    const v = view('farv', '<div class="trk"></div><div class="k er"><img></div><div class="k sie"><img></div><div class="prog"><i class="a"></i><i class="b"></i></div><div class="end"></div>');
     V.css(`
     #farv .bg{display:none}#farv .trk{position:absolute;inset:0;overflow:hidden;touch-action:none}#farv .trk .g{position:absolute;top:0;width:1153px;height:768px}
-    #farv .k{position:absolute;left:0;top:0;width:250px;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(40,10,40,.3))}#farv .er{width:225px}
+    #farv .k{position:absolute;left:0;top:0;width:250px;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(40,10,40,.3))}#farv .er{width:228px}#farv .k img{display:block;width:100%}#farv .k i{position:absolute;border-radius:50%;background-repeat:no-repeat}
     #farv .tor{position:absolute;width:170px;height:124px;margin-left:-85px;background:url(img/fa_tor.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:14px;box-sizing:border-box;font-size:46px;font-weight:800;color:#7a1f5c}
     #farv .tor.ok{color:#1f8a3b;filter:drop-shadow(0 0 10px #4fbf5a) drop-shadow(0 0 4px #4fbf5a)}#farv .tor.no{color:#e5383b;filter:drop-shadow(0 0 10px #e5383b)}
     #farv .say{font-size:42px}#farv .prog{position:absolute;left:300px;right:220px;top:104px;height:18px;border-radius:12px;background:rgba(255,250,242,.85);z-index:20}#farv .prog::after{content:"🏁";position:absolute;right:-34px;top:-12px;font-size:30px}
-    #farv .prog i{position:absolute;top:-8px;width:34px;height:34px;margin-left:-17px;border-radius:50%;border:4px solid #fff;background:#ff5fa8}#farv .prog .b{background:#3d7be0}
+    #farv .prog i{position:absolute;top:-8px;width:34px;height:34px;margin-left:-17px;border-radius:50%;border:4px solid #fff;background:#ff5fa8}#farv .prog .a{z-index:1}#farv .prog .b{background:#3d7be0}#farv .tor.sz{font-size:34px;width:200px;height:146px;margin-left:-100px;padding-bottom:18px;top:276px}
     #farv .end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;gap:24px;z-index:22}#farv .end.on{display:flex}#farv .end b{min-width:190px;padding:18px 26px;border-radius:26px;text-align:center;font-size:30px;color:#fff;background:linear-gradient(#8fe08a,#4fbf5a);box-shadow:0 6px 0 #3f9a49}#farv .end b.x{background:linear-gradient(#fff,#f1e6ee);color:#7a1f5c;box-shadow:0 6px 0 #d9c4d2}
     `);
-    const LY = [470, 598, 726], trk = v.querySelector('.trk'), me = v.querySelector('.sie'), he = v.querySelector('.er'), TOP = 368;   // LY: Fahrbahn unter den Rädern je Spur
+    const LY = [492, 600, 716], trk = v.querySelector('.trk'), me = v.querySelector('.sie'), he = v.querySelector('.er'), CUT = [508, 614];   // LY: Fahrbahn unter den Rädern je Spur
     let RC = null;
-    trk.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!RC || RC.over) return; const r = stage.getBoundingClientRect(), y = (e.clientY - r.top) / (r.height / 768); RC.lane = y < TOP + 133 ? 0 : y < TOP + 266 ? 1 : 2; });
-    const rh = () => me.offsetWidth * MAN.fa_kiste_sie.h / MAN.fa_kiste_sie.w, rk = () => he.offsetWidth * MAN.fa_kiste_er.h / MAN.fa_kiste_er.w;
+    trk.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!RC || RC.over) return; const r = stage.getBoundingClientRect(), y = (e.clientY - r.top) / (r.height / 768); RC.lane = y < CUT[0] ? 0 : y < CUT[1] ? 1 : 2; });
+    const WH = { fa_kiste_sie: [[173.3, 508.5, 79], [720, 508.5, 79]], fa_kiste_sie_w: [[173.3, 508.5, 79], [720, 508.5, 79]], fa_kiste_er: [[124.4, 485.5, 65], [688.5, 484, 65]] };   // Felgen im Bild (Mitte x, y, Radius): ein runder Ausschnitt dreht sich genau darüber
+    const kart = (k, n) => { const m = MAN[n], z = (k === me ? 250 : 228) / m.w; k.H = m.h * z; ds(k.firstChild, n); k.querySelectorAll('i').forEach((e) => e.remove()); k.R = WH[n][0][2] * z * 1.3; k.W = WH[n].map(([x, y, r]) => { const i = $('i', '', k); i.style.cssText = `left:${(x - r) * z}px;top:${(y - r) * z}px;width:${2 * r * z}px;height:${2 * r * z}px;background-image:url(img/${n}.webp);background-size:${m.w * z}px ${m.h * z}px;background-position:${(r - x) * z}px ${(r - y) * z}px`; return i; }); };
+    const turn = (k, x) => k.W.forEach((i) => { i.style.transform = `rotate(${(x / k.R).toFixed(3)}rad)`; });
     function start() {
       const land = pic('fa_bahn'), N = 8, LEN = 1500 + N * 1050, end = v.querySelector('.end'); end.classList.remove('on'); trk.innerHTML = ''; v.querySelector('.pan').classList.remove('on');
       const tiles = [0, 1, 2].map(() => { const i = $('img', 'g', trk); i.src = 'img/' + land + '.jpg'; return i; }), GT = [];
@@ -150,6 +154,7 @@
         const w = mix([n + 10, n - 10, n + 1, n - 1, n + 2, n - 2].filter((z) => z > 0 && z !== n)).slice(0, 2), o = mix([n, w[0], w[1]]), x = 1500 + i * 1050;
         GT.push({ x, q, n, els: o.map((z, j) => { const e = $('div', 'tor', trk); e.textContent = z; e.dataset.v = z; e.style.top = LY[j] - 118 + 'px'; return e; }), o });
       }
+      const SZ = [[270, L('START', 'START')], [LEN + 440, L('ZIEL', 'META')]].map(([x, t]) => { const e = $('div', 'tor sz', trk); e.textContent = t; return [x, e]; });
       const head = v.querySelector('.say'); head.style.display = ''; head.textContent = L('Tippe auf die Spur mit der richtigen Zahl!', 'Dotknij toru z dobrym wynikiem!'); head.style.fontSize = '28px'; speak(head.textContent);
       let last = performance.now(), go = false; setTimeout(() => { go = true; sfx('fanfare', { v: 0.6 }); }, 2600); const roll = sfxLoop('kinderauto', { v: 0.35, f: 0.6 }); let shown = -1;
       const finish = () => {
@@ -162,49 +167,50 @@
         const ot = !go ? 0 : C.over ? 120 : 300 + Math.max(-70, Math.min(60, (C.x - C.ox) * 0.1)); C.ov += (ot - C.ov) * Math.min(1, dt * 2); C.ox += C.ov * dt;                                   // der Bruder bleibt immer in der Nähe
         C.y += (LY[C.lane] - C.y) * Math.min(1, dt * 7); if (Math.abs(C.x - C.ox) < 260 && C.ol === C.lane) C.ol = (C.lane + (C.lane === 2 ? 2 : 1)) % 3; C.oy += (LY[C.ol] - C.oy) * Math.min(1, dt * 3);
         const base = Math.floor(C.x / 1152); tiles.forEach((i, j) => { const q = base + j; i.style.transform = `translateX(${(q * 1152 - C.x).toFixed(1)}px)` + ((q % 2 + 2) % 2 ? ' scaleX(-1)' : ''); });
+        SZ.forEach(([x, e]) => { const px = x - C.x; e.style.left = px + 'px'; e.style.display = px > -200 && px < 1300 ? '' : 'none'; });
         GT.forEach((t, i) => {
           const px = t.x - C.x + 180; t.els.forEach((e) => { e.style.left = px + 'px'; e.style.display = px > -200 && px < 1300 ? '' : 'none'; });
           if (i > C.at && px < 330) { C.at = i; const e = t.els[C.lane], ok = t.o[C.lane] === t.n; e.classList.add(ok ? 'ok' : 'no'); if (window.RW) RW.done(ok); if (ok) { C.ok++; C.boost = 1.5; chime(); sfx('muenze'); } else { C.slow = 1.3; sfx('ruetteln', { v: 0.5 }); t.els[t.o.indexOf(t.n)].classList.add('ok'); } }
         });
         const nx = C.at + 1; if (go && nx < N && nx !== shown && GT[nx].x - C.x < 1100) { shown = nx; head.style.fontSize = ''; head.textContent = GT[nx].q + ' = ?'; } else if (go && nx >= N && !C.over && shown < N) { shown = N; head.textContent = '🏁'; }
-        const b = C.v > 20 ? Math.sin(now / 60) * 1.4 : 0; me.style.transform = `translate(180px,${(C.y - rh() + b).toFixed(1)}px)`; me.style.zIndex = Math.round(C.y); he.style.transform = `translate(${(180 + C.ox - C.x).toFixed(1)}px,${(C.oy - rk() - b).toFixed(1)}px)`; he.style.zIndex = Math.round(C.oy);
+        const b = C.v > 20 ? Math.sin(now / 60) * 1.4 : 0; me.style.transform = `translate(180px,${(C.y - me.H + b).toFixed(1)}px)`; me.style.zIndex = Math.round(C.y); he.style.transform = `translate(${(180 + C.ox - C.x).toFixed(1)}px,${(C.oy - he.H - b).toFixed(1)}px)`; he.style.zIndex = Math.round(C.oy); turn(me, C.x); turn(he, C.ox);
         v.querySelector('.prog .a').style.left = Math.min(100, C.x / LEN * 100) + '%'; v.querySelector('.prog .b').style.left = Math.min(100, C.ox / LEN * 100) + '%';
         if (!C.over && Math.max(C.x, C.ox) >= LEN) finish(); requestAnimationFrame(run);
       })(last);
     }
     A.X.race = async (w) => {
       const n = NPC[w]; if (n.task) return; if (!FA.kiste) { tell(w, L('Zuerst brauchst du eine Seifenkiste. Bau sie mit Papa!', 'Najpierw potrzebujesz gokarta. Zbuduj go z tatą!')); return; }
-      n.task = 'fa'; A.busy(true); tell(w, A.T.come[w]); await wait(1500); ds(me, 'fa_kiste_sie'); ds(he, 'fa_kiste_er'); await show('farv', v, start); await until(() => XO !== 'farv', 3600000); A.busy(false); n.task = null; tell(w, A.T.back[w]);
+      n.task = 'fa'; A.busy(true); tell(w, w === 'dad' ? L('Auf zum Rennen! Dein Bruder wartet schon am Start.', 'Czas na wyścig! Twój brat czeka już na starcie.') : A.T.come[w]); await wait(w === 'dad' ? 2800 : 1500); kart(me, pic('fa_kiste_sie')); kart(he, 'fa_kiste_er'); await show('farv', v, start); await until(() => XO !== 'farv', 3600000); A.busy(false); n.task = null; tell(w, A.T.back[w]);
     };
     A.RC = () => RC;
   }
 
   /* ===================== Höhle bauen mit dem Bruder ===================== */
-  if (has('fa_hoehle', 'fa_hoehle_kinder', 'fa_ht1', 'fa_ht6')) {
+  if (has('fa_hoehle', 'fa_hoehle0', 'fa_hoehle_kinder', 'fa_ht1', 'fa_ht6')) {
     const v = view('fahv', '<div class="dk"></div><img class="sp1 ho"><img class="sp1 br"><img class="sp1 ki"><div class="put"></div><div class="tl"></div><div class="op"></div>');
     V.css(`
     #fahv .dk{position:absolute;inset:0;background:#160a2e;opacity:0;transition:opacity 1.6s;pointer-events:none}#fahv.dark .dk{opacity:.62}
-    #fahv .ho{left:190px;bottom:44px;width:660px;opacity:0;transition:opacity .8s,filter 1.2s;filter:brightness(.72)}#fahv .ho.on{opacity:1}#fahv .ho.lit{filter:brightness(1.08) drop-shadow(0 0 26px rgba(255,210,110,.75))}
+    #fahv .ho{left:160px;bottom:40px;width:700px;opacity:0;transition:opacity .8s,filter 1.2s;filter:brightness(.72)}#fahv .ho.on{opacity:1}#fahv .ho.lit{filter:brightness(1.08) drop-shadow(0 0 26px rgba(255,210,110,.75))}
     #fahv .br{left:16px;bottom:30px;height:400px;transition:opacity .5s}#fahv .ki{left:332px;bottom:52px;width:380px;opacity:0;transition:opacity .8s}#fahv .ki.on{opacity:1}
     #fahv .put img{position:absolute;transition:all .8s ease-in-out;filter:drop-shadow(0 5px 6px rgba(20,5,30,.4))}
     #fahv .tl{position:absolute;right:14px;top:108px;width:150px;display:flex;flex-direction:column;gap:6px}#fahv .tl div{height:76px;border-radius:22px;background:#fffaf2;border:4px solid #e9b949;display:flex;align-items:center;justify-content:center;position:relative}#fahv .tl img{max-width:116px;max-height:70px}#fahv .tl .weg{opacity:0;pointer-events:none;transition:opacity .4s}
-    #fahv .op{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:none;gap:18px;z-index:21}#fahv .op.on{display:flex}#fahv .op b{width:130px;height:130px;border-radius:30px;background:#fffaf2;border:5px solid #f0c75e;display:flex;align-items:center;justify-content:center;font-size:74px;position:relative}#fahv .op b.ok{background:#c9f7cc;border-color:#4fbf5a}
+    #fahv .pan{top:104px;bottom:auto}#fahv .op{position:absolute;left:50%;top:122px;transform:translateX(-50%);display:none;gap:18px;z-index:21}#fahv .op.on{display:flex}#fahv .op b{width:130px;height:130px;border-radius:30px;background:#fffaf2;border:5px solid #f0c75e;display:flex;align-items:center;justify-content:center;font-size:74px;position:relative}#fahv .op b.ok{background:#c9f7cc;border-color:#4fbf5a}
     `);
     const PT = [   // Bild fa_ht1..6, wohin es kommt (Mitte x, Unterkante, Höhe; 0 = wird Teil der Höhle), Hinweis zum Lesen
       [1, 0, 0, 0, 'Zuerst das Dach. Es ist weich und voller Sterne.', 'Najpierw dach. Jest miękki i pełen gwiazd.'],
       [2, 420, 690, 78, 'Zum Sitzen: etwas Weiches ohne Ecken.', 'Do siedzenia: coś miękkiego bez rogów.'],
-      [3, 610, 690, 78, 'Noch etwas Weiches. Es hat vier Ecken.', 'Jeszcze coś miękkiego. Ma cztery rogi.'],
+      [3, 588, 690, 78, 'Noch etwas Weiches. Es hat vier Ecken.', 'Jeszcze coś miękkiego. Ma cztery rogi.'],
       [4, 0, 0, 0, 'Viele kleine Lichter hängen an einer langen Schnur.', 'Dużo małych światełek wisi na długim sznurku.'],
       [5, 352, 716, 60, 'Dieses Licht hältst du in der Hand.', 'To światło trzymasz w ręce.'],
       [6, 700, 716, 70, 'Zum Knabbern: Zuerst war es Mais, dann hat es geknallt.', 'Do chrupania: najpierw to była kukurydza, potem strzeliła.'],
     ];
     const run = async () => {
-      const on = () => XO === 'fahv', q = (s) => v.querySelector(s), ho = q('.ho'), ki = q('.ki'), tl = q('.tl'), put = q('.put'), op = q('.op'); q('.bg').src = 'img/p_fire.jpg'; q('.br').src = NPC.boy.el.im.src; q('.br').style.opacity = ''; ds(ho, 'fa_hoehle'); ds(ki, 'fa_hoehle_kinder');
+      const on = () => XO === 'fahv', q = (s) => v.querySelector(s), ho = q('.ho'), ki = q('.ki'), tl = q('.tl'), put = q('.put'), op = q('.op'); q('.bg').src = 'img/p_fire.jpg'; q('.br').src = NPC.boy.el.im.src; q('.br').style.opacity = ''; ds(ho, 'fa_hoehle0'); ds(ki, 'fa_hoehle_kinder');
       ho.className = 'sp1 ho'; ki.className = 'sp1 ki'; v.classList.remove('dark'); tl.innerHTML = put.innerHTML = ''; op.classList.remove('on'); tl.style.display = ''; const E = {}; mix(PT).forEach((p) => { const d = $('div', '', tl), m = $('img', '', d); ds(m, 'fa_ht' + p[0]); d.dataset.n = p[0]; E[p[0]] = d; });
       for (const p of PT) {
         if (!on()) return false; sayIn(v, L(p[4], p[5]));
         await new Promise((res) => { const iv = setInterval(() => { if (!on()) { clearInterval(iv); res(); } }, 300); Object.values(E).forEach((d) => { d.onpointerdown = (e) => { e.stopPropagation(); if (d.classList.contains('weg') || tl.lock) return; if (d !== E[p[0]]) { wig(d, 'fx-no'); setTimeout(() => d.classList.remove('fx-no'), 800); sfx('ruetteln', { v: 0.3 }); return; } tl.lock = 1; clearInterval(iv); d.classList.add('weg'); sfx('stoff');
-          if (p[1]) { const m = $('img', '', put), k = MAN['fa_ht' + p[0]], w = p[3] * k.w / k.h; ds(m, 'fa_ht' + p[0]); m.style.cssText = 'left:880px;top:300px;height:80px'; requestAnimationFrame(() => requestAnimationFrame(() => { m.style.left = p[1] - w / 2 + 'px'; m.style.top = p[2] - p[3] + 'px'; m.style.height = p[3] + 'px'; })); } else if (p[0] === 1) ho.classList.add('on'); else { ho.classList.add('lit'); v.classList.add('dark'); sfx('schalter'); }
+          if (p[1]) { const m = $('img', '', put), k = MAN['fa_ht' + p[0]], w = p[3] * k.w / k.h; ds(m, 'fa_ht' + p[0]); m.style.cssText = 'left:880px;top:300px;height:80px'; requestAnimationFrame(() => requestAnimationFrame(() => { m.style.left = p[1] - w / 2 + 'px'; m.style.top = p[2] - p[3] + 'px'; m.style.height = p[3] + 'px'; })); } else if (p[0] === 1) ho.classList.add('on'); else { ds(ho, 'fa_hoehle'); ho.classList.add('lit'); v.classList.add('dark'); sfx('schalter'); }
           setTimeout(() => { chime(); tl.lock = 0; res(); }, 950); }; }); });
       }
       if (!on()) return false; tl.style.display = 'none'; sayIn(v, L('Schnell hinein! Jetzt erzählen wir uns Rätsel.', 'Szybko do środka! Teraz opowiadamy sobie zagadki.')); q('.br').style.opacity = 0; put.innerHTML = ''; ki.classList.add('on'); await wait(3200);

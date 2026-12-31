@@ -283,6 +283,7 @@ if (typeof MAN !== 'undefined' && MAN.st_home && MAN.tn_h_shop && MAN.tn_car1d &
     if (n === 'girl_1' && (W || PC) && !G.busy && sideOf(G.y) === 'f') return 'cb1';   // wartet vorne: Blick zur Strasse
     return n;
   }
+  window.__xv = () => { if (!xvMade || !xvOK()) return false; xvSkin(); return true; };   /* für die Stöcke unter dem Haus: von hinten und von vorne gehen */
   function xvSkin() {                                               // Bilder passend zu Look, Haarfarbe und Rockfarbe
     XK.forEach((k) => {
       const nm = ON(k), m = MAN[nm], kk = H0 / m.body, w = m.w * kk, h = m.h * kk, im = gi[k], hl = gh[k], c = im.xc, src = 'img/' + nm + '.webp';

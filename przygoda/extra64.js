@@ -12,8 +12,8 @@
   const dim = $('div', 'vl-dim', FL), scr = $('canvas', 'vl-scr', FL); scr.width = 312; scr.height = 138;
   const sg = scr.getContext('2d'); let film = -1, filmOn = false, popOn = !!S.pop;
   const pop = V.img(FL, 'vl_popcorn', 700, 596, 90); pop.style.zIndex = 596; pop.style.display = popOn ? '' : 'none';
-  const seat = V.seat(F, 470, 420, 200, 175, 570, 590, 0.84, () => { if (!filmOn) { film = (film + 1) % 3; filmOn = true; dim.classList.add('on'); scr.classList.add('on'); [392, 523, 659, 784].forEach((f, i) => tone(f, 0.4, 'triangle', 0.05, i * 0.18)); } });
-  V.seat(F, 270, 420, 190, 175, 370, 590, 0.84); V.seat(F, 690, 420, 180, 175, 782, 590, 0.84);
+  const seat = V.seat(F, 470, 420, 200, 175, 570, 632, 0.84, () => { if (!filmOn) { film = (film + 1) % 3; filmOn = true; dim.classList.add('on'); scr.classList.add('on'); [392, 523, 659, 784].forEach((f, i) => tone(f, 0.4, 'triangle', 0.05, i * 0.18)); } });
+  V.seat(F, 270, 420, 190, 175, 370, 632, 0.84); V.seat(F, 690, 420, 180, 175, 782, 632, 0.84);
   V.hot(F, 262, 126, 624, 282, 'vlscreen', 574);
   ACT.vlscreen = (x) => { if (filmOn && G.sit === seat) { film = (film + 1) % 3; sfx('fernseher'); } else ACT.vlsit(570, seat); };
   V.hot(F, 955, 325, 180, 265, 'vlpop', 1040);
@@ -166,23 +166,23 @@
   ACT.vltramp = (x) => {
     if (TJ && TJ.on && Math.abs(G.x - x) < 10) { TJ.flip = true; return; }
     walkTo(x, 690, () => {
-      G.tx = G.x = x; G.ty = G.y = 548; G.face = 1; TJ = { on: true, t0: performance.now(), x, n: 0, flip: false, fs: 0 }; boing(180, 420, 0.25);
+      G.tx = G.x = x; G.ty = G.y = 548; G.face = 1; TJ = { on: true, t0: performance.now(), x, n: 0, flip: false, fs: 0 }; boing(180, 420, 0.25); D.goal = { x: x + (x < P4 + 460 ? 207 : -207), y: 724, tag: 'tr' };
       const st = (now) => {
         if (!TJ || !TJ.on) return;
-        if (G.f !== F || Math.abs(G.x - TJ.x) > 4 || Math.abs(G.y - 548) > 4 || G.sit || XO) { TJ.on = false; gin.style.translate = ''; gin.style.rotate = ''; return; }
+        if (G.f !== F || Math.abs(G.x - TJ.x) > 4 || Math.abs(G.y - 548) > 4 || G.sit || XO) { TJ.on = false; gin.style.translate = ''; gin.style.rotate = ''; if (window.__po) window.__po.air(false); if (D.goal && D.goal.tag === 'tr') D.goal = null; return; }
         const per = 760, k = (now - TJ.t0) / per, ph = k % 1, j = Math.floor(k);
         if (j !== TJ.n) { TJ.n = j; boing(160, 380 + Math.min(4, j) * 30, 0.22); if (TJ.flip) { TJ.fs = j; TJ.flip = false; fx('🤸', G.x, 200, F, 1); } if (j % 4 === 2) D.hop = 1; }
-        const amp = Math.min(150, 70 + j * 18) * (TJ.fs === j ? 1.35 : 1);
+        const amp = Math.min(150, 70 + j * 18) * (TJ.fs === j ? 1.35 : 1); if (window.__po) window.__po.air(ph > 0.14 && ph < 0.86);
         gin.style.translate = `0 ${-Math.sin(ph * Math.PI) * amp}px`; gin.style.rotate = TJ.fs === j && j > 0 ? `${ph * 360}deg` : '';
         requestAnimationFrame(st);
       };
       requestAnimationFrame(st);
     });
   };
-  const foamFront = $('div', 'vl-foamfront', FL); foamFront.style.cssText = `left:${P4 + 812}px;top:452px;width:340px;height:126px;background-position:-812px -452px`;
+  const foamFront = $('div', 'vl-foamfront', FL); foamFront.style.cssText = `left:${P4 + 812}px;top:452px;width:340px;height:316px;background-position:-812px -452px`;
   V.hot(F, P4 + 820, 400, 332, 175, 'vlfoam', P4 + 990);
   ACT.vlfoam = (x) => walkTo(P4 + 760, 690, async () => {
-    if (!V.free()) return; G.busy = true; G.face = 1; const x0 = G.x, y0 = G.y, x1 = P4 + 985, y1 = 575; boing(200, 500, 0.3);
+    if (!V.free()) return; G.busy = true; G.face = 1; D.goal = { x: P4 + 700, y: 716, tag: 'fo' }; const x0 = G.x, y0 = G.y, x1 = P4 + 985, y1 = 575; boing(200, 500, 0.3);
     await anim(0, 1, 650, (p) => { G.x = G.tx = x0 + (x1 - x0) * p; G.y = G.ty = y0 + (y1 - y0) * p; gin.style.translate = `0 ${-Math.sin(p * Math.PI) * 170}px`; });
     foamFront.classList.add('on'); G.y = G.ty = y1; sfx('landen'); sfx('stoff', { w: 0.1 });
     for (let i = 0; i < 8; i++) setTimeout(() => fx(['🟦', '🟨', '🟥', '🟩', '🟪'][i % 5], x1 + Math.random() * 160 - 80, 470, F, 1), i * 60);
@@ -190,14 +190,14 @@
     await wait(900); fx('😄', x1, 330, F, 1);
     await anim(1, 0, 400, (p) => { gin.style.translate = `0 ${p * 120}px`; });
     await anim(0, 1, 650, (p) => { G.x = G.tx = x1 + (x0 - x1) * p; G.y = G.ty = y1 + (y0 - y1) * p; gin.style.translate = `0 ${-Math.sin(p * Math.PI) * 150}px`; if (p > 0.3) foamFront.classList.remove('on'); });
-    gin.style.translate = ''; G.busy = false;
+    gin.style.translate = ''; G.busy = false; if (D.goal && D.goal.tag === 'fo') D.goal = null;
   });
   V.hot(F, P4 + 100, 190, 140, 370, 'poke', P4 + 170, { poke: '🧗' });
 
   V.css(`
-.vl-dim{position:absolute;left:0;top:0;width:1152px;height:768px;background:rgba(10,0,25,.62);pointer-events:none;z-index:590;opacity:0;transition:opacity 1s}
+.vl-dim{position:absolute;left:0;top:0;width:1152px;height:768px;background:rgba(10,0,25,.62);pointer-events:none;z-index:586;opacity:0;transition:opacity 1s}
 .vl-dim.on{opacity:1}
-.vl-scr{position:absolute;left:263px;top:128px;width:622px;height:276px;z-index:595;pointer-events:none;opacity:0;transition:opacity .8s;box-shadow:0 0 40px rgba(180,220,255,.5)}
+.vl-scr{position:absolute;left:263px;top:128px;width:622px;height:276px;z-index:587;pointer-events:none;opacity:0;transition:opacity .8s;box-shadow:0 0 40px rgba(180,220,255,.5)}
 .vl-scr.on{opacity:1}
 #vlbv .vl-vbg{background:linear-gradient(#2a1240,#4a1f63 40%,#22102f)}
 .vl-lane{position:absolute;left:0;top:0;width:1024px;height:768px;background:linear-gradient(90deg,transparent 0,#3a2a1c 1px),repeating-linear-gradient(90deg,#e9b77a 0 34px,#dba66a 34px 36px);clip-path:polygon(262px 730px,762px 730px,582px 180px,442px 180px);filter:brightness(1.05)}

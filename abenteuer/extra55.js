@@ -217,7 +217,7 @@
     if (k === 'regal') return by(k, () => { wig(el, 'sk-squ', 500); el.querySelectorAll('.sk-schatz').forEach((e, i) => setTimeout(() => { pop(e); chime(880 + i * 180); }, 150 + i * 170)); tone(140, 0.08, 'triangle', 0.06); });
     if (k === 'kissen') return walkTo(p[0], Math.max(650, Math.min(740, p[2] === 0 ? p[1] - 6 : 660)), () => {
       if (!free() || G.f !== FS) return; wig(el, 'sk-squ', 500); tone(180, 0.12, 'sine', 0.06); tone(130, 0.14, 'sine', 0.05, 0.06);
-      el.sx = p[0]; el.sy = p[1] - 34; el.ss = 0.86; G.sy = G.y; G.sit = el; G.face = 1;
+      el.sx = p[0]; el.sy = p[1] + 6; el.ss = 0.86; G.sy = G.y; G.sit = el; G.face = 1;
     });
     by(k, () => { wig(el, 'sk-squ', 500); tone(170, 0.1, 'sine', 0.05); tone(120, 0.12, 'sine', 0.04, 0.06); });
   };

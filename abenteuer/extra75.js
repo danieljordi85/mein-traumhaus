@@ -13,7 +13,7 @@
   {
     const F_ = floors[0], im = Array.from(F_.querySelectorAll('.panel img')).find((i) => /p_fire(_s)?\.jpg$/.test(i.getAttribute('src') || ''));
     if (im) {
-      const snd = () => { if (G.f !== 0 || stage.classList.contains('nofire') || Math.abs(G.x - 1660) > 700 || document.hidden) return; sfxHalt('kamin', 'kamin', { n: 700, f: 0.6 }); };
+      const snd = () => { if (G.f !== 0 || stage.classList.contains('nofire') || document.hidden) return; sfxHalt('kamin', 'kamin', { n: 700, f: 0.6, at: [1660, 0] }); };
       let until = 0; setInterval(() => { if (Date.now() < until) snd(); }, 170);
       ACT.atfire = (x) => walkTo(G.x < 1660 ? 1500 : 1820, 706, () => {
         G.face = G.x < 1660 ? 1 : -1; const off = !stage.classList.contains('nofire');

@@ -206,13 +206,15 @@
   const SX = 2242; { const sh = $('div', 'ke-shaft', FLB); sh.style.cssText = `left:${SX - 56}px;top:0;width:112px;height:330px`; }
   const rungs = sp(FB, 'ke_sprossen', SX, 560, 262, { act: 'kesprosse', z: 4 }); rungs.classList.add('ke-rungs');
   const wellSet = () => { FLB.classList.toggle('well', !!GH.well); well.im.src = 'img/ke_brunnen' + (WIN ? '_w' : '') + (GH.well ? '_auf' : '') + '.webp'; };
+  const SPROS = { x: SX, foot: 566, top: -100, hole: 900, side: -78 };
   ACT.kesprosse = (x) => walkTo(x - 64, 668, () => {
-    if (!free() || G.f !== FB || Math.abs(G.x - x + 64) > 40) return; G.face = 1; G.busy = true; steps(true); girl.style.transition = 'opacity .4s'; const t0 = performance.now();
-    (function climb() { const k = Math.min(1, (performance.now() - t0) / 520); G.x = G.tx = x - 64 + 60 * k; G.y = G.ty = 668 - 150 * k; if (k < 1) return requestAnimationFrame(climb); girl.style.opacity = 0; })();
+    if (!free() || G.f !== FB || Math.abs(G.x - x + 64) > 40) return; G.face = 1; const kl = window.__po && __po.has('po_kl') ? __po : null, t0 = performance.now();
+    if (kl) kl.ladOut(SPROS, true).then(() => { G.busy = true; }); else { G.busy = true; steps(true); girl.style.transition = 'opacity .4s'; }
+    if (!kl) (function climb() { const k = Math.min(1, (performance.now() - t0) / 520); G.x = G.tx = x - 64 + 60 * k; G.y = G.ty = 668 - 150 * k; if (k < 1) return requestAnimationFrame(climb); girl.style.opacity = 0; })();
     setTimeout(() => {
       G.busy = false; const first = !GH.well; if (first) { GH.well = 1; keep(); sfx('stein'); }
       setTimeout(() => { wellSet(); tnGo(0, WX + 120, () => { back(); G.face = -1; G.y = G.ty = 690; }); }, first ? 700 : 0);
-    }, 640);
+    }, kl ? 1640 : 640);
   });
 
   /* ===================== Garten: der alte Brunnen ===================== */
@@ -220,7 +222,7 @@
   ACT.kebrunnen = (x) => walkTo(x + 120, 690, () => {
     if (!free() || G.f !== 0) return; G.face = -1;
     if (!GH.well) { wig(well, 'no'); sfx('ruetteln'); return; }      // der Deckel ist zu schwer
-    steps(false); duck(() => tnGo(FB, SX - 64, () => { back(); G.face = -1; }));
+    steps(false); duck(() => tnGo(FB, SX - 64, () => { back(); G.face = -1; if (window.__po && __po.has('po_kl')) __po.ladIn(SPROS, false); }));
   });
   wellSet();
 

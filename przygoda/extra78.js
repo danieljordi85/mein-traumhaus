@@ -7,7 +7,9 @@
 (function () {
   /* w, h = Bildgrösse in Punkten auf dem Bildschirm bei Grösse 1; ax, ay = Punkt des Bildes, der auf G.x, G.y liegt */
   const P = { po_kl: { w: 229, h: 343, ax: 0.42, ay: 0.982 }, po_ru: { w: 246, h: 246, ax: 0.40, ay: 0.99 }, po_sp: { w: 184, h: 276, ax: 0.5, ay: 1.18 }, po_rs: { w: 159, h: 238, ax: 0.40, ay: 0.665 } };
-  /*LOOKS*/const HAVE = { po_kl: '9', po_ru: '9', po_sp: '9', po_rs: '9' };/*LOOKS*/                 /* für welche Kleider es das Bild gibt (1 = Grundlook) */
+  /*LOOKS*/const HAVE = { po_kl: '0123456789', po_ru: '0123456789', po_sp: '0123456789', po_rs: '0123456789' };/*LOOKS*/                 /* für welche Kleider es das Bild gibt (1 = Grundlook) */
+  /* Kleider, bei denen der Bezugspunkt im Bild etwas anders liegt: [ax, ay] */
+  const K = { po_kl: { 0: [0.43, 0.99], 1: [0.43, 0.991], 2: [0.44, 0.996], 3: [0.43, 0.984], 4: [0.495, 0.982], 5: [0.485, 0.974], 6: [0.45, 0.972], 7: [0.43, 0.982], 8: [0.445, 0.968] }, po_ru: {}, po_sp: {}, po_rs: {} };
   const file = (p) => p + (OUT === '1' ? '' : '_o' + OUT), has = (p) => !!P[p] && HAVE[p].indexOf(OUT) >= 0;
   const st = document.createElement('style'); document.head.appendChild(st);
   st.textContent = `
@@ -21,16 +23,17 @@
 @keyframes swgo{from{transform:translateY(0) scale(1)}to{transform:translateY(-9px) scale(1.085)}}
 `;
   /* Haltungen als weitere Bilder in der Figur */
+  const place = (p) => { const q = P[p], [ax, ay] = K[p][OUT] || [q.ax, q.ay], k = ax + '/' + ay; if (gi[p].dataset.k === k) return; [gi[p], gh[p]].forEach((e) => { e.dataset.k = k; e.style.left = -q.w * ax + 'px'; e.style.bottom = -q.h * (1 - ay) + 'px'; }); };
   Object.keys(P).forEach((p) => {
     const q = P[p], im = $('img', '', gin); im.alt = ''; gi[p] = im; hairOf(im, file(p), p); const hl = gh[p];
-    [im, hl].forEach((e) => { e.style.width = q.w + 'px'; e.style.height = q.h + 'px'; e.style.left = -q.w * q.ax + 'px'; e.style.bottom = -q.h * (1 - q.ay) + 'px'; });
+    [im, hl].forEach((e) => { e.style.width = q.w + 'px'; e.style.height = q.h + 'px'; }); place(p);
   });
-  const skin = (p) => { const s = 'img/' + file(p) + '.webp', h = 'img/h/' + file(p) + '.webp', im = gi[p], hl = gh[p]; if (im.getAttribute('src') !== s) im.src = s; if (hl.dataset.h !== h) { hl.dataset.h = h; hl.removeAttribute('src'); } if (MKS.hair && hl.getAttribute('src') !== h) hairApply(); };
+  const skin = (p) => { const s = 'img/' + file(p) + '.webp', h = 'img/h/' + file(p) + '.webp', im = gi[p], hl = gh[p]; place(p); if (im.getAttribute('src') !== s) im.src = s; if (hl.dataset.h !== h) { hl.dataset.h = h; hl.removeAttribute('src'); } if (MKS.hair && hl.getAttribute('src') !== h) hairApply(); };
   let OV = null;
   { const p0 = pose; pose = function (n) { let q = OV; if (!q && n === 'w_sit' && G.sit && G.sit.po) q = G.sit.po; if (q && has(q)) { skin(q); return p0(q); } return p0(n); }; }
   const set = (p) => { OV = p && has(p) ? p : null; }, pz = (z) => { if (z) { girl.dataset.pz = 1; girl.style.setProperty('--pz', z); } else delete girl.dataset.pz; };
   /* Bilder vorher holen, wenn sie in die Nähe kommt */
-  const warm = {}; const pre = (p) => { if (!has(p)) return; const f = file(p); if (warm[f]) return; warm[f] = new Image(); warm[f].src = 'img/' + f + '.webp'; };
+  const warm = {}; const pre = (p) => { if (!has(p)) return; const f = file(p); if (!warm[f]) { warm[f] = new Image(); warm[f].src = 'img/' + f + '.webp'; } if (MKS.hair && !warm['h/' + f]) { (warm['h/' + f] = new Image()).src = 'img/h/' + f + '.webp'; } };
   setInterval(() => { if (G.f === 0 ? G.x > 12000 : (G.f === 12 || G.f === 34 || G.f === 2 || G.f === 8 || G.f === 9 || (G.f >= 25 && G.f <= 29))) Object.keys(P).forEach(pre); }, 1500);
 
   const anim = (ms, fn) => new Promise((ok) => { const t0 = performance.now(); (function f() { const p = Math.min(1, (performance.now() - t0) / ms); fn(p); if (p < 1) requestAnimationFrame(f); else ok(); })(); });

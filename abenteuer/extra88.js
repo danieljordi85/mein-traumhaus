@@ -42,12 +42,12 @@
     const C = { x: x1 - 160, zx: x1 - 160, dir: -1, q: null }; let t = 0, last = performance.now(), wl = 0;
     const put = () => { const b = Math.sin(t * 1.7) * 4; e.style.transform = `translate(${C.x - W / 2}px,${wy + 24 - H + b}px) rotate(${Math.sin(t * 1.3) * 1.6}deg) scaleX(${C.dir})`; return b; };
     U.hot(F, x0, wy - 60, x1 - x0, 110, 'uhpool', M.steg);
-    const runter = () => { const q = C.q; if (!q) return; C.q = null; U.free(); if (G.sit === q) G.sit = null; G.x = G.tx = M.steg; G.y = G.ty = 690; sfx('platsch'); };
+    const runter = () => { const q = C.q; if (!q) return; C.q = null; U.free(); gin.style.clipPath = ''; if (G.sit === q) G.sit = null; G.x = G.tx = M.steg; G.y = G.ty = 690; sfx('platsch'); };
     U.act('uhpool', () => { if (C.q && G.sit === C.q) { sfx('platsch'); U.fxs(['💦'], C.x, wy - 60, 4); return; } walkTo(M.steg, 670, () => U.go(async () => { const ax = G.x; C.dir = -1; C.zx = C.x = x1 - 160; U.boing(200, 500, 0.3); await U.anim(650, (p) => U.at(ax + (C.x - ax) * p, G.y + (wy + 40 - G.y) * p - Math.sin(p * Math.PI) * 150)); sfx('platsch_gross'); U.fxs(['💦'], C.x, wy - 60, 6); }).then(() => { if (!U.is(G.f)) return; G.y = G.ty = 670; C.q = U.sit(C.x, wy + 86, 0.8); lgToast(L('Tippe ins Wasser, dann schwimmt der Flamingo dorthin. Tippe auf den Rasen zum Aussteigen.', 'Dotknij wody, a flaming tam popłynie. Dotknij trawy, żeby wysiąść.'), 4600); })); });
     /* Tippen ins Wasser lenkt, sonst wo steigt sie aus (walkTo beendet das Sitzen von selbst) */
     FL.addEventListener('pointerdown', (ev) => { if (!C.q || G.sit !== C.q) return; const r = stage.getBoundingClientRect(), s = r.width / 1024, x = (ev.clientX - r.left) / s + camX, y = (ev.clientY - r.top) / s; if (y > wy - 90 && y < wy + 70 && x > x0 - 40 && x < x1 + 40) { ev.stopPropagation(); C.zx = Math.max(x0 + 130, Math.min(x1 - 130, x)); sfx('platsch', { v: 0.7 }); } }, true);
     (function tick(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (G.f === F) { t += dt; const d = C.zx - C.x; if (Math.abs(d) > 3) { C.dir = d > 0 ? 1 : -1; C.x += Math.sign(d) * Math.min(Math.abs(d), 120 * dt); wl += dt; if (wl > 0.8) { wl = 0; fx('〰️', C.x - C.dir * 130, wy, F, 1); } } const b = put(); if (C.q) { if (G.sit === C.q) { C.q.sx = C.x - C.dir * 16; C.q.sy = wy + 86 + b; G.x = G.tx = C.x; gin.style.clipPath = U.clip(125); } else runter(); } } requestAnimationFrame(tick); })(last);
-    addEventListener('uh-leave', () => { if (C.q) { C.q = null; U.free(); } }); U.flam = C;
+    addEventListener('uh-leave', () => { if (C.q) { C.q = null; U.free(); gin.style.clipPath = ''; } }); U.flam = C;
   }
 
   /* ===== Teich: Kois füttern ===== */

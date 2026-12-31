@@ -190,7 +190,11 @@
   /* Nahansicht (Satz-Zeile, runde Knöpfe) wie in den Garten-Ecken, Hintergrund uh_c_* */
   U.view = (name, bg) => { const V = GK.view('uh_' + name, null); V.after = (me, ms, fn) => setTimeout(() => { const go = () => { if (V.live(me)) fn(); }; if (typeof voAfter === 'function') voAfter(go, 0); else go(); }, ms); if (bg) V.v.querySelector('.fv-bg').style.backgroundImage = `url(img/${bg}.webp)`; V.v.classList.add('uhv'); V.go = (x, start) => { if (GK.free() && U.is(G.f)) V.open(x, start); }; return V; };
   /* untere h Punkte der Figur ausblenden (im Bällebad, im Auto, im Wasser) */
-  U.clip = (h) => `polygon(-400px -700px,400px -700px,400px ${-h}px,-400px ${-h}px)`;
+  /* Beine abschneiden (sie sitzt im Flamingo oder im Auto): gilt nur, solange jemand U.clip in jedem Bild neu setzt.
+     Danach wird es von selbst aufgehoben (Daniel 31.12.2026: nach dem Aussteigen vom Flamingo blieben die Beine weg). */
+  let clT = 0, clAn = false;
+  const clWeg = () => { if (performance.now() - clT < 120) { requestAnimationFrame(clWeg); return; } clAn = false; if (/^polygon\(-400px -700px/.test(gin.style.clipPath)) gin.style.clipPath = ''; };
+  U.clip = (h) => { clT = performance.now(); if (!clAn) { clAn = true; requestAnimationFrame(clWeg); } return `polygon(-400px -700px,400px -700px,400px ${-h}px,-400px ${-h}px)`; };
   U.fxs = (list, x, y, n) => { for (let i = 0; i < n; i++) setTimeout(() => fx(list[i % list.length], x + U.rnd(-60, 60), y, G.f, 1), i * 90); };
 
   U.css(`

@@ -106,8 +106,8 @@
       e.style.cssText = `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`; const im = $('img', '', e); im.src = `img/${n}.webp`; im.draggable = false; im.style.width = m.w * q + 'px'; im.style.height = m.h * q + 'px'; if (k === 'dek') im.style.bottom = (h - m.h * q) / 2 + 'px';
       $('i', '', e).textContent = '✓'; E.push([e, k, i]);
       V.tap(e, () => {
-        const on = !I.on(i); I.set(i, on); if (!on) { tone(660, 0.12, 'sine', 0.08); msg.textContent = T('Wieder zurückgelegt.', 'Odłożone na miejsce.'); draw(); return; }
-        tone(784, 0.1, 'sine', 0.07); tone(1175, 0.16, 'sine', 0.07, 0.1); msg.textContent = I.nm(i) + '!';
+        const on = !I.on(i); I.set(i, on); if (!on) { tone(660, 0.12, 'sine', 0.08); msg.textContent = T('Wieder zurückgelegt', 'Odłożone na miejsce'); draw(); return; }
+        tone(784, 0.1, 'sine', 0.07); tone(1175, 0.16, 'sine', 0.07, 0.1); msg.textContent = I.nm(i);
         const f = $('img', 'as-fly', v), fn = I.fly ? I.fly(i) : n, fm = MAN[fn] || { w: ACCM[fn][0], h: ACCM[fn][1] }, fw = Math.min(110, 96 * fm.w / fm.h); f.src = `img/${fn}.webp`; f.style.cssText = `width:${fw}px;left:${x - fw / 2}px;top:${y - h}px`;
         E.forEach(([a, b, c]) => a.classList.toggle('on', !!ITEM[b].on(c)));
         requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = FX + (k === 'tas' ? 60 : -fw / 2) + 'px'; f.style.top = FY - I.y / 335 * FH - 40 + 'px'; }));
@@ -186,24 +186,32 @@
 
   /* ===================== Kletterwand (Etage 34) ===================== */
   {
-    const COL = T(['rosa', 'gelben', 'blauen', 'orangen', 'lila', 'grünen'], ['różowy', 'żółty', 'niebieski', 'pomarańczowy', 'fioletowy', 'zielony']);
-    const WW2 = 760, WHH = 1140, X0 = 132, ROWS = 8, v = V.view('askl', '<div class="as-kbg"></div><div class="as-kw"><img class="as-kwi" src="img/as_klet.jpg" draggable="false"></div><div class="vl-msg"></div>');
+    /* Rechnen beim Klettern (Daniel 30.12.2026: Niveau 1. bis 2. Klasse statt Farben suchen). Aufgaben und Stufe aus rechnen.js */
+    const WW2 = 760, WHH = 1140, X0 = 132, ROWS = 8, v = V.view('askl', '<div class="as-kbg"></div><div class="as-kw"><img class="as-kwi" src="img/as_klet.jpg" draggable="false"></div><div class="vl-msg"></div><div class="as-kq"><b></b><small></small></div>');
+    const kq = v.querySelector('.as-kq'), kqb = kq.firstChild, kqs = kq.lastChild; let job = null, used = [], miss = 0;
     const wall = v.querySelector('.as-kw'), msg = v.querySelector('.vl-msg'), girlK = $('div', 'as-kg', wall), ka = $('img', '', girlK), kb = $('img', '', girlK); ka.src = 'img/as_kl_a.webp'; kb.src = 'img/as_kl_b.webp'; ka.draggable = kb.draggable = false;
     const KH = 280, KWa = KH * MAN.as_kl_a.w / MAN.as_kl_a.h, KWb = KH * MAN.as_kl_b.w / MAN.as_kl_b.h; ka.style.width = KWa + 'px'; kb.style.width = KWb + 'px';
     const bell = $('div', 'as-kbell', wall); let row = 0, busy = false, holds = [];
     const rowY = (r) => 722 - r * 66, cam = (y) => { wall.style.transform = `translateY(${Math.max(768 - WHH, Math.min(0, 430 - y))}px)`; };
     const put = (x, y, left, ms) => { ka.style.display = left ? 'block' : 'none'; kb.style.display = left ? 'none' : 'block'; girlK.style.transition = ms ? `transform ${ms}ms ease-in-out` : 'none'; const w = left ? KWa : KWb, hand = left ? 18 / 218 * KWa : 195 / 215 * KWb; girlK.style.transform = `translate(${x - hand}px,${y - 6}px)`; void w; cam(y + 60); };
     const shuf = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const ask = () => { if (row >= ROWS) { msg.textContent = T('Fast oben! Läute die Glocke!', 'Prawie na szczycie! Zadzwoń dzwonkiem!'); bell.classList.add('go'); return; } holds.forEach((h) => h.classList.toggle('now', +h.dataset.r === row)); const w = holds.find((h) => +h.dataset.r === row && h.ok); msg.textContent = T(`Greif den ${COL[w.c]} Griff!`, `Złap ${COL[w.c]} uchwyt!`); };
+    const wrong = (n) => { const near = shuf([n - 1, n + 1, n + 2, n - 2, n + 10, n - 10].filter((k) => k > 0 && (Math.abs(k - n) < 10 || n > 12))); return near.slice(0, 2); };
+    const ask = () => {
+      if (row >= ROWS) { kq.classList.remove('on'); msg.textContent = T('Fast oben! Läute die Glocke!', 'Prawie na szczycie! Zadzwoń dzwonkiem!'); bell.classList.add('go'); return; }
+      for (let k = 0; k < 20; k++) { job = RW.task(); if (!used.includes(job.q)) break; } used.push(job.q); miss = 0; kqb.textContent = job.q; kqs.textContent = ''; kq.classList.add('on');
+      const good = Math.floor(Math.random() * 3), w = wrong(job.num);
+      holds.forEach((h) => { const now = +h.dataset.r === row; h.classList.toggle('now', now); if (now) { h.ok = h.i === good; h.lastChild.textContent = h.ok ? job.num : w.pop(); } });
+      if (!row) msg.textContent = T('Rechne und greif den Griff mit dem richtigen Ergebnis!', 'Policz i złap uchwyt z dobrym wynikiem!');
+    };
     function start() {
-      holds.forEach((h) => h.remove()); holds = []; row = 0; busy = false; bell.classList.remove('go', 'ring');
-      for (let r = 0; r < ROWS; r++) { const cs = shuf([0, 1, 2, 3, 4, 5]).slice(0, 3), good = Math.floor(Math.random() * 3); cs.forEach((c, i) => { const h = $('img', 'as-kh', wall); h.src = `img/as_gr${c + 1}.webp`; h.draggable = false; h.dataset.r = r; h.c = c; h.ok = i === good; h.X = 238 + i * 142 + (r % 2 ? 26 : -26) + (Math.random() * 16 - 8); h.Y = rowY(r); h.style.left = h.X - 32 + 'px'; h.style.top = h.Y - 28 + 'px'; V.tap(h, () => grab(h)); holds.push(h); }); }
+      holds.forEach((h) => h.remove()); holds = []; row = 0; used = []; busy = false; bell.classList.remove('go', 'ring');
+      for (let r = 0; r < ROWS; r++) { const cs = shuf([0, 1, 2, 3, 4, 5]).slice(0, 3); cs.forEach((c, i) => { const h = $('div', 'as-kh', wall), im = $('img', '', h); im.src = `img/as_gr${c + 1}.webp`; im.draggable = false; $('b', '', h); h.dataset.r = r; h.i = i; h.X = 238 + i * 142 + (r % 2 ? 26 : -26) + (Math.random() * 16 - 8); h.Y = rowY(r); h.style.left = h.X - 32 + 'px'; h.style.top = h.Y - 28 + 'px'; V.tap(h, () => grab(h)); holds.push(h); }); }
       wall.appendChild(girlK); wall.style.transition = 'none'; put(380, 780, true, 0); girlK.style.transform = `translate(${380 - KWa / 2}px,${1058 - KH}px)`; cam(1100); void wall.offsetWidth; wall.style.transition = ''; ask();
     }
     async function grab(h) {
       if (busy || XO !== 'askl' || +h.dataset.r !== row) return;
-      if (!h.ok) { tone(220, 0.16, 'square', 0.05); V.wig(h, 'as-no', 500); const x = $('div', 'as-x', wall); x.textContent = '✗'; x.style.left = h.X - 24 + 'px'; x.style.top = h.Y - 34 + 'px'; setTimeout(() => x.remove(), 800); return; }
-      busy = true; h.classList.remove('now'); h.classList.add('got'); sfx('leiter'); V.chime(523 + row * 60); put(h.X, h.Y, h.X < 380, 480); await wait(520); busy = false; row++; if (XO === 'askl') ask();
+      if (!h.ok) { if (miss++ < 9 && job.help && job.help.length) kqs.textContent = '💡 ' + job.help[Math.min(job.help.length, miss) - 1]; tone(220, 0.16, 'square', 0.05); V.wig(h, 'as-no', 500); const x = $('div', 'as-x', wall); x.textContent = '✗'; x.style.left = h.X - 24 + 'px'; x.style.top = h.Y - 34 + 'px'; setTimeout(() => x.remove(), 800); return; }
+      busy = true; RW.done(!miss); kqb.textContent = job.q.replace('?', job.num); kqs.textContent = ''; holds.forEach((o) => o.classList.remove('now')); h.classList.add('got'); sfx('leiter'); V.chime(523 + row * 60); put(h.X, h.Y, h.X < 380, 480); await wait(900); busy = false; row++; if (XO === 'askl') ask();
     }
     V.tap(bell, async () => {
       if (busy || row < ROWS || XO !== 'askl') { sfx('ladenklingel'); return; } busy = true; bell.classList.remove('go'); bell.classList.add('ring'); msg.textContent = T('Du bist ganz oben! Bravo, Kletterkönigin!', 'Jesteś na samej górze! Brawo, królowo wspinaczki!');
@@ -230,7 +238,7 @@
     { const sh = []; for (let i = 0; i < 150; i++) { const x = 190 + Math.random() * 680, y = 40 + Math.random() * 520, q = ((x - 528) / 350) ** 2 + ((y - 330) / 300) ** 2; if (q < 0.9 && !(x < 330 && y > 340)) sh.push(`${Math.round(x)}px ${Math.round(y)}px 0 ${Math.random() < 0.2 ? 1 : 0}px rgba(255,255,255,${(0.25 + Math.random() * 0.5).toFixed(2)})`); } sky.style.boxShadow = sh.join(','); }
     const P = (i) => { const [x, y] = SB[I].p[i]; return [350 + x * 4.3, 130 + y * 3.7]; };
     const line = (a, b) => { const [x1, y1] = P(a), [x2, y2] = P(b), l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); Object.entries({ x1, y1, x2, y2, pathLength: 1 }).forEach(([k, w]) => l.setAttribute(k, w)); svg.appendChild(l); };
-    const say = () => { msg.textContent = n ? T(`Weiter zu Stern ${n + 1}!`, `Teraz gwiazda ${n + 1}!`) : T('Verbinde die Sterne! Fang bei Stern 1 an.', 'Połącz gwiazdy! Zacznij od gwiazdy 1.'); sts.querySelectorAll('.as-st').forEach((s, i) => s.classList.toggle('next', i === n)); };
+    const say = () => { msg.textContent = n ? T(`Weiter zu Stern ${n + 1}`, `Teraz gwiazda ${n + 1}`) : T('Verbinde die Sterne! Fang bei Stern 1 an.', 'Połącz gwiazdy! Zacznij od gwiazdy 1.'); sts.querySelectorAll('.as-st').forEach((s, i) => s.classList.toggle('next', i === n)); };
     function begin() {
       svg.innerHTML = sts.innerHTML = ''; svg.classList.remove('fin'); nmE.classList.remove('on'); nx.style.display = 'none'; n = 0;
       SB[I].p.forEach((_, i) => { const [x, y] = P(i), s = $('div', 'as-st', sts); s.style.left = x + 'px'; s.style.top = y + 'px'; s.innerHTML = `<b></b><i>${i + 1}</i>`;
@@ -253,7 +261,9 @@
 .as-nut{position:absolute;left:0;top:0;width:58px;height:auto;z-index:720;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(60,30,10,.35))}
 .as-kbg{position:absolute;inset:-20px;background:url(img/vl_k3.jpg) 40% 50%/1600px;filter:blur(7px)}
 .as-kw{position:absolute;left:132px;top:0;width:760px;height:1140px;transition:transform .6s ease-in-out;box-shadow:0 0 40px rgba(40,10,50,.5)}.as-kwi{position:absolute;inset:0;width:760px;height:1140px;pointer-events:none}
-.as-kh{position:absolute;width:64px;height:auto;cursor:pointer;transform:scale(.86);filter:drop-shadow(0 5px 4px rgba(0,60,70,.4));transition:transform .3s}.as-kh.now{animation:askh .8s ease-in-out infinite alternate}@keyframes askh{from{transform:scale(1.05)}to{transform:scale(1.2)}}
+.as-kh{position:absolute;width:64px;cursor:pointer;transform:scale(.86);filter:drop-shadow(0 5px 4px rgba(0,60,70,.4));transition:transform .3s}.as-kh.now{animation:askh .8s ease-in-out infinite alternate}@keyframes askh{from{transform:scale(1.05)}to{transform:scale(1.2)}}
+.as-kh img{display:block;width:100%;height:auto;pointer-events:none}.as-kh b{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:34px;padding:1px 7px;border-radius:14px;background:#fff;color:#5a1846;font:800 25px/30px sans-serif;text-align:center;box-shadow:0 2px 5px rgba(60,10,50,.45);pointer-events:none}.as-kh.now{z-index:3}.as-kh.now b{display:block}
+.as-kq{position:absolute;left:50%;top:92px;transform:translateX(-50%);display:none;background:#fff;border:4px solid #e9b949;border-radius:24px;padding:6px 30px;text-align:center;color:#7a1e55;white-space:nowrap;z-index:8;box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:none}.as-kq.on{display:block}.as-kq b{display:block;font-size:44px;line-height:1.2}.as-kq small{display:block;font-size:26px;font-weight:700;color:#2f6f5e}.as-kq small:empty{display:none}
 .as-kh.as-no{animation:asno .45s}@keyframes asno{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-6px)}}
 .as-x{position:absolute;width:48px;text-align:center;font-size:46px;font-weight:800;color:#e0245e;text-shadow:0 0 5px #fff,0 0 5px #fff;pointer-events:none;z-index:9}
 .as-kg{position:absolute;left:0;top:0;pointer-events:none;z-index:5;filter:drop-shadow(0 9px 7px rgba(0,60,70,.4))}.as-kg img{position:absolute;left:0;top:0;height:auto;max-width:none}

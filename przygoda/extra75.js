@@ -4,6 +4,8 @@
 (function () {
   const V = window.__vl, AS = window.__as; if (!V || !V.hot || !AS || !AS.hold) return;
   const PL = document.documentElement.lang === 'pl' || /przygoda/.test(location.pathname), PRE = PL ? 'thpa_' : 'tha_', T = (d, p) => (PL ? p : d);
+  /* wie setTimeout, wartet aber zusätzlich, bis die Stimme fertig geredet hat */
+  const nach = (fn, ms) => setTimeout(function w(n) { if (typeof voBusy === 'function' && voBusy() && (n || 0) < 40) return setTimeout(w, 200, (n || 0) + 1); fn(); }, ms);
   const rnd2 = (n) => Math.floor(Math.random() * n), pop = (e) => { e.classList.remove('boing'); void e.offsetWidth; e.classList.add('boing'); };
   /* Tippfläche ganz unten im Stockwerk: Personen und Dinge, die davor stehen, gehen vor */
   const under = (d) => { const fl = d.parentNode, a = Array.from(fl.children).find((c) => c.dataset && c.dataset.act && !c.classList.contains('panel')); if (a) fl.insertBefore(d, a); return d; };
@@ -176,7 +178,7 @@
         V.tap(e, () => {
           if (lock || e.classList.contains('auf')) return; e.classList.add('auf'); sfx('puzzle'); open.push(e); if (open.length < 2) return;
           const [a, b] = open, me = rn; open = [];
-          if (a.n === b.n) { left--; V.chime(784, 0.15); V.chime(1175, 0.3); [a, b].forEach((q) => setTimeout(() => q.classList.add('gut'), 260)); msg.textContent = left ? T('Ein Paar!', 'Para!') : T('Alle Paare gefunden! Super!', 'Wszystkie pary znalezione! Super!'); if (!left) { lock = true; setTimeout(() => { if (me === rn && XO === 'atmem') doneCalm(v); }, 500); setTimeout(() => { if (me === rn && XO === 'atmem') { closeX(); setTimeout(() => V.star('atmem', T('Alle Schachteln sind aufgeräumt!', 'Wszystkie pudełka uporządkowane!')), 600); } }, 2600); } }
+          if (a.n === b.n) { left--; V.chime(784, 0.15); V.chime(1175, 0.3); [a, b].forEach((q) => setTimeout(() => q.classList.add('gut'), 260)); msg.textContent = left ? T('Ein Paar!', 'Para!') : T('Alle Paare gefunden! Super!', 'Wszystkie pary znalezione! Super!'); if (!left) { lock = true; setTimeout(() => { if (me === rn && XO === 'atmem') doneCalm(v); }, 500); nach(() => { if (me === rn && XO === 'atmem') { closeX(); setTimeout(() => V.star('atmem', T('Alle Schachteln sind aufgeräumt!', 'Wszystkie pudełka uporządkowane!')), 600); } }, 2600); } }
           else { lock = true; msg.textContent = T('Nicht gleich. Merk dir, wo sie sind!', 'Nie takie same. Zapamiętaj, gdzie są!'); setTimeout(() => { if (me !== rn) return; a.classList.remove('auf'); b.classList.remove('auf'); sfx('puzzle', { v: 0.6 }); lock = false; }, 1150); }
         });
       });
@@ -197,7 +199,7 @@
       if (lock) return; if (c !== P[k]) { nope(b); setTimeout(() => b.classList.remove('nope'), 900); msg.textContent = T('Fast! Schau genau auf den Plan. Probier es nochmal.', 'Prawie! Przyjrzyj się planowi. Spróbuj jeszcze raz.'); return; }
       const e = $('img', 'at-kt', turm); e.src = `img/at_kl_${FB[c]}.webp`; e.style.bottom = k * H + 'px'; e.style.setProperty('--r', (rnd(5) - 2) * 0.8 + 'deg'); k++; sfx('kloetze'); msg.textContent = '';
       if (k < P.length) return; lock = true; const me = rn; [659, 784, 1047].forEach((f, i) => V.chime(f, 0.2 + i * 0.1)); msg.textContent = lv < 3 ? T('Der Turm steht! Jetzt kommt ein höherer.', 'Wieża stoi! Teraz będzie wyższa.') : T('Super gebaut! Und jetzt: umwerfen!', 'Świetnie zbudowane! A teraz: burzymy!');
-      setTimeout(() => { if (me !== rn || XO !== 'atklotz') return; if (lv < 3) { lv++; runde(); return; } turm.querySelectorAll('.at-kt').forEach((q, i) => { q.style.setProperty('--x', (i % 2 ? 1 : -1) * (90 + i * 26) + 'px'); q.style.setProperty('--y', i * H + 'px'); }); turm.classList.add('weg'); for (let i = 0; i < 7; i++) setTimeout(() => { if (i === 0) sfx('turm_faellt'); }, 350 + i * 80); setTimeout(() => { if (me === rn && XO === 'atklotz') { closeX(); setTimeout(() => V.star('atklotz', T('Vier Türme gebaut!', 'Zbudowane cztery wieże!')), 600); } }, 2200); }, 1700);
+      nach(() => { if (me !== rn || XO !== 'atklotz') return; if (lv < 3) { lv++; runde(); return; } turm.querySelectorAll('.at-kt').forEach((q, i) => { q.style.setProperty('--x', (i % 2 ? 1 : -1) * (90 + i * 26) + 'px'); q.style.setProperty('--y', i * H + 'px'); }); turm.classList.add('weg'); for (let i = 0; i < 7; i++) setTimeout(() => { if (i === 0) sfx('turm_faellt'); }, 350 + i * 80); nach(() => { if (me === rn && XO === 'atklotz') { closeX(); setTimeout(() => V.star('atklotz', T('Vier Türme gebaut!', 'Zbudowane cztery wieże!')), 600); } }, 2200); }, 1700);
     }
     ACT.atklotz = (x) => walkTo(x, 668, () => { if (V.free()) xOpen('atklotz', v, x, () => { rn++; lv = 0; runde(); }); }); under(V.hot(21, 500, 170, 345, 105, 'atklotz', 770));
   }
@@ -225,15 +227,15 @@
         }
         put(x, y); if (flo < 3 && x < 1090) { requestAnimationFrame(f); return; }
         thr++; show(); if (!sc) msg.textContent = T('Knapp daneben! Nochmal.', 'Prawie! Jeszcze raz.');
-        setTimeout(() => { if (me !== rn) return; fly = false; rot = 0; B.style.zIndex = 3; put(BX, BY); if (thr >= N) frage(); }, 500);
+        setTimeout(() => { if (me !== rn) return; fly = false; rot = 0; B.style.zIndex = 3; put(BX, BY); if (thr >= N) nach(frage, 300); }, 500);
       })(t);
     }
     const FLB = 650;
     function frage() {
-      gr.style.display = 'none'; const me = rn; if (hit) B.style.opacity = 0; if (!hit) { msg.textContent = T('Heute wollte der Ball nicht. Versuch es nochmal!', 'Dziś piłka nie chciała wpaść. Spróbuj jeszcze raz!'); setTimeout(() => { if (me === rn && XO === 'atbasket') start(); }, 2200); return; }
+      gr.style.display = 'none'; const me = rn; if (hit) B.style.opacity = 0; if (!hit) { msg.textContent = T('Heute wollte der Ball nicht. Versuch es nochmal!', 'Dziś piłka nie chciała wpaść. Spróbuj jeszcze raz!'); nach(() => { if (me === rn && XO === 'atbasket') start(); }, 2200); return; }
       const pt = 3 + Math.floor(Math.random() * 3);   // 3, 4 oder 5 Punkte pro Treffer
       msg.textContent = PL ? `Trafienia: ${hit}. Każde to ${pt} ${pt < 5 ? 'punkty' : 'punktów'}. Ile punktów masz?` : `${hit} Treffer. Jeder gibt ${pt} Punkte. Wie viele Punkte hast du?`;
-      RW.pad(pad, { num: hit * pt }, () => { msg.textContent = PL ? `Dobrze! ${hit} razy ${pt} to ${hit * pt}.` : `Richtig! ${hit} mal ${pt} gibt ${hit * pt}.`; doneCalm(v); setTimeout(() => { if (me === rn && XO === 'atbasket') { closeX(); setTimeout(() => V.star('atbasket', T('Tolles Spiel!', 'Świetny mecz!')), 600); } }, 2000); }, (b) => { nope(b); setTimeout(() => b.classList.remove('nope'), 750); msg.textContent = PL ? `Prawie! Policz: ${Array(hit).fill(pt).join(' + ')}` : `Fast! Rechne: ${Array(hit).fill(pt).join(' + ')}`; });
+      RW.pad(pad, { num: hit * pt }, () => { msg.textContent = PL ? `Dobrze! ${hit} razy ${pt} to ${hit * pt}.` : `Richtig! ${hit} mal ${pt} gibt ${hit * pt}.`; doneCalm(v); nach(() => { if (me === rn && XO === 'atbasket') { closeX(); setTimeout(() => V.star('atbasket', T('Tolles Spiel!', 'Świetny mecz!')), 600); } }, 2000); }, (b) => { nope(b); setTimeout(() => b.classList.remove('nope'), 750); msg.textContent = PL ? `Prawie! Policz: ${Array(hit).fill(pt).join(' + ')}` : `Fast! Rechne: ${Array(hit).fill(pt).join(' + ')}`; });
     }
     ACT.atbasket = (x) => walkTo(960, 668, () => { if (V.free()) { G.face = 1; xOpen('atbasket', v, x, start); } }); V.hot(21, 1015, 362, 130, 126, 'atbasket', 1070);
   }
@@ -269,7 +271,7 @@
       if (PL) w = a === 1 ? `na ${OR[ho]} haczyku od lewej` : a === 2 ? `na ${CO[ho]} haczyku` : `na ${OR[5 - ho]} haczyku od prawej`; else w = a === 1 ? `an den ${OR[ho]} Haken von links` : a === 2 ? `an den ${CO[ho]} Haken` : `an den ${OR[5 - ho]} Haken von rechts`;
       qs = q.textContent = PL ? `Powieś ${nm} ${w}!` : `Häng ${nm} ${w}!`;
     }
-    function next() { const me = rn; if (!rest.length) { lock = true; q.textContent = T('Alles hängt am richtigen Haken!', 'Wszystko wisi na swoim miejscu!'); doneCalm(v); setTimeout(() => { if (me === rn && XO === 'athaken') { closeX(); setTimeout(() => V.star('athaken', T('Die Garderobe ist aufgeräumt!', 'Szatnia jest uporządkowana!')), 600); } }, 2200); return; } zi = rest.shift(); ho = frei.splice(rnd(frei.length), 1)[0]; lock = false; satz(); }
+    function next() { const me = rn; if (!rest.length) { lock = true; q.textContent = T('Alles hängt am richtigen Haken!', 'Wszystko wisi na swoim miejscu!'); doneCalm(v); nach(() => { if (me === rn && XO === 'athaken') { closeX(); setTimeout(() => V.star('athaken', T('Die Garderobe ist aufgeräumt!', 'Szatnia jest uporządkowana!')), 600); } }, 2200); return; } zi = rest.shift(); ho = frei.splice(rnd(frei.length), 1)[0]; lock = false; satz(); }
     function start() {
       rn++; hi.innerHTML = ''; frei = [0, 1, 2, 3, 4, 5]; rest = shuf([0, 1, 2, 3, 4, 5]); art = rnd(3); hk.forEach((e) => e.classList.remove('nope'));
       shuf([0, 1, 2, 3, 4, 5]).forEach((n, i) => {
@@ -279,7 +281,7 @@
           if (Y > 500 || bd > 90) { at(hx, hy, 0.86); return; }
           if (n === zi && b === ho) { e.fest = 1; lock = true; e.style.pointerEvents = 'none'; at(HX[b], HY, 1); sfx('puzzle'); V.chime(784, 0.1); V.chime(1175, 0.22); const me = rn; setTimeout(() => { if (me === rn) next(); }, 700); return; }
           at(hx, hy, 0.86); nope(hk[b]); const z = hk[b]; setTimeout(() => z.classList.remove('nope'), 1000); q.classList.remove('boing'); void q.offsetWidth; q.classList.add('boing');
-q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'Prawie! Przeczytaj jeszcze raz, co masz powiesić.') : T('Fast! Zähle die Haken nochmal.', 'Prawie! Policz haczyki jeszcze raz.'); const me = rn; clearTimeout(qt); qt = setTimeout(() => { if (me === rn && !lock) q.textContent = qs; }, 2200);
+q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'Prawie! Przeczytaj jeszcze raz, co masz powiesić.') : T('Fast! Zähle die Haken nochmal.', 'Prawie! Policz haczyki jeszcze raz.'); const me = rn; clearTimeout(qt); qt = setTimeout(function z() { if (me !== rn || lock) return; if (typeof voBusy === 'function' && voBusy()) { qt = setTimeout(z, 200); return; } q.textContent = qs; }, 2200);
         }, () => { if (lock || e.fest) return false; e.classList.add('zug'); });
       });
       next();
@@ -299,12 +301,12 @@ q.textContent = n !== zi ? T('Fast! Lies nochmal, was du aufhängen sollst.', 'P
     const draw = () => { hh.setAttribute('transform', `rotate(${min / 2})`); mm.setAttribute('transform', `rotate(${min * 6})`); };
     function auf() {
       nr++; lock = false; const o = h, M = nr < 3 ? [0, 30] : [0, 30, 15, 45]; do { h = 1 + rnd(12); m = M[rnd(M.length)]; } while (h === o); set = nr % 2 === 0; uo.innerHTML = ''; ug.style.display = set ? 'block' : 'none'; const me = rn;
-      const ok = () => { if (lock) return; lock = true; [784, 988, 1319].forEach((f, i) => V.chime(f, i * 0.1)); msg.textContent = PL ? 'Dobrze! Jest ' + say(h, m) + '.' : 'Richtig! Es ist ' + say(h, m) + '.'; setTimeout(() => { if (me !== rn || XO !== 'atuhr') return; if (nr < 6) { auf(); return; } doneCalm(v); setTimeout(() => { if (me === rn && XO === 'atuhr') { closeX(); setTimeout(() => V.star('atuhr', T('Du kannst die Uhr lesen!', 'Umiesz odczytać zegar!')), 600); } }, 1500); }, 1500); };
+      const ok = () => { if (lock) return; lock = true; [784, 988, 1319].forEach((f, i) => V.chime(f, i * 0.1)); msg.textContent = PL ? 'Dobrze! Jest ' + say(h, m) + '.' : 'Richtig! Es ist ' + say(h, m) + '.'; nach(() => { if (me !== rn || XO !== 'atuhr') return; if (nr < 6) { auf(); return; } doneCalm(v); nach(() => { if (me === rn && XO === 'atuhr') { closeX(); setTimeout(() => V.star('atuhr', T('Du kannst die Uhr lesen!', 'Umiesz odczytać zegar!')), 600); } }, 1500); }, 1500); };
       if (!set) {
         min = h % 12 * 60 + m; draw(); q.textContent = T('Wie spät ist es?', 'Która godzina?'); msg.textContent = T('Der kurze Zeiger zeigt die Stunde.', 'Krótka wskazówka pokazuje godzinę.'); const s = say(h, m), a = new Set([s]), c = shuf([[h12(h + 1), m], [h, (m + 30) % 60], [h12(h + 11), m], [h12(h + 1), (m + 30) % 60]]); while (a.size < 3) a.add(say(...c.pop()));
         shuf([...a]).forEach((t) => { const b = $('div', 'at-ub', uo); b.textContent = t; V.tap(b, () => { if (lock || b.classList.contains('nope')) return; if (t === s) { b.classList.add('ok'); ok(); } else { nope(b); msg.textContent = T('Fast! Probier es nochmal.', 'Prawie! Spróbuj jeszcze raz.'); } }); });
       } else {
-        min = 720; draw(); q.innerHTML = T('Stell die Uhr auf', 'Ustaw zegar:') + `<br><b>${say(h, m)}</b>`; msg.textContent = T('Dreh den langen Zeiger mit dem Finger!', 'Kręć długą wskazówką!'); const b = $('div', 'at-ub ok', uo); b.textContent = '✓ ' + T('Fertig', 'Gotowe');
+        min = 720; draw(); q.innerHTML = T('Stell die Uhr auf', 'Ustaw zegar:') + ` <br><b>${say(h, m)}</b>`; msg.textContent = T('Dreh den langen Zeiger mit dem Finger!', 'Kręć długą wskazówką!'); const b = $('div', 'at-ub ok', uo); b.textContent = '✓ ' + T('Fertig', 'Gotowe');
         V.tap(b, () => { if (lock) return; if (((min % 720) + 720) % 720 === h % 12 * 60 + m) ok(); else { nope(b); setTimeout(() => b.classList.remove('nope'), 900); msg.textContent = T('Fast! Schau beide Zeiger genau an.', 'Prawie! Przyjrzyj się obu wskazówkom.'); } });
         [[-60, '−1'], [60, '+1']].forEach(([d, t]) => { const p = $('div', 'at-ub kl', uo); p.innerHTML = `${t} <small>${T('Stunde', 'godzina')}</small>`; V.tap(p, () => { if (lock) return; min += d; draw(); sfx('uhr'); }); });
       }

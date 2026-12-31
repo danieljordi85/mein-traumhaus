@@ -112,7 +112,11 @@
   const stop = (e) => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
   addEventListener('pointerdown', (e) => {
     shut = false; if (!e.isTrusted) return;
-    if (locked() && !free(e)) { shut = true; E.blocked++; show(e.clientX, e.clientY); stop(e); return; }
+    if (locked() && !free(e)) {
+      shut = true; E.blocked++; const x = e.clientX, y = e.clientY, im = typeof floors !== 'undefined' && floors.some((q) => q && q.contains(e.target));
+      if (!(im && window.__zieh && __zieh.nur(e, () => show(x, y)))) show(x, y);      // im Haus: ziehen darf sie immer (fluss.js), der Lautsprecher kommt erst beim Loslassen
+      stop(e); return;
+    }
     tapAt = Date.now();
   }, true);
   ['touchstart', 'mousedown', 'click'].forEach((n) => addEventListener(n, (e) => { if (shut && e.isTrusted) stop(e); }, { capture: true, passive: false }));

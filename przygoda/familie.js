@@ -285,7 +285,7 @@
   const chip = $('div', 'fa-chip', stage); chip.innerHTML = '<span class="t"></span><div class="h">💡</div><div class="x">✕</div>';
   chip.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target.closest('.h')) { if (SK) SK.hint(); else if (SPY) SPY.hint(); } else if (e.target.closest('.x')) { if (SK) hideEnd(false); else offSpy(); } else if (chip.dataset.t) speak(chip.dataset.t); });
   const chipOn = (ic, t) => { chip.querySelector('.t').textContent = ic + ' ' + t; chip.dataset.t = t; chip.classList.add('on'); }, chipOff = () => chip.classList.remove('on');
-  const spotEl = (s) => [].concat(SPR[s[1]] || []).find((d) => d.parentNode === floors[s[0]] && d.offsetWidth);
+  const spotEl = (s) => (window.__wach && __wach(s[0]), [].concat(SPR[s[1]] || []).find((d) => d.parentNode === floors[s[0]] && d.offsetWidth));
 
   // Zählen mit geschlossenen Augen: die Zahlen in der richtigen Reihenfolge antippen
   const zv = xView('fazv', '<div class="fz-t"></div><div class="fz-s"></div><div class="fz-n"></div>');
@@ -325,6 +325,7 @@
     (async () => { await wait(900); while (SK && XO === 'fazv') await wait(200); if (!SK) return; if (!SK.counted) { hideEnd(false); return; } chipOn('🙈', L(SK.spot[5], SK.spot[6])); speak(L(SK.spot[5], SK.spot[6])); SK.t = performance.now(); })();
   }
   function place() {                                                     // der Junge steht hinter dem Ding: es verdeckt ihn, und unter seiner Unterkante ist er abgeschnitten
+    if (window.__wach) __wach(NPC.boy.f);
     const s = SK.spot, o = spotEl(s), cx = o.offsetLeft + o.offsetWidth / 2 + s[2], h = 350, w = h * NPC.boy.el.offsetWidth / NPC.boy.el.offsetHeight, z = (parseInt(getComputedStyle(o).zIndex, 10) || 600) - 1;
     const e = SK.el = $('div', 'fa-hid', floors[s[0]]); e.style.cssText = `position:absolute;left:${cx - w / 2}px;top:${s[3]}px;width:${w}px;height:${s[4] - s[3]}px;overflow:hidden;z-index:${z}`; e.innerHTML = `<img src="${NPC.boy.el.im.src}" style="position:absolute;left:0;top:0;width:${w}px;height:${h}px">`;
     SPOT.forEach((q) => {                                                // über jedem Versteck liegt ein Tippfeld: dort schaut sie nach

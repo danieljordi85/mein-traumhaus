@@ -106,8 +106,8 @@
       e.style.cssText = `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`; const im = $('img', '', e); im.src = `img/${n}.webp`; im.draggable = false; im.style.width = m.w * q + 'px'; im.style.height = m.h * q + 'px'; if (k === 'dek') im.style.bottom = (h - m.h * q) / 2 + 'px';
       $('i', '', e).textContent = '✓'; E.push([e, k, i]);
       V.tap(e, () => {
-        const on = !I.on(i); I.set(i, on); if (!on) { tone(660, 0.12, 'sine', 0.08); msg.textContent = T('Wieder zurückgelegt.', 'Odłożone na miejsce.'); draw(); return; }
-        tone(784, 0.1, 'sine', 0.07); tone(1175, 0.16, 'sine', 0.07, 0.1); msg.textContent = I.nm(i) + '!';
+        const on = !I.on(i); I.set(i, on); if (!on) { tone(660, 0.12, 'sine', 0.08); msg.textContent = T('Wieder zurückgelegt', 'Odłożone na miejsce'); draw(); return; }
+        tone(784, 0.1, 'sine', 0.07); tone(1175, 0.16, 'sine', 0.07, 0.1); msg.textContent = I.nm(i);
         const f = $('img', 'as-fly', v), fn = I.fly ? I.fly(i) : n, fm = MAN[fn] || { w: ACCM[fn][0], h: ACCM[fn][1] }, fw = Math.min(110, 96 * fm.w / fm.h); f.src = `img/${fn}.webp`; f.style.cssText = `width:${fw}px;left:${x - fw / 2}px;top:${y - h}px`;
         E.forEach(([a, b, c]) => a.classList.toggle('on', !!ITEM[b].on(c)));
         requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = FX + (k === 'tas' ? 60 : -fw / 2) + 'px'; f.style.top = FY - I.y / 335 * FH - 40 + 'px'; }));
@@ -238,7 +238,7 @@
     { const sh = []; for (let i = 0; i < 150; i++) { const x = 190 + Math.random() * 680, y = 40 + Math.random() * 520, q = ((x - 528) / 350) ** 2 + ((y - 330) / 300) ** 2; if (q < 0.9 && !(x < 330 && y > 340)) sh.push(`${Math.round(x)}px ${Math.round(y)}px 0 ${Math.random() < 0.2 ? 1 : 0}px rgba(255,255,255,${(0.25 + Math.random() * 0.5).toFixed(2)})`); } sky.style.boxShadow = sh.join(','); }
     const P = (i) => { const [x, y] = SB[I].p[i]; return [350 + x * 4.3, 130 + y * 3.7]; };
     const line = (a, b) => { const [x1, y1] = P(a), [x2, y2] = P(b), l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); Object.entries({ x1, y1, x2, y2, pathLength: 1 }).forEach(([k, w]) => l.setAttribute(k, w)); svg.appendChild(l); };
-    const say = () => { msg.textContent = n ? T(`Weiter zu Stern ${n + 1}!`, `Teraz gwiazda ${n + 1}!`) : T('Verbinde die Sterne! Fang bei Stern 1 an.', 'Połącz gwiazdy! Zacznij od gwiazdy 1.'); sts.querySelectorAll('.as-st').forEach((s, i) => s.classList.toggle('next', i === n)); };
+    const say = () => { msg.textContent = n ? T(`Weiter zu Stern ${n + 1}`, `Teraz gwiazda ${n + 1}`) : T('Verbinde die Sterne! Fang bei Stern 1 an.', 'Połącz gwiazdy! Zacznij od gwiazdy 1.'); sts.querySelectorAll('.as-st').forEach((s, i) => s.classList.toggle('next', i === n)); };
     function begin() {
       svg.innerHTML = sts.innerHTML = ''; svg.classList.remove('fin'); nmE.classList.remove('on'); nx.style.display = 'none'; n = 0;
       SB[I].p.forEach((_, i) => { const [x, y] = P(i), s = $('div', 'as-st', sts); s.style.left = x + 'px'; s.style.top = y + 'px'; s.innerHTML = `<b></b><i>${i + 1}</i>`;

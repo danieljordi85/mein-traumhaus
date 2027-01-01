@@ -14,7 +14,10 @@
   const FA = TN.fa && typeof TN.fa === 'object' ? TN.fa : (TN.fa = { w: '', k: '', car: 0, did: 0 }), keep = () => tnSave();
   const night = () => typeof NIGHT !== 'undefined' && NIGHT, ks = () => KSX(), open = (k) => !ks() || ks().open(k);
   const inHouse = () => (G.f >= 0 && G.f <= 3) || (G.f >= 8 && G.f <= 10) || (G.f >= 25 && G.f <= 31);
-  const speak = (t) => (typeof voAfter === 'function' ? voAfter : setTimeout)(() => { if (typeof voPlay === 'function') voPlay(t); }, 350);
+  const speak = (t, noch) => {   // sofort als gesprochen merken: sonst liest der Vorleser (voice.js) den gleichen Satz danach noch einmal vom Bildschirm ab. noch(): steht der Satz noch da?
+    if (typeof voPlay !== 'function') return; const k = typeof voRein === 'function' ? voRein(t) : t; if (typeof voMerk === 'function') voMerk(k);
+    voAfter(() => { if ((noch && !noch()) || (voLastT === k && Date.now() - voLastAt < 2500)) return; voPlay(t); }, 350);
+  };
   const lvl = () => (window.RW ? RW.lv() : 2), pic = (n) => (WIN && MAN[n + '_w'] ? n + '_w' : n), src = (n) => 'img/' + pic(n) + '.webp';
   const NAME = { mom: L('Mama', 'Mama'), dad: L('Papa', 'Tata'), boy: L('Dein Bruder', 'Twój brat') };
   const tell = (w, t, h) => { npcSay(NPC[w], t, NAME[w] + (h || L(' sagt:', ' mówi:'))); speak(t); };

@@ -32,7 +32,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(e.request, {ignoreSearch: true});
+    const hit = await c.match(e.request) || await c.match(e.request, {ignoreSearch: true});   // zuerst genau: mit ignoreSearch sucht Chrome jedes Mal den ganzen Speicher ab (34 s statt 1 s)
     if (hit) return hit;
     return fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
   }));

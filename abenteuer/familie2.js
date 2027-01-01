@@ -23,7 +23,7 @@
   const show = async (id, v, start) => { fade.classList.add('on'); await wait(450); XO = id; v.querySelector('.say').textContent = ''; start(); v.classList.add('on'); await wait(250); fade.classList.remove('on'); };
   const hide = async (id) => { if (XO === id) { fade.classList.add('on'); await wait(450); if (XO === id) closeX(); await wait(150); fade.classList.remove('on'); } };
   const view = (id, html) => { const v = xView(id, '<img class="bg"><div class="say"></div>' + html + '<div class="pan"><div class="q"></div><div class="p"></div></div>'); v.classList.add('fx-v'); return v; };
-  const sayIn = (v, t) => { const e = v.querySelector('.say'); e.textContent = t; e.style.display = t ? '' : 'none'; if (t) speak(t); };
+  const sayIn = (v, t) => { const e = v.querySelector('.say'); e.textContent = t; e.style.display = t ? '' : 'none'; if (t) speak(t, () => e.textContent === t); };
   // Zahlen-Frage unten im Bild; das Versprechen erfüllt sich, wenn sie stimmt
   const ask = (v, q, num, help) => new Promise((res) => { const p = v.querySelector('.pan'); p.querySelector('.q').textContent = q; p.classList.add('on'); speak(q); RW.pad(p.querySelector('.p'), { num, help }, () => { chime(); setTimeout(() => { p.classList.remove('on'); res(); }, 1000); }); });
 
@@ -155,7 +155,7 @@
         GT.push({ x, q, n, els: o.map((z, j) => { const e = $('div', 'tor', trk); e.textContent = z; e.dataset.v = z; e.style.top = LY[j] - 118 + 'px'; return e; }), o });
       }
       const SZ = [[270, L('START', 'START')], [LEN + 440, L('ZIEL', 'META')]].map(([x, t]) => { const e = $('div', 'tor sz', trk); e.textContent = t; return [x, e]; });
-      const head = v.querySelector('.say'); head.style.display = ''; head.textContent = L('Tippe auf die Spur mit der richtigen Zahl!', 'Dotknij toru z dobrym wynikiem!'); head.style.fontSize = '28px'; speak(head.textContent);
+      const head = v.querySelector('.say'); head.style.display = ''; head.textContent = L('Tippe auf die Spur mit der richtigen Zahl!', 'Dotknij toru z dobrym wynikiem!'); head.style.fontSize = '28px'; const t0 = head.textContent; speak(t0, () => head.textContent === t0);
       let last = performance.now(), go = false; setTimeout(() => { go = true; sfx('fanfare', { v: 0.6 }); }, 2600); const roll = sfxLoop('kinderauto', { v: 0.35, f: 0.6 }); let shown = -1;
       const finish = () => {
         C.over = true; if (roll) roll.stop(0.6); const win = C.x >= C.ox; head.style.fontSize = '28px'; head.textContent = win ? L('Gewonnen! Du warst schneller als dein Bruder!', 'Wygrana! Twój brat był wolniejszy!') : L('Dein Bruder war ein wenig schneller. Willst du noch einmal?', 'Twój brat był trochę szybszy. Chcesz jeszcze raz?'); speak(head.textContent); sfx(win ? 'applaus' : 'applaus_klein');

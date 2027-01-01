@@ -133,14 +133,14 @@
     V.css(`
     #farv .bg{display:none}#farv .trk{position:absolute;inset:0;overflow:hidden;touch-action:none}#farv .trk .g{position:absolute;top:0;width:1153px;height:768px}
     #farv .k{position:absolute;left:0;top:0;width:250px;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(40,10,40,.3))}#farv .er{width:228px}#farv .k img{display:block;width:100%}#farv .k i{position:absolute;border-radius:50%;background-repeat:no-repeat}
-    #farv .tor{position:absolute;width:170px;height:124px;margin-left:-85px;background:url(img/fa_tor.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:14px;box-sizing:border-box;font-size:46px;font-weight:800;color:#7a1f5c}
+    #farv .tor{position:absolute;width:170px;height:124px;margin-left:-85px;background-position:center;background-size:contain;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:14px;box-sizing:border-box;font-size:46px;font-weight:800;color:#7a1f5c}
     #farv .tor.ok{color:#1f8a3b;filter:drop-shadow(0 0 10px #4fbf5a) drop-shadow(0 0 4px #4fbf5a)}#farv .tor.no{color:#e5383b;filter:drop-shadow(0 0 10px #e5383b)}
     #farv .say{font-size:42px}#farv .prog{position:absolute;left:300px;right:220px;top:104px;height:18px;border-radius:12px;background:rgba(255,250,242,.85);z-index:20}#farv .prog::after{content:"🏁";position:absolute;right:-34px;top:-12px;font-size:30px}
     #farv .prog i{position:absolute;top:-8px;width:34px;height:34px;margin-left:-17px;border-radius:50%;border:4px solid #fff;background:#ff5fa8}#farv .prog .a{z-index:1}#farv .prog .b{background:#3d7be0}#farv .tor.sz{font-size:34px;width:200px;height:146px;margin-left:-100px;padding-bottom:18px;top:276px}
-    #farv .end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;gap:24px;z-index:22}#farv .end.on{display:flex}#farv .end b{min-width:190px;padding:18px 26px;border-radius:26px;text-align:center;font-size:30px;color:#fff;background:linear-gradient(#8fe08a,#4fbf5a);box-shadow:0 6px 0 #3f9a49}#farv .end b.x{background:linear-gradient(#fff,#f1e6ee);color:#7a1f5c;box-shadow:0 6px 0 #d9c4d2}
+    #farv .end{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);display:none;gap:24px;z-index:900}#farv .end.on{display:flex}#farv .end b{min-width:190px;padding:18px 26px;border-radius:26px;text-align:center;font-size:30px;color:#fff;background:linear-gradient(#8fe08a,#4fbf5a);box-shadow:0 6px 0 #3f9a49}#farv .end b.x{background:linear-gradient(#fff,#f1e6ee);color:#7a1f5c;box-shadow:0 6px 0 #d9c4d2}
     `);
     const LY = [492, 600, 716], trk = v.querySelector('.trk'), me = v.querySelector('.sie'), he = v.querySelector('.er'), CUT = [508, 614];   // LY: Fahrbahn unter den Rädern je Spur
-    let RC = null;
+    let RC = null; const TOR = 'background-image:url(img/fa_tor.webp)';
     trk.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!RC || RC.over) return; const r = stage.getBoundingClientRect(), y = (e.clientY - r.top) / (r.height / 768); RC.lane = y < CUT[0] ? 0 : y < CUT[1] ? 1 : 2; });
     const WH = { fa_kiste_sie: [[173.3, 508.5, 79], [720, 508.5, 79]], fa_kiste_sie_w: [[173.3, 508.5, 79], [720, 508.5, 79]], fa_kiste_er: [[124.4, 485.5, 65], [688.5, 484, 65]] };   // Felgen im Bild (Mitte x, y, Radius): ein runder Ausschnitt dreht sich genau darüber
     const kart = (k, n) => { const m = MAN[n], z = (k === me ? 250 : 228) / m.w; k.H = m.h * z; ds(k.firstChild, n); k.querySelectorAll('i').forEach((e) => e.remove()); k.R = WH[n][0][2] * z * 1.3; k.W = WH[n].map(([x, y, r]) => { const i = $('i', '', k); i.style.cssText = `left:${(x - r) * z}px;top:${(y - r) * z}px;width:${2 * r * z}px;height:${2 * r * z}px;background-image:url(img/${n}.webp);background-size:${m.w * z}px ${m.h * z}px;background-position:${(r - x) * z}px ${(r - y) * z}px`; return i; }); };
@@ -152,9 +152,9 @@
       for (let i = 0; i < N; i++) {
         const l = lvl(), k = l >= 3 && R(0, 2) === 0; let a, b, n, q; if (k) { a = R(2, 9); b = [2, 5, 10, 3, 4][R(0, l >= 4 ? 4 : 2)]; n = a * b; q = `${a} · ${b}`; } else if (R(0, 1)) { a = l <= 1 ? R(4, 9) : R(12, l <= 3 ? 48 : 68); b = R(3, l <= 3 ? 9 : 27); n = a + b; q = `${a} + ${b}`; } else { a = l <= 1 ? R(11, 18) : R(21, l <= 3 ? 60 : 95); b = R(3, l <= 3 ? 9 : 19); n = a - b; q = `${a} − ${b}`; }
         const w = mix([n + 10, n - 10, n + 1, n - 1, n + 2, n - 2].filter((z) => z > 0 && z !== n)).slice(0, 2), o = mix([n, w[0], w[1]]), x = 1500 + i * 1050;
-        GT.push({ x, q, n, els: o.map((z, j) => { const e = $('div', 'tor', trk); e.textContent = z; e.dataset.v = z; e.style.top = LY[j] - 118 + 'px'; return e; }), o });
+        GT.push({ x, q, n, els: o.map((z, j) => { const e = $('div', 'tor', trk); e.style.cssText = TOR; e.textContent = z; e.dataset.v = z; e.style.top = LY[j] - 118 + 'px'; return e; }), o });
       }
-      const SZ = [[270, L('START', 'START')], [LEN + 440, L('ZIEL', 'META')]].map(([x, t]) => { const e = $('div', 'tor sz', trk); e.textContent = t; return [x, e]; });
+      const SZ = [[270, L('START', 'START')], [LEN + 440, L('ZIEL', 'META')]].map(([x, t]) => { const e = $('div', 'tor sz', trk); e.style.cssText = TOR; e.textContent = t; return [x, e]; });
       const head = v.querySelector('.say'); head.style.display = ''; head.textContent = L('Tippe auf die Spur mit der richtigen Zahl!', 'Dotknij toru z dobrym wynikiem!'); head.style.fontSize = '28px'; const t0 = head.textContent; speak(t0, () => head.textContent === t0);
       let last = performance.now(), go = false; setTimeout(() => { go = true; sfx('fanfare', { v: 0.6 }); }, 2600); const roll = sfxLoop('kinderauto', { v: 0.35, f: 0.6 }); let shown = -1;
       const finish = () => {
